@@ -1,0 +1,20 @@
+{
+ "generated_at": "2026-11-24T21:45:44.598488+00:00",
+ "verdict": "MATCH",
+ "totals": {
+  "sessions": 30,
+  "duplicate_message_ids_in_json": 0,
+  "timestamp_violations": 0,
+  "json_messages": 205,
+  "relational_messages": 205,
+  "sessions_matched": 30,
+  "integrity_violations": 0
+ },
+ "integrity": {
+  "orphan_chat_message_parts": 0,
+  "orphan_chat_message_citations": 0,
+  "orphan_chat_message_attachments": 0,
+  "orphan_chat_messages_without_session": 0,
+  "duplicate_relational_message_rows": 0
+ }
+}

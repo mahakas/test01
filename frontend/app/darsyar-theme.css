@@ -1,0 +1,325 @@
+/*
+ * Darsyar Mint — shared visual system
+ * Based on the selected reference: airy pastel canvas, clean white panels,
+ * mint-green emphasis, soft elevation and consistent rounded controls.
+ * User-selected palette variables remain authoritative; dark mode is preserved.
+ */
+:root[data-visual-style="standard"],
+:root:not([data-visual-style]) {
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --shadow: 0 16px 42px rgba(31, 66, 57, .075);
+}
+
+html,
+body {
+  min-width: 320px;
+}
+
+body {
+  background-color: var(--canvas);
+}
+
+[data-theme="light"] body {
+  background-image:
+    radial-gradient(ellipse at 2% 2%, rgba(206, 249, 241, .44), transparent 34%),
+    radial-gradient(ellipse at 52% 0%, rgba(255, 232, 247, .34), transparent 37%),
+    radial-gradient(ellipse at 100% 90%, rgba(225, 234, 255, .30), transparent 38%);
+  background-attachment: fixed;
+}
+
+/* Classroom shell: the rail is a white card against the soft, multicolor canvas. */
+.app-shell {
+  background:
+    radial-gradient(ellipse at 1% 4%, rgba(207, 250, 244, .88), transparent 32%),
+    radial-gradient(ellipse at 52% 0%, rgba(255, 232, 248, .72), transparent 39%),
+    radial-gradient(ellipse at 98% 92%, rgba(225, 233, 255, .66), transparent 35%),
+    radial-gradient(ellipse at 52% 100%, rgba(255, 252, 226, .48), transparent 40%),
+    #fbfdfc;
+}
+
+[data-theme="dark"] .app-shell {
+  background: var(--canvas);
+}
+
+.app-shell .sidebar {
+  width: clamp(224px, 18vw, 258px);
+  flex-basis: clamp(224px, 18vw, 258px);
+  height: calc(100dvh - 28px);
+  align-self: center;
+  margin: 14px;
+  padding: 24px 16px 16px;
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 22px;
+  box-shadow: 0 18px 46px rgba(37, 77, 66, .075);
+}
+
+.app-shell .brand-mark {
+  color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--teal) 68%, white), var(--teal));
+  box-shadow: 0 8px 18px rgba(38, 172, 127, .24);
+}
+
+.app-shell .new-chat-button,
+.app-shell .home-cta {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 78%, white), var(--teal));
+  box-shadow: 0 8px 20px rgba(38, 172, 127, .18);
+}
+
+.app-shell .sidebar-item {
+  border-radius: 12px;
+}
+
+.app-shell .sidebar-item.active {
+  color: var(--teal);
+  background: color-mix(in srgb, var(--teal-soft) 74%, white);
+  box-shadow: inset -3px 0 0 var(--teal);
+}
+
+.app-shell .main-panel {
+  background: transparent;
+}
+
+.app-shell .topbar {
+  min-height: 66px;
+  background: color-mix(in srgb, var(--card) 42%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--line) 44%, transparent);
+}
+
+.app-shell .home-card,
+.app-shell .curriculum-strip,
+.app-shell .composer-box,
+.app-shell .suggestion-grid button {
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  border-color: color-mix(in srgb, var(--line-strong) 72%, transparent);
+}
+
+.app-shell .home-card,
+.app-shell .curriculum-strip {
+  border-radius: 17px;
+  box-shadow: 0 7px 22px rgba(37, 77, 66, .055);
+}
+
+.app-shell .composer-box {
+  border-radius: 17px;
+  box-shadow: 0 10px 30px rgba(37, 77, 66, .07);
+}
+
+.app-shell .message-bubble.user {
+  background: linear-gradient(135deg, #fff1f1, #fff5f5);
+  border-color: #fae6e5;
+}
+
+.app-shell .select-wrap:focus-within:not(.disabled),
+.app-shell .composer-box:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 16%, transparent), 0 8px 24px rgba(37, 77, 66, .07);
+}
+
+/* Shared backgrounds and card language across all non-classroom destinations. */
+.account-page-shell,
+.admin-shell,
+.admin-login-shell,
+.exam-page {
+  background:
+    radial-gradient(ellipse at 3% 0%, rgba(208, 249, 241, .56), transparent 35%),
+    radial-gradient(ellipse at 83% 5%, rgba(255, 233, 248, .42), transparent 34%),
+    radial-gradient(ellipse at 100% 100%, rgba(226, 233, 255, .30), transparent 38%),
+    var(--canvas);
+}
+
+[data-theme="dark"] .account-page-shell,
+[data-theme="dark"] .admin-shell,
+[data-theme="dark"] .admin-login-shell,
+[data-theme="dark"] .exam-page {
+  background: var(--canvas);
+}
+
+.account-topbar,
+.admin-topbar,
+.exam-topbar {
+  background: color-mix(in srgb, var(--card) 89%, transparent);
+  border-color: color-mix(in srgb, var(--line) 76%, transparent);
+  box-shadow: 0 5px 20px rgba(37, 77, 66, .035);
+}
+
+.account-page-shell .account-topbar-inner {
+  min-height: 68px;
+}
+
+.account-page-shell .account-back-link,
+.account-page-shell .account-top-nav-item,
+.admin-shell .admin-theme-chip {
+  border-radius: 11px;
+}
+
+.account-page-shell .account-top-nav-item.active,
+.account-page-shell .account-top-nav-item:hover {
+  background: color-mix(in srgb, var(--teal-soft) 76%, white);
+}
+
+.account-page-shell .account-main {
+  padding-top: clamp(24px, 4vw, 42px);
+}
+
+.account-page-shell .account-page-header {
+  padding: 0 2px 6px;
+}
+
+.account-page-shell .account-page-header h1,
+.admin-shell .admin-heading h1 {
+  letter-spacing: -.35px;
+}
+
+.account-page-shell .account-card,
+.account-page-shell .glass-panel,
+.account-page-shell .settings-nav,
+.account-page-shell .account-guard-card,
+.admin-shell .admin-card,
+.admin-shell .card-surface,
+.admin-shell .admin-kpi-card,
+.admin-login-card,
+.exam-page .card-surface,
+.admin-education-card {
+  border-color: color-mix(in srgb, var(--line-strong) 70%, transparent);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(37, 77, 66, .055);
+}
+
+.admin-shell .admin-card {
+  background: color-mix(in srgb, var(--card) 97%, transparent);
+}
+
+.admin-shell .admin-side-nav {
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
+}
+
+.admin-shell .admin-nav-item {
+  border-radius: 11px;
+}
+
+.admin-shell .admin-nav-item.active {
+  color: var(--accent-ink);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--teal) 78%, white), var(--teal));
+}
+
+.admin-shell .admin-content {
+  padding-bottom: 20px;
+}
+
+.admin-shell .admin-heading-mark,
+.admin-shell .step-badge,
+.admin-shell .admin-protected-note {
+  border-radius: 14px;
+}
+
+.admin-education-page {
+  min-height: calc(100dvh - 1px);
+  padding-top: clamp(20px, 4vw, 42px);
+}
+
+.admin-education-card {
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+
+.admin-education-card:hover {
+  border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
+  box-shadow: 0 12px 26px rgba(37, 77, 66, .075);
+  transform: translateY(-1px);
+}
+
+/* Controls use one readable focus language and comfortable touch targets. */
+:where(.account-page-shell, .admin-shell, .admin-login-shell, .exam-page, .admin-education-page)
+  :where(button, a, input, select, textarea, [role="button"]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--teal) 62%, white);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal-soft) 76%, transparent);
+}
+
+@media (min-width: 761px) and (max-width: 1040px) {
+  .app-shell .sidebar {
+    width: 224px;
+    flex-basis: 224px;
+    margin: 10px;
+    height: calc(100dvh - 20px);
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    background:
+      radial-gradient(ellipse at 0% 0%, rgba(207, 250, 244, .7), transparent 38%),
+      radial-gradient(ellipse at 95% 15%, rgba(255, 232, 247, .52), transparent 38%),
+      radial-gradient(ellipse at 100% 100%, rgba(225, 233, 255, .42), transparent 40%),
+      #fbfdfc;
+  }
+
+  [data-theme="dark"] .app-shell { background: var(--canvas); }
+
+  .app-shell .sidebar {
+    width: min(320px, 88vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    align-self: stretch;
+    margin: 0;
+    padding: 22px 16px max(18px, env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
+  .app-shell .topbar {
+    background: color-mix(in srgb, var(--card) 58%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  .account-page-shell .account-topbar-inner {
+    align-items: flex-start;
+    padding-inline: 12px;
+  }
+
+  .account-page-shell .account-top-nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .account-page-shell .account-top-nav::-webkit-scrollbar { display: none; }
+  .account-page-shell .account-top-nav-item { min-height: 40px; white-space: nowrap; }
+  .account-page-shell .account-main { padding-inline: 12px; }
+
+  .admin-shell .admin-topbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding-inline: 14px;
+  }
+
+  .admin-shell .admin-topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+  }
+
+  .admin-shell .admin-topbar-actions::-webkit-scrollbar { display: none; }
+  .admin-shell .admin-topbar-actions > * { flex: 0 0 auto; }
+  .admin-shell .admin-content { width: calc(100% - 24px); margin-top: 18px; }
+  .admin-education-page { padding: 20px 12px 32px; }
+}
+
+@media (max-width: 420px) {
+  .app-shell .topbar { padding-inline: 9px; }
+  .app-shell .topbar-actions { gap: 2px; }
+  .account-page-shell .account-topbar-left { gap: 7px; }
+  .account-page-shell .account-brand-chip span { display: none; }
+  .account-page-shell .account-topbar-name { max-width: 28vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-shell .admin-content { width: calc(100% - 20px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-education-card { transition: none; }
+  .admin-education-card:hover { transform: none; }
+}

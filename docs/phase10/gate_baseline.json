@@ -1,0 +1,53 @@
+{
+ "gate_run_at": "2026-11-24T21:24:48.289591+00:00",
+ "git": {
+  "head_commit": "7db4f35 Baseline: iran-tutor phase04B snapshot",
+  "modified_files": 69,
+  "untracked_files": 41,
+  "patch_bytes": 286963,
+  "no_commit_push_performed": true
+ },
+ "archive": {
+  "path": "/home/z/my-project/download/phase10_backup/repo_worktree_phase09a.tar.gz",
+  "sha256": "52d853c692d8e01adc32cdcbc4d003beeb7f85943d6f2313651424c3444be1bd"
+ },
+ "alembic_head_before": "d9e0f1a2b3c4",
+ "qa_build": {
+  "alembic_version": [
+   [
+    "d9e0f1a2b3c4"
+   ]
+  ],
+  "tables": 63
+ },
+ "baseline_focus": {
+  "chat_sessions": {
+   "rows": 30,
+   "checksum": "1e03fb1ccef086252623bcd891830318"
+  },
+  "exam_sessions": {
+   "rows": 12,
+   "checksum": "f9ac3d632ce0873b1d0cbaa47a650ce9"
+  },
+  "flashcards": {
+   "rows": 20,
+   "checksum": "4258aed7baa2b69fac8ea29c8c98f464"
+  },
+  "flashcard_reviews": {
+   "rows": 20,
+   "checksum": "06f4d64da1d737d1970d2fa61201e8ec"
+  },
+  "books": {
+   "rows": 1,
+   "checksum": "50b80c9caeb81637715d78141264cbd6"
+  }
+ },
+ "restore_drill": {
+  "backup_sha256": "91121b3896e8d957d11467d89d63c93fa3c145510a01c6ddc33f659277a588f9",
+  "restore_sha256_matches": true,
+  "counts_match": true,
+  "checksums_match": true,
+  "sqlite_integrity_check": "ok",
+  "verdict": "PASS"
+ }
+}

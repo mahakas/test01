@@ -1,0 +1,148 @@
+{
+ "generated_at": "2026-11-25T00:38:35.481472+00:00",
+ "verdict": "MATCH",
+ "row_provenance": {
+  "live": 1,
+  "backfill": 21
+ },
+ "checkpoints": [
+  {
+   "job_name": "chat_messages_backfill",
+   "status": "completed",
+   "last_processed_key": "pg-sess-5",
+   "processed_count": 21,
+   "skipped_count": 0,
+   "error_count": 0,
+   "updated_at": "2026-11-25T00:38:34.698050+00:00"
+  }
+ ],
+ "criteria": {
+  "missing": 0,
+  "unexpected_duplicates": 0,
+  "ownership_mismatch": 0,
+  "content_checksum_mismatch": 0,
+  "citation_loss": 0,
+  "attachment_payload_loss": 0
+ },
+ "totals": {
+  "sessions": 6,
+  "duplicate_message_ids_in_json": 0,
+  "timestamp_violations": 0,
+  "json_messages": 22,
+  "relational_messages": 22,
+  "sessions_matched": 6,
+  "integrity_violations": 0
+ },
+ "integrity": {
+  "orphan_chat_message_parts": 0,
+  "orphan_chat_message_citations": 0,
+  "orphan_chat_message_attachments": 0,
+  "orphan_chat_messages_without_session": 0,
+  "ownership_mismatch": 0,
+  "duplicate_relational_message_rows": 0
+ },
+ "sessions": [
+  {
+   "session_id": "pg-sess-1",
+   "user_id": "user-pg10-1",
+   "json_messages": 3,
+   "relational_messages": 3,
+   "count_match": true,
+   "checksum_mismatches": [],
+   "missing_in_relational": [],
+   "missing_in_json": [],
+   "replaced_legacy_ids": [],
+   "citation_losses": [],
+   "attachment_losses": [],
+   "seq_mismatches": [],
+   "timestamp_violations": [],
+   "duplicate_message_ids_in_json": [],
+   "match": true
+  },
+  {
+   "session_id": "pg-sess-2",
+   "user_id": "user-pg10-1",
+   "json_messages": 4,
+   "relational_messages": 4,
+   "count_match": true,
+   "checksum_mismatches": [],
+   "missing_in_relational": [],
+   "missing_in_json": [],
+   "replaced_legacy_ids": [],
+   "citation_losses": [],
+   "attachment_losses": [],
+   "seq_mismatches": [],
+   "timestamp_violations": [],
+   "duplicate_message_ids_in_json": [],
+   "match": true
+  },
+  {
+   "session_id": "pg-sess-3",
+   "user_id": "user-pg10-1",
+   "json_messages": 3,
+   "relational_messages": 3,
+   "count_match": true,
+   "checksum_mismatches": [],
+   "missing_in_relational": [],
+   "missing_in_json": [],
+   "replaced_legacy_ids": [],
+   "citation_losses": [],
+   "attachment_losses": [],
+   "seq_mismatches": [],
+   "timestamp_violations": [],
+   "duplicate_message_ids_in_json": [],
+   "match": true
+  },
+  {
+   "session_id": "pg-sess-4",
+   "user_id": "user-pg10-1",
+   "json_messages": 4,
+   "relational_messages": 4,
+   "count_match": true,
+   "checksum_mismatches": [],
+   "missing_in_relational": [],
+   "missing_in_json": [],
+   "replaced_legacy_ids": [],
+   "citation_losses": [],
+   "attachment_losses": [],
+   "seq_mismatches": [],
+   "timestamp_violations": [],
+   "duplicate_message_ids_in_json": [],
+   "match": true
+  },
+  {
+   "session_id": "pg-sess-5",
+   "user_id": "user-pg10-1",
+   "json_messages": 3,
+   "relational_messages": 3,
+   "count_match": true,
+   "checksum_mismatches": [],
+   "missing_in_relational": [],
+   "missing_in_json": [],
+   "replaced_legacy_ids": [],
+   "citation_losses": [],
+   "attachment_losses": [],
+   "seq_mismatches": [],
+   "timestamp_violations": [],
+   "duplicate_message_ids_in_json": [],
+   "match": true
+  },
+  {
+   "session_id": "pg-sess-0",
+   "user_id": "user-pg10-1",
+   "json_messages": 5,
+   "relational_messages": 5,
+   "count_match": true,
+   "checksum_mismatches": [],
+   "missing_in_relational": [],
+   "missing_in_json": [],
+   "replaced_legacy_ids": [],
+   "citation_losses": [],
+   "attachment_losses": [],
+   "seq_mismatches": [],
+   "timestamp_violations": [],
+   "duplicate_message_ids_in_json": [],
+   "match": true
+  }
+ ]
+}

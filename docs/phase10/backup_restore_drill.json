@@ -1,0 +1,62 @@
+{
+ "generated_at": "2026-11-24T23:06:43.540195+00:00",
+ "source": "/home/z/my-project/work/qa/phase10_qa.sqlite3",
+ "backup": "/home/z/my-project/work/qa/phase10_qa.sqlite3.bak",
+ "restored_to": "/home/z/my-project/work/qa/restore_drill.sqlite3",
+ "sha256_source": "ae8f4922890bba599d426123fd2be5fde399ebee3e37984733e7975b604d7bc4",
+ "sha256_backup": "ae8f4922890bba599d426123fd2be5fde399ebee3e37984733e7975b604d7bc4",
+ "sha256_restored": "ae8f4922890bba599d426123fd2be5fde399ebee3e37984733e7975b604d7bc4",
+ "source_counts": {
+  "_table_count": 69,
+  "chat_sessions": 30,
+  "chat_messages": 205,
+  "chat_message_parts": 205,
+  "chat_message_citations": 66,
+  "chat_message_attachments": 4,
+  "phase10_backfill_checkpoints": 1,
+  "learning_events": 0,
+  "exam_sessions": 12,
+  "flashcard_reviews": 20,
+  "flashcard_study_sessions": 0,
+  "_integrity_check": "ok",
+  "_alembic_version": [
+   "a7b6c5d4e3f2"
+  ]
+ },
+ "restored_counts": {
+  "_table_count": 69,
+  "chat_sessions": 30,
+  "chat_messages": 205,
+  "chat_message_parts": 205,
+  "chat_message_citations": 66,
+  "chat_message_attachments": 4,
+  "phase10_backfill_checkpoints": 1,
+  "learning_events": 0,
+  "exam_sessions": 12,
+  "flashcard_reviews": 20,
+  "flashcard_study_sessions": 0,
+  "_integrity_check": "ok",
+  "_alembic_version": [
+   "a7b6c5d4e3f2"
+  ]
+ },
+ "match": {
+  "sha256_backup_vs_source": true,
+  "sha256_restored_vs_source": true,
+  "row_counts": {
+   "chat_sessions": true,
+   "chat_messages": true,
+   "chat_message_parts": true,
+   "chat_message_citations": true,
+   "chat_message_attachments": true,
+   "phase10_backfill_checkpoints": true,
+   "learning_events": true,
+   "exam_sessions": true,
+   "flashcard_reviews": true,
+   "flashcard_study_sessions": true
+  },
+  "integrity_check": true,
+  "alembic_head": true
+ },
+ "verdict": "PASS"
+}

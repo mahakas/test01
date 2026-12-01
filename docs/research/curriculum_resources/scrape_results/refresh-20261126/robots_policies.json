@@ -1,0 +1,137 @@
+{
+  "http://chap.oerp.ir": {
+    "origin": "http://chap.oerp.ir",
+    "robots_url": "http://chap.oerp.ir/robots.txt",
+    "checked_at": "2026-11-26T02:41:29+00:00",
+    "http_status": 403,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots response was not 200/404/410; origin conservatively skipped."
+  },
+  "http://chap.roshd.ir": {
+    "origin": "http://chap.roshd.ir",
+    "robots_url": "http://chap.roshd.ir/robots.txt",
+    "checked_at": "2026-11-26T02:41:30+00:00",
+    "http_status": 403,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots response was not 200/404/410; origin conservatively skipped."
+  },
+  "http://chap.sch.ir": {
+    "origin": "http://chap.sch.ir",
+    "robots_url": "http://chap.sch.ir/robots.txt",
+    "checked_at": "2026-11-26T02:41:36+00:00",
+    "http_status": 403,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots response was not 200/404/410; origin conservatively skipped."
+  },
+  "http://tvoccd.oerp.ir": {
+    "origin": "http://tvoccd.oerp.ir",
+    "robots_url": "http://tvoccd.oerp.ir/robots.txt",
+    "checked_at": "2026-11-26T02:41:37+00:00",
+    "http_status": 403,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots response was not 200/404/410; origin conservatively skipped."
+  },
+  "http://www.chap.sch.ir": {
+    "origin": "http://www.chap.sch.ir",
+    "robots_url": "http://www.chap.sch.ir/robots.txt",
+    "checked_at": "2026-11-26T02:41:38+00:00",
+    "http_status": 403,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots response was not 200/404/410; origin conservatively skipped."
+  },
+  "https://irtextbook.ir": {
+    "origin": "https://irtextbook.ir",
+    "robots_url": "https://irtextbook.ir/robots.txt",
+    "checked_at": "2026-11-26T02:41:39+00:00",
+    "http_status": null,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots policy could not be verified; origin skipped (ReadTimeout)."
+  },
+  "https://media.roshd.ir": {
+    "origin": "https://media.roshd.ir",
+    "robots_url": "https://media.roshd.ir/robots.txt",
+    "checked_at": "2026-11-26T02:41:48+00:00",
+    "http_status": null,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots policy could not be verified; origin skipped (SSLError)."
+  },
+  "https://my-dars.com": {
+    "origin": "https://my-dars.com",
+    "robots_url": "https://my-dars.com/robots.txt",
+    "checked_at": "2026-11-26T02:41:54+00:00",
+    "http_status": 200,
+    "allowed": true,
+    "crawl_delay_seconds": null,
+    "note": "Published robots.txt parsed; per-URL rules are applied."
+  },
+  "https://samanketab.roshd.ir": {
+    "origin": "https://samanketab.roshd.ir",
+    "robots_url": "https://samanketab.roshd.ir/robots.txt",
+    "checked_at": "2026-11-26T02:42:00+00:00",
+    "http_status": 200,
+    "allowed": true,
+    "crawl_delay_seconds": null,
+    "note": "Published robots.txt parsed; per-URL rules are applied."
+  },
+  "https://standard.roshd.ir": {
+    "origin": "https://standard.roshd.ir",
+    "robots_url": "https://standard.roshd.ir/robots.txt",
+    "checked_at": "2026-11-26T02:42:07+00:00",
+    "http_status": 200,
+    "allowed": true,
+    "crawl_delay_seconds": null,
+    "note": "Published robots.txt parsed; per-URL rules are applied."
+  },
+  "https://www.chap.sch.ir": {
+    "origin": "https://www.chap.sch.ir",
+    "robots_url": "https://www.chap.sch.ir/robots.txt",
+    "checked_at": "2026-11-26T02:42:14+00:00",
+    "http_status": null,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots policy could not be verified; origin skipped (SSLError)."
+  },
+  "https://www.medu.ir": {
+    "origin": "https://www.medu.ir",
+    "robots_url": "https://www.medu.ir/robots.txt",
+    "checked_at": "2026-11-26T02:42:15+00:00",
+    "http_status": null,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots policy could not be verified; origin skipped (ConnectTimeout)."
+  },
+  "https://www.oerp.ir": {
+    "origin": "https://www.oerp.ir",
+    "robots_url": "https://www.oerp.ir/robots.txt",
+    "checked_at": "2026-11-26T02:42:24+00:00",
+    "http_status": 200,
+    "allowed": true,
+    "crawl_delay_seconds": null,
+    "note": "Published robots.txt parsed; per-URL rules are applied."
+  },
+  "https://www.roshd.ir": {
+    "origin": "https://www.roshd.ir",
+    "robots_url": "https://www.roshd.ir/robots.txt",
+    "checked_at": "2026-11-26T02:42:25+00:00",
+    "http_status": 403,
+    "allowed": false,
+    "crawl_delay_seconds": null,
+    "note": "Robots response was not 200/404/410; origin conservatively skipped."
+  },
+  "https://www.roshdmag.ir": {
+    "origin": "https://www.roshdmag.ir",
+    "robots_url": "https://www.roshdmag.ir/robots.txt",
+    "checked_at": "2026-11-26T02:42:32+00:00",
+    "http_status": 200,
+    "allowed": true,
+    "crawl_delay_seconds": null,
+    "note": "Published robots.txt parsed; per-URL rules are applied."
+  }
+}

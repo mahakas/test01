@@ -1,0 +1,77 @@
+name: darsyar-persistent-lab
+
+# Isolated persistent lab infrastructure. This file deliberately avoids the
+# shared/default 5432, 6333/6334 and 6379 host ports in docker-compose.yml.
+# Supply DARSYAR_LAB_PG_PASSWORD_FILE as the path to a local 0600 secret file.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: darsyar-lab-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: darsyar_lab
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_DB: darsyar_lab
+    secrets:
+      - postgres_password
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - darsyar_lab_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    container_name: darsyar-lab-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6335:6333"
+      - "127.0.0.1:6336:6334"
+    volumes:
+      - darsyar_lab_qdrant_data:/qdrant/storage
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/6333 || exit 1
+          printf 'GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          grep -q 'HTTP/1.1 200' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: darsyar-lab-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6385:6379"
+    volumes:
+      - darsyar_lab_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 10s
+
+volumes:
+  darsyar_lab_postgres_data:
+    name: darsyar_lab_postgres_data
+  darsyar_lab_qdrant_data:
+    name: darsyar_lab_qdrant_data
+  darsyar_lab_redis_data:
+    name: darsyar_lab_redis_data
+
+secrets:
+  postgres_password:
+    file: ${DARSYAR_LAB_PG_PASSWORD_FILE:?Set DARSYAR_LAB_PG_PASSWORD_FILE to a protected local file}

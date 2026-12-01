@@ -1,0 +1,250 @@
+/*
+ * Secondary-interface design layer
+ * Imported after globals.css. Deliberately scoped to account/workspace/admin roots so
+ * the chat composer, reader content, diagrams and global navigation keep their contracts.
+ */
+
+.account-page-shell,
+.admin-shell,
+.fc-root,
+.pc-root,
+[data-testid="learning-analytics"] {
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-control-height: max(44px, var(--touch-min, 44px));
+  --ui-control-height-sm: 40px;
+  --ui-radius-lg: var(--radius-card, 14px);
+  --ui-radius-md: var(--radius-control, 10px);
+  --ui-border: var(--line, #e7eceb);
+  --ui-border-strong: var(--line-strong, #d3deda);
+  --ui-surface: var(--card, #fff);
+  --ui-surface-raised: var(--elevated, #fbfcfb);
+  --ui-surface-muted: var(--surface-muted, #eff5f3);
+  --ui-shadow: 0 14px 34px rgba(27, 57, 53, .07);
+  text-align: start;
+}
+
+.account-page-shell :where(button, a, input, select, textarea, [role="button"]),
+.admin-shell :where(button, a, input, select, textarea, [role="button"]),
+.fc-root :where(button, a, input, select, textarea, [role="button"]),
+.pc-root :where(button, a, input, select, textarea, [role="button"]),
+[data-testid="learning-analytics"] :where(button, a, input, select, textarea, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.account-page-shell :where(button, a, input, select, textarea, [role="button"]):focus-visible,
+.admin-shell :where(button, a, input, select, textarea, [role="button"]):focus-visible,
+.fc-root :where(button, a, input, select, textarea, [role="button"]):focus-visible,
+.pc-root :where(button, a, input, select, textarea, [role="button"]):focus-visible,
+[data-testid="learning-analytics"] :where(button, a, input, select, textarea, [role="button"]):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  box-shadow: var(--focus-ring);
+}
+
+/* Shared surfaces and controls on account-backed secondary pages. */
+.account-page-shell .account-container {
+  width: min(1160px, calc(100% - 40px));
+  gap: 24px;
+}
+.account-page-shell .account-main { padding: 32px 20px 72px; }
+.account-page-shell .account-page-header { max-width: 760px; }
+.account-page-shell .account-page-header h1 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.5px; line-height: 1.35; }
+.account-page-shell .account-page-header p { font-size: 13px; line-height: 1.9; }
+.account-page-shell .account-card,
+.account-page-shell .glass-panel {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow);
+}
+.account-page-shell .account-card { padding: clamp(18px, 2.3vw, 26px); }
+.account-page-shell .account-card-head { margin-bottom: 22px; }
+.account-page-shell .account-card-head h2 { font-size: 16px; line-height: 1.5; }
+.account-page-shell .account-card-head p { max-width: 680px; font-size: 12px; line-height: 1.85; }
+.account-page-shell .settings-layout { grid-template-columns: minmax(220px, 270px) minmax(0, 1fr); gap: 24px; }
+.account-page-shell .settings-nav { top: 92px; padding: 8px; border-radius: var(--ui-radius-lg); box-shadow: 0 8px 24px rgba(27,57,53,.045); }
+.account-page-shell .settings-nav-item { min-height: 58px; align-items: center; padding: 10px 12px; }
+.account-page-shell .settings-nav-item.active { box-shadow: inset 3px 0 0 var(--teal); }
+.account-page-shell .settings-nav-icon { width: 36px; height: 36px; }
+.account-page-shell .settings-stack { gap: 20px; }
+.account-page-shell .settings-row { min-height: 68px; padding: 16px 0; gap: 24px; }
+.account-page-shell .settings-row-label b { font-size: 13px; }
+.account-page-shell .settings-row-label small { max-width: 620px; font-size: 11px; line-height: 1.8; }
+.account-page-shell .settings-select,
+.account-page-shell .account-card :where(input:not([type="checkbox"]):not([type="color"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  min-height: var(--ui-control-height);
+  color: var(--ink);
+  background: var(--ui-surface-raised);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.account-page-shell .settings-select { min-width: min(260px, 100%); padding-inline: 12px; }
+.account-page-shell .account-card :where(input:not([type="checkbox"]):not([type="color"]):not([type="radio"]):not([type="range"]), select, textarea) { padding: 10px 12px; }
+.account-page-shell .account-card :where(input, select, textarea):hover { border-color: var(--teal); }
+.account-page-shell .account-card :where(input, select, textarea):focus { border-color: var(--teal); background: var(--ui-surface); outline: 0; box-shadow: var(--focus-ring); }
+.account-page-shell .segmented-control { min-height: var(--ui-control-height-sm); padding: 4px; gap: 3px; border-radius: var(--ui-radius-md); }
+.account-page-shell .segmented-control button { min-height: 32px; padding: 6px 12px; border-radius: 7px; }
+.account-page-shell .account-inline-links,
+.account-page-shell .account-form-footer { gap: 10px; flex-wrap: wrap; }
+.account-page-shell .account-inline-links :where(a, button),
+.account-page-shell .account-form-footer :where(a, button) { min-height: var(--ui-control-height-sm); }
+.account-page-shell .success-note,
+.account-page-shell .inline-error,
+.account-page-shell .warning-banner { min-height: 44px; padding: 11px 14px; border-radius: var(--ui-radius-md); line-height: 1.7; }
+.account-page-shell .switch-control { min-width: 50px; width: 50px; height: 28px; }
+.account-page-shell .switch-track::after { width: 22px; height: 22px; }
+.account-page-shell [dir="rtl"] .switch-control input:checked + .switch-track::after { transform: translateX(-22px); }
+.account-page-shell [dir="ltr"] .switch-control input:checked + .switch-track::after { transform: translateX(22px); }
+.account-page-shell .readonly-info-list { gap: 8px; }
+.account-page-shell .readonly-info-row { min-height: 44px; padding: 10px 12px; border-radius: var(--ui-radius-md); }
+.account-page-shell .theme-preset-card { min-height: 110px; padding: 12px; border-radius: var(--ui-radius-md); }
+.account-page-shell .color-swatch { width: 32px; height: 32px; }
+
+/* Learning progress: only the account page surface, not learning-block content. */
+.account-page-shell .glass-panel :where(h2, h3, h4) { color: var(--ink); line-height: 1.55; }
+.account-page-shell .glass-panel :where(p, li) { line-height: 1.9; }
+.account-page-shell .glass-panel > :where(button, a).auth-button,
+.account-page-shell .glass-panel .auth-button { min-height: var(--ui-control-height-sm); padding-inline: 15px; border-radius: var(--ui-radius-md); font-weight: 700; }
+.account-page-shell .glass-panel[role="alert"] { border-color: color-mix(in srgb, var(--danger) 28%, var(--ui-border)); background: color-mix(in srgb, var(--danger) 5%, var(--ui-surface)); }
+
+/* Analytics workspace: style the utility layout without touching SVG/canvas internals. */
+[data-testid="learning-analytics"] { display: grid; gap: 20px; }
+[data-testid="learning-analytics"] > section:first-child { padding: 6px 2px; border-bottom: 1px solid var(--ui-border); }
+[data-testid="learning-analytics"] > section:first-child button { min-height: 42px; padding: 8px 15px; border: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ink-secondary); border-radius: var(--radius-pill); font-weight: 700; }
+[data-testid="learning-analytics"] > section:first-child button:hover { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); }
+[data-testid="learning-analytics"] > section:first-child button[aria-pressed="true"] { color: var(--accent-ink); background: var(--teal); border-color: var(--teal); }
+[data-testid="learning-analytics"] > div > section,
+[data-testid="learning-analytics"] > section:not(:first-child) { border-color: var(--ui-border); border-radius: var(--ui-radius-lg); box-shadow: var(--ui-shadow); }
+[data-testid="learning-analytics"] :where(h2, h3) { color: var(--ink); line-height: 1.55; }
+[data-testid="learning-analytics"] :where(.text-zinc-500, .text-zinc-400) { color: var(--muted); }
+[data-testid="learning-analytics"] :where(button):not(:disabled):hover { border-color: var(--teal); }
+
+/* Flashcards: coherent toolbar, deck cards, study controls and readable touch targets. */
+.fc-root { display: grid; gap: 18px; max-width: 1180px; margin-inline: auto; }
+.fc-root .fc-toolbar { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--ui-border); }
+.fc-root .fc-toolbar h2 { margin: 0; font-size: 20px; line-height: 1.45; }
+.fc-root .fc-toolbar p { margin: 5px 0 0; line-height: 1.7; }
+.fc-root .fc-toolbar-actions, .fc-root .fc-deck-actions, .fc-root .fc-card-row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fc-root .fc-btn, .fc-root .fc-icon-btn, .pc-root .fc-btn, .pc-root .fc-icon-btn { min-height: var(--ui-control-height-sm); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-surface); color: var(--ink-secondary); font-weight: 700; transition: border-color .16s, background-color .16s, color .16s, transform .16s; }
+.fc-root .fc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; }
+.fc-root .fc-btn.small, .pc-root .fc-btn.small { min-height: 38px; padding: 7px 11px; font-size: .86rem; }
+.fc-root .fc-icon-btn, .pc-root .fc-icon-btn { display: inline-grid; place-items: center; width: 42px; padding: 0; }
+.fc-root .fc-btn:hover, .fc-root .fc-icon-btn:hover, .pc-root .fc-btn:hover, .pc-root .fc-icon-btn:hover { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); transform: translateY(-1px); }
+.fc-root .fc-btn.primary, .pc-root .fc-btn.primary { color: var(--accent-ink); background: var(--teal); border-color: var(--teal); }
+.fc-root .fc-btn.primary:hover, .pc-root .fc-btn.primary:hover { color: var(--accent-ink); background: var(--teal-dark); }
+.fc-root .fc-btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--ui-border)); background: color-mix(in srgb, var(--danger) 7%, var(--ui-surface)); }
+.fc-root .fc-input, .pc-root :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { min-height: var(--ui-control-height); width: 100%; color: var(--ink); background: var(--ui-surface); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md); padding: 10px 12px; }
+.fc-root .fc-input:focus, .pc-root :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus { border-color: var(--teal); outline: 0; box-shadow: var(--focus-ring); }
+.fc-root .fc-create-row, .fc-root .fc-library-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fc-root .fc-create-row .fc-input, .fc-root .fc-library-controls .fc-input { flex: 1 1 240px; }
+.fc-root .fc-panel, .fc-root .fc-resume-banner, .fc-root .fc-library, .fc-root .fc-study, .fc-root .fc-results, .fc-root .fc-arena { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); background: var(--ui-surface); box-shadow: var(--ui-shadow); }
+.fc-root .fc-resume-banner { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--teal-soft); border-color: var(--mint); }
+.fc-root .fc-resume-body { flex: 1; min-width: 0; }
+.fc-root .fc-deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.fc-root .fc-deck-card { display: grid; gap: 13px; min-width: 0; padding: 18px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); background: var(--ui-surface-raised); box-shadow: 0 6px 18px rgba(27,57,53,.04); transition: border-color .16s, box-shadow .16s, transform .16s; }
+.fc-root .fc-deck-card:hover { border-color: var(--mint); box-shadow: var(--ui-shadow); transform: translateY(-2px); }
+.fc-root .fc-deck-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.fc-root .fc-deck-head h3 { margin: 0; font-size: 15px; line-height: 1.6; }
+.fc-root .fc-progress { height: 9px; border-radius: 99px; overflow: hidden; background: var(--ui-surface-muted); }
+.fc-root .fc-progress span { background: linear-gradient(90deg, var(--teal), var(--mint)); }
+.fc-root .fc-card-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fc-root .fc-card-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 15px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); background: var(--ui-surface-raised); }
+.fc-root .fc-card-row-body { min-width: 0; flex: 1; }
+.fc-root .fc-choice, .pc-root .pc-choice { min-height: 44px; border-radius: var(--ui-radius-md); }
+.fc-root .fc-choice.active, .pc-root .pc-choice.active { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+.fc-root .fc-alert, .pc-root .fc-alert { min-height: 44px; padding: 11px 14px; border-radius: var(--ui-radius-md); }
+.fc-root .fc-notice { padding: 12px 14px; border: 1px solid var(--mint); border-radius: var(--ui-radius-md); background: var(--teal-soft); color: var(--teal-dark); }
+.fc-root .fc-study, .fc-root .fc-results { padding: clamp(16px, 3vw, 28px); }
+.fc-root .fc-flip { border-radius: var(--ui-radius-lg); }
+.fc-root .fc-eval-row { gap: 10px; }
+.fc-root .fc-eval { min-height: 52px; border-radius: var(--ui-radius-md); }
+.fc-root .fc-stat { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); background: var(--ui-surface-raised); }
+
+/* Podcast is intentionally separate from flashcard content despite shared buttons. */
+.pc-root { display: grid; gap: 18px; max-width: 1180px; margin-inline: auto; }
+.pc-root .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.pc-root .pc-card, .pc-root .pc-section, .pc-root .pc-player, .pc-root .pc-ask, .pc-root .pc-qa, .pc-root .pc-turn { border-color: var(--ui-border); border-radius: var(--ui-radius-lg); background: var(--ui-surface); box-shadow: var(--ui-shadow); }
+.pc-root .pc-card { overflow: hidden; transition: border-color .16s, transform .16s, box-shadow .16s; }
+.pc-root .pc-card:hover { border-color: var(--mint); transform: translateY(-2px); box-shadow: var(--ui-shadow); }
+.pc-root .pc-cover { min-height: 118px; background: linear-gradient(135deg, var(--teal), var(--teal-dark)); }
+.pc-root .pc-card-body { padding: 16px; }
+.pc-root .pc-card-actions { padding: 0 16px 16px; }
+.pc-root .pc-badge { min-height: 26px; display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 99px; font-weight: 700; }
+.pc-root .pc-section, .pc-root .pc-player, .pc-root .pc-ask { padding: clamp(16px, 2.5vw, 24px); }
+.pc-root .pc-create, .pc-root .pc-detail { gap: 18px; }
+.pc-root .pc-form-grid { gap: 14px; }
+.pc-root .pc-prompt-box textarea, .pc-root .pc-ask textarea { min-height: 100px; }
+.pc-root .pc-player-bar { height: 12px; border: 1px solid var(--ui-border); }
+.pc-root .pc-big-play { width: 60px; height: 60px; }
+.pc-root .pc-timeline-seg { min-height: 30px; }
+.pc-root .pc-time-chip, .pc-root .pc-chip { min-height: 36px; display: inline-flex; align-items: center; }
+.pc-root .pc-feedback { padding-top: 6px; }
+
+/* Admin overview and shared admin dashboard primitives. */
+.admin-shell .admin-content { width: min(1160px, calc(100% - 40px)); margin-top: 34px; }
+.admin-shell .admin-heading { margin-bottom: 24px; }
+.admin-shell .admin-heading h1 { font-size: clamp(24px, 3vw, 32px); }
+.admin-shell .admin-heading p { font-size: 12px; line-height: 1.8; }
+.admin-shell .admin-grid { gap: 20px; }
+.admin-shell .admin-card { padding: clamp(18px, 2.4vw, 26px); border-radius: var(--ui-radius-lg); box-shadow: var(--ui-shadow); }
+.admin-shell .card-heading { margin-bottom: 20px; }
+.admin-shell .card-heading h2 { font-size: 15px; }
+.admin-shell .admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0; }
+.admin-shell .admin-kpi-card { min-height: 104px; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 16px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); background: var(--ui-surface-raised); color: var(--ink); text-align: start; }
+.admin-shell button.admin-kpi-card { cursor: pointer; transition: border-color .16s, transform .16s, box-shadow .16s; }
+.admin-shell button.admin-kpi-card:hover { border-color: var(--teal); box-shadow: var(--ui-shadow); transform: translateY(-2px); }
+.admin-shell .admin-kpi-card strong, .admin-shell .admin-kpi-card b { font-size: 20px; color: var(--ink); }
+.admin-shell .admin-infra-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.admin-shell .admin-infra-pill { min-height: 64px; padding: 11px 13px; border-radius: var(--ui-radius-md); }
+.admin-shell .review-tip, .admin-shell .admin-warning { border-radius: var(--ui-radius-md); line-height: 1.75; }
+.admin-shell .admin-users-table-wrap { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); overflow-x: auto; }
+.admin-shell .admin-users-table { min-width: 620px; }
+.admin-shell .admin-users-table th { background: var(--ui-surface-raised); }
+.admin-shell .admin-users-table tbody tr:hover { background: var(--ui-surface-muted); }
+.admin-shell .admin-quick-nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.admin-shell .admin-quick-nav-grid .outline-button { min-height: var(--ui-control-height-sm); justify-content: flex-start; }
+.admin-shell .admin-inline-actions { gap: 10px; }
+.admin-shell .primary-button, .admin-shell .outline-button, .admin-shell .quiet-button { min-height: var(--ui-control-height-sm); border-radius: var(--ui-radius-md); }
+.admin-shell :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { min-height: var(--ui-control-height-sm); border-radius: var(--ui-radius-md); border-color: var(--ui-border-strong); }
+.admin-shell :where(input, select, textarea):focus { outline: 0; border-color: var(--teal); box-shadow: var(--focus-ring); }
+.admin-shell .admin-panel { gap: 18px; }
+.admin-shell .admin-panel > .admin-card { box-shadow: none; }
+.admin-shell .admin-field { gap: 7px; }
+.admin-shell .admin-table-wrap { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); }
+
+@media (max-width: 900px) {
+  .account-page-shell .settings-layout { grid-template-columns: 1fr; }
+  .account-page-shell .settings-nav { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-shell .admin-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .account-page-shell .account-container,
+  .admin-shell .admin-content { width: min(100% - 24px, 1160px); }
+  .account-page-shell .account-main { padding: 22px 12px 56px; }
+  .account-page-shell .settings-nav { grid-template-columns: 1fr; }
+  .account-page-shell .settings-row { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .account-page-shell .settings-row > :last-child { width: 100%; }
+  .account-page-shell .settings-row .segmented-control { width: 100%; }
+  .account-page-shell .settings-row .segmented-control button { flex: 1; justify-content: center; }
+  .account-page-shell .settings-select { width: 100%; }
+  .fc-root .fc-toolbar, .pc-root .fc-toolbar { align-items: stretch; flex-direction: column; }
+  .fc-root .fc-toolbar-actions, .pc-root .fc-toolbar-actions { width: 100%; }
+  .fc-root .fc-toolbar-actions .fc-btn, .pc-root .fc-toolbar-actions .fc-btn { flex: 1 1 auto; }
+  .fc-root .fc-card-row { flex-direction: column; }
+  .fc-root .fc-card-row-actions { width: 100%; }
+  .fc-root .fc-card-row-actions .fc-icon-btn { flex: 1; }
+  .pc-root .pc-grid { grid-template-columns: 1fr; }
+  .admin-shell .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-shell .admin-kpi-card { min-height: 92px; padding: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-root *, .pc-root *, .admin-shell *, .account-page-shell * { transition-duration: .001ms !important; animation-duration: .001ms !important; }
+}

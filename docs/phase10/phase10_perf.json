@@ -1,0 +1,42 @@
+{
+ "before_normalization": {
+  "list_sessions_summary(json blob scan)": {
+   "median_ms": 0.237,
+   "p95_ms": 0.285,
+   "iterations": 40
+  },
+  "get_session_messages(json blob read)": {
+   "median_ms": 0.022,
+   "p95_ms": 0.028,
+   "iterations": 40
+  },
+  "search_messages(python scan over json)": {
+   "median_ms": 0.219,
+   "p95_ms": 0.234,
+   "iterations": 40
+  },
+  "queries_json_loads": true
+ },
+ "qa_dataset": {
+  "chat_sessions": 30,
+  "note": "QA-sized dataset; numbers are relative comparisons only, not production scale."
+ },
+ "after_normalization": {
+  "list_sessions_summary(relational join)": {
+   "median_ms": 0.036,
+   "p95_ms": 0.046,
+   "iterations": 40
+  },
+  "get_session_messages(relational rows)": {
+   "median_ms": 0.015,
+   "p95_ms": 0.018,
+   "iterations": 40
+  },
+  "search_messages(sql LIKE over indexed rows)": {
+   "median_ms": 0.028,
+   "p95_ms": 0.038,
+   "iterations": 40
+  },
+  "queries_json_loads": false
+ }
+}
