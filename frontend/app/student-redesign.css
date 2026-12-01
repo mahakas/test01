@@ -723,3 +723,29 @@
   .app-shell .composer-mode-chip { min-height: 30px; padding: 0 9px; font-size: 11px; }
   .app-shell .composer-mode-chip svg { width: 14px; height: 14px; }
 }
+
+/* Voice recorder: the live "listening" row that replaces the textarea while a
+   question is being recorded (level meter + timer + end/discard controls). */
+.app-shell .composer-recording {
+  min-height: 60px;
+  margin: 4px 0 6px;
+  padding: 9px 12px 9px 9px;
+  gap: 11px;
+  border-radius: calc(var(--student-radius) - 4px);
+}
+.app-shell .recording-wave { height: 34px; gap: 2.5px; }
+.app-shell .recording-wave-bar { width: 3.5px; }
+.app-shell .recording-time { font-size: 13px; }
+.app-shell .recording-discard { width: 34px; height: 34px; border-radius: 10px; }
+.app-shell .recording-finish { min-height: 38px; padding-inline: 16px; font-size: 12.5px; }
+.app-shell .composer-box[data-recording="true"] {
+  border-color: color-mix(in srgb, var(--coral) 34%, var(--card));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 12%, transparent), var(--student-shadow-soft);
+}
+
+@media (max-width: 760px) {
+  .app-shell .composer-recording { min-height: 54px; padding: 7px 9px 7px 7px; gap: 8px; }
+  .app-shell .recording-wave { height: 28px; }
+  .app-shell .recording-finish { padding-inline: 12px; font-size: 11.5px; }
+  .app-shell .recording-finish span { display: none; }
+}
