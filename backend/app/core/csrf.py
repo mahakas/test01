@@ -31,11 +31,21 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings
 from app.core.client_ip import constant_time_equal
+from app.core.production_guard import is_production
 
 logger = logging.getLogger(__name__)
 
 CSRF_COOKIE_NAME = "iran_tutor_csrf"
 CSRF_HEADER_NAME = "x-csrf-token"
+ORIGIN_REJECTED_MESSAGE = "منبع درخواست معتبر نیست. صفحه را دوباره باز کنید."
+# Shown only on local/demo deployments (never in production): behind the Next.js
+# proxy or a forwarded port (Codespaces, remote dev) the browser Origin never
+# matches the API Host, so the remedy is configuration — not reloading the page.
+ORIGIN_REJECTED_DEV_HINT = (
+    "نکتهٔ توسعه: اگر برنامه را از طریق پراکسی یا پورت forward‌شده (مثل Codespaces) باز کرده‌اید، "
+    "متغیر CSRF_ALLOWED_ORIGINS را در backend/.env روی origin همین صفحه (مثل https://NAME-3000.app.github.dev) "
+    "تنظیم کنید و بک‌اند را دوباره اجرا کنید."
+)
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE", "PROPFIND"})
 # Read-only convenience endpoints that publish the CSRF token to the client.
 TOKEN_EXPOSING_PATHS: tuple[str, ...] = (
@@ -149,9 +159,14 @@ async def csrf_protection_middleware(request: Request, call_next):  # type: igno
     origin = request.headers.get("origin") or request.headers.get("referer") or ""
     if origin and not _origin_is_allowed(origin, request):
         logger.warning(
-            "csrf.origin_rejected path=%s method=%s origin=%s", request.url.path, request.method, origin
+            "csrf.origin_rejected path=%s method=%s origin=%s host=%s hint=when the API is "
+            "behind a proxy or a forwarded port set CSRF_ALLOWED_ORIGINS to the public origin",
+            request.url.path,
+            request.method,
+            origin,
+            _request_host(request),
         )
-        return _reject("منبع درخواست معتبر نیست. صفحه را دوباره باز کنید.")
+        return _reject(origin_rejected_detail(get_settings()))
 
     # Browser requests carry Origin. In `strict` mode the double-submit token is also
     # required; non-browser clients (no Origin/Referer) are not CSRF-able.
@@ -201,6 +216,14 @@ def _request_host(request: Request) -> str:
     """
     host = request.headers.get("host") or (request.url.hostname or "")
     return host.lower()
+
+
+def origin_rejected_detail(settings: object) -> str:
+    """Student-facing text for a rejected Origin; local/demo deployments add a config hint."""
+    if is_production(settings):
+        return ORIGIN_REJECTED_MESSAGE
+    return f"{ORIGIN_REJECTED_MESSAGE} {ORIGIN_REJECTED_DEV_HINT}"
+
 
 def _reject(detail: str) -> JSONResponse:
     return JSONResponse(
