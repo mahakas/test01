@@ -107,6 +107,57 @@ describe("AcademicProfilePicker — staged self-service selection", () => {
     expect(labels).not.toContain("الکتروتکنیک"); // wrong ground filtered out
   });
 
+  it("vocational track without registered grounds: explains the gap instead of a dead end", async () => {
+    appState.authFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === "PUT") return jsonResponse(false, { detail: "must not be called" });
+      return jsonResponse(true, {
+        profile: { exists: false },
+        options: {
+          ...OPTIONS,
+          branches: [
+            ...OPTIONS.branches,
+            { code: "kar_danesh", title: "کاردانش", min_grade: 10, max_grade: 12, uses_grounds: true },
+          ],
+        },
+      });
+    });
+    render(<AcademicProfilePicker />);
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getByText("پایهٔ تحصیلی (الزامی)")).toBeInTheDocument());
+    const selects = () => screen.getAllByRole("combobox");
+    await user.selectOptions(selects()[0], "10");
+    await user.selectOptions(selects()[1], "kar_danesh");
+    // the ground select exists but is empty; the student is told why
+    expect(screen.getByText(/برای شاخهٔ «کاردانش» هنوز زمینه یا رشته‌ای ثبت نشده است/)).toBeInTheDocument();
+    const groundSelect = selects()[2] as HTMLSelectElement;
+    expect(groundSelect.options.length).toBe(1);
+    expect(selects()[3]).toBeDisabled();
+    expect(screen.getByRole("button", { name: "ذخیره" })).toBeDisabled();
+  });
+
+  it("ground without registered programs: explains the gap and keeps Save disabled", async () => {
+    appState.authFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === "PUT") return jsonResponse(false, { detail: "must not be called" });
+      return jsonResponse(true, {
+        profile: { exists: false },
+        options: {
+          ...OPTIONS,
+          grounds: [...OPTIONS.grounds, { branch_code: "technical_vocational", code: "art", title: "هنر" }],
+        },
+      });
+    });
+    render(<AcademicProfilePicker />);
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getByText("پایهٔ تحصیلی (الزامی)")).toBeInTheDocument());
+    const selects = () => screen.getAllByRole("combobox");
+    await user.selectOptions(selects()[0], "10");
+    await user.selectOptions(selects()[1], "technical_vocational");
+    await user.selectOptions(selects()[2], "art");
+    expect(screen.getByText(/برای این زمینه هنوز رشته‌ای ثبت نشده است/)).toBeInTheDocument();
+    expect((selects()[3] as HTMLSelectElement).options.length).toBe(1);
+    expect(screen.getByRole("button", { name: "ذخیره" })).toBeDisabled();
+  });
+
   it("saves via AJAX without reload and calls onSaved with the new placement", async () => {
     const onSaved = vi.fn();
     render(<AcademicProfilePicker onSaved={onSaved} />);

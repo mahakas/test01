@@ -169,8 +169,13 @@ async def _ensure_grounds(session: AsyncSession, stats: CatalogSeedStats) -> dic
     return grounds
 
 
-def _program_specs() -> list[tuple[str, str, str, str]]:
-    """(branch_code, ground_code, program_code, program_title) — verbatim titles."""
+def program_specs() -> list[tuple[str, str, str, str]]:
+    """(branch_code, ground_code, program_code, program_title) — verbatim titles.
+
+    Public: the base seed (`app.db.seed`) creates the same program rows with the
+    same codes so the academic picker is complete before the catalog import; this
+    importer then only adds year/validity data for them.
+    """
     specs: list[tuple[str, str, str, str]] = []
     for branch_code, programs in (("technical_vocational", TVO_PROGRAMS), ("kar_danesh", KARDANESH_PROGRAMS)):
         for ground_code, titles in programs.items():
@@ -206,7 +211,7 @@ async def _ensure_programs(
         for row in (await session.scalars(select(ProgramAvailability))).all()
     }
     order = 100  # after the four theoretical fields
-    for branch_code, ground_code, code, title in _program_specs():
+    for branch_code, ground_code, code, title in program_specs():
         field = fields.get(code)
         if field is None:
             field = FieldOfStudy(
