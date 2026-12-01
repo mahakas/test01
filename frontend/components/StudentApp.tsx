@@ -2392,86 +2392,6 @@ export default function StudentApp() {
                       </p>
                     )}
                     {(() => {
-                      // Compact citations: page-first chips, three at a time, the
-                      // full citation stays in the tooltip and in «همهٔ منابع».
-                      const summary = summarizeSources(message.sources, lang);
-                      if (!summary.chips.length) return null;
-                      const sourcesOpen = openSourcesId === message.id;
-                      return (
-                        <div className="source-block">
-                          <div className="source-list">
-                            <span className="source-list-label">
-                              <BookOpen size={13} />{" "}
-                              {lang === "en" ? "Sources" : "منابع"}
-                            </span>
-                            {summary.chips.map((chip, index) => {
-                              const key = `${message.id}-${index}`;
-                              return chip.href ? (
-                                <a
-                                  className="source-pill source-chip"
-                                  dir="auto"
-                                  key={key}
-                                  href={chip.href}
-                                  title={chip.detail}
-                                  aria-label={chip.detail}
-                                >
-                                  {chip.label}
-                                </a>
-                              ) : (
-                                <div
-                                  className="source-pill source-chip"
-                                  key={key}
-                                  dir="auto"
-                                  title={chip.detail}
-                                  aria-label={chip.detail}
-                                >
-                                  {chip.label}
-                                </div>
-                              );
-                            })}
-                            {summary.hidden.length > 0 && (
-                              <button
-                                type="button"
-                                className="source-more"
-                                aria-expanded={sourcesOpen}
-                                onClick={() =>
-                                  setOpenSourcesId((current) =>
-                                    current === message.id ? null : message.id
-                                  )
-                                }
-                              >
-                                {sourcesOpen
-                                  ? lang === "en"
-                                    ? "Fewer"
-                                    : "کمتر"
-                                  : lang === "en"
-                                    ? `+${summary.hidden.length} more`
-                                    : `${formatNumber(message.sources?.length ?? 0, lang)} منبع`}
-                              </button>
-                            )}
-                          </div>
-                          {sourcesOpen && (
-                            <ul className="source-detail-list">
-                              {dedupeSources(message.sources).map((source, index) => {
-                                const detail = sourceDetail(source, lang);
-                                const href =
-                                  source.book_id && source.pdf_page_index
-                                    ? `/study/${source.book_id}?page=${source.pdf_page_index}`
-                                    : source.book_id
-                                      ? `/study/${source.book_id}`
-                                      : null;
-                                return (
-                                  <li key={`${message.id}-detail-${index}`} dir="auto">
-                                    {href ? <a href={href}>{detail}</a> : detail}
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          )}
-                        </div>
-                      );
-                    })()}
-                    {(() => {
                       if (message.pending) return null;
                       const isLastAnswer =
                         message.role === "assistant" && message.id === lastAssistantId;
@@ -2618,6 +2538,87 @@ export default function StudentApp() {
                           )}
                         </div>
                       )}
+                    {(() => {
+                      // Compact citations: page-first chips, three at a time, the
+                      // full citation stays in the tooltip and in «همهٔ منابع».
+                      const summary = summarizeSources(message.sources, lang);
+                      if (!summary.chips.length) return null;
+                      const sourcesOpen = openSourcesId === message.id;
+                      return (
+                        <div className="source-block">
+                          <div className="source-list">
+                            <span className="source-list-label">
+                              <BookOpen size={13} />{" "}
+                              {lang === "en" ? "Sources" : "منابع"}
+                            </span>
+                            {summary.chips.map((chip, index) => {
+                              const key = `${message.id}-${index}`;
+                              return chip.href ? (
+                                <a
+                                  className="source-pill source-chip"
+                                  dir="auto"
+                                  key={key}
+                                  href={chip.href}
+                                  title={chip.detail}
+                                  aria-label={chip.detail}
+                                >
+                                  {chip.label}
+                                </a>
+                              ) : (
+                                <div
+                                  className="source-pill source-chip"
+                                  key={key}
+                                  dir="auto"
+                                  title={chip.detail}
+                                  aria-label={chip.detail}
+                                >
+                                  {chip.label}
+                                </div>
+                              );
+                            })}
+                            {summary.hidden.length > 0 && (
+                              <button
+                                type="button"
+                                className="source-more"
+                                aria-expanded={sourcesOpen}
+                                onClick={() =>
+                                  setOpenSourcesId((current) =>
+                                    current === message.id ? null : message.id
+                                  )
+                                }
+                              >
+                                {sourcesOpen
+                                  ? lang === "en"
+                                    ? "Fewer"
+                                    : "کمتر"
+                                  : lang === "en"
+                                    ? `+${summary.hidden.length} more`
+                                    : `${formatNumber(message.sources?.length ?? 0, lang)} منبع`}
+                              </button>
+                            )}
+                          </div>
+                          {sourcesOpen && (
+                            <ul className="source-detail-list">
+                              {dedupeSources(message.sources).map((source, index) => {
+                                const detail = sourceDetail(source, lang);
+                                const href =
+                                  source.book_id && source.pdf_page_index
+                                    ? `/study/${source.book_id}?page=${source.pdf_page_index}`
+                                    : source.book_id
+                                      ? `/study/${source.book_id}`
+                                      : null;
+                                return (
+                                  <li key={`${message.id}-detail-${index}`} dir="auto">
+                                    {href ? <a href={href}>{detail}</a> : detail}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })()}
+
                   </div>
                 </article>
               ))}

@@ -766,3 +766,6 @@
   .app-shell .message-action { flex: 0 0 auto; min-height: 34px; }
   .app-shell .composer-editing { font-size: 10.5px; }
 }
+
+/* The sources row ends the answer bubble under the flashcard/notebook actions. */
+.app-shell .fc-convert-row + .source-block { margin-top: 6px; padding-top: 8px; }
