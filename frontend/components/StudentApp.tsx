@@ -2480,6 +2480,9 @@ export default function StudentApp() {
                         </>
                       );
                     })()}
+                    {/* Conversion actions and citations share one closing row;
+                        the expanded citation list takes a full line of its own. */}
+                    <div className="answer-footer">
                     {message.role === "assistant" &&
                       !!message.sources?.length &&
                       (capabilityMenuEnabled("flashcards") ||
@@ -2618,6 +2621,7 @@ export default function StudentApp() {
                         </div>
                       );
                     })()}
+                    </div>
 
                   </div>
                 </article>

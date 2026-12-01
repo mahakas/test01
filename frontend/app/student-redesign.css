@@ -767,5 +767,19 @@
   .app-shell .composer-editing { font-size: 10.5px; }
 }
 
-/* The sources row ends the answer bubble under the flashcard/notebook actions. */
-.app-shell .fc-convert-row + .source-block { margin-top: 6px; padding-top: 8px; }
+/* The citations sit on the same closing row as the convert actions. */
+.app-shell .answer-footer { gap: 7px; margin-top: 7px; }
+.app-shell .answer-footer .source-block { margin-top: 0; }
+.app-shell .answer-footer .source-detail-list { margin-top: 2px; }
+@media (max-width: 760px) {
+  /* Narrow screens: allow horizontal scrolling instead of stacking, so the row
+     still reads as one line. */
+  .app-shell .answer-footer { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .app-shell .answer-footer::-webkit-scrollbar { display: none; }
+  .app-shell .answer-footer > * { flex: 0 0 auto; }
+  /* The expanded citation list wraps under the scrollable row instead of
+     stretching it. */
+  .app-shell .answer-footer .source-block { flex: 1 1 auto; }
+  .app-shell .answer-footer .source-list { flex-wrap: nowrap; }
+  .app-shell .answer-footer .source-detail-list { display: block; white-space: normal; }
+}
