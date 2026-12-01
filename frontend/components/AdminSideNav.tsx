@@ -13,6 +13,7 @@ import {
   KeyRound,
   Layers,
   Menu,
+  MessageSquareWarning,
   Mic,
   Palette,
   ShieldCheck,
@@ -40,7 +41,8 @@ export type AdminNavKey =
   | "podcasts"
   | "users"
   | "plans"
-  | "roles";
+  | "roles"
+  | "feedback";
 
 type NavItem = { key: AdminNavKey; label: string; icon: LucideIcon };
 type NavCategory = { title: string; items: NavItem[] };
@@ -66,6 +68,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "users",
   "plans",
   "roles",
+  "feedback",
 ];
 
 export const ADMIN_DEFAULT_TAB: AdminNavKey = "books";
@@ -125,7 +128,10 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
   },
   {
     title: "کیفیت و ممیزی",
-    items: [{ key: "observability", label: "مرکز شفافیت (Observability)", icon: Eye }],
+    items: [
+      { key: "feedback", label: "بازخورد پاسخ‌ها", icon: MessageSquareWarning },
+      { key: "observability", label: "مرکز شفافیت (Observability)", icon: Eye },
+    ],
   },
   {
     title: "تنظیمات",

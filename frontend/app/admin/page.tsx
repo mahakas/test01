@@ -27,6 +27,7 @@ import {
   LoaderCircle,
   LockKeyhole,
   LogOut,
+  MessageSquareWarning,
   Monitor,
   Moon,
   Palette,
@@ -48,6 +49,7 @@ import {
 import AdminAppearancePanel, { type AdminPreferencesPatch } from "@/components/AdminAppearancePanel";
 import AdminIntegrationsPanel, { type AdminSystemSettingsPayload } from "@/components/AdminIntegrationsPanel";
 import AdminObservabilityPanel from "@/components/AdminObservabilityPanel";
+import AdminFeedbackPanel from "@/components/AdminFeedbackPanel";
 import AdminOverviewPanel, { type AdminOverviewData } from "@/components/AdminOverviewPanel";
 import AdminProvidersPanel from "@/components/AdminProvidersPanel";
 import AdminRolesQuotasPanel from "@/components/AdminRolesQuotasPanel";
@@ -1951,6 +1953,8 @@ function AdminPageBody() {
               <Users size={25} />
             ) : adminTab === "integrations" ? (
               <Cpu size={25} />
+            ) : adminTab === "feedback" ? (
+              <MessageSquareWarning size={25} />
             ) : (
               <Palette size={25} />
             )}
@@ -1998,6 +2002,14 @@ function AdminPageBody() {
           <AdminProvidersPanel
             authHeaders={authHeadersMemo}
             onUnauthorized={lockAdminPanel}
+          />
+        )}
+
+        {adminTab === "feedback" && (
+          <AdminFeedbackPanel
+            authHeaders={authHeadersMemo}
+            onUnauthorized={lockAdminPanel}
+            days={7}
           />
         )}
 
