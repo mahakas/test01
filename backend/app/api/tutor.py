@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import io
 import logging
-from datetime import datetime, timezone
+import math
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Literal
 
@@ -156,11 +157,31 @@ def _utc_iso(value: datetime | None) -> str | None:
     return value.isoformat()
 
 
+def recycle_bin_retention_days() -> int:
+    """Days a soft-deleted chat stays restorable (promised by the settings UI)."""
+    return int(getattr(get_settings(), "recycle_bin_retention_days", 30) or 30)
+
+
+def _trash_lifecycle(chat: ChatSession) -> dict[str, object]:
+    """Days-left/expiry for a binned chat, or nulls for an active one."""
+    if chat.deleted_at is None:
+        return {"days_until_purge": None, "purge_at": None}
+    deleted_at = chat.deleted_at
+    if deleted_at.tzinfo is None:
+        deleted_at = deleted_at.replace(tzinfo=timezone.utc)
+    purge_at = deleted_at + timedelta(days=recycle_bin_retention_days())
+    remaining = purge_at - datetime.now(timezone.utc)
+    # Ceiling so "1 day left" never shows 0 for the last few hours.
+    days = max(0, math.ceil(remaining.total_seconds() / 86400)) if remaining.total_seconds() > 0 else 0
+    return {"days_until_purge": days, "purge_at": _utc_iso(purge_at)}
+
+
 def _serialize_chat_summary(
     chat: ChatSession, *, book_title: str | None = None
 ) -> dict[str, object]:
     return {
         "deleted_at": _utc_iso(chat.deleted_at),
+        **_trash_lifecycle(chat),
         "id": chat.id,
         "title": chat.title,
         "book_id": chat.book_id,
@@ -732,30 +753,19 @@ async def list_chat_sessions(
     return [_serialize_chat_summary(chat, book_title=book_title) for chat, book_title in rows]
 
 
-def _snippet(text: str, needle: str, radius: int = 60) -> str:
-    index = text.casefold().find(needle.casefold())
-    if index < 0:
-        return text[: radius * 2]
-    start = max(0, index - radius)
-    return ("…" if start > 0 else "") + text[start : index + len(needle) + radius] + "…"
+async def _chat_search_hits(
+    session: AsyncSession, user: User, needle: str
+) -> list[dict[str, object]]:
+    """Title/body match over active chats -> summary + `match` payload.
 
-
-@router.get("/sessions/search")
-async def search_chat_sessions(
-    q: str = Query(min_length=1, max_length=120),
-    limit: int = Query(default=20, ge=1, le=50),
-    current_user: User = Depends(require_student),
-    session: AsyncSession = Depends(get_session),
-) -> dict[str, object]:
-    """Search titles and message bodies of active (not deleted) chats."""
-    needle = q.strip()
-    if not needle:
-        raise HTTPException(status_code=422, detail="q must not be blank")
+    Shared by the interactive search and the settings recycle-bin page so the
+    two never drift.
+    """
     rows = (
         await session.execute(
             select(ChatSession, Book.title)
             .outerjoin(Book, ChatSession.book_id == Book.id)
-            .where(*_active_chat_filter(current_user))
+            .where(*_active_chat_filter(user))
             .order_by(ChatSession.updated_at.desc())
             .limit(300)
         )
@@ -778,26 +788,180 @@ async def search_chat_sessions(
                     break
         if hit is not None:
             results.append({**_serialize_chat_summary(chat, book_title=book_title), "match": hit})
+    return results
+
+
+def _snippet(text: str, needle: str, radius: int = 60) -> str:
+    index = text.casefold().find(needle.casefold())
+    if index < 0:
+        return text[: radius * 2]
+    start = max(0, index - radius)
+    return ("…" if start > 0 else "") + text[start : index + len(needle) + radius] + "…"
+
+
+@router.get("/sessions/search")
+async def search_chat_sessions(
+    q: str = Query(min_length=1, max_length=120),
+    limit: int = Query(default=20, ge=1, le=50),
+    current_user: User = Depends(require_student),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Search titles and message bodies of active (not deleted) chats."""
+    needle = q.strip()
+    if not needle:
+        raise HTTPException(status_code=422, detail="q must not be blank")
+    results = (await _chat_search_hits(session, current_user, needle))[:limit]
+    return {"query": needle, "count": len(results), "results": results}
+
+
+@router.get("/sessions/trash/search")
+async def search_trashed_chat_sessions(
+    q: str = Query(min_length=1, max_length=120),
+    limit: int = Query(default=20, ge=1, le=50),
+    current_user: User = Depends(require_student),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Search inside the Recycle Bin (title + message bodies)."""
+    needle = q.strip()
+    if not needle:
+        raise HTTPException(status_code=422, detail="q must not be blank")
+    await _purge_expired_trash(session, current_user)
+    rows = (
+        await session.execute(
+            select(ChatSession, Book.title)
+            .outerjoin(Book, ChatSession.book_id == Book.id)
+            .where(
+                ChatSession.user_id == current_user.id,
+                ChatSession.deleted_at.is_not(None),
+            )
+            .order_by(ChatSession.deleted_at.desc())
+            .limit(200)
+        )
+    ).all()
+    results: list[dict[str, object]] = []
+    for chat, book_title in rows:
+        hit = None
+        if search_key(needle) in search_key(chat.title):
+            hit = {"message_id": None, "role": None, "snippet": chat.title}
+        else:
+            for message in chat.messages or []:
+                content = str(message.get("content") or "")
+                if search_key(needle) in search_key(content):
+                    hit = {
+                        "message_id": message.get("id"),
+                        "role": message.get("role"),
+                        "snippet": _snippet(content, needle),
+                    }
+                    break
+        if hit is not None:
+            results.append({**_serialize_chat_summary(chat, book_title=book_title), "match": hit})
         if len(results) >= limit:
             break
     return {"query": needle, "count": len(results), "results": results}
+
+
+class TrashSelectionRequest(BaseModel):
+    """Bulk Recycle Bin action. `ids=None` targets every binned chat."""
+
+    ids: list[str] | None = Field(default=None, max_length=200)
+
+
+async def _purge_expired_trash(session: AsyncSession, user: User) -> int:
+    """Hard-delete binned chats older than the retention window.
+
+    Runs before every bin read/write so "deleted forever after N days" is true
+    for the API, not only for the copy under the list.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(days=recycle_bin_retention_days())
+    expired = (
+        await session.scalars(
+            select(ChatSession).where(
+                ChatSession.user_id == user.id,
+                ChatSession.deleted_at.is_not(None),
+                ChatSession.deleted_at < cutoff,
+            )
+        )
+    ).all()
+    for chat in expired:
+        await delete_session_mirror(session, chat.id)
+        await session.delete(chat)
+    if expired:
+        await session.commit()
+    return len(expired)
+
+
+async def _binned_chats(
+    session: AsyncSession, user: User, ids: list[str] | None
+) -> list[ChatSession]:
+    query = select(ChatSession).where(
+        ChatSession.user_id == user.id, ChatSession.deleted_at.is_not(None)
+    )
+    if ids is not None:
+        if not ids:
+            return []
+        query = query.where(ChatSession.id.in_(ids))
+    return list((await session.scalars(query)).all())
 
 
 @router.get("/sessions/trash")
 async def list_trashed_chat_sessions(
     current_user: User = Depends(require_student),
     session: AsyncSession = Depends(get_session),
-) -> list[dict[str, object]]:
+) -> dict[str, object]:
+    """The Recycle Bin plus the retention policy the UI quotes back to the user."""
+    purged = await _purge_expired_trash(session, current_user)
     rows = (
         await session.execute(
             select(ChatSession, Book.title)
             .outerjoin(Book, ChatSession.book_id == Book.id)
             .where(ChatSession.user_id == current_user.id, ChatSession.deleted_at.is_not(None))
             .order_by(ChatSession.deleted_at.desc())
-            .limit(100)
+            .limit(200)
         )
     ).all()
-    return [_serialize_chat_summary(chat, book_title=book_title) for chat, book_title in rows]
+    retention_days = recycle_bin_retention_days()
+    return {
+        "retention_days": retention_days,
+        "purged_now": purged,
+        "items": [
+            _serialize_chat_summary(chat, book_title=book_title) for chat, book_title in rows
+        ],
+    }
+
+
+@router.post("/sessions/trash/restore")
+async def restore_chat_sessions_bulk(
+    body: TrashSelectionRequest,
+    current_user: User = Depends(require_student),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Restore one, several, or every chat in the Recycle Bin."""
+    await _purge_expired_trash(session, current_user)
+    chats = await _binned_chats(session, current_user, body.ids)
+    now = datetime.now(timezone.utc)
+    for chat in chats:
+        chat.deleted_at = None
+        chat.updated_at = now
+    await session.commit()
+    return {"restored": [chat.id for chat in chats], "count": len(chats)}
+
+
+@router.post("/sessions/trash/purge")
+async def purge_chat_sessions_bulk(
+    body: TrashSelectionRequest,
+    current_user: User = Depends(require_student),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Delete forever one, several, or every chat in the Recycle Bin."""
+    await _purge_expired_trash(session, current_user)
+    chats = await _binned_chats(session, current_user, body.ids)
+    purged: list[str] = []
+    for chat in chats:
+        await delete_session_mirror(session, chat.id)
+        await session.delete(chat)
+        purged.append(chat.id)
+    await session.commit()
+    return {"purged": purged, "count": len(purged)}
 
 
 @router.post("/sessions")

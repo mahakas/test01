@@ -10,6 +10,7 @@ import {
   LogOut,
   Phone,
   Settings,
+  Trash2,
   User as UserIcon,
 } from "lucide-react";
 import AccountAvatar from "@/components/AccountAvatar";
@@ -184,6 +185,19 @@ export default function AccountMenu({ onNavigate }: AccountMenuProps) {
             >
               <Settings size={16} />
               <span>{copy.menu.settings}</span>
+            </Link>
+
+            <Link
+              href="/account/settings/recycle-bin"
+              role="menuitem"
+              className="account-menu-item"
+              onClick={() => {
+                setOpen(false);
+                onNavigate?.();
+              }}
+            >
+              <Trash2 size={16} />
+              <span>{lang === "en" ? "Recycle Bin" : "سطل بازیافت"}</span>
             </Link>
 
             <Link

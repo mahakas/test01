@@ -8,6 +8,7 @@ import {
   Palette,
   Shield,
   SlidersHorizontal,
+  Trash2,
 } from "lucide-react";
 import AccountShell from "@/components/AccountShell";
 import { useAppContext } from "@/components/AppProvider";
@@ -58,6 +59,13 @@ export default function SettingsShell({ children }: SettingsShellProps) {
       descFa: "ذخیرهٔ تاریخچه و پیوست‌ها، نشست‌های فعال و خروج",
       descEn: "History & attachment retention, active sessions & logout",
       icon: Shield,
+    },
+    {
+      href: "/account/settings/recycle-bin",
+      label: copy.nav.recycleBin,
+      descFa: "بازیابی یا حذف دائمی گفت‌وگوهای حذف‌شده",
+      descEn: "Restore or permanently delete deleted chats",
+      icon: Trash2,
     },
   ];
 

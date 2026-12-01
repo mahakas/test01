@@ -86,6 +86,7 @@ export const COPY = {
       storage: "حافظه و داده‌ها",
       notifications: "اعلان‌ها",
       privacy: "حریم خصوصی و امنیت",
+      recycleBin: "سطل بازیافت",
     },
   },
   en: {
@@ -126,6 +127,7 @@ export const COPY = {
       storage: "Storage & Data",
       notifications: "Notifications",
       privacy: "Privacy & Security",
+      recycleBin: "Recycle Bin",
     },
   },
 } as const;

@@ -89,6 +89,18 @@ export default function AccountShell({
         onSelect: () => router.push("/account/settings/appearance"),
       },
       {
+        id: "acc-cmd-recycle-bin",
+        category: "chats",
+        title: lang === "en" ? "Recycle Bin" : "سطل بازیافت گفت‌وگوها",
+        subtitle:
+          lang === "en"
+            ? "Restore or permanently delete deleted chats"
+            : "بازیابی یا حذف دائمی گفت‌وگوهای حذف‌شده",
+        badge: lang === "en" ? "Chats" : "گفت‌وگو",
+        icon: "chat",
+        onSelect: () => router.push("/account/settings/recycle-bin"),
+      },
+      {
         id: "acc-cmd-upgrade",
         category: "commands",
         title: lang === "en" ? "Upgrade Plan & Tokens" : "ارتقای پلن و مصرف توکن",
