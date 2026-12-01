@@ -425,6 +425,10 @@ async def _ensure_sqlite_demo_columns(connection) -> None:
             await connection.execute(
                 text(f"ALTER TABLE {table_name} ADD COLUMN branch_code VARCHAR(64)")
             )
+        if table_name == "chat_sessions" and columns and "pinned" not in columns:
+            await connection.execute(
+                text("ALTER TABLE chat_sessions ADD COLUMN pinned BOOLEAN NOT NULL DEFAULT 0")
+            )
 
     page_cols = {
         row[1]

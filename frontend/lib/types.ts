@@ -338,6 +338,8 @@ export type ChatSessionSummary = {
   major_code: string;
   branch_code?: string | null;
   mode: TutorMode;
+  /** Pinned chats sort to the top of the sidebar's recent list. */
+  pinned?: boolean;
   message_count: number;
   created_at: string | null;
   updated_at: string | null;

@@ -1301,6 +1301,70 @@ async def test_recycle_bin_page_bulk_actions_and_retention(env, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_pin_and_rename_from_the_sidebar(env):
+    """Pin floats a chat to the top without faking activity; rename keeps messages."""
+    older = await _make_chat(env, "درس قدیمی‌تر", "محتوای قدیمی")
+    newer = await _make_chat(env, "درس تازه‌تر", "محتوای تازه")
+    async with _client() as client:
+        listed = (await client.get("/api/v1/tutor/sessions")).json()
+        assert [item["id"] for item in listed][0] == newer
+        assert all(item["pinned"] is False for item in listed)
+
+        before = (await client.get(f"/api/v1/tutor/sessions/{older}")).json()
+        pinned = await client.post(
+            f"/api/v1/tutor/sessions/{older}/pin", json={"pinned": True}
+        )
+        assert pinned.status_code == 200
+        assert pinned.json()["pinned"] is True
+
+        reordered = (await client.get("/api/v1/tutor/sessions")).json()
+        assert [item["id"] for item in reordered] == [older, newer]
+
+        after = (await client.get(f"/api/v1/tutor/sessions/{older}")).json()
+        # A pin is not new activity and it does not rewrite the transcript.
+        assert after["updated_at"] == before["updated_at"]
+        assert after["messages"] == before["messages"]
+
+        renamed = await client.patch(
+            f"/api/v1/tutor/sessions/{newer}", json={"title": "  کار و انرژی  "}
+        )
+        assert renamed.status_code == 200
+        assert renamed.json()["title"] == "کار و انرژی"
+        detail = (await client.get(f"/api/v1/tutor/sessions/{newer}")).json()
+        assert [m["content"] for m in detail["messages"]] == ["محتوای تازه"]
+
+        blank = await client.patch(f"/api/v1/tutor/sessions/{newer}", json={"title": "   "})
+        assert blank.status_code == 422
+
+        unpinned = await client.post(
+            f"/api/v1/tutor/sessions/{older}/pin", json={"pinned": False}
+        )
+        assert unpinned.json()["pinned"] is False
+        assert [item["id"] for item in (await client.get("/api/v1/tutor/sessions")).json()][0] == newer
+
+        # Chat management never crosses accounts: another student's chat is a 404.
+        async with env.factory() as session:
+            other_chat = ChatSession(
+                book_id=env.ids["book11"],
+                user_id=env.ids["other_id"],
+                grade_number=11,
+                major_code="math_physics",
+                mode="tutor",
+                title="گفت‌وگوی همکلاسی",
+                messages=[{"id": "o1", "role": "user", "content": "پرسش"}],
+            )
+            session.add(other_chat)
+            await session.commit()
+            other_id = other_chat.id
+        assert (
+            await client.post(f"/api/v1/tutor/sessions/{other_id}/pin", json={"pinned": True})
+        ).status_code == 404
+        assert (
+            await client.patch(f"/api/v1/tutor/sessions/{other_id}", json={"title": "x"})
+        ).status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_recycle_bin_bulk_actions_are_scoped_to_the_owner(env):
     """Bulk restore/purge never touches another student's binned chat."""
     async with env.factory() as session:

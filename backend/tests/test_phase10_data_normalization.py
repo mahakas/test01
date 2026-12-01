@@ -1125,7 +1125,27 @@ async def test_migration_single_head_and_guarded_downgrade(tmp_path, monkeypatch
     sd = ScriptDirectory.from_config(cfg)
     heads = sd.get_heads()
     assert len(heads) == 1, heads
-    assert sd.get_revision(heads[0]).down_revision == "d2e3f4a5b6c7"
+    # Walk back through the additive tail: the migration that touched the
+    # legacy-token/handoff milestone must still sit on the chain (d2e3f4a5b6c7),
+    # but later additive revisions are allowed to follow it.
+    seen: list[str] = []
+    pending = [heads[0]]
+    while pending:
+        revision = pending.pop()
+        if revision in seen:
+            continue
+        seen.append(revision)
+        parents = sd.get_revision(revision).down_revision
+        if parents is None:
+            continue
+        if isinstance(parents, str):
+            pending.append(parents)
+        else:
+            # A merge revision is a legitimate history rewrite (two branches that
+            # were later joined); follow every parent and let the milestone check
+            # below decide.
+            pending.extend(parents)
+    assert "d2e3f4a5b6c7" in seen
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
         await asyncio.get_running_loop().run_in_executor(
