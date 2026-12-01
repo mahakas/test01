@@ -1220,7 +1220,9 @@ async def test_search_restore_and_recycle_bin_round_trip(env):
         assert (await client.get(f"/api/v1/tutor/sessions/{trash_id}")).status_code == 404
         assert (await client.get("/api/v1/tutor/sessions/search", params={"q": "انرژی"})).json()["count"] == 0
 
-        bin_items = (await client.get("/api/v1/tutor/sessions/trash")).json()
+        bin_page = (await client.get("/api/v1/tutor/sessions/trash")).json()
+        bin_items = bin_page["items"]
+        assert bin_page["retention_days"] >= 1
         assert [b["id"] for b in bin_items] == [trash_id]
         assert bin_items[0]["deleted_at"]
 
@@ -1242,6 +1244,91 @@ async def test_search_restore_and_recycle_bin_round_trip(env):
         purged = await client.delete(f"/api/v1/tutor/sessions/{trash_id}/permanent")
         assert purged.status_code == 200 and purged.json()["soft"] is False
     assert await _count(env.factory, ChatSession, ChatSession.id == trash_id) == 0
+
+
+@pytest.mark.asyncio
+async def test_recycle_bin_page_bulk_actions_and_retention(env, monkeypatch):
+    """The settings Recycle Bin: policy payload, search, bulk restore/purge, expiry."""
+    from app.api import tutor as tutor_module
+
+    first = await _make_chat(env, "درس اول", "متن نیرو در فصل اول")
+    second = await _make_chat(env, "درس دوم", "متن شتاب در فصل دوم")
+    third = await _make_chat(env, "درس سوم", "متن کار در فصل سوم")
+    async with _client() as client:
+        for chat_id in (first, second, third):
+            await client.delete(f"/api/v1/tutor/sessions/{chat_id}")
+
+        page = await client.get("/api/v1/tutor/sessions/trash")
+        assert page.status_code == 200
+        payload = page.json()
+        assert payload["retention_days"] == 30
+        assert payload["purged_now"] == 0
+        assert sorted(item["id"] for item in payload["items"]) == sorted([first, second, third])
+        for item in payload["items"]:
+            # The UI shows "N days left" straight from the API.
+            assert item["purge_at"] and item["days_until_purge"] in (29, 30)
+
+        found = await client.get("/api/v1/tutor/sessions/trash/search", params={"q": "شتاب"})
+        assert found.status_code == 200
+        assert [item["id"] for item in found.json()["results"]] == [second]
+
+        restored = await client.post(
+            "/api/v1/tutor/sessions/trash/restore", json={"ids": [first]}
+        )
+        assert restored.status_code == 200 and restored.json()["count"] == 1
+        active_ids = [s["id"] for s in (await client.get("/api/v1/tutor/sessions")).json()]
+        assert first in active_ids
+
+        purged = await client.post("/api/v1/tutor/sessions/trash/purge", json={"ids": [second]})
+        assert purged.status_code == 200 and purged.json()["purged"] == [second]
+
+        # ids=None empties whatever is left in the bin.
+        emptied = await client.post("/api/v1/tutor/sessions/trash/purge", json={})
+        assert emptied.json()["count"] == 1
+        assert (await client.get("/api/v1/tutor/sessions/trash")).json()["items"] == []
+
+        # Retention: anything older than the window is purged on read.
+        expired = await _make_chat(env, "درس قدیمی", "محتوای قدیمی")
+        await client.delete(f"/api/v1/tutor/sessions/{expired}")
+        monkeypatch.setattr(tutor_module, "recycle_bin_retention_days", lambda: 1)
+        async with env.factory() as session:
+            chat = await session.get(ChatSession, expired)
+            chat.deleted_at = datetime.now(timezone.utc) - timedelta(days=3)
+            await session.commit()
+        after = (await client.get("/api/v1/tutor/sessions/trash")).json()
+        assert after["purged_now"] == 1 and after["items"] == []
+        assert await _count(env.factory, ChatSession, ChatSession.id == expired) == 0
+
+
+@pytest.mark.asyncio
+async def test_recycle_bin_bulk_actions_are_scoped_to_the_owner(env):
+    """Bulk restore/purge never touches another student's binned chat."""
+    async with env.factory() as session:
+        session.add(
+            ChatSession(
+                book_id=env.ids["book11"],
+                user_id=env.ids["other_id"],
+                grade_number=11,
+                major_code="math_physics",
+                branch_code="theoretical",
+                mode="tutor",
+                title="گفت‌وگوی همکلاسی",
+                messages=[{"id": "o1", "role": "user", "content": "پرسش"}],
+                deleted_at=datetime.now(timezone.utc),
+            )
+        )
+        await session.commit()
+    async with _client() as client:
+        restored = await client.post("/api/v1/tutor/sessions/trash/restore", json={})
+        assert restored.json()["count"] == 0
+        purged = await client.post("/api/v1/tutor/sessions/trash/purge", json={})
+        assert purged.json()["count"] == 0
+    assert await _count(
+        env.factory,
+        ChatSession,
+        ChatSession.user_id == env.ids["other_id"],
+        ChatSession.deleted_at.is_not(None),
+    ) == 1
 
 
 @pytest.mark.asyncio

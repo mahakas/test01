@@ -53,7 +53,6 @@ import MathContent from "@/components/MathContent";
 import LearningBlockRenderer from "@/components/LearningBlockRenderer";
 import { fetchMyCapabilities } from "@/lib/capabilities";
 import ThemedSelect from "@/components/ThemedSelect";
-import ChatRecycleBin from "@/components/ChatRecycleBin";
 import RecordingWaveform from "@/components/RecordingWaveform";
 import MessageActions from "@/components/MessageActions";
 import FeedbackSheet, { type FeedbackReasonId } from "@/components/FeedbackSheet";
@@ -208,7 +207,6 @@ export default function StudentApp() {
     [selectGradeNumber]
   );
   const [streamingId, setStreamingId] = useState<string | null>(null);
-  const [chatBinTab, setChatBinTab] = useState<"search" | "bin" | null>(null);
   // Capability Registry (Phase 2): null = registry unreachable -> keep the legacy menu.
   const [enabledCapabilities, setEnabledCapabilities] = useState<Set<string> | null>(null);
   const [examSetupOpen, setExamSetupOpen] = useState(false);
@@ -1840,21 +1838,11 @@ export default function StudentApp() {
             living_book: capabilityMenuEnabled("living_book"),
             audio_podcast: capabilityMenuEnabled("audio_podcast"),
           }}
-          isAuthenticated={Boolean(currentUser)}
           examHistoryCount={visibleExamHistory.length}
           onAfterNavigate={closeSidebar}
-          onOpenTutor={closeSidebar}
           onOpenExams={() => {
             closeSidebar();
             void openExamHistory();
-          }}
-          onOpenChatSearch={() => {
-            closeSidebar();
-            setChatBinTab("search");
-          }}
-          onOpenChatBin={() => {
-            closeSidebar();
-            setChatBinTab("bin");
           }}
         />
         <Link
@@ -1934,22 +1922,6 @@ export default function StudentApp() {
 
         <AccountMenu onNavigate={() => setSidebarOpen(false)} />
       </aside>
-      {chatBinTab && currentUser && (
-        <ChatRecycleBin
-          authFetch={authFetch}
-          lang={lang}
-          initialTab={chatBinTab}
-          onOpenChat={(chatId) => {
-            setChatBinTab(null);
-            void openChatSession(chatId);
-          }}
-          onChanged={() => {
-            const token = getActiveToken();
-            if (token) void loadChatHistory(token);
-          }}
-          onClose={() => setChatBinTab(null)}
-        />
-      )}
       {sidebarOpen && (
         <button
           className="sidebar-scrim"

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
-  BookOpen,
   BookOpenCheck,
   Calculator,
   ChevronDown,
@@ -15,8 +14,6 @@ import {
   Mic,
   NotebookPen,
   Route,
-  Search,
-  Trash2,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -37,14 +34,10 @@ type StudentSideNavProps = {
     living_book: boolean;
     audio_podcast: boolean;
   };
-  isAuthenticated: boolean;
   examHistoryCount: number;
   /** Close the mobile drawer after any navigation. */
   onAfterNavigate: () => void;
-  onOpenTutor: () => void;
   onOpenExams: () => void;
-  onOpenChatSearch: () => void;
-  onOpenChatBin: () => void;
 };
 
 type RouteItem = { kind: "route"; href: string; icon: LucideIcon; label: string };
@@ -60,53 +53,19 @@ type NavArea = { id: string; title: string; items: NavItem[] };
 
 // Student tools stay grouped by intent. Groups collapse to keep the rail quiet;
 // the group containing the current route opens automatically.
+// Chat management is deliberately absent: search lives in the header and the
+// Recycle Bin is a page in the account settings, not a rail destination.
 export default function StudentSideNav({
   lang,
   enabled,
-  isAuthenticated,
   examHistoryCount,
   onAfterNavigate,
-  onOpenTutor,
   onOpenExams,
-  onOpenChatSearch,
-  onOpenChatBin,
 }: StudentSideNavProps) {
   const pathname = usePathname();
   const en = lang === "en";
   const navId = useId();
   const areas: NavArea[] = [
-    {
-      id: "teacher",
-      title: en ? "My Teacher" : "معلم من",
-      items: [
-        ...(enabled.chat
-          ? [
-              {
-                kind: "action",
-                icon: BookOpen,
-                label: en ? "Personal Tutor" : "معلم خصوصی",
-                onAction: onOpenTutor,
-              } as ActionItem,
-            ]
-          : []),
-        ...(isAuthenticated
-          ? [
-              {
-                kind: "action",
-                icon: Search,
-                label: en ? "Search chats" : "جستجوی گفت‌وگوها",
-                onAction: onOpenChatSearch,
-              } as ActionItem,
-              {
-                kind: "action",
-                icon: Trash2,
-                label: en ? "Recycle Bin" : "سطل بازیافت",
-                onAction: onOpenChatBin,
-              } as ActionItem,
-            ]
-          : []),
-      ],
-    },
     {
       id: "learning",
       title: en ? "Learning" : "یادگیری",

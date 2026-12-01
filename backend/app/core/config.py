@@ -149,6 +149,11 @@ class Settings(BaseSettings):
     # fallback on any conflict. The Contract step (JSON removal) is out of scope.
     chat_message_read_mode: Literal["json", "dual"] = "json"
 
+    # Recycle Bin retention. A soft-deleted chat stays restorable for this many
+    # days; listing the bin purges anything older, so the promise in the settings
+    # UI ("permanently deleted after N days") is enforced by the API itself.
+    recycle_bin_retention_days: int = Field(default=30, ge=1, le=365)
+
 
 @lru_cache
 def _get_base_settings() -> Settings:

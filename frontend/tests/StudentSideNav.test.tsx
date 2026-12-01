@@ -21,7 +21,6 @@ type RenderOpts = {
   pathname?: string;
   lang?: "fa" | "en";
   enabled?: Partial<typeof ALL_ENABLED>;
-  isAuthenticated?: boolean;
   examHistoryCount?: number;
 };
 function linkFor(href: string): HTMLAnchorElement {
@@ -32,24 +31,17 @@ function linkFor(href: string): HTMLAnchorElement {
 function renderNav(opts: RenderOpts = {}) {
   mocks.pathname = opts.pathname ?? "/";
   const onAfterNavigate = vi.fn();
-  const onOpenTutor = vi.fn();
   const onOpenExams = vi.fn();
-  const onOpenChatSearch = vi.fn();
-  const onOpenChatBin = vi.fn();
   render(
     <StudentSideNav
       lang={opts.lang ?? "fa"}
       enabled={{ ...ALL_ENABLED, ...(opts.enabled ?? {}) }}
-      isAuthenticated={opts.isAuthenticated ?? true}
       examHistoryCount={opts.examHistoryCount ?? 0}
       onAfterNavigate={onAfterNavigate}
-      onOpenTutor={onOpenTutor}
       onOpenExams={onOpenExams}
-      onOpenChatSearch={onOpenChatSearch}
-      onOpenChatBin={onOpenChatBin}
     />
   );
-  return { onAfterNavigate, onOpenTutor, onOpenExams, onOpenChatSearch, onOpenChatBin };
+  return { onAfterNavigate, onOpenExams };
 }
 beforeEach(() => {
   mocks.pathname = "/";
@@ -58,7 +50,7 @@ describe("StudentSideNav", () => {
   it("keeps the classroom visible and groups the remaining tools into compact sections", () => {
     renderNav();
     expect(linkFor("/")).toHaveTextContent("کلاس درس");
-    for (const area of ["معلم من", "یادگیری", "تمرین", "پیشرفت"]) {
+    for (const area of ["یادگیری", "تمرین", "پیشرفت"]) {
       expect(screen.getByRole("button", { name: area })).toHaveAttribute("aria-expanded", "false");
     }
     for (const href of [
@@ -105,11 +97,14 @@ describe("StudentSideNav", () => {
     expect(linkFor("/#today-class")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "تمرین" })).toBeInTheDocument();
   });
-  it("hides chat-management actions for anonymous visitors", () => {
-    renderNav({ isAuthenticated: false });
+  it("drops chat management from the rail entirely", () => {
+    // Search lives in the header and the Recycle Bin is a page under Settings,
+    // so neither the group nor its actions may stay in the sidebar.
+    renderNav();
     expect(screen.queryByText("جستجوی گفت‌وگوها")).not.toBeInTheDocument();
     expect(screen.queryByText("سطل بازیافت")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "معلم من" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "معلم من" })).not.toBeInTheDocument();
+    expect(screen.queryByText("معلم خصوصی")).not.toBeInTheDocument();
   });
   it("shows the exam history badge with a Persian-formatted count", async () => {
     const user = userEvent.setup();
@@ -120,17 +115,9 @@ describe("StudentSideNav", () => {
   it("routes clicks through callbacks and closes the drawer on navigation", async () => {
     const user = userEvent.setup();
     const handlers = renderNav();
-    await user.click(screen.getByRole("button", { name: "معلم من" }));
-    await user.click(screen.getByText("معلم خصوصی"));
-    expect(handlers.onOpenTutor).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole("button", { name: "تمرین" }));
     await user.click(screen.getByText("آزمون‌های من"));
     expect(handlers.onOpenExams).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole("button", { name: "معلم من" }));
-    await user.click(screen.getByText("جستجوی گفت‌وگوها"));
-    expect(handlers.onOpenChatSearch).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByText("سطل بازیافت"));
-    expect(handlers.onOpenChatBin).toHaveBeenCalledTimes(1);
     // In-app actions do not need onAfterNavigate; route links do.
     expect(handlers.onAfterNavigate).toHaveBeenCalledTimes(0);
     await user.click(screen.getByRole("button", { name: "تمرین" }));
@@ -139,7 +126,7 @@ describe("StudentSideNav", () => {
   });
   it("renders English labels when lang=en", () => {
     renderNav({ lang: "en" });
-    for (const area of ["My Teacher", "Learning", "Practice", "Progress"]) {
+    for (const area of ["Learning", "Practice", "Progress"]) {
       expect(screen.getByRole("button", { name: area })).toBeInTheDocument();
     }
     expect(linkFor("/")).toHaveTextContent("Classroom");
