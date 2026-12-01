@@ -3115,11 +3115,21 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 
 
 /* chat bubble convert button */
-.fc-convert-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+/* Everything that closes an answer — convert actions and citations — lives on
+   one wrapping row; the expanded citation list drops onto its own line. */
+.answer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.fc-convert-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 0; }
+.answer-footer .source-block { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+.answer-footer .source-detail-list { flex: 1 1 100%; }
 .fc-convert-row + .source-block {
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: 1px dashed color-mix(in srgb, var(--line-strong) 60%, transparent);
+  border-top: 0;
+  padding-top: 0;
 }
 .fc-convert-btn {
   display: inline-flex;
