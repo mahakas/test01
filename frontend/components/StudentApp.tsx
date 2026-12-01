@@ -7,7 +7,7 @@ import StudentSideNav from "@/components/StudentSideNav";
 import StudentHomeDashboard from "@/components/StudentHomeDashboard";
 import AcademicProfileGate from "@/components/AcademicProfileGate";
 import { buildNotebookBlockFromMessage } from "@/lib/handoffs";
-import { shouldHideSuggestions } from "@/lib/chatLayout";
+import { shouldHideSuggestions, shouldShowHomeDashboard } from "@/lib/chatLayout";
 import { useNavDrawer } from "@/lib/useNavDrawer";
 import {
   ArrowUp,
@@ -1854,30 +1854,32 @@ export default function StudentApp() {
           />
         )}
 
-        <StudentHomeDashboard
-          key={currentUserId ?? "anonymous"}
-          lang={lang}
-          isAuthenticated={Boolean(currentUser)}
-          context={{
-            gradeTitle: currentGrade?.title,
-            majorTitle: majorCode ? fields.find((field) => field.code === majorCode)?.title : undefined,
-            bookTitle: selectedBook?.title ?? null,
-          }}
-          capabilities={{
-            quiz: capabilityMenuEnabled("quiz"),
-            flashcards: capabilityMenuEnabled("flashcards"),
-            mistake_bank: capabilityMenuEnabled("mistake_bank"),
-            learning_notebook: capabilityMenuEnabled("learning_notebook"),
-          }}
-          chatSessions={visibleChatHistory}
-          exams={visibleExamHistory}
-          onContinueChat={(chatId) => void openChatSession(chatId)}
-          onContinueExam={(examId) => void openSavedExam(examId)}
-          onStart={() =>
-            document.getElementById("today-class")?.scrollIntoView({ behavior: "smooth", block: "start" })
-          }
-          onRequireLogin={() => openLoginModal()}
-        />
+        {shouldShowHomeDashboard(messages) && (
+          <StudentHomeDashboard
+            key={currentUserId ?? "anonymous"}
+            lang={lang}
+            isAuthenticated={Boolean(currentUser)}
+            context={{
+              gradeTitle: currentGrade?.title,
+              majorTitle: majorCode ? fields.find((field) => field.code === majorCode)?.title : undefined,
+              bookTitle: selectedBook?.title ?? null,
+            }}
+            capabilities={{
+              quiz: capabilityMenuEnabled("quiz"),
+              flashcards: capabilityMenuEnabled("flashcards"),
+              mistake_bank: capabilityMenuEnabled("mistake_bank"),
+              learning_notebook: capabilityMenuEnabled("learning_notebook"),
+            }}
+            chatSessions={visibleChatHistory}
+            exams={visibleExamHistory}
+            onContinueChat={(chatId) => void openChatSession(chatId)}
+            onContinueExam={(examId) => void openSavedExam(examId)}
+            onStart={() =>
+              document.getElementById("today-class")?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+            onRequireLogin={() => openLoginModal()}
+          />
+        )}
 
         <section className="curriculum-strip" id="today-class">
           <div className="strip-heading">

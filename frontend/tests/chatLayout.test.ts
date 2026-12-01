@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldHideSuggestions } from "@/lib/chatLayout";
+import { shouldHideSuggestions, shouldShowHomeDashboard } from "@/lib/chatLayout";
 
 describe("shouldHideSuggestions", () => {
   it("keeps suggested prompts visible while the draft fits the normal composer", () => {
@@ -24,5 +24,32 @@ describe("shouldHideSuggestions", () => {
   it("does not hide suggested prompts when a valid normal composer height is unavailable", () => {
     expect(shouldHideSuggestions(250, Number.NaN)).toBe(false);
     expect(shouldHideSuggestions(250, 0)).toBe(false);
+  });
+});
+
+describe("shouldShowHomeDashboard", () => {
+  it("shows the dashboard for an empty conversation (fresh chat / guest)", () => {
+    expect(shouldShowHomeDashboard([])).toBe(true);
+  });
+
+  it("hides the dashboard as soon as the first message is sent", () => {
+    expect(shouldShowHomeDashboard([{ id: "m1", role: "user", content: "سلام" }])).toBe(false);
+    expect(
+      shouldShowHomeDashboard([
+        { id: "m1", role: "user", content: "سلام" },
+        { id: "m2", role: "assistant", content: "درود" },
+      ])
+    ).toBe(false);
+  });
+
+  it("brings the dashboard back when «گفت‌وگوی تازه» clears the conversation", () => {
+    const afterFirstMessage = [{ id: "m1", role: "user", content: "سلام" }];
+    const afterNewChat: unknown[] = [];
+    expect(shouldShowHomeDashboard(afterFirstMessage)).toBe(false);
+    expect(shouldShowHomeDashboard(afterNewChat)).toBe(true);
+  });
+
+  it("keeps the dashboard hidden for a conversation opened from history", () => {
+    expect(shouldShowHomeDashboard([{ id: "h1", role: "user", content: "سؤال قبلی" }])).toBe(false);
   });
 });
