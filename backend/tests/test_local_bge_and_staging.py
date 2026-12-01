@@ -4,6 +4,20 @@ import pytest
 
 from app.services import ai_gateway, retrieval_service, staging_rag_service
 
+# The Physics 3 review package is owner-only material: it lives under
+# backend/storage/, which is git-ignored, so a clean checkout (CI, a new
+# Codespace, a fresh clone) never has it. Those tests exercise the package
+# itself, so they are skipped when it is absent instead of failing the suite;
+# the staging endpoints keep failing closed at runtime either way.
+_STAGING_PACKAGE_PRESENT = (
+    (staging_rag_service.PACKAGE_DIR / "embeddings" / "bge_m3_pages_dense.jsonl").is_file()
+    and (staging_rag_service.PACKAGE_DIR / "extracted" / "pages.jsonl").is_file()
+)
+requires_staging_package = pytest.mark.skipif(
+    not _STAGING_PACKAGE_PRESENT,
+    reason="owner-only Physics 3 staging package is not present (backend/storage is git-ignored)",
+)
+
 
 @pytest.mark.asyncio
 async def test_local_embedding_backend_uses_only_local_bge(monkeypatch):
@@ -114,6 +128,7 @@ async def test_existing_qdrant_collection_dimension_mismatch_fails_closed(monkey
     assert client.created is False
 
 
+@requires_staging_package
 def test_staged_physics3_vectors_are_review_gated_and_1024_dimensional():
     records = staging_rag_service._load_staged_pages()
     assert len(records) == 171
@@ -121,6 +136,7 @@ def test_staged_physics3_vectors_are_review_gated_and_1024_dimensional():
     assert all(len(row["vector"]) == 1024 for row in records)
 
 
+@requires_staging_package
 @pytest.mark.asyncio
 async def test_staging_search_uses_local_query_embedding_and_returns_review_status(monkeypatch):
     records = staging_rag_service._load_staged_pages()

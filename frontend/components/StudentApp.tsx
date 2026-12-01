@@ -52,6 +52,7 @@ import LearningBlockRenderer from "@/components/LearningBlockRenderer";
 import { fetchMyCapabilities } from "@/lib/capabilities";
 import ThemedSelect from "@/components/ThemedSelect";
 import ChatRecycleBin from "@/components/ChatRecycleBin";
+import RecordingWaveform from "@/components/RecordingWaveform";
 import {
   consumeTutorStream,
   startTutorStream,
@@ -80,6 +81,17 @@ function errorMessage(payload: unknown, fallback: string) {
     return payload.detail;
   }
   return fallback;
+}
+
+/** Backend rejects audio uploads above 25 MB (app/api/tutor.py MAX_AUDIO_BYTES). */
+const MAX_RECORDING_SECONDS = 120;
+/** Long recordings cut themselves off instead of failing the upload later. */
+const RECORDING_WARN_SECONDS = MAX_RECORDING_SECONDS - 15;
+
+function recordingClock(totalSeconds: number) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
 function sourceText(source: Source, lang: "fa" | "en") {
@@ -202,6 +214,8 @@ export default function StudentApp() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [recording, setRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [recordedSeconds, setRecordedSeconds] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarCloseRef = useRef<HTMLButtonElement | null>(null);
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
@@ -237,6 +251,10 @@ export default function StudentApp() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const audioChunks = useRef<BlobPart[]>([]);
+  // Live microphone stream mirrored into state so the level meter can attach to it.
+  const [recordingStream, setRecordingStream] = useState<MediaStream | null>(null);
+  const recordingSecondsRef = useRef(0);
+  const stopRecordingRef = useRef<() => void>(() => undefined);
   const appliedDefaultModeRef = useRef(false);
 
   useEffect(() => {
@@ -504,6 +522,7 @@ export default function StudentApp() {
   const clearAttachments = useCallback(() => {
     setImageFile(null);
     setAudioFile(null);
+    setRecordedSeconds(null);
     if (imageInputRef.current) imageInputRef.current.value = "";
   }, []);
 
@@ -1202,10 +1221,74 @@ export default function StudentApp() {
     [authFetch, getActiveToken, lang, openLoginModal]
   );
 
+  /** Tear the recorder down and keep (or discard) the captured audio. */
+  const finishRecording = useCallback((keep: boolean) => {
+    const seconds = recordingSecondsRef.current;
+    setRecording(false);
+    setRecordingSeconds(0);
+    recordingSecondsRef.current = 0;
+    setRecordingStream(null);
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    // Stop the recorder first (it flushes the final chunk), then release the mic.
+    if (recorder && recorder.state !== "inactive") {
+      if (!keep) {
+        // Discarding: drop the chunks so onstop never creates a file.
+        recorder.ondataavailable = null;
+        recorder.onstop = null;
+        audioChunks.current = [];
+      }
+      try {
+        recorder.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (keep && seconds > 0) setRecordedSeconds(seconds);
+    if (!keep) {
+      setRecordedSeconds(null);
+      setAudioFile(null);
+    }
+  }, []);
+
+  const stopRecording = useCallback(() => finishRecording(true), [finishRecording]);
+  const discardRecording = useCallback(() => finishRecording(false), [finishRecording]);
+
+  useEffect(() => {
+    stopRecordingRef.current = stopRecording;
+  }, [stopRecording]);
+
+  // 1 s tick while recording; stops itself at the size/time limit so the upload
+  // never trips the backend's 25 MB guard.
+  useEffect(() => {
+    if (!recording) return;
+    const timer = window.setInterval(() => {
+      const next = recordingSecondsRef.current + 1;
+      recordingSecondsRef.current = next;
+      setRecordingSeconds(next);
+      if (next >= MAX_RECORDING_SECONDS) stopRecordingRef.current();
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [recording]);
+
+  // Release the microphone if the student leaves or the component unmounts.
+  useEffect(() => {
+    return () => {
+      try {
+        recorderRef.current?.stop();
+      } catch {
+        /* not recording */
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    };
+  }, []);
+
   const startRecording = async () => {
     if (recording) {
-      recorderRef.current?.stop();
-      setRecording(false);
+      stopRecording();
       return;
     }
     if (!currentUser || !getActiveToken()) {
@@ -1230,14 +1313,19 @@ export default function StudentApp() {
       recorder.onstop = () => {
         const blob = new Blob(audioChunks.current, { type: recorder.mimeType || "audio/webm" });
         setAudioFile(new File([blob], "question.webm", { type: blob.type }));
-        stream.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
+        setImageFile(null);
       };
       recorderRef.current = recorder;
       recorder.start();
+      recordingSecondsRef.current = 0;
+      setRecordingSeconds(0);
+      setRecordedSeconds(null);
       setImageFile(null);
+      setAudioFile(null);
       setRecording(true);
+      setRecordingStream(stream);
       setMessageError("");
+      inputRef.current?.focus();
     } catch {
       setMessageError(
         lang === "en"
@@ -2308,14 +2396,26 @@ export default function StudentApp() {
             <div className="attachment-preview">
               <span>
                 {imageFile ? <FileImage size={15} /> : <AudioLines size={15} />}
-                {imageFile?.name ?? audioFile?.name}
+                {imageFile
+                  ? imageFile.name
+                  : audioFile
+                  ? recordedSeconds !== null
+                    ? lang === "en"
+                      ? `Voice question · ${recordingClock(recordedSeconds)}`
+                      : `پرسش صوتی · ${recordingClock(recordedSeconds)}`
+                    : audioFile.name
+                  : recordedSeconds !== null
+                  ? lang === "en"
+                    ? `Voice question · ${recordingClock(recordedSeconds)}`
+                    : `پرسش صوتی · ${recordingClock(recordedSeconds)}`
+                  : ""}
               </span>
               <button onClick={clearAttachments} aria-label="حذف فایل">
                 <X size={15} />
               </button>
             </div>
           )}
-          <div className="composer-box">
+          <div className="composer-box" data-recording={recording ? "true" : undefined}>
             <div
               className="composer-modes"
               role="toolbar"
@@ -2387,6 +2487,41 @@ export default function StudentApp() {
                 {lang === "en" ? "Grounded in selected textbook" : "پاسخ مستند از کتاب انتخابی"}
               </span>
             </div>
+            {recording ? (
+              <div className="composer-recording" role="group" aria-label={lang === "en" ? "Voice recording" : "ضبط صدا"}>
+                <button
+                  type="button"
+                  className="recording-discard"
+                  onClick={discardRecording}
+                  aria-label={lang === "en" ? "Discard recording" : "حذف ضبط"}
+                  title={lang === "en" ? "Discard recording" : "حذف ضبط"}
+                >
+                  <Trash2 size={16} />
+                </button>
+                <span
+                  className="recording-dot"
+                  aria-hidden="true"
+                  data-warn={recordingSeconds >= RECORDING_WARN_SECONDS ? "true" : undefined}
+                />
+                <RecordingWaveform
+                  stream={recordingStream}
+                  label={lang === "en" ? "Live microphone level" : "سطح صدای میکروفون"}
+                />
+                <span className="recording-time" role="timer" dir="ltr">
+                  {recordingClock(recordingSeconds)}
+                </span>
+                <button
+                  type="button"
+                  className="recording-finish"
+                  onClick={stopRecording}
+                  title={lang === "en" ? "Stop and attach" : "پایان ضبط و پیوست"}
+                >
+                  <Square size={13} />
+                  {lang === "en" ? "Stop" : "پایان ضبط"}
+                </button>
+              </div>
+            ) : (
+              <>
             <textarea
               ref={inputRef}
               value={draft}
@@ -2456,36 +2591,14 @@ export default function StudentApp() {
                   }}
                 />
                 <button
-                  className={`tool-button ${recording ? "recording" : ""}`}
+                  className="tool-button"
                   disabled={!bookId || busy}
                   onClick={() => void startRecording()}
-                  title={
-                    recording
-                      ? lang === "en"
-                        ? "Stop recording"
-                        : "پایان ضبط"
-                      : lang === "en"
-                      ? "Record voice"
-                      : "ضبط صدا"
-                  }
+                  title={lang === "en" ? "Record voice" : "ضبط صدا"}
                 >
-                  {recording ? <Square size={16} /> : <Mic size={18} />}
-                  <span>
-                    {recording
-                      ? lang === "en"
-                        ? "Stop"
-                        : "پایان ضبط"
-                      : lang === "en"
-                      ? "Voice"
-                      : "صدا"}
-                  </span>
+                  <Mic size={18} />
+                  <span>{lang === "en" ? "Voice" : "صدا"}</span>
                 </button>
-                {recording && (
-                  <span className="recording-status">
-                    <i />
-                    {lang === "en" ? "Recording" : "در حال ضبط"}
-                  </span>
-                )}
               </div>
               {busy && streamingId ? (
                 <button
@@ -2508,6 +2621,8 @@ export default function StudentApp() {
                 </button>
               )}
             </div>
+              </>
+            )}
           </div>
           <div className="composer-disclaimer">
             <span>
