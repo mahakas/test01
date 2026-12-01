@@ -83,6 +83,7 @@ from app.models.capabilities import (  # noqa: F401
 )
 from app.models.governance import (  # noqa: F401
     AiAuditLog,
+    AnswerFeedback,
     AiProvider,
     FeatureModelRoute,
     UserQuota,
@@ -128,6 +129,7 @@ __all__ = [
     "FeatureModelRoute",
     "UserQuota",
     "AiAuditLog",
+    "AnswerFeedback",
     "Capability",
     "Skill",
     "SkillVersion",

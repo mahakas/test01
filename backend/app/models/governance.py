@@ -160,3 +160,51 @@ class AiAuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class AnswerFeedback(Base):
+    """One student vote on one AI answer (up/down) plus an optional reason.
+
+    Kept in its own table so feedback survives audit retention, while
+    ``audit_id`` still joins an answer back to its glass-box record (prompt,
+    citations, tokens) whenever that audit row exists.
+    """
+
+    __tablename__ = "answer_feedback"
+    __table_args__ = (
+        Index("ix_answer_feedback_audit_id", "audit_id"),
+        Index("ix_answer_feedback_user_id", "user_id"),
+        Index("ix_answer_feedback_created_at", "created_at"),
+        Index("ix_answer_feedback_review_status", "review_status"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    # Set NULL when the audit row is purged; the vote itself stays for the queue.
+    audit_id: Mapped[str | None] = mapped_column(
+        ForeignKey("ai_audit_logs.id", ondelete="SET NULL"), nullable=True
+    )
+    session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    chat_session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    feature_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    mode: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    verdict: Mapped[str] = mapped_column(String(16), nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    answer_preview: Mapped[str | None] = mapped_column(String(400), nullable=True)
+    review_status: Mapped[str] = mapped_column(
+        String(24), default="open", server_default="open", nullable=False
+    )
+    reviewed_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    admin_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )

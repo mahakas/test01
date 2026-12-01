@@ -325,6 +325,8 @@ export type ChatMessage = {
   /** Phase 09: honest no-source answers are flagged so the UI can say so plainly. */
   noAnswer?: boolean;
   noAnswerReason?: string;
+  /** Glass-box audit row for this answer; the feedback vote is keyed on it. */
+  auditId?: string | null;
 };
 
 export type ChatSessionSummary = {
