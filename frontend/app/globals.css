@@ -189,13 +189,6 @@ body.nav-drawer-open { overflow: hidden; }
 .themed-select-option svg { flex: 0 0 auto; color: var(--teal); }
 .book-select { flex: 1.35; }
 .notice-error { position: absolute; top: 100%; inset-inline-start: 0; z-index: 4; margin-top: 4px; padding: 8px 11px; color: #8c4a40; background: #fff4f1; border: 1px solid #f0d5ce; border-radius: 7px; font-size: 10px; }
-.mode-toolbar { display: flex; align-items: center; justify-content: space-between; min-height: 47px; margin: 0 31px; border-bottom: 1px solid var(--line); }
-.mode-tabs { align-self: stretch; display: flex; align-items: stretch; gap: 19px; }
-.mode-tab { position: relative; display: flex; align-items: center; gap: 7px; padding: 0 3px; color: var(--muted); background: transparent; border: 0; font-size: 11px; }
-.mode-tab.selected { color: var(--teal); font-weight: 700; }
-.mode-tab.selected::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; content: ""; background: var(--teal); border-radius: 2px 2px 0 0; }
-.grounding-note { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
-.grounding-note svg { color: var(--teal); }
 .conversation { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow-y: auto; }
 .welcome-state { width: min(740px, calc(100% - 48px)); margin: auto; padding: 36px 0 25px; text-align: center; }
 .welcome-orb { display: grid; place-items: center; width: 53px; height: 53px; margin: 0 auto 20px; color: var(--teal); background: radial-gradient(circle at 30% 20%, var(--card), var(--teal-soft) 70%); border: 1px solid var(--mint); border-radius: 19px; box-shadow: 0 9px 30px rgba(54,134,116,.12); }
@@ -640,10 +633,6 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
   .select-wrap > span, .themed-select-label { font-size: 9px; }
   .select-wrap select, .themed-select-trigger { gap: 4px; font-size: 10px; }
   .themed-select-menu { max-width: calc(100vw - 28px); }
-  .mode-toolbar { margin: 0 13px; min-height: 43px; }
-  .mode-tabs { max-width: 100%; gap: 10px; overflow-x: auto; }
-  .mode-tab { flex: 0 0 auto; gap: 4px; font-size: 9px; white-space: nowrap; }
-  .grounding-note { display: none; }
   .welcome-state { width: calc(100% - 28px); padding: 24px 0; }
   .welcome-state h1 { font-size: 29px; }
   .welcome-state > p { font-size: 11px; }
@@ -690,7 +679,6 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
   .select-wrap { flex: 1; }
   .book-select { flex: 1.2; }
   .suggestion-grid button { font-size: 9px; }
-  .mode-tabs { gap: 10px; }
 }
 
 /* ==========================================================================
@@ -2914,8 +2902,6 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 }
 
 /* ===== Phase 4: auto mode, multi-grade, streaming, chat bin, admin memory ===== */
-.auto-mode-tab { display: inline-flex; align-items: center; gap: 6px; }
-.auto-mode-tab.active { box-shadow: 0 0 0 1px var(--mint); }
 .grade-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0; font-size: 11px; color: var(--muted); }
 .grade-chip { height: 28px; padding: 0 10px; color: var(--ink-secondary); background: var(--elevated); border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 600; transition: .15s; }
 .grade-chip.active { color: var(--teal); background: var(--teal-soft); border-color: var(--mint); }

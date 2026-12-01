@@ -106,9 +106,26 @@ body {
   box-shadow: 0 10px 30px rgba(37, 77, 66, .07);
 }
 
+/* User bubble: a soft rose tint mixed from the active palette tokens (card
+   surface + warm accent), so it follows light/dark and user-chosen palettes
+   instead of hard-coded light hex values that stay white in dark mode. */
 .app-shell .message-bubble.user {
-  background: linear-gradient(135deg, #fff1f1, #fff5f5);
-  border-color: #fae6e5;
+  --bubble-user-tint: var(--coral);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--bubble-user-tint) 9%, var(--card)),
+    color-mix(in srgb, var(--bubble-user-tint) 5%, var(--card))
+  );
+  border-color: color-mix(in srgb, var(--bubble-user-tint) 16%, var(--card));
+}
+
+[data-theme="dark"] .app-shell .message-bubble.user {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--bubble-user-tint) 24%, var(--card)),
+    color-mix(in srgb, var(--bubble-user-tint) 16%, var(--card))
+  );
+  border-color: color-mix(in srgb, var(--bubble-user-tint) 38%, var(--card));
 }
 
 .app-shell .select-wrap:focus-within:not(.disabled),
