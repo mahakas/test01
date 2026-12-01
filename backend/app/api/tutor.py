@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fastapi.responses import StreamingResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import enforce_student_grade_level, require_student, resolve_book_scope
@@ -149,6 +149,18 @@ class UpdateChatSessionRequest(BaseModel):
     messages: list[ChatMessageItem] = Field(min_length=1, max_length=200)
 
 
+class RenameChatSessionRequest(BaseModel):
+    """Sidebar rename: title only, transcript untouched."""
+
+    title: str = Field(min_length=1, max_length=120)
+
+
+class PinChatSessionRequest(BaseModel):
+    """Sidebar pin toggle."""
+
+    pinned: bool = True
+
+
 def _utc_iso(value: datetime | None) -> str | None:
     if value is None:
         return None
@@ -190,6 +202,7 @@ def _serialize_chat_summary(
         "major_code": chat.major_code,
         "branch_code": getattr(chat, "branch_code", None),
         "mode": chat.mode,
+        "pinned": bool(getattr(chat, "pinned", False)),
         "message_count": len(chat.messages or []),
         "created_at": _utc_iso(chat.created_at),
         "updated_at": _utc_iso(chat.updated_at),
@@ -746,7 +759,11 @@ async def list_chat_sessions(
             select(ChatSession, Book.title)
             .outerjoin(Book, ChatSession.book_id == Book.id)
             .where(*_active_chat_filter(current_user))
-            .order_by(ChatSession.updated_at.desc(), ChatSession.created_at.desc())
+            .order_by(
+                ChatSession.pinned.desc(),
+                ChatSession.updated_at.desc(),
+                ChatSession.created_at.desc(),
+            )
             .limit(limit)
         )
     ).all()
@@ -1079,6 +1096,58 @@ async def update_chat_session(
         **_serialize_chat_summary(chat, book_title=book.title if book else None),
         "messages": await _chat_messages_response(session, chat),
     }
+
+
+@router.patch("/sessions/{session_id}")
+async def rename_chat_session(
+    session_id: str,
+    body: RenameChatSessionRequest,
+    current_user: User = Depends(require_student),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Rename a chat from the sidebar without resending every message.
+
+    Unlike the full `PUT`, this keeps the transcript untouched and only refreshes
+    the title the student sees in the recent list.
+    """
+    chat = await _owned_chat(session, current_user, session_id, trashed=False)
+    title = body.title.strip()
+    if not title:
+        raise HTTPException(status_code=422, detail="title must not be blank")
+    # Renaming is metadata, not activity. The column's `onupdate=func.now()` fires
+    # on any ORM UPDATE, so the write goes through Core SQL with `updated_at` set
+    # to itself — the recent list keeps sorting by the last real exchange.
+    await session.execute(
+        update(ChatSession)
+        .where(ChatSession.id == chat.id)
+        .values(title=title[:120], updated_at=ChatSession.updated_at)
+    )
+    await session.commit()
+    await session.refresh(chat)
+    book = await session.get(Book, chat.book_id)
+    return _serialize_chat_summary(chat, book_title=book.title if book else None)
+
+
+@router.post("/sessions/{session_id}/pin")
+async def pin_chat_session(
+    session_id: str,
+    body: PinChatSessionRequest,
+    current_user: User = Depends(require_student),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Pin or unpin a chat. A pin must not look like new activity, so `updated_at` is kept."""
+    chat = await _owned_chat(session, current_user, session_id, trashed=False)
+    # Same rule as rename: a pin must not rewrite "last activity" (Core SQL keeps
+    # `updated_at` out of the ORM's `onupdate` path).
+    await session.execute(
+        update(ChatSession)
+        .where(ChatSession.id == chat.id)
+        .values(pinned=body.pinned, updated_at=ChatSession.updated_at)
+    )
+    await session.commit()
+    await session.refresh(chat)
+    book = await session.get(Book, chat.book_id)
+    return _serialize_chat_summary(chat, book_title=book.title if book else None)
 
 
 @router.delete("/sessions/{session_id}")

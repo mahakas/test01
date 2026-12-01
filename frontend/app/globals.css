@@ -140,9 +140,95 @@ body.nav-drawer-open { overflow: hidden; }
 .recent-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent-indicator { width: 7px; height: 7px; flex: 0 0 7px; background: var(--line-strong); border-radius: 50%; }
 .recent-row.active .recent-indicator { background: var(--teal); }
-.recent-delete { display: grid; place-items: center; width: 26px; height: 26px; margin-inline-end: 4px; color: var(--muted); background: transparent; border: 0; border-radius: 6px; opacity: 0; transition: opacity .15s, color .15s; }
-.recent-row:hover .recent-delete, .recent-row.active .recent-delete { opacity: 1; }
-.recent-delete:hover { color: #b15c50; background: #fbeee9; }
+/* Per-chat actions: a single "…" trigger opens pin · rename · delete. */
+.recent-menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-inline-end: 4px;
+  flex: 0 0 auto;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  opacity: 0;
+  transition: opacity .15s, color .15s, background-color .15s;
+}
+.recent-row:hover .recent-menu-trigger,
+.recent-row.active .recent-menu-trigger,
+.recent-menu-trigger.open,
+.recent-menu-trigger:focus-visible { opacity: 1; }
+.recent-menu-trigger:hover,
+.recent-menu-trigger.open { color: var(--ink); background: color-mix(in srgb, var(--card) 78%, var(--teal-soft)); }
+/* Pinned rows read as "kept at the top": tinted dot + a small pin mark. */
+.recent-row.pinned .recent-indicator { background: var(--teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 16%, transparent); }
+.recent-pin-mark { flex: 0 0 auto; color: var(--teal); opacity: .85; }
+
+/* The popover itself (portalled to <body>, fixed-positioned, so the scrolling
+   recent list can never clip it). ChatGPT-like: soft card, 10px rows, letter
+   shortcuts on the inline-end. */
+.chat-row-menu {
+  position: fixed;
+  z-index: 70;
+  width: 208px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--line-strong) 78%, transparent);
+  border-radius: 13px;
+  box-shadow: 0 18px 48px rgba(18, 38, 34, .18), 0 2px 6px rgba(18, 38, 34, .06);
+  backdrop-filter: blur(14px);
+  animation: chat-menu-in .12s ease-out;
+}
+[data-theme="dark"] .chat-row-menu { box-shadow: 0 18px 48px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3); }
+@keyframes chat-menu-in { from { opacity: 0; transform: translateY(-3px) scale(.985); } to { opacity: 1; transform: none; } }
+.chat-row-menu.flipped { animation-name: chat-menu-in-up; }
+@keyframes chat-menu-in-up { from { opacity: 0; transform: translateY(3px) scale(.985); } to { opacity: 1; transform: none; } }
+
+.chat-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 9px;
+  color: var(--ink-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  text-align: start;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  transition: background-color .12s, color .12s;
+}
+.chat-menu-item:hover, .chat-menu-item:focus-visible { color: var(--ink); background: var(--surface-muted); outline: none; }
+.chat-menu-item .chat-menu-icon { display: grid; place-items: center; width: 18px; flex: 0 0 18px; color: var(--muted); }
+.chat-menu-item:hover .chat-menu-icon { color: var(--teal); }
+.chat-menu-item > span:nth-child(2) { flex: 1; min-width: 0; }
+.chat-menu-kbd {
+  padding: 1px 5px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface-muted) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.chat-menu-divider { height: 1px; margin: 5px 4px; background: color-mix(in srgb, var(--line) 92%, transparent); }
+.chat-menu-item.danger { color: color-mix(in srgb, var(--danger) 84%, var(--ink)); }
+.chat-menu-item.danger .chat-menu-icon { color: color-mix(in srgb, var(--danger) 70%, var(--muted)); }
+.chat-menu-item.danger:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+}
+.chat-menu-item.danger:hover .chat-menu-icon { color: var(--danger); }
+
+.chat-rename-modal { width: min(420px, 100%); }
+.chat-rename-modal .form-field input { width: 100%; }
 .sidebar-empty { padding: 8px 10px; color: var(--muted); font-size: 11px; line-height: 1.9; }
 .sidebar-spacer { flex: 1; }
 .profile-row { display: flex; align-items: center; gap: 10px; margin-top: 9px; padding: 13px 7px 3px; border-top: 1px solid var(--line); }

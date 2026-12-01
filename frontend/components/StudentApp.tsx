@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import StudentSideNav from "@/components/StudentSideNav";
+import RecentChatMenu from "@/components/RecentChatMenu";
+import { toast } from "@/lib/toast";
 import StudentHomeDashboard from "@/components/StudentHomeDashboard";
 import AcademicProfileGate from "@/components/AcademicProfileGate";
 import { buildNotebookBlockFromMessage } from "@/lib/handoffs";
@@ -32,6 +34,7 @@ import {
   Paperclip,
   Pencil,
   Phone,
+  Pin,
   Plus,
   RefreshCw,
   Send,
@@ -163,6 +166,11 @@ export default function StudentApp() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [chatHistory, setChatHistory] = useState<ChatSessionSummary[]>([]);
+  /** Sidebar rename dialog: the chat being renamed plus its draft title. */
+  const [renamingChat, setRenamingChat] = useState<{ id: string; title: string; draft: string } | null>(
+    null
+  );
+  const [sidebarMenuBusy, setSidebarMenuBusy] = useState(false);
   const [examHistory, setExamHistory] = useState<ExamSummary[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [draft, setDraft] = useState("");
@@ -1314,6 +1322,65 @@ export default function StudentApp() {
     }
   };
 
+  const toggleChatPin = async (chatId: string, pinned: boolean) => {
+    if (!currentUser) return;
+    setSidebarMenuBusy(true);
+    // Optimistic: the row re-sorts immediately; the server response re-syncs.
+    setChatHistory((prev) => prev.map((item) => (item.id === chatId ? { ...item, pinned } : item)));
+    try {
+      const response = await authFetch(`/api/v1/tutor/sessions/${chatId}/pin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pinned }),
+      });
+      if (!response.ok) throw new Error("pin failed");
+      toast.success(
+        pinned
+          ? lang === "en"
+            ? "Chat pinned to the top."
+            : "گفت‌وگو سنجاق شد و بالای فهرست ماند."
+          : lang === "en"
+          ? "Pin removed."
+          : "سنجاق گفت‌وگو برداشته شد."
+      );
+      const token = getActiveToken();
+      if (token) void loadChatHistory(token);
+    } catch {
+      setChatHistory((prev) =>
+        prev.map((item) => (item.id === chatId ? { ...item, pinned: !pinned } : item))
+      );
+      toast.error(lang === "en" ? "Could not update the pin." : "سنجاق کردن انجام نشد.");
+    } finally {
+      setSidebarMenuBusy(false);
+    }
+  };
+
+  const renameChat = async () => {
+    if (!renamingChat) return;
+    const title = renamingChat.draft.trim();
+    if (!title) return;
+    setSidebarMenuBusy(true);
+    try {
+      const response = await authFetch(`/api/v1/tutor/sessions/${renamingChat.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      if (!response.ok) throw new Error("rename failed");
+      setChatHistory((prev) =>
+        prev.map((item) => (item.id === renamingChat.id ? { ...item, title } : item))
+      );
+      setRenamingChat(null);
+      toast.success(lang === "en" ? "Chat renamed." : "نام گفت‌وگو تغییر کرد.");
+      const token = getActiveToken();
+      if (token) void loadChatHistory(token);
+    } catch {
+      toast.error(lang === "en" ? "Rename failed." : "تغییر نام انجام نشد.");
+    } finally {
+      setSidebarMenuBusy(false);
+    }
+  };
+
   const openExamHistory = useCallback(async () => {
     const token = getActiveToken();
     if (!currentUser || !token) {
@@ -1868,7 +1935,9 @@ export default function StudentApp() {
             {visibleChatHistory.map((item) => (
               <div
                 key={item.id}
-                className={`recent-row ${activeChatId === item.id ? "active" : ""}`}
+                className={`recent-row ${activeChatId === item.id ? "active" : ""}${
+                  item.pinned ? " pinned" : ""
+                }`}
               >
                 <button
                   type="button"
@@ -1877,16 +1946,26 @@ export default function StudentApp() {
                   title={`${item.title}${item.book_title ? ` · ${item.book_title}` : ""}`}
                 >
                   <span className="recent-indicator" />
+                  {item.pinned && (
+                    <Pin
+                      size={11}
+                      className="recent-pin-mark"
+                      aria-label={lang === "en" ? "Pinned" : "سنجاق‌شده"}
+                    />
+                  )}
                   <span className="recent-title">{item.title}</span>
                 </button>
-                <button
-                  type="button"
-                  className="recent-delete"
-                  aria-label={lang === "en" ? "Move chat to Recycle Bin" : "انتقال گفت‌وگو به سطل بازیافت"}
-                  onClick={() => void deleteChatSession(item.id)}
-                >
-                  <Trash2 size={13} />
-                </button>
+                {/* Per-chat actions: pin · rename · delete (rows used to expose a
+                    bare trash icon; a menu keeps the rail quiet). */}
+                <RecentChatMenu
+                  chatId={item.id}
+                  title={item.title}
+                  pinned={Boolean(item.pinned)}
+                  lang={lang}
+                  onTogglePin={() => void toggleChatPin(item.id, !item.pinned)}
+                  onRename={() => setRenamingChat({ id: item.id, title: item.title, draft: item.title })}
+                  onDelete={() => void deleteChatSession(item.id)}
+                />
               </div>
             ))}
           </div>
@@ -3050,6 +3129,87 @@ export default function StudentApp() {
                 })}
               </div>
             )}
+          </section>
+        </div>
+      )}
+
+      {renamingChat && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (!sidebarMenuBusy && event.target === event.currentTarget) setRenamingChat(null);
+          }}
+        >
+          <section
+            className="exam-setup-modal chat-rename-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-rename-title"
+          >
+            <button
+              className="modal-close icon-button"
+              disabled={sidebarMenuBusy}
+              onClick={() => setRenamingChat(null)}
+              aria-label={lang === "en" ? "Close" : "بستن"}
+            >
+              <X size={18} />
+            </button>
+            <div className="modal-icon">
+              <Pencil size={20} />
+            </div>
+            <h2 id="chat-rename-title">
+              {lang === "en" ? "Rename chat" : "تغییر نام گفت‌وگو"}
+            </h2>
+            <p>
+              {lang === "en"
+                ? "Only the title in your recent list changes; the conversation stays exactly as it is."
+                : "فقط عنوانی که در فهرست گفت‌وگوهای اخیر می‌بینی عوض می‌شود؛ خود مکالمه دست‌نخورده می‌ماند."}
+            </p>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void renameChat();
+              }}
+            >
+              <label className="form-field">
+                <span>{lang === "en" ? "Title" : "عنوان"}</span>
+                <input
+                  autoFocus
+                  value={renamingChat.draft}
+                  maxLength={120}
+                  onChange={(event) =>
+                    setRenamingChat((prev) =>
+                      prev ? { ...prev, draft: event.target.value } : prev
+                    )
+                  }
+                  onFocus={(event) => event.currentTarget.select()}
+                  aria-label={lang === "en" ? "New chat title" : "عنوان تازهٔ گفت‌وگو"}
+                />
+              </label>
+              <div className="dialog-actions-row">
+                <button
+                  type="button"
+                  className="outline-button"
+                  disabled={sidebarMenuBusy}
+                  onClick={() => setRenamingChat(null)}
+                >
+                  {lang === "en" ? "Cancel" : "انصراف"}
+                </button>
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={sidebarMenuBusy || !renamingChat.draft.trim()}
+                >
+                  {sidebarMenuBusy ? (
+                    <LoaderCircle className="spin" size={15} />
+                  ) : (
+                    <Check size={15} />
+                  )}
+                  <span>{lang === "en" ? "Save" : "ذخیره"}</span>
+                </button>
+              </div>
+            </form>
           </section>
         </div>
       )}
