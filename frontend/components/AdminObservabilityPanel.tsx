@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { AdminAuditDetail, AdminAuditSummary } from "@/lib/adminAuditTypes";
+import AdminAuditDetailDrawer from "@/components/AdminAuditDetailDrawer";
 import AdminDeletedChatsSection from "@/components/AdminDeletedChatsSection";
 import {
   AlertTriangle,
@@ -11,41 +13,11 @@ import {
   Filter,
   Flag,
   LoaderCircle,
-  MessageSquareWarning,
   RefreshCw,
   Search,
-  ThumbsDown,
-  ThumbsUp,
   X,
   XCircle,
 } from "lucide-react";
-
-export type AdminAuditSummary = {
-  id: string;
-  user_id: string | null;
-  session_id: string | null;
-  feature_key: string;
-  provider_id: number | null;
-  model_name: string | null;
-  tokens_in: number;
-  tokens_out: number;
-  estimated_cost_usd: number;
-  latency_ms: number;
-  status: string;
-  rag_hit_count: number;
-  flag_reason: string | null;
-  created_at: string | null;
-  preview: string;
-};
-
-export type AdminAuditDetail = AdminAuditSummary & {
-  request_messages_json: { role?: string; content?: unknown }[];
-  response_text: string | null;
-  rag_citations_json: Record<string, unknown>[];
-  error_message: string | null;
-  skill_id: string | null;
-  flagged_by: string | null;
-};
 
 type AuditListPayload = {
   total: number;
@@ -67,56 +39,6 @@ type SummaryPayload = {
   by_feature: Record<string, { calls: number; tokens_in: number; tokens_out: number; estimated_cost_usd: number }>;
   by_day: Record<string, { calls: number; tokens_in: number; tokens_out: number; estimated_cost_usd: number }>;
   by_user: Record<string, { calls: number; tokens_in: number; tokens_out: number; estimated_cost_usd: number }>;
-};
-
-export type AdminAnswerFeedback = {
-  id: string;
-  user_id: string;
-  audit_id: string | null;
-  chat_session_id: string | null;
-  feature_key: string;
-  mode: string | null;
-  verdict: "up" | "down";
-  reason: string | null;
-  note: string | null;
-  answer_preview: string | null;
-  review_status: "open" | "reviewing" | "closed";
-  reviewed_by: string | null;
-  reviewed_at: string | null;
-  admin_note: string | null;
-  created_at: string | null;
-  model_name: string | null;
-  rag_hit_count: number | null;
-  audit_status: string | null;
-  audit_flag_reason: string | null;
-};
-
-type FeedbackListPayload = {
-  total: number;
-  limit: number;
-  offset: number;
-  items: AdminAnswerFeedback[];
-};
-
-type FeedbackSummaryPayload = {
-  days: number;
-  totals: { up: number; down: number; open: number; closed: number; satisfaction: number | null };
-  by_reason: Record<string, number>;
-};
-
-const FEEDBACK_REASON_LABELS: Record<string, string> = {
-  wrong_answer: "پاسخ نادرست",
-  not_from_book: "ناهمخوان با کتاب",
-  unclear: "نامفهوم/ناقص",
-  inappropriate: "محتوای نامناسب",
-  other: "دلیل دیگر",
-  unspecified: "بدون دلیل",
-};
-
-const REVIEW_STATUS_LABELS: Record<string, string> = {
-  open: "باز",
-  reviewing: "در حال بررسی",
-  closed: "بسته‌شده",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -173,18 +95,7 @@ export default function AdminObservabilityPanel({
     return parsed >= 1 && parsed <= 90 ? parsed : 7;
   });
   const [page, setPage] = useState(() => Math.max(0, Number.parseInt(urlParams.get("page") ?? "0", 10) || 0));
-  // --- Student answer feedback: review queue -------------------------------
-  const [feedback, setFeedback] = useState<FeedbackListPayload | null>(null);
-  const [feedbackSummary, setFeedbackSummary] = useState<FeedbackSummaryPayload | null>(null);
-  const [feedbackVerdict, setFeedbackVerdict] = useState(urlParams.get("feedback") ?? "");
-  const [feedbackStatus, setFeedbackStatus] = useState(urlParams.get("review") ?? "");
-  const [feedbackLoading, setFeedbackLoading] = useState(true);
-  const [feedbackPage, setFeedbackPage] = useState(0);
-  const [reviewBusyId, setReviewBusyId] = useState<string | null>(null);
-
-
   const pageSize = 25;
-  const feedbackPageSize = 10;
 
   useEffect(() => {
     try {
@@ -199,17 +110,13 @@ export default function AdminObservabilityPanel({
       else params.delete("user");
       if (days !== 7) params.set("days", String(days));
       else params.delete("days");
-      if (feedbackVerdict) params.set("feedback", feedbackVerdict);
-      else params.delete("feedback");
-      if (feedbackStatus) params.set("review", feedbackStatus);
-      else params.delete("review");
       if (page > 0) params.set("page", String(page));
       else params.delete("page");
       window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
     } catch {
       // history is best-effort
     }
-  }, [featureFilter, statusFilter, flaggedOnly, userFilter, days, page, feedbackVerdict, feedbackStatus]);
+  }, [featureFilter, statusFilter, flaggedOnly, userFilter, days, page]);
 
   const handle = useCallback(
     (status: number) => {
@@ -263,69 +170,6 @@ export default function AdminObservabilityPanel({
     }, 0);
     return () => window.clearTimeout(timer);
   }, [load]);
-
-  const feedbackQuery = useMemo(() => {
-    const params = new URLSearchParams();
-    if (feedbackVerdict) params.set("verdict", feedbackVerdict);
-    if (feedbackStatus) params.set("review_status", feedbackStatus);
-    params.set("days", String(days));
-    params.set("limit", String(feedbackPageSize));
-    params.set("offset", String(feedbackPage * feedbackPageSize));
-    return params.toString();
-  }, [days, feedbackPage, feedbackStatus, feedbackVerdict]);
-
-  const loadFeedback = useCallback(async () => {
-    setFeedbackLoading(true);
-    try {
-      const [listRes, summaryRes] = await Promise.all([
-        fetch(`/api/v1/admin/feedback?${feedbackQuery}`, {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
-        fetch(`/api/v1/admin/feedback/summary?days=${days}`, {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
-      ]);
-      if (!handle(listRes.status) || !handle(summaryRes.status)) return;
-      setFeedback((await listRes.json()) as FeedbackListPayload);
-      setFeedbackSummary((await summaryRes.json()) as FeedbackSummaryPayload);
-    } catch {
-      setError("بارگذاری بازخوردها ناموفق بود.");
-    } finally {
-      setFeedbackLoading(false);
-    }
-  }, [authHeaders, days, feedbackQuery, handle]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void loadFeedback();
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [loadFeedback]);
-
-  async function reviewFeedback(id: string, reviewStatus: AdminAnswerFeedback["review_status"]) {
-    setReviewBusyId(id);
-    try {
-      const response = await fetch(`/api/v1/admin/feedback/${id}`, {
-        method: "PATCH",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ review_status: reviewStatus }),
-      });
-      if (!handle(response.status)) return;
-      setMessage(
-        reviewStatus === "closed"
-          ? "بازخورد بررسی‌شده بسته شد."
-          : reviewStatus === "reviewing"
-            ? "بازخورد به «در حال بررسی» منتقل شد."
-            : "بازخورد باز شد."
-      );
-      await Promise.all([loadFeedback(), load()]);
-    } finally {
-      setReviewBusyId(null);
-    }
-  }
 
   async function openDetail(id: string) {
     setDetailLoading(true);
@@ -617,339 +461,11 @@ export default function AdminObservabilityPanel({
         )}
       </section>
 
-      <section className="admin-card" id="answer-feedback">
-        <div className="card-heading">
-          <div>
-            <h2>بازخورد پاسخ‌ها</h2>
-            <p>
-              رأی دانش‌آموزان به پاسخ‌های هوش مصنوعی (👍/👎) با دلیل و توضیح. هر رأی منفی به‌صورت
-              خودکار در صف بازبینی قرار می‌گیرد و به رکورد Glass-Box همان پاسخ وصل است.
-            </p>
-          </div>
-          <button type="button" className="admin-theme-chip" onClick={() => void loadFeedback()}>
-            <RefreshCw size={14} /> بازخوانی
-          </button>
-        </div>
-
-        {feedbackSummary && (
-          <div className="admin-stat-grid">
-            <StatCard
-              label="رأی مثبت"
-              value={feedbackSummary.totals.up}
-              icon={<ThumbsUp size={16} />}
-            />
-            <StatCard
-              label="رأی منفی"
-              value={feedbackSummary.totals.down}
-              icon={<ThumbsDown size={16} />}
-            />
-            <StatCard
-              label="در انتظار بررسی"
-              value={feedbackSummary.totals.open}
-              icon={<MessageSquareWarning size={16} />}
-            />
-            <StatCard
-              label="رضایت از پاسخ‌ها"
-              value={
-                feedbackSummary.totals.satisfaction == null
-                  ? "—"
-                  : `${Math.round(feedbackSummary.totals.satisfaction * 100)}٪`
-              }
-              icon={<CheckCircle2 size={16} />}
-            />
-          </div>
-        )}
-
-        {feedbackSummary && Object.keys(feedbackSummary.by_reason).length > 0 && (
-          <div className="admin-chip-row" style={{ marginTop: 12 }}>
-            {Object.entries(feedbackSummary.by_reason).map(([reason, count]) => (
-              <span className="admin-status warn" key={reason}>
-                {FEEDBACK_REASON_LABELS[reason] ?? reason}: {count}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="admin-chip-row" style={{ margin: "14px 0" }}>
-          <label className="form-field" style={{ minWidth: 140 }}>
-            <span>نوع رأی</span>
-            <select
-              value={feedbackVerdict}
-              onChange={(event) => {
-                setFeedbackVerdict(event.target.value);
-                setFeedbackPage(0);
-              }}
-            >
-              <option value="">همه</option>
-              <option value="down">منفی (👎)</option>
-              <option value="up">مثبت (👍)</option>
-            </select>
-          </label>
-          <label className="form-field" style={{ minWidth: 150 }}>
-            <span>وضعیت بررسی</span>
-            <select
-              value={feedbackStatus}
-              onChange={(event) => {
-                setFeedbackStatus(event.target.value);
-                setFeedbackPage(0);
-              }}
-            >
-              <option value="">همه</option>
-              <option value="open">باز</option>
-              <option value="reviewing">در حال بررسی</option>
-              <option value="closed">بسته‌شده</option>
-            </select>
-          </label>
-        </div>
-
-        {feedbackLoading ? (
-          <div className="admin-empty">
-            <div>
-              <LoaderCircle size={22} className="spin" />
-            </div>
-            <b>در حال بارگذاری بازخوردها…</b>
-          </div>
-        ) : !feedback || feedback.items.length === 0 ? (
-          <div className="admin-empty">
-            <div>
-              <MessageSquareWarning size={22} />
-            </div>
-            <b>بازخوردی با این فیلترها ثبت نشده است</b>
-            <span>وقتی دانش‌آموزی به پاسخی رأی منفی بدهد، همراه با دلیل اینجا ظاهر می‌شود.</span>
-          </div>
-        ) : (
-          <>
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>زمان</th>
-                    <th>رأی</th>
-                    <th>دلیل</th>
-                    <th>بخشی از پاسخ</th>
-                    <th>منابع</th>
-                    <th>وضعیت</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {feedback.items.map((item) => (
-                    <tr key={item.id}>
-                      <td dir="ltr">
-                        {item.created_at ? new Date(item.created_at).toLocaleString("fa-IR") : "—"}
-                      </td>
-                      <td>
-                        <span className={`admin-status ${item.verdict === "up" ? "ok" : "bad"}`}>
-                          {item.verdict === "up" ? <ThumbsUp size={12} /> : <ThumbsDown size={12} />}
-                          {item.verdict === "up" ? "مثبت" : "منفی"}
-                        </span>
-                      </td>
-                      <td>
-                        {item.reason ? FEEDBACK_REASON_LABELS[item.reason] ?? item.reason : "—"}
-                        {item.note && (
-                          <div className="admin-muted" style={{ marginTop: 4 }}>
-                            «{item.note}»
-                          </div>
-                        )}
-                      </td>
-                      <td style={{ maxWidth: 320 }}>
-                        <span className="admin-muted" style={{ display: "block", lineHeight: 1.8 }}>
-                          {(item.answer_preview ?? "—").slice(0, 140)}
-                          {(item.answer_preview ?? "").length > 140 ? "…" : ""}
-                        </span>
-                      </td>
-                      <td>{item.rag_hit_count ?? "—"}</td>
-                      <td>
-                        <span
-                          className={`admin-status ${
-                            item.review_status === "closed" ? "ok" : "warn"
-                          }`}
-                        >
-                          {REVIEW_STATUS_LABELS[item.review_status] ?? item.review_status}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="admin-chip-row">
-                          {item.audit_id && (
-                            <button
-                              type="button"
-                              className="admin-theme-chip"
-                              onClick={() => void openDetail(item.audit_id!)}
-                            >
-                              <Eye size={14} /> رکورد AI
-                            </button>
-                          )}
-                          {item.review_status !== "closed" ? (
-                            <button
-                              type="button"
-                              className="admin-theme-chip"
-                              disabled={reviewBusyId === item.id}
-                              onClick={() => void reviewFeedback(item.id, "closed")}
-                            >
-                              <CheckCircle2 size={14} /> بستن
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              className="admin-theme-chip"
-                              disabled={reviewBusyId === item.id}
-                              onClick={() => void reviewFeedback(item.id, "open")}
-                            >
-                              <RefreshCw size={14} /> بازگشایی
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="admin-chip-row" style={{ justifyContent: "space-between", marginTop: 12 }}>
-              <span className="admin-muted">
-                {feedback.total.toLocaleString("fa-IR")} بازخورد · صفحه {feedbackPage + 1} از{" "}
-                {Math.max(1, Math.ceil(feedback.total / feedbackPageSize))}
-              </span>
-              <div className="admin-chip-row">
-                <button
-                  type="button"
-                  className="admin-theme-chip"
-                  disabled={feedbackPage === 0}
-                  onClick={() => setFeedbackPage((prev) => Math.max(0, prev - 1))}
-                >
-                  قبلی
-                </button>
-                <button
-                  type="button"
-                  className="admin-theme-chip"
-                  disabled={feedbackPage + 1 >= Math.ceil(feedback.total / feedbackPageSize)}
-                  onClick={() => setFeedbackPage((prev) => prev + 1)}
-                >
-                  بعدی
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-      </section>
-
-      {(detail || detailLoading) && (
-        <div className="admin-drawer-scrim" role="presentation" onClick={() => setDetail(null)}>
-          <aside
-            className="admin-drawer"
-            onClick={(event) => event.stopPropagation()}
-            aria-label="جزئیات فراخوانی هوش مصنوعی"
-          >
-            <div className="card-heading">
-              <div>
-                <h2>جزئیات کامل فراخوانی</h2>
-                <p dir="ltr">{detail?.id ?? "…"}</p>
-              </div>
-              <button type="button" className="admin-theme-chip" onClick={() => setDetail(null)}>
-                <X size={14} /> بستن
-              </button>
-            </div>
-
-            {detailLoading || !detail ? (
-              <div className="admin-empty">
-                <div>
-                  <LoaderCircle size={22} className="spin" />
-                </div>
-                <b>در حال بارگذاری…</b>
-              </div>
-            ) : (
-              <div className="admin-drawer-body">
-                <dl className="admin-kv">
-                  <div>
-                    <dt>قابلیت</dt>
-                    <dd>{FEATURE_LABELS[detail.feature_key] ?? detail.feature_key}</dd>
-                  </div>
-                  <div>
-                    <dt>وضعیت</dt>
-                    <dd>
-                      <StatusChip status={detail.status} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>مدل</dt>
-                    <dd dir="ltr">{detail.model_name ?? "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>کاربر</dt>
-                    <dd dir="ltr">{detail.user_id ?? "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>نشست</dt>
-                    <dd dir="ltr">{detail.session_id ?? "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>توکن ورودی / خروجی</dt>
-                    <dd dir="ltr">
-                      {detail.tokens_in} / {detail.tokens_out}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>هزینهٔ تخمینی</dt>
-                    <dd dir="ltr">${detail.estimated_cost_usd.toFixed(6)}</dd>
-                  </div>
-                  <div>
-                    <dt>تأخیر</dt>
-                    <dd dir="ltr">{detail.latency_ms}ms</dd>
-                  </div>
-                  <div>
-                    <dt>تعداد منابع کتاب</dt>
-                    <dd>{detail.rag_hit_count}</dd>
-                  </div>
-                  {detail.flag_reason && (
-                    <div>
-                      <dt>دلیل علامت</dt>
-                      <dd>{detail.flag_reason}</dd>
-                    </div>
-                  )}
-                </dl>
-
-                {detail.error_message && (
-                  <div className="inline-error" dir="ltr">
-                    {detail.error_message}
-                  </div>
-                )}
-
-                <h3>پرامپت ارسالی</h3>
-                <pre className="admin-code" dir="ltr">
-                  {JSON.stringify(detail.request_messages_json, null, 2)}
-                </pre>
-
-                <h3>پاسخ مدل</h3>
-                <pre className="admin-code" dir="rtl">
-                  {detail.response_text ?? "—"}
-                </pre>
-
-                <h3>منابع کتاب (RAG)</h3>
-                {detail.rag_citations_json.length === 0 ? (
-                  <div className="admin-muted">
-                    هیچ منبعی برای این پاسخ بازیابی نشد
-                    {detail.flag_reason === "rag_miss_in_textbook_strict_mode"
-                      ? " — به همین دلیل به‌صورت خودکار علامت خورده است."
-                      : "."}
-                  </div>
-                ) : (
-                  <ul className="admin-citation-list">
-                    {detail.rag_citations_json.map((citation, index) => (
-                      <li key={index}>
-                        <b>{String(citation.book_title ?? "کتاب")}</b>
-                        {citation.chapter_title ? ` · ${String(citation.chapter_title)}` : ""}
-                        {citation.printed_page_number != null
-                          ? ` · صفحهٔ ${String(citation.printed_page_number)}`
-                          : ""}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-          </aside>
-        </div>
-      )}
+      <AdminAuditDetailDrawer
+        detail={detail}
+        loading={detailLoading}
+        onClose={() => setDetail(null)}
+      />
     </div>
   );
 }
