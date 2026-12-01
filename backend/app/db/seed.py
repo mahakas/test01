@@ -11,8 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import BACKEND_DIR, get_settings
 from app.db.base import Base
+from app.db.catalog_data import GROUND_SPECS
+from app.db.catalog_seed import program_specs
 from app.db.session import async_session_factory, engine
 from app.models.auth import BillingSettings, Plan
+from app.models.catalog import EducationGround
 from app.models.curriculum import (
     Book,
     BookCurriculumLink,
@@ -131,7 +134,13 @@ async def seed_majors(session: AsyncSession) -> None:
 
 
 async def seed_curriculum_taxonomy(session: AsyncSession) -> None:
-    """Seed only stable K-12 structure; year-specific subjects/fields are imported separately."""
+    """Seed the stable K-12 structure every install needs for the academic picker.
+
+    Branches, the four theoretical programs and the vocational/Kardanesh
+    «شاخه → زمینه → رشته» tree come from the owner reference list in
+    ``catalog_data``. Year-specific validity, textbooks and subjects are still
+    imported separately by ``catalog_seed`` (which reuses the same codes).
+    """
     cycle_specs = [
         ("primary", "ابتدایی", 1),
         ("lower_secondary", "متوسطهٔ اول", 2),
@@ -186,6 +195,50 @@ async def seed_curriculum_taxonomy(session: AsyncSession) -> None:
                     is_active=True,
                 )
             )
+    await session.flush()
+
+    # فنی‌وحرفه‌ای / کاردانش: شاخه → زمینه → رشته. Without these rows the picker
+    # offered the two non-theoretical tracks but «زمینه» stayed empty and «رشته»
+    # permanently disabled, so nothing could be selected. Codes match
+    # ``catalog_seed.program_specs()`` so the 1405–1406 import only adds the
+    # year/validity rows instead of duplicating programs.
+    grounds_by_key: dict[tuple[int, str], EducationGround] = {
+        (ground.branch_id, ground.code): ground
+        for ground in (await session.scalars(select(EducationGround))).all()
+    }
+    ground_order: dict[str, int] = {}
+    for branch_code, ground_code, ground_title in GROUND_SPECS:
+        branch = branches_by_code.get(branch_code)
+        if branch is None or (branch.id, ground_code) in grounds_by_key:
+            continue
+        ground_order[branch_code] = ground_order.get(branch_code, 0) + 1
+        ground = EducationGround(
+            branch_id=branch.id,
+            code=ground_code,
+            title=ground_title,
+            sort_order=ground_order[branch_code],
+            is_active=True,
+        )
+        session.add(ground)
+        grounds_by_key[(branch.id, ground_code)] = ground
+    await session.flush()
+
+    existing_fields = set((await session.scalars(select(FieldOfStudy.code))).all())
+    for sort_order, (branch_code, ground_code, code, title) in enumerate(program_specs(), start=100):
+        branch = branches_by_code.get(branch_code)
+        ground = grounds_by_key.get((branch.id, ground_code)) if branch is not None else None
+        if code in existing_fields or branch is None or ground is None:
+            continue
+        session.add(
+            FieldOfStudy(
+                branch_id=branch.id,
+                code=code,
+                title=title,
+                ground_id=ground.id,
+                sort_order=sort_order,
+                is_active=True,
+            )
+        )
     await session.flush()
 
     cycle_for_grade = {

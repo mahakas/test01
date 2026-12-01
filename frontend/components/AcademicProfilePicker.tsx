@@ -264,6 +264,25 @@ export default function AcademicProfilePicker({ onSaved, compact }: AcademicProf
         )}
       </div>
 
+      {/* Data-gap guards: never leave the student with an empty, unexplained list. */}
+      {needsTrack && selectedBranch?.uses_grounds && branchGrounds.length === 0 && (
+        <p className="academic-picker-note" role="status">
+          {en
+            ? `No ground or program has been registered for the «${selectedBranch.title}» track yet — choose another track for now.`
+            : `برای شاخهٔ «${selectedBranch.title}» هنوز زمینه یا رشته‌ای ثبت نشده است؛ فعلاً شاخهٔ دیگری را انتخاب کن.`}
+        </p>
+      )}
+      {needsTrack &&
+        selectedBranch?.uses_grounds &&
+        groundCode &&
+        branchFields.length === 0 && (
+          <p className="academic-picker-note" role="status">
+            {en
+              ? "No program has been registered for this ground yet — choose another ground."
+              : "برای این زمینه هنوز رشته‌ای ثبت نشده است؛ زمینهٔ دیگری را انتخاب کن."}
+          </p>
+        )}
+
       {needsTrack && fieldCode &&
         (() => {
           const selected = branchFields.find((program) => program.code === fieldCode);
