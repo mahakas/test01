@@ -19,7 +19,6 @@ import {
   Clock3,
   Coins,
   Copy,
-  Crown,
   FileImage,
   GraduationCap,
   LoaderCircle,
@@ -1845,15 +1844,6 @@ export default function StudentApp() {
             void openExamHistory();
           }}
         />
-        <Link
-          href="/account/upgrade"
-          className="sidebar-item"
-          onClick={closeSidebar}
-        >
-          <Crown size={17} />
-          <span>{lang === "en" ? "Plans & Token Balance" : "پلن‌ها و اعتبار توکن"}</span>
-        </Link>
-
         <div className="sidebar-section-label recent-label">
           {lang === "en" ? "Recent Chats" : "گفت‌وگوهای اخیر"}
         </div>
