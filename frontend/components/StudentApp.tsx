@@ -2892,7 +2892,7 @@ export default function StudentApp() {
                   : "از معلمت هر چیزی دربارهٔ درس بپرس..."
               }
               disabled={!bookId || busy}
-              rows={2}
+              rows={1}
             />
             <div className="composer-tools">
               <div className="tool-group">

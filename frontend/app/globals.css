@@ -509,9 +509,9 @@ a.source-chip:hover { border-color: var(--teal); }
 .typing-bubble span:nth-child(3) { margin-inline-start: 3px; animation-delay: .4s; }
 @keyframes pulse { to { opacity: .25; transform: translateY(-2px); } }
 .composer-area { width: min(820px, calc(100% - 44px)); margin: 0 auto; padding: 8px 0 13px; }
-.composer-box { padding: 10px 12px 8px; background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--radius-card); box-shadow: 0 7px 23px rgba(37,71,62,.055); }
+.composer-box { padding: 8px 10px 6px; background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--radius-card); box-shadow: 0 7px 23px rgba(37,71,62,.055); }
 html[data-keyboard-nav="true"] .composer-box:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft), 0 7px 23px rgba(37,71,62,.055); }
-.composer-box textarea { width: 100%; min-height: 49px; max-height: 150px; resize: none; overflow-y: auto; box-sizing: border-box; padding: 5px 3px; color: var(--ink); background: transparent; border: 0; outline: 0; font-size: calc(var(--ui-font-size) - 1px); line-height: 1.9; }
+.composer-box textarea { width: 100%; min-height: 26px; max-height: 130px; resize: none; overflow-y: auto; box-sizing: border-box; padding: 5px 3px; color: var(--ink); background: transparent; border: 0; outline: 0; font-size: calc(var(--ui-font-size) - 1px); line-height: 1.9; }
 .composer-box textarea::placeholder { color: var(--muted); }
 /* Text inputs match :focus-visible even after a pointer click. Keep the
    indicator on the outer composer only when navigating with the keyboard. */
@@ -522,9 +522,9 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 @media (forced-colors: active) {
   html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { outline: 2px solid Highlight; outline-offset: 2px; }
 }
-.composer-tools { display: flex; align-items: center; justify-content: space-between; }
+.composer-tools { display: flex; align-items: center; justify-content: space-between; min-height: 30px; }
 .tool-group { display: flex; align-items: center; gap: 7px; }
-.tool-button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; color: var(--muted); background: transparent; border: 0; border-radius: 7px; font-size: 10px; }
+.tool-button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 4px 7px; color: var(--muted); background: transparent; border: 0; border-radius: 7px; font-size: 10px; }
 .tool-button:hover { color: var(--teal); background: var(--teal-soft); }
 /* Voice recording surfaces. Everything is mixed from theme tokens so the
    recording state follows light/dark mode and the user's palette instead of
@@ -639,7 +639,7 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
   .recording-wave-bar { background: CanvasText; }
   .recording-finish { border: 1px solid ButtonText; }
 }
-.send-button { display: grid; place-items: center; width: 34px; height: 34px; color: var(--accent-ink); background: var(--teal); border: 0; border-radius: 10px; transition: .16s; }
+.send-button { display: grid; place-items: center; width: 30px; height: 30px; color: var(--accent-ink); background: var(--teal); border: 0; border-radius: 10px; transition: .16s; }
 .composer-disclaimer { display: flex; justify-content: space-between; gap: 12px; padding: 7px 5px 0; color: var(--muted); font-size: 9px; }
 .composer-disclaimer span:last-child { display: flex; align-items: center; gap: 3px; }
 .composer-disclaimer svg { color: var(--teal); }
@@ -4141,9 +4141,9 @@ img, svg, video, canvas { max-width: 100%; }
 .spin { animation: admin-spin 1s linear infinite; }
 @keyframes admin-spin { to { transform: rotate(360deg); } }
 /* Hide only suggested prompts when the draft exceeds the normal composer height. */
-.app-shell .composer-box textarea { --chat-composer-base-max-height: 180px; }
+.app-shell .composer-box textarea { --chat-composer-base-max-height: 120px; }
 @media (max-width: 760px) {
-  .app-shell .composer-box textarea { --chat-composer-base-max-height: 140px; }
+  .app-shell .composer-box textarea { --chat-composer-base-max-height: 100px; }
 }
 .app-shell .main-panel.draft-overflow-active .suggestion-grid {
   display: none !important;

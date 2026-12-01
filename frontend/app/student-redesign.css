@@ -185,19 +185,21 @@
 .app-shell .fc-convert-btn, .app-shell .regenerate-btn { min-height: 36px; padding-inline: 10px; border-radius: 9px; }
 
 .app-shell .composer-area {
-  width: min(840px, calc(100% - 48px));
+  width: min(780px, calc(100% - 48px));
   flex: 0 0 auto;
   margin: 0 auto;
-  padding: 12px 0 max(16px, env(safe-area-inset-bottom));
+  padding: 9px 0 max(11px, env(safe-area-inset-bottom));
   background: linear-gradient(to top, var(--canvas) 72%, transparent);
 }
-.app-shell .composer-box { padding: 13px 15px 10px; border-radius: var(--student-radius); box-shadow: var(--student-shadow); }
-.app-shell .composer-box textarea { min-height: 58px; max-height: 180px; padding: 6px 4px; font-size: 15px; line-height: 1.95; }
-.app-shell .composer-tools { min-height: 42px; }
-.app-shell .tool-group { gap: 5px; }
-.app-shell .tool-button { min-height: 40px; padding: 0 9px; border-radius: 10px; font-size: 11px; }
-.app-shell .send-button { width: 42px; height: 42px; border-radius: 12px; }
-.app-shell .composer-disclaimer { padding-top: 9px; font-size: 10px; line-height: 1.6; }
+/* The composer is deliberately compact: one-line draft by default, small mode
+   chips and a 32px tool row, so the answer area keeps the height. */
+.app-shell .composer-box { padding: 8px 11px 6px; border-radius: var(--student-radius); box-shadow: var(--student-shadow-soft); }
+.app-shell .composer-box textarea { min-height: 26px; max-height: 120px; padding: 2px 3px; font-size: 14px; line-height: 1.7; }
+.app-shell .composer-tools { min-height: 32px; }
+.app-shell .tool-group { gap: 3px; }
+.app-shell .tool-button { min-height: 30px; padding: 0 7px; gap: 5px; border-radius: 8px; font-size: 10px; }
+.app-shell .send-button { width: 32px; height: 32px; border-radius: 9px; }
+.app-shell .composer-disclaimer { padding-top: 6px; font-size: 9.5px; line-height: 1.5; }
 .app-shell .inline-error { min-height: 42px; padding: 9px 12px; line-height: 1.7; }
 
 /* Shared modal and dialog surfaces. */
@@ -273,7 +275,7 @@
   .app-shell .message-bubble { padding: 12px 14px; font-size: 14px; line-height: 2; }
   .app-shell .composer-area { width: calc(100% - 20px); padding-top: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   .app-shell .composer-box { padding: 10px 11px 8px; }
-  .app-shell .composer-box textarea { min-height: 52px; max-height: 140px; font-size: 14px; }
+  .app-shell .composer-box textarea { min-height: 24px; max-height: 120px; font-size: 13px; }
   .app-shell .tool-button { min-width: 40px; padding-inline: 7px; }
   .app-shell .tool-button span { display: none; }
   .app-shell .composer-disclaimer { font-size: 9px; }
@@ -495,11 +497,11 @@
   padding: 7px 0 max(9px, env(safe-area-inset-bottom));
   background: linear-gradient(to top, var(--canvas) 80%, transparent);
 }
-.app-shell .composer-box { padding: 8px 11px 6px; border-radius: 13px; box-shadow: var(--student-shadow-soft); }
-.app-shell .composer-box textarea { min-height: 42px; max-height: 110px; padding: 4px 2px; font-size: 13px; line-height: 1.75; }
-.app-shell .composer-tools { min-height: 35px; }
-.app-shell .tool-button { min-height: 34px; font-size: 10px; }
-.app-shell .send-button { width: 36px; height: 36px; border-radius: 10px; }
+.app-shell .composer-box { padding: 7px 10px 5px; border-radius: 12px; box-shadow: var(--student-shadow-soft); }
+.app-shell .composer-box textarea { min-height: 24px; max-height: 110px; padding: 2px 2px; font-size: 13px; line-height: 1.65; }
+.app-shell .composer-tools { min-height: 30px; }
+.app-shell .tool-button { min-height: 28px; font-size: 10px; }
+.app-shell .send-button { width: 30px; height: 30px; border-radius: 9px; }
 .app-shell .composer-disclaimer { padding-top: 5px; font-size: 9px; }
 
 @media (max-width: 1100px) {
@@ -542,7 +544,7 @@
   .app-shell .suggestion-grid::-webkit-scrollbar { display: none; }
   .app-shell .suggestion-grid button { min-width: max-content; min-height: 38px; padding: 7px 9px; }
   .app-shell .composer-area { width: calc(100% - 16px); padding-top: 5px; }
-  .app-shell .composer-box textarea { min-height: 40px; font-size: 13px; }
+  .app-shell .composer-box textarea { min-height: 24px; font-size: 13px; }
   .app-shell .composer-disclaimer { font-size: 8px; }
 }
 
@@ -659,9 +661,9 @@
 .app-shell .composer-modes {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
-  margin: -3px 0 4px;
+  margin: -2px 0 2px;
 }
 .app-shell .composer-mode-list {
   display: flex;
@@ -681,15 +683,15 @@
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 11px;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 9px;
   color: var(--ink-secondary);
   background: color-mix(in srgb, var(--surface-muted) 85%, transparent);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -697,7 +699,7 @@
   scroll-snap-align: start;
   transition: background-color .16s ease, color .16s ease, border-color .16s ease;
 }
-.app-shell .composer-mode-chip svg { width: 15px; height: 15px; color: var(--muted); transition: color .16s ease; }
+.app-shell .composer-mode-chip svg { width: 13px; height: 13px; color: var(--muted); transition: color .16s ease; }
 .app-shell .composer-mode-chip:hover { color: var(--ink); background: var(--surface-muted); }
 .app-shell .composer-mode-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .app-shell .composer-mode-chip.selected {
@@ -714,7 +716,7 @@
   margin-inline-start: auto;
   padding-inline: 4px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 10px;
   white-space: nowrap;
 }
 .app-shell .composer-grounding svg { color: var(--teal); }
@@ -723,9 +725,9 @@
   .app-shell .composer-grounding { display: none; }
 }
 @media (max-width: 760px) {
-  .app-shell .composer-mode-list { gap: 5px; }
-  .app-shell .composer-mode-chip { min-height: 30px; padding: 0 9px; font-size: 11px; }
-  .app-shell .composer-mode-chip svg { width: 14px; height: 14px; }
+  .app-shell .composer-mode-list { gap: 4px; }
+  .app-shell .composer-mode-chip { min-height: 25px; padding: 0 8px; font-size: 10.5px; }
+  .app-shell .composer-mode-chip svg { width: 12px; height: 12px; }
 }
 
 /* Voice recorder: the live "listening" row that replaces the textarea while a
