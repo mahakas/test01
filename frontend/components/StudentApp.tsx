@@ -18,6 +18,7 @@ import {
   CircleHelp,
   Clock3,
   Coins,
+  Copy,
   Crown,
   FileImage,
   GraduationCap,
@@ -30,6 +31,7 @@ import {
   Mic,
   NotebookPen,
   Paperclip,
+  Pencil,
   Phone,
   Plus,
   RefreshCw,
@@ -53,6 +55,10 @@ import { fetchMyCapabilities } from "@/lib/capabilities";
 import ThemedSelect from "@/components/ThemedSelect";
 import ChatRecycleBin from "@/components/ChatRecycleBin";
 import RecordingWaveform from "@/components/RecordingWaveform";
+import MessageActions from "@/components/MessageActions";
+import FeedbackSheet, { type FeedbackReasonId } from "@/components/FeedbackSheet";
+import { speakMessage, stopSpeaking, subscribeSpeakState, type SpeakState } from "@/lib/ttsPlayer";
+import { sourceDetail, summarizeSources, type SourceChip } from "@/lib/sourceSummary";
 import {
   consumeTutorStream,
   startTutorStream,
@@ -94,49 +100,7 @@ function recordingClock(totalSeconds: number) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-function sourceText(source: Source, lang: "fa" | "en") {
-  const title = source.book_title ?? (lang === "en" ? "Textbook" : "کتاب درسی");
-  const bookLabel = source.grade_number
-    ? `${title} (${lang === "en" ? "Grade" : "پایه"} ${source.grade_number})`
-    : title;
-  const scopeLabels = [
-    ...(source.branch_titles ?? []),
-    ...(source.field_titles ?? []),
-  ];
-  const scopeLabel = scopeLabels.length
-    ? `${lang === "en" ? "Scope" : "شاخه/رشته"}: ${scopeLabels.join(lang === "en" ? ", " : "، ")}`
-    : null;
-  const editionLabels = [
-    source.academic_year_code
-      ? `${lang === "en" ? "Academic year" : "سال تحصیلی"} ${source.academic_year_code}`
-      : null,
-    source.edition_label,
-    source.print_year
-      ? `${lang === "en" ? "Print" : "چاپ"} ${source.print_year}`
-      : null,
-    source.publisher
-      ? `${lang === "en" ? "Publisher" : "ناشر"}: ${source.publisher}`
-      : null,
-  ].filter(Boolean);
-  const editionLabel = editionLabels.length ? editionLabels.join(" · ") : null;
-  const chapterLabel =
-    source.chapter_number != null && source.chapter_title
-      ? `${lang === "en" ? "Ch." : "فصل"} ${source.chapter_number}: ${source.chapter_title}`
-      : source.chapter_number != null
-        ? `${lang === "en" ? "Ch." : "فصل"} ${source.chapter_number}`
-        : source.chapter_title ?? null;
-  const pageLabel =
-    source.printed_page_number != null
-      ? `${lang === "en" ? "Page" : "صفحه"} ${source.printed_page_number}`
-      : source.pdf_page_index != null
-        ? `${lang === "en" ? "PDF page" : "صفحه PDF"} ${source.pdf_page_index}`
-        : null;
-  return [bookLabel, scopeLabel, editionLabel, chapterLabel, pageLabel]
-    .filter(Boolean)
-    .join(lang === "en" ? " · " : "، ");
-}
-
-function dedupeSources(sources: Source[]): Source[] {
+function dedupeSources(sources: Source[] | undefined): Source[] {
   const seen = new Set<string>();
   const out: Source[] = [];
   for (const source of sources ?? []) {
@@ -149,7 +113,7 @@ function dedupeSources(sources: Source[]): Source[] {
 }
 
 function uniqueSourceTexts(sources: Source[], lang: "fa" | "en") {
-  return Array.from(new Set(sources.map((source) => sourceText(source, lang))));
+  return Array.from(new Set(sources.map((source) => sourceDetail(source, lang))));
 }
 
 function makeChatTitle(text: string, lang: "fa" | "en") {
@@ -215,6 +179,14 @@ export default function StudentApp() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  // Answer-level actions (copy / read aloud / sources / feedback / retry).
+  const [openSourcesId, setOpenSourcesId] = useState<string | null>(null);
+  const [speak, setSpeak] = useState<SpeakState>({ speakingId: null, loadingId: null });
+  const [feedbackVotes, setFeedbackVotes] = useState<Record<string, { verdict: "up" | "down"; id: string | null }>>({});
+  const [feedbackTarget, setFeedbackTarget] = useState<string | null>(null);
+  const [feedbackBusy, setFeedbackBusy] = useState(false);
+  const [copyErrorId, setCopyErrorId] = useState<string | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [recordedSeconds, setRecordedSeconds] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarCloseRef = useRef<HTMLButtonElement | null>(null);
@@ -765,6 +737,7 @@ export default function StudentApp() {
       snapshot: ChatMessage[];
       threadBase: ChatMessage[];
       regenerateOf: string | null;
+      regenerateOfEdit?: string | null;
       restoreDraft: boolean;
     }) => {
       const { query, snapshot, threadBase, regenerateOf, restoreDraft } = args;
@@ -782,7 +755,9 @@ export default function StudentApp() {
         mode: tutoringMode,
         auto_mode: autoMode,
         chat_session_id: activeChatId,
-        regenerate_of: regenerateOf,
+        // Editing re-runs the same turn, so the replaced answer is marked as
+        // regenerated instead of leaving an orphaned audit row.
+        regenerate_of: regenerateOf ?? args.regenerateOfEdit ?? null,
       });
       if (!started.ok) {
         setMessages(snapshot);
@@ -845,6 +820,7 @@ export default function StudentApp() {
         routerSource: final.router?.source,
         noAnswer: final.no_answer === true,
         noAnswerReason: final.no_answer_reason,
+        auditId: final.audit_id ?? null,
       };
       const fullThread = [...threadBase, assistantMessage];
       setMessages(fullThread);
@@ -897,6 +873,169 @@ export default function StudentApp() {
     await stopTutorStream(authFetch, streamingId);
   }, [authFetch, streamingId]);
 
+  // Read-aloud state lives in a tiny shared player so only one answer talks.
+  useEffect(() => subscribeSpeakState(setSpeak), []);
+
+  // Reload the votes already cast in this conversation, so the thumbs show
+  // their state after a refresh or when an old session is reopened.
+  useEffect(() => {
+    if (!currentUser || !activeChatId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await authFetch(
+          `/api/v1/feedback/answer/mine?chat_session_id=${encodeURIComponent(activeChatId)}`
+        );
+        if (!response.ok) return;
+        const payload = (await response.json()) as {
+          items?: { id: string; verdict: "up" | "down"; audit_id: string | null }[];
+        };
+        if (cancelled) return;
+        const next: Record<string, { verdict: "up" | "down"; id: string | null }> = {};
+        for (const item of payload.items ?? []) {
+          if (item.audit_id) next[item.audit_id] = { verdict: item.verdict, id: item.id };
+        }
+        setFeedbackVotes(next);
+      } catch {
+        // Feedback state is best-effort; the bar still works without it.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeChatId, authFetch, currentUser]);
+
+  const copyAnswer = useCallback(
+    async (message: ChatMessage) => {
+      const text = message.content ?? "";
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          // Older/insecure contexts: fall back to a hidden textarea.
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand("copy");
+          document.body.removeChild(helper);
+        }
+        setCopyErrorId(null);
+      } catch {
+        setCopyErrorId(message.id);
+        setMessageError(
+          lang === "en" ? "Could not copy the answer." : "کپی پاسخ انجام نشد."
+        );
+      }
+    },
+    [lang]
+  );
+
+  const readAnswerAloud = useCallback(
+    async (message: ChatMessage) => {
+      const ok = await speakMessage({
+        id: message.id,
+        text: message.content ?? "",
+        bookId: selectedBook?.id ?? null,
+        authFetch,
+      });
+      if (!ok) {
+        setMessageError(
+          lang === "en"
+            ? "Read aloud is not available for this answer."
+            : "خواندن صوتی این پاسخ ممکن نشد."
+        );
+      }
+    },
+    [authFetch, lang, selectedBook]
+  );
+
+  const submitFeedback = useCallback(
+    async (message: ChatMessage, verdict: "up" | "down", reason?: FeedbackReasonId, note?: string) => {
+      if (!currentUser) {
+        openLoginModal(
+          lang === "en"
+            ? "Sign in to send feedback."
+            : "برای ثبت بازخورد، ابتدا با شماره موبایل وارد شوید."
+        );
+        return;
+      }
+      const voteKey = message.auditId ?? message.id;
+      const previous = feedbackVotes[voteKey];
+      // Tapping the same thumb again withdraws the vote.
+      if (!reason && previous?.verdict === verdict && previous.id) {
+        setFeedbackVotes((current) => {
+          const next = { ...current };
+          delete next[voteKey];
+          return next;
+        });
+        await authFetch(`/api/v1/feedback/answer/${previous.id}`, { method: "DELETE" }).catch(
+          () => undefined
+        );
+        return;
+      }
+      setFeedbackBusy(true);
+      try {
+        const response = await authFetch("/api/v1/feedback/answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            verdict,
+            reason: verdict === "down" ? reason ?? "other" : null,
+            note: note || null,
+            audit_id: message.auditId ?? null,
+            chat_session_id: activeChatId,
+            feature_key: "chat",
+            mode: message.routedMode ?? tutoringMode,
+            answer_preview: (message.content ?? "").slice(0, 400),
+          }),
+        });
+        if (!response.ok) throw new Error("feedback failed");
+        const payload = (await response.json()) as { id: string; verdict: "up" | "down" };
+        setFeedbackVotes((current) => ({
+          ...current,
+          [voteKey]: { verdict: payload.verdict, id: payload.id },
+        }));
+        setFeedbackTarget(null);
+        setFeedbackBusy(false);
+        setMessageError("");
+      } catch {
+        setFeedbackBusy(false);
+        setMessageError(
+          lang === "en" ? "Feedback could not be saved." : "ثبت بازخورد انجام نشد."
+        );
+      }
+    },
+    [
+      activeChatId,
+      authFetch,
+      currentUser,
+      feedbackVotes,
+      lang,
+      openLoginModal,
+      tutoringMode,
+    ]
+  );
+
+  const startEditingMessage = useCallback((message: ChatMessage) => {
+    setEditingMessageId(message.id);
+    setDraft(message.content ?? "");
+    setOpenSourcesId(null);
+    window.setTimeout(() => {
+      inputRef.current?.focus();
+      const length = inputRef.current?.value.length ?? 0;
+      inputRef.current?.setSelectionRange(length, length);
+    }, 0);
+  }, []);
+
+  const cancelEditing = useCallback(() => {
+    setEditingMessageId(null);
+    setDraft("");
+  }, []);
+
   const regenerateLastAnswer = useCallback(async () => {
     if (busy) return;
     let index = -1;
@@ -936,12 +1075,23 @@ export default function StudentApp() {
 
     if (!imageFile && !audioFile) {
       const questionMessage: ChatMessage = { id: crypto.randomUUID(), role: "user", content: query };
+      // Editing a sent question: the thread continues from that message, so the
+      // old answer (and everything after it) is replaced — exactly like ChatGPT.
+      const editIndex = editingMessageId
+        ? messages.findIndex((item) => item.id === editingMessageId)
+        : -1;
+      const threadBase =
+        editIndex >= 0
+          ? [...messages.slice(0, editIndex), { ...messages[editIndex], content: query }]
+          : [...messages, questionMessage];
       setDraft("");
+      setEditingMessageId(null);
       await runTextTurn({
         query,
         snapshot: messages,
-        threadBase: [...messages, questionMessage],
+        threadBase,
         regenerateOf: null,
+        regenerateOfEdit: editIndex >= 0 ? messages[editIndex + 1]?.streamId ?? null : null,
         restoreDraft: true,
       });
       return;
@@ -1095,6 +1245,7 @@ export default function StudentApp() {
     clearAttachments,
     currentUser,
     draft,
+    editingMessageId,
     getActiveToken,
     gradeNumber,
     branchCode,
@@ -2240,47 +2391,175 @@ export default function StudentApp() {
                           : "در متن کتاب انتخاب‌شده برای این پرسش پشتوانه‌ای پیدا نشد؛ بنابراین پاسخ حدسی ارائه نمی‌شود."}
                       </p>
                     )}
-                    {!!message.sources?.length && (
-                      <div className="source-list">
-                        <span>
-                          <BookOpen size={13} />{" "}
-                          {lang === "en" ? "Textbook Sources" : "منابع کتاب"}
-                        </span>
-                        {dedupeSources(message.sources).map((source, index) => {
-                          const text = sourceText(source, lang);
-                          const href =
-                            source.book_id && source.pdf_page_index
-                              ? `/study/${source.book_id}?page=${source.pdf_page_index}`
-                              : source.book_id
-                                ? `/study/${source.book_id}`
-                                : null;
-                          const key = `${source.book_id ?? "x"}-${source.pdf_page_index ?? "x"}-${index}`;
-                          return href ? (
-                            <a className="source-pill" key={key} href={href} dir="auto">
-                              {text}
-                            </a>
-                          ) : (
-                            <div className="source-pill" key={key} dir="auto">{text}</div>
-                          );
-                        })}
-                      </div>
-                    )}
-                    {message.role === "assistant" &&
-                      !message.pending &&
-                      !busy &&
-                      !!message.id &&
-                      message.id === lastAssistantId && (
-                        <div className="regenerate-row">
-                          <button
-                            type="button"
-                            className="regenerate-btn"
-                            onClick={() => void regenerateLastAnswer()}
-                            disabled={!!visibleMessages[visibleMessages.length - 1]?.attachment}
-                          >
-                            <RefreshCw size={13} /> {lang === "en" ? "Regenerate" : "تولید دوباره"}
-                          </button>
+                    {(() => {
+                      // Compact citations: page-first chips, three at a time, the
+                      // full citation stays in the tooltip and in «همهٔ منابع».
+                      const summary = summarizeSources(message.sources, lang);
+                      if (!summary.chips.length) return null;
+                      const sourcesOpen = openSourcesId === message.id;
+                      return (
+                        <div className="source-block">
+                          <div className="source-list">
+                            <span className="source-list-label">
+                              <BookOpen size={13} />{" "}
+                              {lang === "en" ? "Sources" : "منابع"}
+                            </span>
+                            {summary.chips.map((chip, index) => {
+                              const key = `${message.id}-${index}`;
+                              return chip.href ? (
+                                <a
+                                  className="source-pill source-chip"
+                                  dir="auto"
+                                  key={key}
+                                  href={chip.href}
+                                  title={chip.detail}
+                                  aria-label={chip.detail}
+                                >
+                                  {chip.label}
+                                </a>
+                              ) : (
+                                <div
+                                  className="source-pill source-chip"
+                                  key={key}
+                                  dir="auto"
+                                  title={chip.detail}
+                                  aria-label={chip.detail}
+                                >
+                                  {chip.label}
+                                </div>
+                              );
+                            })}
+                            {summary.hidden.length > 0 && (
+                              <button
+                                type="button"
+                                className="source-more"
+                                aria-expanded={sourcesOpen}
+                                onClick={() =>
+                                  setOpenSourcesId((current) =>
+                                    current === message.id ? null : message.id
+                                  )
+                                }
+                              >
+                                {sourcesOpen
+                                  ? lang === "en"
+                                    ? "Fewer"
+                                    : "کمتر"
+                                  : lang === "en"
+                                    ? `+${summary.hidden.length} more`
+                                    : `${formatNumber(message.sources?.length ?? 0, lang)} منبع`}
+                              </button>
+                            )}
+                          </div>
+                          {sourcesOpen && (
+                            <ul className="source-detail-list">
+                              {dedupeSources(message.sources).map((source, index) => {
+                                const detail = sourceDetail(source, lang);
+                                const href =
+                                  source.book_id && source.pdf_page_index
+                                    ? `/study/${source.book_id}?page=${source.pdf_page_index}`
+                                    : source.book_id
+                                      ? `/study/${source.book_id}`
+                                      : null;
+                                return (
+                                  <li key={`${message.id}-detail-${index}`} dir="auto">
+                                    {href ? <a href={href}>{detail}</a> : detail}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
                         </div>
-                      )}
+                      );
+                    })()}
+                    {(() => {
+                      if (message.pending) return null;
+                      const isLastAnswer =
+                        message.role === "assistant" && message.id === lastAssistantId;
+                      const sourceCount = dedupeSources(message.sources ?? []).length;
+                      const target = feedbackTarget === message.id;
+                      return (
+                        <>
+                          {message.role === "assistant" && (
+                            <MessageActions
+                              lang={lang}
+                              onCopy={() => copyAnswer(message)}
+                              copyFailed={copyErrorId === message.id}
+                              onSpeak={() => void readAnswerAloud(message)}
+                              speaking={speak.speakingId === message.id}
+                              ttsBusy={speak.loadingId === message.id}
+                              sourcesCount={sourceCount}
+                              onShowSources={
+                                sourceCount > 0
+                                  ? (): void =>
+                                      setOpenSourcesId((current) =>
+                                        current === message.id ? null : message.id
+                                      )
+                                  : undefined
+                              }
+                              feedback={
+                                currentUser
+                                  ? {
+                                      verdict: feedbackVotes[message.auditId ?? ""]?.verdict ?? null,
+                                      submitting: feedbackBusy && target,
+                                    }
+                                  : undefined
+                              }
+                              onFeedback={
+                                currentUser
+                                  ? (verdict) => {
+                                      if (verdict === "up") {
+                                        void submitFeedback(message, "up");
+                                        return;
+                                      }
+                                      // Thumbs-down asks why before anything is filed;
+                                      // the sheet submits with the chosen reason.
+                                      setOpenSourcesId(null);
+                                      setFeedbackTarget(message.id);
+                                    }
+                                  : undefined
+                              }
+                              canRetry={isLastAnswer && !busy}
+                              onRetry={
+                                isLastAnswer && !busy && !message.attachment
+                                  ? () => void regenerateLastAnswer()
+                                  : undefined
+                              }
+                              retryDisabledReason={
+                                message.attachment
+                                  ? lang === "en"
+                                    ? "Image or voice answers cannot be regenerated as text."
+                                    : "پاسخ تصویری یا صوتی را نمی‌شود به‌صورت متنی دوباره ساخت."
+                                  : undefined
+                              }
+                            />
+                          )}
+                          {message.role === "user" && (
+                            <div className="message-actions message-actions-user" role="group" aria-label={lang === "en" ? "Message actions" : "کنش‌های پیام"}>
+                              <button
+                                type="button"
+                                className="message-action"
+                                onClick={() => void copyAnswer(message)}
+                                title={lang === "en" ? "Copy message" : "کپی پیام"}
+                                aria-label={lang === "en" ? "Copy message" : "کپی پیام"}
+                              >
+                                <Copy size={15} />
+                                <span>{lang === "en" ? "Copy" : "کپی"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="message-action"
+                                onClick={() => startEditingMessage(message)}
+                                title={lang === "en" ? "Edit message" : "ویرایش پیام"}
+                                aria-label={lang === "en" ? "Edit message" : "ویرایش پیام"}
+                              >
+                                <Pencil size={15} />
+                                <span>{lang === "en" ? "Edit" : "ویرایش"}</span>
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                     {message.role === "assistant" &&
                       !!message.sources?.length &&
                       (capabilityMenuEnabled("flashcards") ||
@@ -2416,6 +2695,19 @@ export default function StudentApp() {
             </div>
           )}
           <div className="composer-box" data-recording={recording ? "true" : undefined}>
+            {editingMessageId && (
+              <div className="composer-editing" role="status">
+                <Pencil size={14} />
+                <span>
+                  {lang === "en"
+                    ? "Editing your question — the next answer replaces the old one."
+                    : "در حال ویرایش پرسش — پاسخ بعدی جایگزین پاسخ قبلی می‌شود."}
+                </span>
+                <button type="button" onClick={cancelEditing}>
+                  {lang === "en" ? "Cancel" : "انصراف"}
+                </button>
+              </div>
+            )}
             <div
               className="composer-modes"
               role="toolbar"
@@ -2637,6 +2929,20 @@ export default function StudentApp() {
           </div>
         </footer>
       </main>
+
+      {feedbackTarget && (
+        <FeedbackSheet
+          lang={lang}
+          open
+          busy={feedbackBusy}
+          onClose={() => setFeedbackTarget(null)}
+          onSubmit={(reason, note) => {
+            const message = messages.find((item) => item.id === feedbackTarget);
+            if (message) void submitFeedback(message, "down", reason, note);
+            else setFeedbackTarget(null);
+          }}
+        />
+      )}
 
       {examHistoryOpen && (
         <div

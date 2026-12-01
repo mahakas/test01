@@ -38,6 +38,8 @@ export type TutorStreamFinal = {
   /** Phase 09: honest no-source / refused-delivery answers are flagged. */
   no_answer?: boolean;
   no_answer_reason?: string;
+  /** ai_audit_logs id for this answer (used by answer feedback). */
+  audit_id?: string | null;
   blocks?: unknown[];
   usage?: {
     total_tokens: number;

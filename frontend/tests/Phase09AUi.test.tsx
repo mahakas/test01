@@ -88,6 +88,10 @@ describe("Phase 09-A — source pill bidi isolation", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf-8");
     expect(css).toMatch(/\.source-pill \{[^}]*unicode-bidi: plaintext/);
     const component = readFileSync(join(process.cwd(), "components", "StudentApp.tsx"), "utf-8");
-    expect(component).toMatch(/className="source-pill"[^>]*dir="auto"/);
+    // The pill element carries dir="auto"; its class list also names the
+    // compact variant, so match the attribute pair independent of order.
+    const pill = component.match(/<a\s+className="source-pill[^"]*"[^>]*>/g) ?? [];
+    expect(pill.length).toBeGreaterThan(0);
+    expect(pill.every((tag) => tag.includes('dir="auto"'))).toBe(true);
   });
 });

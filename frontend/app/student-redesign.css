@@ -749,3 +749,20 @@
   .app-shell .recording-finish { padding-inline: 12px; font-size: 11.5px; }
   .app-shell .recording-finish span { display: none; }
 }
+
+/* Answer actions and compact citations inside the classroom shell. */
+.app-shell .source-list { gap: 6px; margin-top: 0; }
+.app-shell .source-list-label { font-size: 10px; }
+.app-shell .source-chip { min-height: 27px; display: inline-flex; align-items: center; padding: 3px 10px; font-size: 10px; }
+.app-shell .source-more { min-height: 27px; font-size: 10px; }
+.app-shell .source-detail-list { font-size: 11px; }
+.app-shell .message-actions { margin-top: 6px; }
+.app-shell .message-actions-user { margin-top: 4px; }
+.app-shell .message-action { min-height: 32px; font-size: 11.5px; }
+
+@media (max-width: 760px) {
+  .app-shell .message-actions { gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .app-shell .message-actions::-webkit-scrollbar { display: none; }
+  .app-shell .message-action { flex: 0 0 auto; min-height: 34px; }
+  .app-shell .composer-editing { font-size: 10.5px; }
+}

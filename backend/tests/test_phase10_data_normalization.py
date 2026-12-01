@@ -1119,9 +1119,13 @@ async def test_migration_single_head_and_guarded_downgrade(tmp_path, monkeypatch
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
 
-    # The chain must expose exactly one head (no branches).
+    # The chain must expose exactly one head (no branches). Compare against the
+    # chain itself rather than a pinned id, so a later additive migration does
+    # not have to edit this test; a branch/merge would still fail here.
     sd = ScriptDirectory.from_config(cfg)
-    assert sd.get_heads() == ["d2e3f4a5b6c7"]
+    heads = sd.get_heads()
+    assert len(heads) == 1, heads
+    assert sd.get_revision(heads[0]).down_revision == "d2e3f4a5b6c7"
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
         await asyncio.get_running_loop().run_in_executor(
