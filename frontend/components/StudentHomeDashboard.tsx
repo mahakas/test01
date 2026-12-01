@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { pickContinueTarget } from "@/lib/handoffs";
-import { formatDateTime, formatNumber } from "@/lib/i18n";
+import { formatNumber } from "@/lib/i18n";
 import type { ChatSessionSummary, ExamSummary } from "@/lib/types";
 import { useStudentHomeData } from "@/lib/useStudentHomeData";
 
@@ -78,23 +78,6 @@ export default function StudentHomeDashboard({
   const activeExams = useMemo(() => exams.filter((exam) => exam.status === "active"), [exams]);
   const submittedExams = useMemo(
     () => exams.filter((exam) => exam.status !== "active"),
-    [exams]
-  );
-  const recentChats = useMemo(
-    () =>
-      [...chatSessions]
-        .sort((a, b) => (Date.parse(b.updated_at ?? "") || 0) - (Date.parse(a.updated_at ?? "") || 0))
-        .slice(0, 3),
-    [chatSessions]
-  );
-  const recentExams = useMemo(
-    () =>
-      [...exams]
-        .sort(
-          (a, b) =>
-            (Date.parse(b.created_at ?? "") || 0) - (Date.parse(a.created_at ?? "") || 0)
-        )
-        .slice(0, 3),
     [exams]
   );
 
@@ -301,37 +284,6 @@ export default function StudentHomeDashboard({
             </p>
           )}
         </DashboardCard>
-
-        {isAuthenticated && (recentChats.length > 0 || recentExams.length > 0) && (
-          <DashboardCard title={en ? "Recent activity" : "فعالیت اخیر"} icon={<BookOpen size={15} />}>
-            <ul className="home-recent-list">
-              {recentChats.map((chat) => (
-                <li key={`chat-${chat.id}`}>
-                  <button type="button" onClick={() => onContinueChat(chat.id)}>
-                    <span className="home-recent-title">{chat.title || (en ? "Conversation" : "گفت‌وگو")}</span>
-                    <span className="home-recent-meta">
-                      {formatDateTime(chat.updated_at, lang)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-              {recentExams.map((exam) => (
-                <li key={`exam-${exam.id}`}>
-                  <button type="button" onClick={() => onContinueExam(exam.id)}>
-                    <span className="home-recent-title">{exam.title}</span>
-                    <span className="home-recent-meta">
-                      {exam.status === "active"
-                        ? en
-                          ? "In progress"
-                          : "در جریان"
-                        : formatDateTime(exam.submitted_at ?? exam.created_at, lang)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </DashboardCard>
-        )}
 
         {isAuthenticated &&
           ((homeData.decks !== null && homeData.decks.length > 0) ||

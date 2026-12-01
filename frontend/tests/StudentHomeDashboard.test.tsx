@@ -140,7 +140,9 @@ describe("StudentHomeDashboard", () => {
     expect(screen.getByText("آخرین گفت‌وگو: «کار و انرژی در فیزیک»")).toBeInTheDocument();
     await user.click(screen.getByText("ادامهٔ گفت‌وگو"));
     expect(handlers.onContinueChat).toHaveBeenCalledWith("chat-1");
-    expect(screen.getByText("فعالیت اخیر")).toBeInTheDocument();
+    // the separate «فعالیت اخیر» card was removed on purpose; the continue card is the only entry point
+    expect(screen.queryByText("فعالیت اخیر")).not.toBeInTheDocument();
+    expect(screen.getAllByText("کار و انرژی در فیزیک", { exact: false })).toHaveLength(1);
   });
 
   it("user with an unfinished exam: offers a real resume action", async () => {

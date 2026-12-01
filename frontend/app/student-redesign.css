@@ -130,7 +130,7 @@
 .app-shell .home-cta { min-height: 44px; padding: 0 15px; border-radius: 11px; font-size: 12px; }
 .app-shell .home-plan-list { gap: 9px; }
 .app-shell .home-plan-chip { min-height: 40px; padding: 0 12px; border-radius: 11px; font-size: 12px; }
-.app-shell .home-recent-list button, .app-shell .home-saved-list a { min-height: 44px; padding: 8px 5px; font-size: 12px; }
+.app-shell .home-saved-list a { min-height: 44px; padding: 8px 5px; font-size: 12px; }
 .app-shell .home-recent-meta { font-size: 11px; }
 .app-shell .home-error { font-size: 12px; }
 
@@ -384,9 +384,8 @@
 .app-shell .home-cta { min-height: 32px; padding: 0 10px; border-radius: 9px; font-size: 11px; }
 .app-shell .home-plan-list { gap: 6px; }
 .app-shell .home-plan-chip { min-height: 30px; padding: 0 9px; border-radius: 9px; font-size: 10px; }
-.app-shell .home-recent-list button, .app-shell .home-saved-list a { min-height: 30px; padding: 4px 2px; font-size: 10px; }
+.app-shell .home-saved-list a { min-height: 30px; padding: 4px 2px; font-size: 10px; }
 .app-shell .home-recent-meta { font-size: 9px; }
-.app-shell .home-recent-list li:nth-child(n + 2),
 .app-shell .home-saved-list li:nth-child(n + 2) { display: none; }
 .app-shell .home-error { margin-top: 4px; font-size: 10px; }
 
