@@ -154,11 +154,6 @@
 .app-shell .themed-select-option { min-height: 40px; padding: 9px 11px; font-size: 12px; }
 .app-shell .grade-filter { width: min(var(--student-content), calc(100% - (var(--student-gutter) * 2))); margin: 13px auto 0; gap: 8px; }
 .app-shell .grade-chip { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 11px; }
-.app-shell .mode-toolbar { width: min(var(--student-content), calc(100% - (var(--student-gutter) * 2))); margin: 4px auto 0; min-height: 56px; }
-.app-shell .mode-tabs { gap: 23px; overflow-x: auto; scrollbar-width: none; }
-.app-shell .mode-tabs::-webkit-scrollbar { display: none; }
-.app-shell .mode-tab { min-height: 48px; font-size: 12px; white-space: nowrap; }
-.app-shell .grounding-note { font-size: 11px; white-space: nowrap; }
 
 /* Conversation: comfortable reading width, wrapping and non-jumping composer. */
 .app-shell .conversation { min-height: 0; overscroll-behavior: contain; scrollbar-gutter: stable; }
@@ -253,7 +248,7 @@
   .app-shell .home-grid { grid-template-columns: 1fr; gap: 12px; }
   .app-shell .home-card { grid-column: auto; min-height: 0; padding: 17px; }
   .app-shell .home-card:hover { transform: none; }
-  .app-shell .curriculum-strip, .app-shell .grade-filter, .app-shell .mode-toolbar { width: calc(100% - 24px); }
+  .app-shell .curriculum-strip, .app-shell .grade-filter { width: calc(100% - 24px); }
   .app-shell .curriculum-strip { margin-top: 16px; padding: 16px; gap: 16px; }
   .app-shell .strip-heading { min-width: 0; }
   .app-shell .selector-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -262,9 +257,6 @@
   .app-shell .grade-filter { padding: 4px 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
   .app-shell .grade-filter::-webkit-scrollbar { display: none; }
   .app-shell .grade-filter-label, .app-shell .grade-filter-hint { flex: 0 0 auto; }
-  .app-shell .mode-toolbar { min-height: 53px; }
-  .app-shell .mode-tabs { gap: 15px; }
-  .app-shell .grounding-note { display: none; }
   .app-shell .welcome-state { width: calc(100% - 28px); padding: 38px 0 26px; }
   .app-shell .welcome-state h1 { font-size: clamp(28px, 9vw, 37px); }
   .app-shell .welcome-state > p { font-size: 13px; }
@@ -290,7 +282,7 @@
   .app-shell .topbar-actions .token-status-pill { display: none; }
   .app-shell .select-wrap > span, .app-shell .themed-select-label { display: none; }
   .app-shell .selector-row { gap: 6px; }
-  .app-shell .curriculum-strip, .app-shell .grade-filter, .app-shell .mode-toolbar { width: calc(100% - 18px); }
+  .app-shell .curriculum-strip, .app-shell .grade-filter { width: calc(100% - 18px); }
   .app-shell .home-dashboard { width: calc(100% - 18px); }
   .app-shell .message-list { width: calc(100% - 18px); }
 }
@@ -339,7 +331,7 @@
 
 @media (forced-colors: active) {
   .app-shell .home-card, .app-shell .composer-box, .app-shell .curriculum-strip { border: 1px solid CanvasText; }
-  .app-shell .sidebar-item.active, .app-shell .mode-tab.selected { outline: 2px solid Highlight; }
+  .app-shell .sidebar-item.active, .app-shell .composer-mode-chip.selected { outline: 2px solid Highlight; }
 }
 
 
@@ -457,16 +449,6 @@
 .app-shell .grade-chip { min-height: 30px; padding: 0 9px; border-radius: 8px; font-size: 10px; }
 .app-shell .grade-filter-label, .app-shell .grade-filter-hint { font-size: 10px; }
 
-.app-shell .mode-toolbar {
-  width: min(var(--student-content), calc(100% - (var(--student-gutter) * 2)));
-  min-height: 42px;
-  flex: 0 0 auto;
-  margin: 0 auto;
-}
-.app-shell .mode-tabs { gap: 15px; }
-.app-shell .mode-tab { min-height: 40px; gap: 6px; font-size: 11px; }
-.app-shell .mode-tab svg { width: 14px; height: 14px; }
-.app-shell .grounding-note { font-size: 10px; }
 
 .app-shell .conversation {
   min-height: 0;
@@ -519,7 +501,6 @@
 @media (max-width: 1100px) {
   .app-shell .curriculum-strip { grid-template-columns: 1fr; gap: 7px; }
   .app-shell .selector-row { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
-  .app-shell .grounding-note { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -538,7 +519,7 @@
   }
   .app-shell .home-grid::-webkit-scrollbar { display: none; }
   .app-shell .home-card { padding: 9px 11px; }
-  .app-shell .curriculum-strip, .app-shell .grade-filter-details, .app-shell .mode-toolbar { width: calc(100% - 20px); }
+  .app-shell .curriculum-strip, .app-shell .grade-filter-details { width: calc(100% - 20px); }
   .app-shell .curriculum-strip { grid-template-columns: 1fr; margin-top: 7px; padding: 10px; gap: 7px; }
   .app-shell .strip-heading { display: flex; }
   .app-shell .strip-icon { width: 30px; height: 30px; }
@@ -549,10 +530,6 @@
   .app-shell .grade-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .app-shell .grade-filter::-webkit-scrollbar { display: none; }
   .app-shell .grade-filter-label, .app-shell .grade-filter-hint { flex: 0 0 auto; }
-  .app-shell .mode-toolbar { min-height: 42px; }
-  .app-shell .mode-tabs { gap: 14px; overflow-x: auto; scrollbar-width: none; }
-  .app-shell .mode-tabs::-webkit-scrollbar { display: none; }
-  .app-shell .mode-tab { min-height: 39px; font-size: 10px; }
   .app-shell .conversation { flex: none; min-height: 190px; overflow: visible; }
   .app-shell .welcome-state { width: calc(100% - 28px); padding: 12px 0 10px; }
   .app-shell .welcome-state h1 { font-size: clamp(21px, 6.4vw, 28px); }
@@ -569,7 +546,7 @@
   .app-shell .home-grid { grid-auto-columns: 84vw; }
   .app-shell .context-title b { max-width: 38vw; }
   .app-shell .topbar-actions .private-badge, .app-shell .topbar-actions .help-button { display: none; }
-  .app-shell .curriculum-strip, .app-shell .grade-filter-details, .app-shell .mode-toolbar { width: calc(100% - 16px); }
+  .app-shell .curriculum-strip, .app-shell .grade-filter-details { width: calc(100% - 16px); }
 }
 
 @media (min-width: 761px) and (max-height: 760px) {
@@ -666,4 +643,83 @@
 @media (max-width: 760px) {
   .app-shell .sidebar-section-toggle { min-height: 44px; }
   .app-shell .sidebar-section-items .sidebar-item { min-height: 44px; }
+}
+
+/* ---------------------------------------------------------------------------
+   Mode picker inside the composer (answer-mode chips). Replaces the former
+   standalone underline tab bar (.mode-toolbar) that sat above the conversation:
+   the modes now live in the chat box itself, above the textarea, as compact
+   horizontally-scrollable chips — the current chat-UI convention — and the
+   grounding badge sits at the end of the same row.
+   --------------------------------------------------------------------------- */
+.app-shell .composer-modes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: -3px 0 4px;
+}
+.app-shell .composer-mode-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: -2px;
+  padding: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.app-shell .composer-mode-list::-webkit-scrollbar { display: none; }
+.app-shell .composer-mode-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  color: var(--ink-secondary);
+  background: color-mix(in srgb, var(--surface-muted) 85%, transparent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.app-shell .composer-mode-chip svg { width: 15px; height: 15px; color: var(--muted); transition: color .16s ease; }
+.app-shell .composer-mode-chip:hover { color: var(--ink); background: var(--surface-muted); }
+.app-shell .composer-mode-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.app-shell .composer-mode-chip.selected {
+  color: var(--teal-dark);
+  background: var(--teal-soft);
+  border-color: color-mix(in srgb, var(--teal) 28%, transparent);
+}
+.app-shell .composer-mode-chip.selected svg { color: var(--teal); }
+.app-shell .composer-grounding {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 5px;
+  margin-inline-start: auto;
+  padding-inline: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.app-shell .composer-grounding svg { color: var(--teal); }
+
+@media (max-width: 1100px) {
+  .app-shell .composer-grounding { display: none; }
+}
+@media (max-width: 760px) {
+  .app-shell .composer-mode-list { gap: 5px; }
+  .app-shell .composer-mode-chip { min-height: 30px; padding: 0 9px; font-size: 11px; }
+  .app-shell .composer-mode-chip svg { width: 14px; height: 14px; }
 }

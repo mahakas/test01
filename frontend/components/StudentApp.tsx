@@ -2012,67 +2012,6 @@ export default function StudentApp() {
           )}
         </section>
 
-        <div className="mode-toolbar">
-          <div className="mode-tabs">
-            <button
-              type="button"
-              className={`mode-tab auto-mode-tab ${autoMode ? "selected" : ""}`}
-              aria-pressed={autoMode}
-              onClick={() => setAutoMode((value) => !value)}
-              title={
-                lang === "en"
-                  ? "Auto: the router picks tutor, solver, or designer for each question"
-                  : "خودکار: مسیریاب برای هر پرسش، حالت مناسب را انتخاب می‌کند"
-              }
-            >
-              <Wand2 size={15} />
-              {lang === "en" ? "Auto" : "خودکار"}
-            </button>
-            <button
-              className={`mode-tab ${tutoringMode === "tutor" ? "selected" : ""}`}
-              onClick={() => setTutoringMode("tutor")}
-            >
-              <Sparkles size={15} />
-              {lang === "en" ? "Personal Tutor" : "معلم خصوصی"}
-            </button>
-            <button
-              className={`mode-tab ${tutoringMode === "problem_solver" ? "selected" : ""}`}
-              onClick={() => setTutoringMode("problem_solver")}
-            >
-              <Check size={15} />
-              {lang === "en" ? "Problem Solver" : "حل تمرین"}
-            </button>
-            <button
-              className={`mode-tab ${tutoringMode === "question_designer" ? "selected" : ""}`}
-              onClick={() => setTutoringMode("question_designer")}
-            >
-              <BookOpen size={15} />
-              {lang === "en" ? "Question Designer" : "طراحی سؤال"}
-            </button>
-            <button
-              className="mode-tab"
-              onClick={() => {
-                if (!currentUser || !getActiveToken()) {
-                  openLoginModal(
-                    lang === "en"
-                      ? "Sign in to start a timed exam."
-                      : "برای شروع آزمون زمان‌دار، ابتدا با شماره موبایل وارد شوید."
-                  );
-                  return;
-                }
-                setExamSetupOpen(true);
-              }}
-            >
-              <GraduationCap size={15} />
-              {lang === "en" ? "Timed Exam" : "آزمون زمان‌دار"}
-            </button>
-          </div>
-          <span className="grounding-note">
-            <ShieldCheck size={14} />{" "}
-            {lang === "en" ? "Grounded in selected textbook" : "پاسخ مستند از کتاب انتخابی"}
-          </span>
-        </div>
-
         <section className={`conversation ${visibleMessages.length ? "has-messages" : ""}`}>
           {!visibleMessages.length ? (
             <div className="welcome-state">
@@ -2377,6 +2316,77 @@ export default function StudentApp() {
             </div>
           )}
           <div className="composer-box">
+            <div
+              className="composer-modes"
+              role="toolbar"
+              aria-label={lang === "en" ? "Answer mode" : "حالت پاسخ‌دهی"}
+            >
+              <div className="composer-mode-list">
+                <button
+                  type="button"
+                  className={`composer-mode-chip ${autoMode ? "selected" : ""}`}
+                  aria-pressed={autoMode}
+                  onClick={() => setAutoMode((value) => !value)}
+                  title={
+                    lang === "en"
+                      ? "Auto: the router picks tutor, solver, or designer for each question"
+                      : "خودکار: مسیریاب برای هر پرسش، حالت مناسب را انتخاب می‌کند"
+                  }
+                >
+                  <Wand2 size={15} />
+                  {lang === "en" ? "Auto" : "خودکار"}
+                </button>
+                <button
+                  type="button"
+                  className={`composer-mode-chip ${tutoringMode === "tutor" ? "selected" : ""}`}
+                  aria-pressed={tutoringMode === "tutor"}
+                  onClick={() => setTutoringMode("tutor")}
+                >
+                  <Sparkles size={15} />
+                  {lang === "en" ? "Personal Tutor" : "معلم خصوصی"}
+                </button>
+                <button
+                  type="button"
+                  className={`composer-mode-chip ${tutoringMode === "problem_solver" ? "selected" : ""}`}
+                  aria-pressed={tutoringMode === "problem_solver"}
+                  onClick={() => setTutoringMode("problem_solver")}
+                >
+                  <Check size={15} />
+                  {lang === "en" ? "Problem Solver" : "حل تمرین"}
+                </button>
+                <button
+                  type="button"
+                  className={`composer-mode-chip ${tutoringMode === "question_designer" ? "selected" : ""}`}
+                  aria-pressed={tutoringMode === "question_designer"}
+                  onClick={() => setTutoringMode("question_designer")}
+                >
+                  <BookOpen size={15} />
+                  {lang === "en" ? "Question Designer" : "طراحی سؤال"}
+                </button>
+                <button
+                  type="button"
+                  className="composer-mode-chip"
+                  onClick={() => {
+                    if (!currentUser || !getActiveToken()) {
+                      openLoginModal(
+                        lang === "en"
+                          ? "Sign in to start a timed exam."
+                          : "برای شروع آزمون زمان‌دار، ابتدا با شماره موبایل وارد شوید."
+                      );
+                      return;
+                    }
+                    setExamSetupOpen(true);
+                  }}
+                >
+                  <GraduationCap size={15} />
+                  {lang === "en" ? "Timed Exam" : "آزمون زمان‌دار"}
+                </button>
+              </div>
+              <span className="composer-grounding">
+                <ShieldCheck size={14} />{" "}
+                {lang === "en" ? "Grounded in selected textbook" : "پاسخ مستند از کتاب انتخابی"}
+              </span>
+            </div>
             <textarea
               ref={inputRef}
               value={draft}
