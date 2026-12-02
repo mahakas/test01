@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BookOpen, BookText, Layers, LoaderCircle, Sparkles } from "lucide-react";
 import { toPersianDigits, type BookListItem } from "@/lib/phase5";
 
 type BranchOption = {
@@ -21,7 +22,20 @@ type Props = {
   onChange: (bookId: number | null) => void;
 };
 
-/** Curriculum-aware grade → branch/field → textbook selector. */
+/** Grades grouped the way the curriculum is: primary, middle, secondary. */
+const GRADE_BANDS: { label: string; grades: number[] }[] = [
+  { label: "ابتدایی", grades: [1, 2, 3, 4, 5, 6] },
+  { label: "متوسطهٔ اول", grades: [7, 8, 9] },
+  { label: "متوسطهٔ دوم", grades: [10, 11, 12] },
+];
+
+/**
+ * Curriculum-aware grade → branch/field → textbook selector.
+ *
+ * Rendered as labelled fields inside the caller's form layout (`.lb-field`), so the
+ * spacing/border treatment comes from the Living-Book design tokens instead of
+ * inline styles. The selected textbook is reported through `onChange`.
+ */
 export default function BookGradePicker({ value, onChange }: Props) {
   const [grade, setGrade] = useState(1);
   const [branches, setBranches] = useState<BranchOption[]>([]);
@@ -29,9 +43,12 @@ export default function BookGradePicker({ value, onChange }: Props) {
   const [fields, setFields] = useState<FieldOption[]>([]);
   const [fieldCode, setFieldCode] = useState("");
   const [books, setBooks] = useState<BookListItem[]>([]);
+  const [booksLoading, setBooksLoading] = useState(false);
 
   const isUpperSecondary = grade >= 10;
   const fieldRequired = isUpperSecondary && (branchCode === "theoretical" || fields.length > 0);
+
+  const resetBook = () => onChange(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -102,7 +119,7 @@ export default function BookGradePicker({ value, onChange }: Props) {
         const data = (await response.json()) as FieldOption[];
         if (cancelled) return;
         setFields(data);
-        setFieldCode((current) => data.some((item) => item.code === current) ? current : "");
+        setFieldCode((current) => (data.some((item) => item.code === current) ? current : ""));
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") return;
         if (!cancelled) {
@@ -133,6 +150,7 @@ export default function BookGradePicker({ value, onChange }: Props) {
         query.set("branch_code", branchCode);
         if (fieldCode) query.set("field_code", fieldCode);
       }
+      setBooksLoading(true);
       try {
         const response = await fetch(`/api/v1/curriculum/books?${query.toString()}`, {
           cache: "no-store",
@@ -146,6 +164,8 @@ export default function BookGradePicker({ value, onChange }: Props) {
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") return;
         if (!cancelled) setBooks([]);
+      } finally {
+        if (!cancelled) setBooksLoading(false);
       }
     })();
     return () => {
@@ -155,75 +175,111 @@ export default function BookGradePicker({ value, onChange }: Props) {
   }, [grade, branchCode, fieldCode, fieldRequired, isUpperSecondary]);
 
   return (
-    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-      <label>
-        پایه{" "}
-        <select
-          value={grade}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            setGrade(next);
-            setBranchCode(next >= 10 ? "theoretical" : "");
-            setFieldCode("");
-            setBooks([]);
-            onChange(null);
-          }}
-        >
-          {Array.from({ length: 12 }, (_, i) => i + 1).map((item) => (
-            <option key={item} value={item}>{toPersianDigits(item)}</option>
-          ))}
-        </select>
-      </label>
-      {isUpperSecondary && (
-        <label>
-          شاخه{" "}
+    <>
+      <label className="lb-field">
+        <span className="lb-field-label">
+          <Layers size={14} /> پایه
+        </span>
+        <span className="lb-select">
           <select
-            value={branchCode}
+            value={grade}
             onChange={(event) => {
-              setBranchCode(event.target.value);
+              const next = Number(event.target.value);
+              setGrade(next);
+              setBranchCode(next >= 10 ? "theoretical" : "");
               setFieldCode("");
               setBooks([]);
-              onChange(null);
+              resetBook();
             }}
           >
-            <option value="">انتخاب شاخه</option>
-            {branches.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}
+            {GRADE_BANDS.map((band) => (
+              <optgroup key={band.label} label={band.label}>
+                {band.grades.map((item) => (
+                  <option key={item} value={item}>
+                    {toPersianDigits(item)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
-        </label>
-      )}
-      {isUpperSecondary && (branchCode === "theoretical" || fields.length > 0) && (
-        <label>
-          رشته{" "}
-          <select
-            value={fieldCode}
-            onChange={(event) => {
-              setFieldCode(event.target.value);
-              setBooks([]);
-              onChange(null);
-            }}
-          >
-            <option value="">انتخاب رشته</option>
-            {fields.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}
-          </select>
-        </label>
-      )}
-      <label>
-        کتاب{" "}
-        <select
-          value={value ?? ""}
-          onChange={(event) => onChange(event.target.value ? Number(event.target.value) : null)}
-          disabled={books.length === 0}
-        >
-          <option value="">انتخاب کنید</option>
-          {books.map((book) => (
-            <option key={book.id} value={book.id}>
-              {[book.title, book.academic_year_code, book.edition_label, book.print_year]
-                .filter(Boolean)
-                .join(" — ")}
-            </option>
-          ))}
-        </select>
+        </span>
       </label>
-    </div>
+
+      {isUpperSecondary && (
+        <label className="lb-field">
+          <span className="lb-field-label">
+            <BookOpen size={14} /> شاخه
+          </span>
+          <span className="lb-select">
+            <select
+              value={branchCode}
+              onChange={(event) => {
+                setBranchCode(event.target.value);
+                setFieldCode("");
+                setBooks([]);
+                resetBook();
+              }}
+            >
+              <option value="">انتخاب شاخه</option>
+              {branches.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </span>
+        </label>
+      )}
+
+      {isUpperSecondary && (branchCode === "theoretical" || fields.length > 0) && (
+        <label className="lb-field">
+          <span className="lb-field-label">
+            <Sparkles size={14} /> رشته
+          </span>
+          <span className="lb-select">
+            <select
+              value={fieldCode}
+              onChange={(event) => {
+                setFieldCode(event.target.value);
+                setBooks([]);
+                resetBook();
+              }}
+            >
+              <option value="">انتخاب رشته</option>
+              {fields.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </span>
+        </label>
+      )}
+
+      <label className="lb-field lb-field-book">
+        <span className="lb-field-label">
+          <BookText size={14} /> کتاب درسی
+          {booksLoading && <LoaderCircle size={13} className="spin" />}
+        </span>
+        <span className="lb-select">
+          <select
+            value={value ?? ""}
+            onChange={(event) => onChange(event.target.value ? Number(event.target.value) : null)}
+            disabled={books.length === 0}
+          >
+            <option value="">
+              {booksLoading ? "در حال دریافت کتاب‌ها…" : books.length === 0 ? "کتابی یافت نشد" : "انتخاب کنید"}
+            </option>
+            {books.map((book) => (
+              <option key={book.id} value={book.id}>
+                {[book.title, book.academic_year_code, book.edition_label, book.print_year]
+                  .filter(Boolean)
+                  .join(" — ")}
+              </option>
+            ))}
+          </select>
+        </span>
+      </label>
+    </>
   );
 }
