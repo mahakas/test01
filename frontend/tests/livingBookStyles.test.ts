@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,23 +11,6 @@ import { describe, expect, it } from "vitest";
  * rule, so the block below is not cosmetic — without it every panel stacks.
  */
 const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf-8");
-
-/**
- * The same file before this redesign, so the isolation check judges only rules this
- * work introduced. Outside a git checkout it falls back to the working copy, which
- * can only make the check stricter, never looser.
- */
-function baseCss(): string {
-  try {
-    return execFileSync("git", ["show", "HEAD:./app/globals.css"], {
-      cwd: process.cwd(),
-      encoding: "utf-8",
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-  } catch {
-    return css;
-  }
-}
 
 /**
  * Parse flat CSS (no nesting) into selector/body pairs.
@@ -114,19 +96,27 @@ describe("living-book reader styles", () => {
 
   it("does not restyle class names owned by the shared block renderer", () => {
     // LearningBlockRenderer paints `.lb-quiz`, `.lb-quiz-options`, `.lb-flashcard`
-    // and `.lb-quiz-result` in chat and notebooks. Reader rules for those names must
-    // be scoped to the reader, or the whole app's flashcards change shape.
+    // and `.lb-quiz-result` in chat and notebooks. Inside the Living Book section,
+    // rules for those names must be scoped to the reader, or the whole app's
+    // flashcards change shape.
+    //
+    // Scoped by section rather than diffed against git: CI checks out the merge
+    // commit, where HEAD already contains these rules.
+    const start = css.indexOf("/* Living Book — chapter picker");
+    const end = css.indexOf("UI polish layer", start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+
     const shared = ["lb-quiz", "lb-quiz-options", "lb-flashcard", "lb-quiz-result"];
-    const before = new Set(allRules(baseCss()).map((rule) => rule.selector));
-    const leaks = allRules().filter((rule) => {
-      if (before.has(rule.selector)) return false; // pre-existing, not ours to change
-      return rule.selector
+    const readerRules = allRules(css.slice(start, end)).filter((rule) =>
+      rule.selector
         .split(/[\s,>+~]+/)
         .filter(Boolean)
-        .some((part) => shared.includes(part.replace(/^\./, "").split(":")[0]));
-    });
-    expect(leaks.length).toBeGreaterThan(0);
-    for (const rule of leaks) {
+        .some((part) => shared.includes(part.replace(/^\./, "").split(":")[0]))
+    );
+
+    expect(readerRules.length).toBeGreaterThan(0);
+    for (const rule of readerRules) {
       expect(rule.selector).toMatch(/^\.lb-reader\b/);
     }
   });
