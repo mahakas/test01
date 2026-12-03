@@ -128,9 +128,21 @@ describe("living-book reader styles", () => {
     expect(mobile).toMatch(/\.lb-form-grid > \.lb-field\s*\{\s*grid-column:\s*auto;/);
   });
 
+  it("keeps the picker a row on the pages that mount it outside Living Book", () => {
+    // DeepSolve, LearningProgress, Mastery, MistakeBank and Notebook place the picker
+    // directly in a grid parent; without its own row every field stacks full width.
+    const row = ruleFor(".lb-picker-row");
+    expect(row).toBeTruthy();
+    expect(row).toMatch(/display:\s*flex/);
+    expect(row).toMatch(/flex-wrap:\s*wrap/);
+    expect(ruleFor(".lb-picker-row > .lb-field")).toMatch(/flex:/);
+  });
+
   it("places every picker field without an orphan row", () => {
     const grid = ruleFor(".lb-form-grid");
     expect(grid).toMatch(/grid-template-columns:\s*repeat\(3,/);
+    // The picker's wrapper must not break the outer placement.
+    expect(ruleFor(".lb-form-grid > .lb-picker-row")).toMatch(/display:\s*contents/);
 
     // Grades 10–12 add branch/field: first row of three, book + chapter below.
     const upper = ruleFor('.lb-form-grid[data-level="upper"]');
@@ -150,10 +162,10 @@ describe("living-book reader styles", () => {
       return selector.split(/\s*,\s*/).map(() => value);
     };
     const threeFields = spansOf(
-      '.lb-form-grid[data-level="upper"] > .lb-field-grade, .lb-form-grid[data-level="upper"] > .lb-field-branch, .lb-form-grid[data-level="upper"] > .lb-field-field'
+      '.lb-form-grid[data-level="upper"] > .lb-picker-row > .lb-field-grade, .lb-form-grid[data-level="upper"] > .lb-picker-row > .lb-field-branch, .lb-form-grid[data-level="upper"] > .lb-picker-row > .lb-field-field'
     );
     const twoFields = spansOf(
-      '.lb-form-grid[data-level="upper"] > .lb-field-book, .lb-form-grid[data-level="upper"] > .lb-field-chapter'
+      '.lb-form-grid[data-level="upper"] > .lb-picker-row > .lb-field-book, .lb-form-grid[data-level="upper"] > .lb-field-chapter'
     );
     const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
     expect(total(threeFields)).toBe(6);

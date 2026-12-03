@@ -206,7 +206,10 @@ export default function BookGradePicker({ value, onChange, onSelectionChange }: 
   }, [branchCode, fieldCode, fieldRequired, grade, isUpperSecondary, reloadToken]);
 
   return (
-    <>
+    // A row of its own: five other workspaces drop this picker straight into a grid
+    // parent, where a fragment would make each field a full-width row. The Living
+    // Book page overrides the layout through `.lb-form-grid`, which is a grid itself.
+    <div className="lb-picker-row" data-level={isUpperSecondary ? "upper" : "lower"}>
       <label className="lb-field lb-field-grade" htmlFor={gradeId}>
         <span className="lb-field-label">
           <Layers size={14} /> پایه
@@ -340,6 +343,6 @@ export default function BookGradePicker({ value, onChange, onSelectionChange }: 
           ) : null}
         </span>
       </label>
-    </>
+    </div>
   );
 }

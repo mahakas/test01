@@ -3687,28 +3687,46 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 .lb-selector-head h2 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--ink); }
 .lb-selector-head p { margin: 4px 0 0; font-size: 12px; line-height: 1.85; color: var(--muted); }
 
-/* Desktop order (RTL, right → left): پایه · [شاخه/رشته] · کتاب درسی · فصل */
-/* Field placement is deterministic instead of auto-fit, which left an orphan row
-   for both 3-field (grades 1–9) and 5-field (grades 10–12) layouts.
-   Grades 1–9: one RTL row — پایه · کتاب درسی · فصل.
-   Grades 10–12: پایه · شاخه · رشته, then کتاب درسی · فصل underneath. */
+/* The picker is a wrapping row everywhere it is used. Five other workspaces drop it
+   straight into a grid parent, so it keeps its own row; only the Living Book page
+   lays its fields out on a grid, where `display: contents` lets them align with the
+   chapter field that follows. */
+.lb-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 16px;
+  min-width: 0;
+}
+.lb-picker-row > .lb-field { flex: 1 1 170px; }
+
+/* Living Book, desktop order (RTL, right → left): پایه · [شاخه/رشته] · کتاب · فصل.
+   Deterministic instead of auto-fit, which left an orphan row for both the 3-field
+   (grades 1–9) and 5-field (grades 10–12) variants. */
 .lb-form-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px 16px;
   align-items: start;
 }
+.lb-form-grid > .lb-picker-row { display: contents; }
+
+/* Grades 10–12: پایه · شاخه · رشته on the first row, کتاب · فصل underneath. */
 .lb-form-grid[data-level="upper"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-/* Three selectors on the first row, book + chapter on the second. */
-.lb-form-grid[data-level="upper"] > .lb-field-grade,
-.lb-form-grid[data-level="upper"] > .lb-field-branch,
-.lb-form-grid[data-level="upper"] > .lb-field-field { grid-column: span 2; }
-.lb-form-grid[data-level="upper"] > .lb-field-book,
+.lb-form-grid[data-level="upper"] > .lb-picker-row > .lb-field-grade,
+.lb-form-grid[data-level="upper"] > .lb-picker-row > .lb-field-branch,
+.lb-form-grid[data-level="upper"] > .lb-picker-row > .lb-field-field { grid-column: span 2; }
+.lb-form-grid[data-level="upper"] > .lb-picker-row > .lb-field-book,
 .lb-form-grid[data-level="upper"] > .lb-field-chapter { grid-column: span 3; }
+
 /* A branch without a field list (or while it is still loading) has one selector
-   fewer: pair them up instead of leaving a hole in the first row. */
-.lb-form-grid[data-level="upper"]:not(:has(> .lb-field-field)) > .lb-field-grade,
-.lb-form-grid[data-level="upper"]:not(:has(> .lb-field-field)) > .lb-field-branch { grid-column: span 3; }
+   fewer: pair the two remaining selectors instead of leaving a hole. */
+.lb-form-grid[data-level="upper"]:not(:has(> .lb-picker-row > .lb-field-field))
+  > .lb-picker-row
+  > :is(.lb-field-grade, .lb-field-branch) {
+  grid-column: span 3;
+}
+
 .lb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .lb-field-book { min-width: 0; }
 .lb-field-label {
@@ -4093,10 +4111,12 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
   /* One field per row; the desktop spans must not survive the collapse. */
   .lb-form-grid,
   .lb-form-grid[data-level="upper"],
-  .lb-form-grid[data-level="upper"]:not(:has(> .lb-field-field)) {
+  .lb-form-grid[data-level="upper"]:not(:has(> .lb-picker-row > .lb-field-field)) {
     grid-template-columns: 1fr;
   }
+  .lb-form-grid > .lb-picker-row > .lb-field,
   .lb-form-grid > .lb-field { grid-column: auto; }
+  .lb-picker-row > .lb-field { flex-basis: 140px; }
   .lb-selector-foot { flex-direction: column-reverse; align-items: stretch; }
   .lb-cta { width: 100%; }
   .lb-cta-sm { width: auto; }
