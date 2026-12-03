@@ -1,115 +1,154 @@
 "use client";
 
-import { useState } from "react";
-import { BookOpen } from "lucide-react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { BookOpen, CircleAlert, LoaderCircle, Sparkles } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
-import BookGradePicker from "@/components/BookGradePicker";
-import LearningBlockRenderer from "@/components/LearningBlockRenderer";
-import AudioButton from "@/components/AudioButton";
-import { phase6ErrorMessage, toFaDigits, type LivingBookBlock, type LivingBookPayload } from "@/lib/phase6";
-
-const SECTION_LABELS: Record<string, string> = {
-  text_markdown: "مفاهیم کلیدی",
-  callout_tip: "نکته‌ها و هشدارها",
-  diagram_mermaid: "نمودارها",
-  quiz_item: "آزمون کوتاه",
-  flashcard_item: "فلش‌کارت‌ها",
-};
-
-const CHOICE_KEYS = ["A", "B", "C", "D"];
-
-/** Adapt backend quiz metadata (`choices`, `correct_option`) to the typed QuizBlock contract. */
-function toRenderable(block: LivingBookBlock): LivingBookBlock {
-  if (block.type !== "quiz_item") return block;
-  const choices = (block.metadata.choices ?? {}) as Record<string, unknown>;
-  return {
-    ...block,
-    metadata: {
-      ...block.metadata,
-      options: CHOICE_KEYS.map((key) => String(choices[key] ?? "")),
-      answer_index: CHOICE_KEYS.indexOf(String(block.metadata.correct_option ?? "")),
-    },
-  };
-}
+import BookGradePicker, { type CurriculumSelection } from "@/components/BookGradePicker";
+import ChapterPicker from "@/components/ChapterPicker";
+import LivingBookReader from "@/components/LivingBookReader";
+import { phase6ErrorMessage, type LivingBookPayload } from "@/lib/phase6";
+import { toPersianDigits } from "@/lib/phase5";
 
 /**
- * One chapter compiled into an interactive study view. Only validated, page-grounded
- * items are shown; the rejected count is shown for transparency (reasons are in /admin).
+ * «کتاب زندهٔ فصل» — pick a chapter, then read it in three tabs.
+ *
+ * The chapter payload is fetched once per selection and cached in state: switching
+ * between «خلاصه»، «فلش‌کارت» and «آزمون» is pure client state and never triggers
+ * another generation. «انتخاب فصل» goes back to the form with the previous
+ * selection intact, so re-opening the same chapter is instant.
  */
 export default function LivingBookWorkspace() {
   const { authFetch } = useAppContext();
+
   const [bookId, setBookId] = useState<number | null>(null);
-  const [chapter, setChapter] = useState("1");
+  const [chapterNumber, setChapterNumber] = useState<number | null>(null);
+  const [curriculum, setCurriculum] = useState<CurriculumSelection>({
+    grade: 1,
+    branchCode: "",
+    fieldCode: "",
+    bookId: null,
+  });
+
   const [data, setData] = useState<LivingBookPayload | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showForm, setShowForm] = useState(true);
 
-  const load = async () => {
-    if (!bookId) return setMessage("کتاب را انتخاب کنید.");
-    const number = Number(chapter);
-    if (!Number.isInteger(number) || number < 1 || number > 99) return setMessage("شمارهٔ فصل نامعتبر است.");
+  // Guards against a double submission (double click / Enter) while a chapter loads.
+  const inFlight = useRef(false);
+
+  const handleBookChange = useCallback((next: number | null) => {
+    setBookId(next);
+    // A chapter belongs to one book: changing the book invalidates it.
+    setChapterNumber(null);
+    setData(null);
+  }, []);
+
+  const handleCurriculumChange = useCallback((next: CurriculumSelection) => {
+    setCurriculum((current) => {
+      // Grade/branch changes can swap the book list under the user; drop the chapter
+      // so a stale number can never be opened against the wrong context.
+      if (current.grade !== next.grade || current.branchCode !== next.branchCode || current.fieldCode !== next.fieldCode) {
+        setChapterNumber(null);
+      }
+      return next;
+    });
+  }, []);
+
+  const canOpen = Boolean(bookId) && Boolean(chapterNumber) && !busy;
+
+  const openChapter = useCallback(async () => {
+    if (!bookId || !chapterNumber) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setMessage(null);
     try {
-      const res = await authFetch(`/api/v1/living-book/${bookId}/chapters/${number}`);
+      const res = await authFetch(`/api/v1/living-book/${bookId}/chapters/${chapterNumber}`);
       const payload = await res.json().catch(() => null);
       if (!res.ok) {
         setData(null);
-        return setMessage(phase6ErrorMessage(payload, "کتاب زنده ساخته نشد."));
+        setMessage(phase6ErrorMessage(payload, "کتاب زنده ساخته نشد."));
+        setShowForm(true);
+        return;
       }
       setData(payload as LivingBookPayload);
+      setShowForm(false);
+    } catch {
+      setData(null);
+      setMessage("اتصال برقرار نشد؛ دوباره تلاش کن.");
+      setShowForm(true);
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
-  };
+  }, [authFetch, bookId, chapterNumber]);
 
-  const groups = new Map<string, LivingBookPayload["blocks"]>();
-  for (const block of data?.blocks ?? []) {
-    groups.set(block.type, [...(groups.get(block.type) ?? []), block]);
-  }
+  const contextLabel = useMemo(() => {
+    if (!curriculum.grade) return "";
+    return `پایهٔ ${toPersianDigits(curriculum.grade)}`;
+  }, [curriculum.grade]);
 
   return (
     <div className="living-book" dir="rtl" lang="fa">
-      <section className="glass-panel" aria-label="انتخاب فصل">
-        <BookGradePicker value={bookId} onChange={setBookId} />
-        <label>
-          شمارهٔ فصل
-          <input type="number" min={1} max={99} value={chapter} onChange={(e) => setChapter(e.target.value)} />
-        </label>
-        <button type="button" className="btn-primary" onClick={load} disabled={busy}>
-          <BookOpen size={15} /> <span>{busy ? "در حال آماده‌سازی…" : "نمایش کتاب زنده"}</span>
-        </button>
-        {message && <p role="alert" className="lb-caption">{message}</p>}
-      </section>
+      {!data || showForm ? (
+        <>
+          <section className="lb-panel lb-selector" aria-label="انتخاب فصل">
+            <div className="lb-selector-head">
+              <span className="lb-selector-icon">
+                <Sparkles size={18} />
+              </span>
+              <div>
+                <h2>فصل را انتخاب کن</h2>
+                <p>
+                  {contextLabel ? `${contextLabel} · ` : ""}
+                  اول کتاب، بعد فصل؛ فقط فصل‌هایی که واقعاً پردازش شده‌اند فهرست می‌شوند.
+                </p>
+              </div>
+            </div>
 
-      {data && (
-        <article className="glass-panel" aria-label="کتاب زنده">
-          <header>
-            <h2>{data.book_title} — فصل {toFaDigits(data.chapter_number)}: {data.chapter_title}</h2>
-            <p className="lb-caption">
-              صفحه‌های چاپی: {data.printed_pages.map((n) => toFaDigits(n)).join("، ")}
-              {data.cache_hit ? " · از حافظهٔ مشترک" : " · تازه ساخته شد"}
-              {data.rejected_count > 0 && ` · ${toFaDigits(data.rejected_count)} مورد به‌دلیل بررسی منبع کنار گذاشته شد`}
+            <div className="lb-form-grid" data-level={curriculum.grade >= 10 ? "upper" : "lower"}>
+              <BookGradePicker
+                value={bookId}
+                onChange={handleBookChange}
+                onSelectionChange={handleCurriculumChange}
+              />
+              <ChapterPicker bookId={bookId} value={chapterNumber} onChange={setChapterNumber} />
+            </div>
+
+            <div className="lb-selector-foot">
+              <p className="lb-hint">
+                <BookOpen size={14} />
+                ساخت هر فصل یک‌بار انجام و بعد از آن از حافظهٔ مشترک خوانده می‌شود.
+              </p>
+              <button type="button" className="lb-cta" onClick={() => void openChapter()} disabled={!canOpen}>
+                {busy ? <LoaderCircle size={16} className="spin" /> : <BookOpen size={16} />}
+                <span>{busy ? "در حال آماده‌سازی…" : "باز کردن فصل"}</span>
+              </button>
+            </div>
+
+            {message && (
+              <p role="alert" className="lb-alert">
+                <CircleAlert size={15} />
+                {message}
+              </p>
+            )}
+          </section>
+        </>
+      ) : (
+        <>
+          {message && (
+            <p role="alert" className="lb-alert">
+              <CircleAlert size={15} />
+              {message}
             </p>
-          </header>
-          {Array.from(groups.entries()).map(([key, blocks]) => (
-            <section key={key} className="living-book-section">
-              <h3>{SECTION_LABELS[key] ?? "بخش"}</h3>
-              {blocks.map((block, index) => (
-                <div key={`${key}-${index}`} className="living-book-item">
-                  <LearningBlockRenderer blocks={[toRenderable(block)]} />
-                  {typeof block.metadata.citation === "string" && (
-                    <p className="lb-caption">منبع: {block.metadata.citation}</p>
-                  )}
-                  {(block.type === "text_markdown" || block.type === "callout_tip") && (
-                    <AudioButton text={block.content} bookId={data.book_id} label="پخش" />
-                  )}
-                </div>
-              ))}
-            </section>
-          ))}
-          {data.blocks.length === 0 && <p className="lb-caption">برای این فصل محتوای معتبری ساخته نشد.</p>}
-        </article>
+          )}
+          <LivingBookReader
+            key={`${data.book_id}-${data.chapter_number}`}
+            data={data}
+            onBack={() => setShowForm(true)}
+          />
+        </>
       )}
     </div>
   );

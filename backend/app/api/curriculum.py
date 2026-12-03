@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse
-from sqlalchemy import and_, exists, or_, select
+from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import require_student
@@ -364,6 +364,48 @@ async def list_books(
             }
         )
     return result
+
+
+@router.get("/books/{book_id}/chapters")
+async def list_book_chapters(
+    book_id: int,
+    session: AsyncSession = Depends(get_session),
+    only_ready: bool = Query(
+        default=True,
+        description="Only list chapters that have at least one processed page",
+    ),
+) -> list[dict[str, object]]:
+    """The chapters a textbook actually has, newest data only.
+
+    The Living Book endpoint addresses a chapter by number, but no endpoint exposed
+    which chapters exist, so the student page had to fall back to a free-text number
+    field. This returns the real list, derived from `book_pages` grouped by
+    `(chapter_number, chapter_title)`, so a three-chapter book reports three chapters
+    instead of a fabricated range. Public for the same reason `/books` is: the picker
+    must work before sign-in.
+    """
+    book = await session.get(Book, book_id)
+    if book is None:
+        raise HTTPException(status_code=404, detail="کتابی با این شناسه یافت نشد.")
+
+    stmt = select(BookPage.chapter_number, func.min(BookPage.chapter_title)).where(
+        BookPage.book_id == book_id, BookPage.chapter_number.is_not(None)
+    )
+    if only_ready:
+        stmt = stmt.where(BookPage.status == PageStatus.done)
+    # Grouped by chapter, not by (chapter, title): one stray page carrying a
+    # different title must not list the chapter twice.
+    stmt = stmt.group_by(BookPage.chapter_number).order_by(BookPage.chapter_number.asc())
+    rows = (await session.execute(stmt)).all()
+
+    return [
+        {
+            "chapter_number": int(chapter_number),
+            "chapter_title": chapter_title or f"فصل {chapter_number}",
+        }
+        for chapter_number, chapter_title in rows
+        if chapter_number is not None
+    ]
 
 
 @router.get("/search")

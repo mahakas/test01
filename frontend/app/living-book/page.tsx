@@ -5,7 +5,10 @@ import LivingBookWorkspace from "@/components/LivingBookWorkspace";
 
 export default function LivingBookPage() {
   return (
-    <AccountShell title="کتاب زنده فصل" subtitle="مفاهیم، نکته‌ها، نمودار، آزمون و فلش‌کارت‌های یک فصل، همه با شمارهٔ صفحهٔ چاپی.">
+    <AccountShell
+      title="کتاب زندهٔ فصل"
+      subtitle="یک فصل را انتخاب کن تا مفاهیم، فلش‌کارت‌ها و آزمون همان فصل، با ارجاع به صفحه‌های چاپی کتاب، آماده شود."
+    >
       <LivingBookWorkspace />
     </AccountShell>
   );
