@@ -10,6 +10,10 @@ from app.models.extraction import (  # noqa: F401
     ExtractedFormula,
     ExtractedTable,
 )
+from app.models.rag import (  # noqa: F401
+    DocumentChunk,
+    RagBenchmarkCase,
+)
 from app.models.auth import (  # noqa: F401
     BillingSettings,
     LegacyAdminSession,
@@ -161,4 +165,6 @@ __all__ = [
     "ExtractedFormula",
     "ExtractedTable",
     "ExtractedChart",
+    "DocumentChunk",
+    "RagBenchmarkCase",
 ]

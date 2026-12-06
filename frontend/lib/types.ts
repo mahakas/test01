@@ -95,6 +95,8 @@ export type Source = {
   printed_page_number?: number | null;
   citation?: string;
   score?: number;
+  source_type?: "official" | "supplement" | string;
+  source_label_fa?: string;
 };
 
 export type UsageInfo = {

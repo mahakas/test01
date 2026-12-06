@@ -65,6 +65,10 @@ export const ADMIN_TAB_METADATA: Record<AdminNavKey, AdminTabMetadata> = {
     title: "پایگاه دانش و مدل‌ها",
     description: "پایگاه دانش، منابع پردازش‌شده و تنظیمات مرتبط با مدل‌ها را بررسی کنید.",
   },
+  rag: {
+    title: "مرکز کنترل RAG",
+    description: "چانک‌سازی ساختارمند Parent-Child همهٔ کتاب‌ها، وزن‌دهی منبع رسمی/کمک‌درسی، مقایسه قبل و بعد Rerank و آزمون طلایی Precision@k و MRR.",
+  },
   podcasts: {
     title: "پادکست‌های آموزشی",
     description: "وضعیت و فهرست پادکست‌های آموزشی سامانه را بررسی کنید.",

@@ -194,6 +194,18 @@ class Settings(BaseSettings):
     url_ingest_timeout_seconds: float = Field(default=15.0, gt=1.0, le=120)
     url_ingest_max_bytes: int = Field(default=20_971_520, ge=1024, le=104_857_600)
 
+    # Phase 6 (T6.1–T6.4): Sub-page Parent-Child RAG chunking, optional reranker,
+    # and official vs supplementary textbook source weighting.
+    rag_chunk_max_chars: int = Field(default=900, ge=200, le=4000)
+    rag_chunk_overlap_chars: int = Field(default=120, ge=0, le=800)
+    rag_reranker_mode: Literal["off", "lexical_cross", "llm", "http"] = "lexical_cross"
+    rag_reranker_url: str | None = None
+    rag_reranker_api_key: str | None = None
+    rag_reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    rag_reranker_timeout_seconds: float = Field(default=8.0, gt=0.5, le=120)
+    rag_official_weight: float = Field(default=1.0, gt=0.0, le=5.0)
+    rag_supplement_weight: float = Field(default=0.72, gt=0.0, le=5.0)
+
 
 @lru_cache
 def _get_base_settings() -> Settings:

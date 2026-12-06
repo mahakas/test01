@@ -89,6 +89,7 @@ class AdminBookPatchBody(BaseModel):
     grade_number: int | None = Field(default=None, ge=1, le=12)
     major_code: str | None = Field(default=None, max_length=64)
     status: Literal["created", "ingesting", "ready", "failed"] | None = None
+    source_type: Literal["official", "supplement"] | None = None
 
 
 @router.patch("/books/{book_id}")
@@ -170,6 +171,17 @@ async def update_admin_book(book_id: int, request: Request, body: AdminBookPatch
                     book.catalog_status = QA_STATUS_PENDING
                     book.approved_at = None
 
+        if "source_type" in fields and body.source_type is not None:
+            book.source_type = body.source_type
+            from sqlalchemy import update as sa_update
+            from app.models.rag import DocumentChunk
+
+            await session.execute(
+                sa_update(DocumentChunk)
+                .where(DocumentChunk.book_id == book.id)
+                .values(source_type=body.source_type)
+            )
+
         await session.commit()
         await session.refresh(book)
 
@@ -198,6 +210,7 @@ async def update_admin_book(book_id: int, request: Request, body: AdminBookPatch
                 "major_id": book.major_id,
                 "major_code": major_obj.code if major_obj else None,
                 "total_pdf_pages": book.total_pdf_pages,
+                "source_type": getattr(book, "source_type", "official") or "official",
                 "status": book.status.value if hasattr(book.status, "value") else str(book.status),
                 "pages": counts,
                 **book_qa_summary_fields(book, counts),

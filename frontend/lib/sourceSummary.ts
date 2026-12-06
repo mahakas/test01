@@ -42,6 +42,12 @@ export function sourceDetail(source: Source, lang: "fa" | "en"): string {
   const bookLabel = source.grade_number
     ? `${title} (${lang === "en" ? "Grade" : "پایه"} ${source.grade_number})`
     : title;
+  const sourceKindLabel =
+    source.source_type === "supplement"
+      ? lang === "en"
+        ? "Supplementary"
+        : "منبع کمک‌درسی"
+      : null;
   const scopeLabels = [...(source.branch_titles ?? []), ...(source.field_titles ?? [])];
   const scopeLabel = scopeLabels.length
     ? `${lang === "en" ? "Scope" : "شاخه/رشته"}: ${scopeLabels.join(lang === "en" ? ", " : "، ")}`
@@ -66,7 +72,7 @@ export function sourceDetail(source: Source, lang: "fa" | "en"): string {
         ? `${lang === "en" ? "Ch." : "فصل"} ${source.chapter_number}`
         : source.chapter_title ?? null;
   const pageLabel = sourcePageLabel(source, lang);
-  return [bookLabel, scopeLabel, editionLabel, chapterLabel, pageLabel]
+  return [bookLabel, sourceKindLabel, scopeLabel, editionLabel, chapterLabel, pageLabel]
     .filter(Boolean)
     .join(lang === "en" ? " · " : "، ");
 }
@@ -105,8 +111,17 @@ export function sourceChip(source: Source, lang: "fa" | "en"): SourceChip {
         ? `/app/study/${source.book_id}`
         : null;
 
+  const sourceTag =
+    source.source_type === "supplement"
+      ? lang === "en"
+        ? "Supp."
+        : "کمک‌درسی"
+      : null;
+
   // Page first after the book: it is what a student actually needs to cite.
-  const parts = [bookLabel, pageLabel ?? chapterLabel ?? scope].filter(Boolean) as string[];
+  const parts = [bookLabel, sourceTag, pageLabel ?? chapterLabel ?? scope].filter(
+    Boolean
+  ) as string[];
   return {
     label: parts.join(lang === "en" ? " · " : " · "),
     detail: sourceDetail(source, lang),

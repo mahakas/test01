@@ -154,6 +154,11 @@ class Book(Base):
     # `catalog_status in ("approved", "demo")` (see `curriculum_access.py`).
     official_source_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     source_checksum: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    # Phase 6 (T6.3): distinguish official MOE textbooks ("official") from
+    # supplementary study resources ("supplement") for retrieval weighting & citations.
+    source_type: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="official", server_default="official"
+    )
     catalog_status: Mapped[str] = mapped_column(
         String(32), nullable=False, default="pending_review", server_default="legacy_unverified"
     )

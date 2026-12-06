@@ -48,6 +48,7 @@ import AdminSkillsPanel from "@/components/AdminSkillsPanel";
 import AdminCapabilitiesPanel from "@/components/AdminCapabilitiesPanel";
 import AdminWidgetsPanel from "@/components/AdminWidgetsPanel";
 import AdminAgentStudioPanel from "@/components/AdminAgentStudioPanel";
+import AdminRagControlPanel from "@/components/AdminRagControlPanel";
 import GlobalSearch, { type SearchItem } from "@/components/GlobalSearch";
 import {
   applyPreferencesToDocument,
@@ -653,6 +654,10 @@ function AdminPageBody() {
 
           {adminTab === "agents" && (
             <AdminAgentStudioPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "rag" && (
+            <AdminRagControlPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
           )}
 
           {adminTab === "flashcards" && (

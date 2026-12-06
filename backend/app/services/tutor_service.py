@@ -84,6 +84,10 @@ def _format_context(pages: list[dict[str, Any]], max_chars: int = 24_000) -> str
         publisher = page.get("publisher")
         if publisher:
             scope_labels.append("ناشر: " + str(publisher))
+        if page.get("source_type") == "supplement":
+            scope_labels.append("نوع منبع: کمک‌درسی")
+        elif page.get("source_type") == "official":
+            scope_labels.append("نوع منبع: رسمی درسی")
         edition_context = " | " + " | ".join(scope_labels) if scope_labels else ""
         block = (
             f"[کتاب: {page.get('book_title', 'نامشخص')} | پایه: {page.get('grade_number', '?')} | "
@@ -151,6 +155,8 @@ def _source_label(page: dict[str, Any]) -> str:
     title = page.get("book_title") or "کتاب درسی"
     if page.get("grade_number"):
         title = f"{title} (پایه {page['grade_number']})"
+    if page.get("source_type") == "supplement":
+        title = f"{title} [منبع کمک‌درسی]"
     labels = []
     if page.get("branch_titles"):
         labels.append("شاخه " + "، ".join(page["branch_titles"]))
@@ -215,6 +221,7 @@ async def _enrich_page_citation_metadata(
                 Book.edition_label,
                 Book.print_year,
                 Book.publisher,
+                Book.source_type,
             )
             .join(Grade, Book.grade_id == Grade.id)
             .outerjoin(AcademicYear, Book.academic_year_id == AcademicYear.id)
@@ -228,6 +235,10 @@ async def _enrich_page_citation_metadata(
             "edition_label": row[3],
             "print_year": row[4],
             "publisher": row[5],
+            "source_type": row[6] or "official",
+            "source_label_fa": (
+                "منبع کمک‌درسی" if (row[6] or "official") == "supplement" else "منبع رسمی درسی"
+            ),
             "branch_titles": [],
             "field_titles": [],
             "subject_titles": [],
@@ -542,6 +553,11 @@ async def answer_grounded(
                 "pdf_page_index": page.get("pdf_page_index"),
                 "printed_page_number": page.get("printed_page_number"),
                 "score": page.get("score"),
+                "source_type": page.get("source_type") or "official",
+                "source_label_fa": (
+                    page.get("source_label_fa")
+                    or ("منبع کمک‌درسی" if page.get("source_type") == "supplement" else "منبع رسمی درسی")
+                ),
                 "via_concept_link": bool(page.get("via_concept_link")),
                 "citation": _source_reference(page),
             }

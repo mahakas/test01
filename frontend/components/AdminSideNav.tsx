@@ -18,6 +18,7 @@ import {
   MessageSquareWarning,
   Mic,
   Palette,
+  SearchCheck,
   ShieldCheck,
   Sparkles,
   ToggleRight,
@@ -42,6 +43,7 @@ export type AdminNavKey =
   | "rich_study"
   | "books"
   | "kb"
+  | "rag"
   | "podcasts"
   | "users"
   | "plans"
@@ -70,6 +72,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "rich_study",
   "books",
   "kb",
+  "rag",
   "podcasts",
   "users",
   "plans",
@@ -101,6 +104,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     title: "پردازش دانش",
     items: [
       { key: "kb", label: "پایگاه دانش و مدل‌ها", icon: Database },
+      { key: "rag", label: "مرکز کنترل RAG", icon: SearchCheck },
       { key: "flashcards", label: "فلش‌کارت‌ها", icon: Layers },
       { key: "podcasts", label: "پادکست‌های آموزشی", icon: Mic },
       { key: "deep_learning", label: "یادگیری عمیق", icon: Layers },

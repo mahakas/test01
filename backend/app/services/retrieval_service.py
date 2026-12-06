@@ -691,11 +691,27 @@ def merge_hybrid_results(
     *,
     top_k: int,
     rrf_k: int = 60,
+    official_weight: float | None = None,
+    supplement_weight: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Fuse ranked vector and lexical results using reciprocal-rank fusion."""
+    """Fuse ranked vector and lexical results using reciprocal-rank fusion.
+
+    Phase 6 (T6.3): when items carry ``source_type`` (``official`` vs ``supplement``)
+    or explicit weights are passed, applies priority weighting so official MOE
+    textbooks outrank equivalent supplementary pages and attaches ``source_label_fa``.
+    """
+    from app.services.rag_reranker_service import (
+        normalize_source_type,
+        source_type_label_fa,
+        source_type_weight,
+    )
+
     merged: dict[tuple[Any, Any], dict[str, Any]] = {}
+    has_source_types = official_weight is not None or supplement_weight is not None
     for channel, results in (("vector", vector_results), ("lexical", lexical_results)):
         for rank, result in enumerate(results, start=1):
+            if result.get("source_type") is not None:
+                has_source_types = True
             identity = (result.get("book_id"), result.get("pdf_page_index"))
             if identity not in merged:
                 merged[identity] = {key: value for key, value in result.items() if key != "score"}
@@ -708,7 +724,29 @@ def merge_hybrid_results(
             record[f"{channel}_score"] = result.get("score", result.get("lexical_score"))
             record["score"] += 1.0 / (rrf_k + rank)
 
-    return sorted(merged.values(), key=lambda item: item["score"], reverse=True)[:top_k]
+    values = list(merged.values())
+    if has_source_types:
+        for rec in values:
+            st = normalize_source_type(rec.get("source_type"))
+            w = source_type_weight(
+                st,
+                official_weight=official_weight,
+                supplement_weight=supplement_weight,
+            )
+            rec["source_type"] = st
+            rec["source_label_fa"] = source_type_label_fa(st)
+            rec["source_weight"] = round(w, 4)
+            rec["pre_weight_score"] = rec["score"]
+            rec["score"] = rec["score"] * w
+
+    return sorted(
+        values,
+        key=lambda item: (
+            item["score"],
+            1 if item.get("source_type", "official") == "official" else 0,
+        ),
+        reverse=True,
+    )[:top_k]
 
 
 async def _search_pgvector_scopes(
@@ -1114,7 +1152,46 @@ async def search_textbook_scopes(
             logger.exception("vector search unavailable; using PostgreSQL lexical results")
             vector_results = []
 
-    return merge_hybrid_results(vector_results, lexical_results, top_k=top_k)
+    merged = merge_hybrid_results(
+        vector_results, lexical_results, top_k=min(candidate_limit, max(top_k * 3, 12))
+    )
+    return await _maybe_rerank_fused(
+        query, merged, top_k=top_k, route_session=route_session
+    )
+
+
+async def _maybe_rerank_fused(
+    query: str,
+    fused: list[dict[str, Any]],
+    *,
+    top_k: int,
+    route_session: AsyncSession | None = None,
+    reranker_mode: str | None = None,
+) -> list[dict[str, Any]]:
+    """Optionally pass hybrid RRF candidates through the Phase 6 (T6.2) reranker."""
+    if not fused:
+        return []
+    settings = get_settings()
+    mode = reranker_mode or getattr(settings, "rag_reranker_mode", "off")
+    if mode == "off" or len(fused) <= 1:
+        return fused[:top_k]
+    from app.services.rag_reranker_service import rerank_candidates
+
+    # Preserve content_markdown fallback for payloads storing full_text/markdown_content
+    prepared = []
+    for item in fused:
+        row = dict(item)
+        if not row.get("content_markdown"):
+            row["content_markdown"] = row.get("markdown_content") or row.get("full_text") or ""
+        prepared.append(row)
+    res = await rerank_candidates(
+        query,
+        prepared,
+        mode=mode,  # type: ignore[arg-type]
+        top_k=top_k,
+        route_session=route_session,
+    )
+    return res["items"]
 
 
 async def search_textbook(
@@ -1172,8 +1249,11 @@ async def search_textbook(
             logger.exception("vector search unavailable; using PostgreSQL lexical results")
             vector_results = []
 
-    return merge_hybrid_results(
-        vector_results, lexical_results, top_k=top_k
+    merged = merge_hybrid_results(
+        vector_results, lexical_results, top_k=min(candidate_limit, max(top_k * 3, 12))
+    )
+    return await _maybe_rerank_fused(
+        query, merged, top_k=top_k, route_session=route_session
     )
 
 
