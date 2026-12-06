@@ -94,12 +94,12 @@ def upgrade() -> None:
                 ondelete="CASCADE",
             ),
             sa.PrimaryKeyConstraint("id"),
-            sa.UniqueConstraint("user_id", name="uq_user_dashboard_layouts_user_id"),
         )
         op.create_index(
             "ix_user_dashboard_layouts_user_id",
             "user_dashboard_layouts",
             ["user_id"],
+            unique=True,
         )
 
 
