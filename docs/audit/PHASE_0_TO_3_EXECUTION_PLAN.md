@@ -270,8 +270,12 @@
 | ۳ | `T3.3` | ۵ ویجت تکمیلی (`RecentExams`, `Mistakes`, `SavedNotebook`, `PlanQuota`, `SmartSuggestions` + استریک `learning_events` و پادکست) + شخصی‌سازی چیدمان (`is_pinned`، مخفی/بازگردانی، بازنشانی) + auto-hide با قابلیت‌ها | کاربر | **`VERIFIED`** (`DashboardWidgets` 4 + `StudentHomeDashboard` 8 passed) |
 | ۳ | `T3.4` | `Widget Manager` در پنل مدیریت (`/admin?tab=widgets` — `AdminWidgetsPanel.tsx` + پیش‌نمایش نقش/پلن + ثبت ممیزی `admin_action_logs`) | مدیریت | **`VERIFIED`** (FE 50/300 · eslint 0/0 · tsc 0 · build 43/43 · BE 788/15 skip) |
 
+| QA | `P2-QA` | گیت تأیید انسانی QA انتشار کتاب‌های درسی (حذف auto-publish، مایگریشن `b9c0d1e2f3a4`، `ingestion_review_decisions`، ۴ API ادمین، پرچم‌گذاری خودکار عناصر بصری/جدول/فرمول، صف QA و کنترل‌های `/admin?tab=books`) | کاربر (حفاظت RAG/کاتالوگ) + مدیریت | **`VERIFIED`** (BE 791/15 skip · OpenAPI `+4/-0` = 311 · FE 51/303 · eslint 0/0 · tsc 0 · build 43/43) |
+| ۴ | `T4.1`–`T4.4` | ارتقای AI Gateway (Circuit Breaker + روتینگ `audio_podcast_script`/`tts` و کل ۱۹ کلید) + Agent Studio (۸ ایجنت Blueprint، ۳ جدول `c0d1e2f3a4b5`، ۱۲ ابزار، گاردهای گام/بودجه، Sandbox و Trace در `/admin?tab=agents`) | کاربر (`agents/available` + failover) + مدیریت | **`VERIFIED`** (`PHASE_4_REPORT.md` · BE 796/15 skip · OpenAPI `+10/-0` = 321 · FE 52/306 · eslint 0/0 · tsc 0 · build 43/43) |
+| ۵ | `T5.1`–`T5.3` | پایپ‌لاین چندرسانه‌ای پیشرفته: ایزوله‌سازی subprocess رمزگشایی PDF (`pdf_decode_worker.py`/`pdf_isolated.py`) + پارسرهای `DOCX`/`PPTX`/`XLSX`/`ZIP` (ضد XXE/zip-bomb/traversal/symlink) + ورود امن از URL (ضد SSRF و redirect) + استخراج ساخت‌یافته فرمول/جدول/نمودار با `bbox_json` (۳ جدول `f5a6b7c8d9e0`) + UI آپلود/بازبینی/BBox overlay (`T5.4` در `P2-QA` انجام شده) | مدیریت + حفاظت QA کاربر | **`VERIFIED`** (`PHASE_5_REPORT.md` · BE 802/15 skip · OpenAPI `+4/-0` = 325 · FE 53/310 · eslint 0/0 · tsc 0 · build 43/43) |
+
 > **تصمیمات سیاستی مصوب کاربر (۲۰۲۶-۱۲-۰۶):**
 > 1. **مسیریابی:** لندینگ عمومی در `/` + پنل کاربری در `/app/*` (**اجرا شد در `T2.1`**).
-> 2. **انتشار کتاب درسی:** **گیت تأیید انسانی (QA)** جایگزین auto-publish *(ثبت شد در معماری و گزارش فاز ۲؛ خارج از محدوده `T2.1`–`T2.3` بوده و پیش از تغییر قرارداد تست `test_phase10_auto_publish.py` به عنوان تسک مستقل برنامه‌ریزی می‌شود)*.
+> 2. **انتشار کتاب درسی:** **گیت تأیید انسانی (QA)** جایگزین auto-publish (**اجرا و `VERIFIED` شد — مایگریشن `b9c0d1e2f3a4`**).
 > 3. **انتخاب رشته پایه‌های ۱۰ تا ۱۲:** **خوداظهاری / سلف‌سرویس دانش‌آموز** *(ثبت شد)*.
 > 4. **پاک‌سازی مخزن:** حذف `frontend/pnpm-lock.yaml` و پوشه `google_drive/` (**انجام شد**).

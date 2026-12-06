@@ -1,8 +1,9 @@
 # Darsyar (Iran AI Tutor): Architecture Rules
 
-> Updated: 2026-12-06 (Phase 3 complete — see `docs/audit/PHASE_3_REPORT.md`, `PHASE_2_REPORT.md`,
-> `PHASE_1_REPORT.md`, `PHASE_0_REPORT.md`). See `docs/audit/PROJECT_AUDIT.md` and
-> `docs/audit/IMPLEMENTATION_ROADMAP.md` for the full inventory and Phase 0–14 plan.
+> Updated: 2026-12-06 (Phase 5 complete — see `docs/audit/PHASE_5_REPORT.md`, `PHASE_4_REPORT.md`,
+> `PHASE_3_REPORT.md`, `PHASE_2_REPORT.md`, `PHASE_1_REPORT.md`, `PHASE_0_REPORT.md`). See
+> `docs/audit/PROJECT_AUDIT.md` and `docs/audit/IMPLEMENTATION_ROADMAP.md` for the full inventory
+> and Phase 0–14 plan.
 
 Persian AI private tutor platform grounded in official Iranian textbooks (and explicitly tagged
 supplementary resources via `books.source_type` / `catalog_textbooks.book_kind`).
@@ -23,15 +24,27 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
 
 ## Current Architecture Snapshot
 
-- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (39 migrations, single head
-  `a8b9c0d1e2f3`), 37 modules in `app/api/` (including `admin.py` facade + 8 self-guarded domain
-  sub-routers, `admin_roles.py`, `parent.py`, `widgets.py`, and 2 dependency modules; 307 OpenAPI
-  operations, 150 `app/**/*.py` files), 76 ORM tables (including dynamic RBAC `roles`/`permissions`/
-  `role_permissions`, nullable `storage_backend`/`storage_key` columns on 5 binary-owning tables via
-  migration `f7a8b9c0d1e2`, and Phase 3 widget registry tables `widget_definitions`,
-  `role_default_widget_configs`, `user_dashboard_layouts` via migration `a8b9c0d1e2f3`), 72 services
-  (including zero-dep async `services/storage_backend.py`, ClamAV `services/upload_guard.py`, and
-  N+1-free batched `services/widget_service.py` with 11 real DB-backed widgets), standalone workers
+- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (42 migrations, single head
+  `f5a6b7c8d9e0`), 39 modules in `app/api/` (including `admin.py` facade + 8 self-guarded domain
+  sub-routers, `admin_roles.py`, `admin_agents.py`, `parent.py`, `widgets.py`, and 2 dependency
+  modules; 325 OpenAPI operations, 159 `app/**/*.py` files), 83 ORM tables (including dynamic RBAC
+  `roles`/`permissions`/`role_permissions`, nullable `storage_backend`/`storage_key` columns on 5
+  binary-owning tables via migration `f7a8b9c0d1e2`, Phase 3 widget registry tables
+  `widget_definitions`, `role_default_widget_configs`, `user_dashboard_layouts` via migration
+  `a8b9c0d1e2f3`, the human QA publishing gate table `ingestion_review_decisions` plus
+  `books.qa_reviewed_by`/`qa_note` via migration `b9c0d1e2f3a4`, Phase 4 Agent Studio tables
+  `agent_definitions`, `agent_tool_bindings`, `agent_execution_traces` via migration
+  `c0d1e2f3a4b5`, and Phase 5 structured extraction tables `extracted_formulas`,
+  `extracted_tables`, `extracted_charts` via migration `f5a6b7c8d9e0`), 78 service modules (`79`
+  `.py` incl. `__init__.py`, including zero-dep async `services/storage_backend.py`, ClamAV +
+  anti-zip-bomb `services/upload_guard.py`, SSRF-hardened `services/url_ingest_guard.py`, isolated
+  PDF decode supervisor `services/pdf_isolated.py` + `scripts/pdf_decode_worker.py`, zero-dep
+  OOXML/ZIP parsers in `services/document_parser.py` via `defusedxml`, deterministic
+  `services/structured_extraction_service.py` with PDF `bbox_json` matching, N+1-free batched
+  `services/widget_service.py` with 11 real DB-backed widgets, fail-closed
+  `services/book_qa_service.py` / `services/curriculum_access.py`, Redis-backed/in-process-fallback
+  `services/circuit_breaker.py` integrated into `services/ai_gateway.py`, and
+  `services/agent_runtime.py` with 8 seeded Blueprint agents), standalone workers
   (`scripts/ingestion_worker.py`, `scripts/podcast_worker.py`), S3 migrator
   (`scripts/migrate_storage_to_s3.py`, dry-run default), and orphan-ref auditor
   (`scripts/check_orphan_refs.py`).
