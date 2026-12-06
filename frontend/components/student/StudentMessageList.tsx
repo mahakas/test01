@@ -23,6 +23,7 @@ import type { FeedbackReasonId } from "@/components/FeedbackSheet";
 import LearningBlockRenderer from "@/components/LearningBlockRenderer";
 import MathContent from "@/components/MathContent";
 import MessageActions from "@/components/MessageActions";
+import VerificationBadge from "@/components/student/VerificationBadge";
 import { dedupeSources, uniqueSourceTexts } from "@/components/student/studentHelpers";
 import { formatNumber } from "@/lib/i18n";
 import { sourceDetail, summarizeSources, type SourceChip } from "@/lib/sourceSummary";
@@ -263,6 +264,9 @@ export default function StudentMessageList(props: StudentMessageListProps) {
                     {/* Conversion actions and citations share one closing row;
                         the expanded citation list takes a full line of its own. */}
                     <div className="answer-footer">
+                    {message.role === "assistant" && message.verification && (
+                      <VerificationBadge verification={message.verification} lang={lang} />
+                    )}
                     {message.role === "assistant" &&
                       !!message.sources?.length &&
                       (capabilityMenuEnabled("flashcards") ||

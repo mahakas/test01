@@ -50,6 +50,7 @@ import AdminWidgetsPanel from "@/components/AdminWidgetsPanel";
 import AdminAgentStudioPanel from "@/components/AdminAgentStudioPanel";
 import AdminRagControlPanel from "@/components/AdminRagControlPanel";
 import AdminCreditsPanel from "@/components/AdminCreditsPanel";
+import AdminVerificationPanel from "@/components/AdminVerificationPanel";
 import GlobalSearch, { type SearchItem } from "@/components/GlobalSearch";
 import {
   applyPreferencesToDocument,
@@ -663,6 +664,13 @@ function AdminPageBody() {
 
           {adminTab === "credits" && (
             <AdminCreditsPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "verification" && (
+            <AdminVerificationPanel
+              authHeaders={authHeadersMemo}
+              onUnauthorized={lockAdminPanel}
+            />
           )}
 
           {adminTab === "flashcards" && (

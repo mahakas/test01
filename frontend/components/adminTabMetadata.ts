@@ -85,6 +85,10 @@ export const ADMIN_TAB_METADATA: Record<AdminNavKey, AdminTabMetadata> = {
     title: "دفترکل AI Credit، قیمت‌گذاری مدل‌ها و سود/زیان",
     description: "مدیریت قیمت واقعی مدل‌های هوش مصنوعی، نرخ تبدیل کردیت، مهاجرت موجودی‌های قدیمی، تطبیق دفترکل فقط‌افزودنی و گزارش سود و زیان.",
   },
+  verification: {
+    title: "مرکز راستی‌آزمایی پاسخ (Answer Verification)",
+    description: "پایش ۵لایه ضدتوهم (استناد صفحه، نقل‌قول فارسی، SymPy/AST، Verifier مستقل و اصلاح خودکار)، نمودار نرخ pass/repair/refuse، سیاست‌های درس/پایه و صف بررسی انسانی.",
+  },
   roles: {
     title: "نقش‌ها و دسترسی‌ها",
     description: "نقش‌های مدیریتی و سطح دسترسی کاربران را بررسی و مدیریت کنید.",

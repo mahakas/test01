@@ -45,6 +45,7 @@ export type AdminNavKey =
   | "books"
   | "kb"
   | "rag"
+  | "verification"
   | "podcasts"
   | "users"
   | "plans"
@@ -75,6 +76,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "books",
   "kb",
   "rag",
+  "verification",
   "podcasts",
   "users",
   "plans",
@@ -108,6 +110,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     items: [
       { key: "kb", label: "پایگاه دانش و مدل‌ها", icon: Database },
       { key: "rag", label: "مرکز کنترل RAG", icon: SearchCheck },
+      { key: "verification", label: "راستی‌آزمایی پاسخ (QA)", icon: ShieldCheck },
       { key: "flashcards", label: "فلش‌کارت‌ها", icon: Layers },
       { key: "podcasts", label: "پادکست‌های آموزشی", icon: Mic },
       { key: "deep_learning", label: "یادگیری عمیق", icon: Layers },

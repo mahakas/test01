@@ -50,6 +50,7 @@ ROUTABLE_FEATURE_KEYS: tuple[str, ...] = (
     "audio_podcast_script",
     "audio_podcast_tts",
     "rag_reranker",
+    "answer_verifier",
 )
 
 

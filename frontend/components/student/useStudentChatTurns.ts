@@ -236,6 +236,7 @@ export function useStudentChatTurns({
         noAnswer: final.no_answer === true,
         noAnswerReason: final.no_answer_reason,
         auditId: final.audit_id ?? null,
+        verification: final.verification ?? null,
       };
       const fullThread = [...threadBase, assistantMessage];
       setMessages(fullThread);

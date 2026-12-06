@@ -115,6 +115,10 @@ from app.models.widgets import (  # noqa: F401
     UserDashboardLayout,
     WidgetDefinition,
 )
+from app.models.verification import (  # noqa: F401
+    AnswerVerificationLog,
+    AnswerVerificationPolicy,
+)
 
 __all__ = [
     "Grade",
@@ -177,4 +181,6 @@ __all__ = [
     "CreditConversionRule",
     "AiCreditWallet",
     "AiCreditLedger",
+    "AnswerVerificationPolicy",
+    "AnswerVerificationLog",
 ]

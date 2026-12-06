@@ -309,6 +309,22 @@ export type ExamSummary = {
   } | null;
 };
 
+export type AnswerVerificationSummary = {
+  log_id?: string | null;
+  verdict: "pass" | "repaired" | "refused" | "flagged" | string;
+  confidence_score: number;
+  confidence_label: "high" | "medium" | "low" | "refused" | string;
+  citation_ok: boolean;
+  quote_ok: boolean;
+  math_ok: boolean;
+  llm_ok?: boolean | null;
+  math_claims_checked?: number;
+  quote_claims_checked?: number;
+  repaired?: boolean;
+  issues_count?: number;
+  badge_fa?: string;
+};
+
 export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -329,6 +345,8 @@ export type ChatMessage = {
   noAnswerReason?: string;
   /** Glass-box audit row for this answer; the feedback vote is keyed on it. */
   auditId?: string | null;
+  /** Phase 8: 5-layer answer verification confidence & layer status. */
+  verification?: AnswerVerificationSummary | null;
 };
 
 export type ChatSessionSummary = {

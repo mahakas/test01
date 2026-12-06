@@ -10,7 +10,7 @@
  *   status `stopped`, and nothing from that turn is persisted.
  */
 
-import type { Source, TutorMode } from "@/lib/types";
+import type { AnswerVerificationSummary, Source, TutorMode } from "@/lib/types";
 
 export type AuthFetch = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -40,6 +40,8 @@ export type TutorStreamFinal = {
   no_answer_reason?: string;
   /** ai_audit_logs id for this answer (used by answer feedback). */
   audit_id?: string | null;
+  /** Phase 8: 5-layer answer verification summary badge payload. */
+  verification?: AnswerVerificationSummary | null;
   blocks?: unknown[];
   usage?: {
     total_tokens: number;
