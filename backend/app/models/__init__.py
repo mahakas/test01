@@ -88,6 +88,12 @@ from app.models.governance import (  # noqa: F401
     FeatureModelRoute,
     UserQuota,
 )
+from app.models.rbac import Permission, Role, RolePermission  # noqa: F401
+from app.models.widgets import (  # noqa: F401
+    RoleDefaultWidgetConfig,
+    UserDashboardLayout,
+    WidgetDefinition,
+)
 
 __all__ = [
     "Grade",
@@ -135,4 +141,7 @@ __all__ = [
     "SkillVersion",
     "KbIngestionJob",
     "SourceFigure",
+    "WidgetDefinition",
+    "RoleDefaultWidgetConfig",
+    "UserDashboardLayout",
 ]

@@ -76,7 +76,7 @@ export default function AccountMenu({ onNavigate }: AccountMenuProps) {
           <LogIn size={15} />
         </button>
         <Link
-          href="/account/help"
+          href="/app/account/help"
           className="sidebar-help-mini"
           onClick={() => onNavigate?.()}
         >
@@ -134,7 +134,7 @@ export default function AccountMenu({ onNavigate }: AccountMenuProps) {
                   : `${formatNumber(user.days_remaining, lang)} ${copy.menu.daysLeft}`}
               </small>
               <Link
-                href="/account/upgrade"
+                href="/app/account/upgrade"
                 className="account-mini-link"
                 onClick={() => {
                   setOpen(false);
@@ -148,7 +148,7 @@ export default function AccountMenu({ onNavigate }: AccountMenuProps) {
 
           <div className="account-popover-list">
             <Link
-              href="/account/upgrade"
+              href="/app/account/upgrade"
               role="menuitem"
               className="account-menu-item upgrade"
               onClick={() => {
@@ -162,7 +162,7 @@ export default function AccountMenu({ onNavigate }: AccountMenuProps) {
             </Link>
 
             <Link
-              href="/account/profile"
+              href="/app/account/profile"
               role="menuitem"
               className="account-menu-item"
               onClick={() => {
@@ -175,7 +175,7 @@ export default function AccountMenu({ onNavigate }: AccountMenuProps) {
             </Link>
 
             <Link
-              href="/account/settings/general"
+              href="/app/account/settings/general"
               role="menuitem"
               className="account-menu-item"
               onClick={() => {
@@ -188,7 +188,7 @@ export default function AccountMenu({ onNavigate }: AccountMenuProps) {
             </Link>
 
             <Link
-              href="/account/settings/recycle-bin"
+              href="/app/account/settings/recycle-bin"
               role="menuitem"
               className="account-menu-item"
               onClick={() => {
@@ -201,7 +201,7 @@ export default function AccountMenu({ onNavigate }: AccountMenuProps) {
             </Link>
 
             <Link
-              href="/account/help"
+              href="/app/account/help"
               role="menuitem"
               className="account-menu-item"
               onClick={() => {

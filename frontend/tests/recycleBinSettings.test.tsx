@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import RecycleBinSettingsPage from "@/app/account/settings/recycle-bin/page";
+import RecycleBinSettingsPage from "@/app/app/account/settings/recycle-bin/page";
 
 const state = vi.hoisted(() => ({
   lang: "fa" as "fa" | "en",

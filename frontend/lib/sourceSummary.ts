@@ -100,9 +100,9 @@ export function sourceChip(source: Source, lang: "fa" | "en"): SourceChip {
   const pageLabel = sourcePageLabel(source, lang);
   const href =
     source.book_id && source.pdf_page_index
-      ? `/study/${source.book_id}?page=${source.pdf_page_index}`
+      ? `/app/study/${source.book_id}?page=${source.pdf_page_index}`
       : source.book_id
-        ? `/study/${source.book_id}`
+        ? `/app/study/${source.book_id}`
         : null;
 
   // Page first after the book: it is what a student actually needs to cite.

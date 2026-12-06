@@ -128,6 +128,8 @@ class AudioCacheEntry(Base):
     text_chars: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     byte_size: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     file_path: Mapped[str] = mapped_column(String(512), nullable=False)
+    storage_backend: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     hit_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     last_used_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

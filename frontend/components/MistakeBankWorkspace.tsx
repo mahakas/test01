@@ -173,7 +173,7 @@ export default function MistakeBankWorkspace() {
           {item.flashcard_card_id ? (
             <>
               <span style={{ fontSize: 13 }}>در فلش‌کارت‌ها ثبت شده است.</span>
-              <Link href="/flashcards" style={{ fontSize: 13 }}>مشاهدهٔ فلش‌کارت‌ها</Link>
+              <Link href="/app/flashcards" style={{ fontSize: 13 }}>مشاهدهٔ فلش‌کارت‌ها</Link>
             </>
           ) : (
             <button type="button" className="btn-ghost" onClick={() => void toFlashcard(item)}>
@@ -181,7 +181,7 @@ export default function MistakeBankWorkspace() {
             </button>
           )}
           {item.book_id ? (
-            <Link href={`/study/${item.book_id}`} style={{ display: "inline-flex", gap: 4, alignItems: "center", fontSize: 13 }}>
+            <Link href={`/app/study/${item.book_id}`} style={{ display: "inline-flex", gap: 4, alignItems: "center", fontSize: 13 }}>
               <BookOpen size={14} /> منبع در کتاب
             </Link>
           ) : null}

@@ -135,7 +135,11 @@ class AiAuditLog(Base):
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    user_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    user_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="SET NULL", name="fk_ai_audit_logs_user_id_users"),
+        nullable=True,
+    )
     session_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     feature_key: Mapped[str] = mapped_column(String(64), nullable=False)
     skill_id: Mapped[str | None] = mapped_column(String(64), nullable=True)

@@ -702,3 +702,25 @@ async def test_pipeline_counter_against_real_redis_semantics(monkeypatch):
         assert ttl > 0, "the EXPIRE NX window must be armed on the shared key"
     finally:
         await rate_limiter.close_rate_limiter()
+
+
+async def test_dev_seed_defaults_contain_no_hardcoded_phone_or_name(tmp_path, monkeypatch):
+    from app.core.config import Settings
+    from app.db.dev_seed import seed_development_account
+
+    assert Settings.model_fields["dev_seed_phone"].default == ""
+    assert Settings.model_fields["dev_seed_name"].default == ""
+    assert Settings.model_fields["dev_seed_password"].default == ""
+
+    cfg = _settings(
+        dev_seed_enabled=True,
+        dev_seed_phone="",
+        dev_seed_password="StrongDevPassword1!",
+    )
+    env = await build_env(tmp_path, monkeypatch, settings=cfg)
+    try:
+        async with env.factory() as session:
+            result = await seed_development_account(session, settings=cfg)
+        assert result == {"seeded": False, "reason": "invalid_phone"}
+    finally:
+        await env.close()

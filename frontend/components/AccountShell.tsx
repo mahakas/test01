@@ -50,7 +50,7 @@ export default function AccountShell({
         subtitle: lang === "en" ? "Go to classroom & ask tutor" : "بازگشت به کلاس درس و پرسش از معلم",
         badge: lang === "en" ? "Classroom" : "کلاس درس",
         icon: "chat",
-        onSelect: () => router.push("/?action=new-chat"),
+        onSelect: () => router.push("/app?action=new-chat"),
       },
       {
         id: "acc-cmd-new-exam",
@@ -59,7 +59,7 @@ export default function AccountShell({
         subtitle: lang === "en" ? "Configure and start an exam" : "طراحی آزمون از کتاب درسی در کلاس درس",
         badge: lang === "en" ? "New exam" : "آزمون جدید",
         icon: "exam",
-        onSelect: () => router.push("/?action=new-exam"),
+        onSelect: () => router.push("/app?action=new-exam"),
       },
       {
         id: "acc-cmd-exam-history",
@@ -68,7 +68,7 @@ export default function AccountShell({
         subtitle: lang === "en" ? "View previous exam results" : "مشاهده آزمون‌های قبلی در کلاس",
         badge: lang === "en" ? "Archive" : "آرشیو",
         icon: "exam",
-        onSelect: () => router.push("/?action=exams"),
+        onSelect: () => router.push("/app?action=exams"),
       },
       {
         id: "acc-cmd-storage",
@@ -77,7 +77,7 @@ export default function AccountShell({
         subtitle: lang === "en" ? "Inspect quota & manage uploads" : "بررسی فضا و مدیریت فایل‌ها",
         badge: lang === "en" ? "Storage" : "حافظه",
         icon: "file",
-        onSelect: () => router.push("/account/settings/storage"),
+        onSelect: () => router.push("/app/account/settings/storage"),
       },
       {
         id: "acc-cmd-appearance",
@@ -86,7 +86,7 @@ export default function AccountShell({
         subtitle: lang === "en" ? "Light/Dark, presets, contrast, fonts" : "تم روشن/تاریک، رنگ‌ها و فونت",
         badge: lang === "en" ? "Settings" : "تنظیمات",
         icon: "appearance",
-        onSelect: () => router.push("/account/settings/appearance"),
+        onSelect: () => router.push("/app/account/settings/appearance"),
       },
       {
         id: "acc-cmd-recycle-bin",
@@ -98,7 +98,7 @@ export default function AccountShell({
             : "بازیابی یا حذف دائمی گفت‌وگوهای حذف‌شده",
         badge: lang === "en" ? "Chats" : "گفت‌وگو",
         icon: "chat",
-        onSelect: () => router.push("/account/settings/recycle-bin"),
+        onSelect: () => router.push("/app/account/settings/recycle-bin"),
       },
       {
         id: "acc-cmd-upgrade",
@@ -107,7 +107,7 @@ export default function AccountShell({
         subtitle: lang === "en" ? "Compare plans & payment logs" : "مشاهده پلن‌ها و تراکنش‌ها",
         badge: lang === "en" ? "Billing" : "اشتراک",
         icon: "plan",
-        onSelect: () => router.push("/account/upgrade"),
+        onSelect: () => router.push("/app/account/upgrade"),
       },
       {
         id: "acc-cmd-profile",
@@ -116,7 +116,7 @@ export default function AccountShell({
         subtitle: lang === "en" ? "Edit personal info & phone" : "ویرایش نام، ایمیل و موبایل",
         badge: lang === "en" ? "Profile" : "حساب",
         icon: "nav",
-        onSelect: () => router.push("/account/profile"),
+        onSelect: () => router.push("/app/account/profile"),
       },
       {
         id: "acc-cmd-help",
@@ -125,22 +125,22 @@ export default function AccountShell({
         subtitle: lang === "en" ? "FAQ & shortcuts" : "سوالات متداول و میانبرها",
         badge: lang === "en" ? "Help" : "راهنما",
         icon: "help",
-        onSelect: () => router.push("/account/help"),
+        onSelect: () => router.push("/app/account/help"),
       },
     ],
     [lang, router]
   );
 
   const navLinks = [
-    { href: "/account/upgrade", label: copy.nav.upgrade, icon: Crown, match: "/account/upgrade" },
-    { href: "/account/profile", label: copy.nav.profile, icon: UserIcon, match: "/account/profile" },
+    { href: "/app/account/upgrade", label: copy.nav.upgrade, icon: Crown, match: "/app/account/upgrade" },
+    { href: "/app/account/profile", label: copy.nav.profile, icon: UserIcon, match: "/app/account/profile" },
     {
-      href: "/account/settings/general",
+      href: "/app/account/settings/general",
       label: copy.nav.settings,
       icon: Settings,
-      match: "/account/settings",
+      match: "/app/account/settings",
     },
-    { href: "/account/help", label: copy.nav.help, icon: CircleHelp, match: "/account/help" },
+    { href: "/app/account/help", label: copy.nav.help, icon: CircleHelp, match: "/app/account/help" },
   ];
 
   return (
@@ -148,12 +148,12 @@ export default function AccountShell({
       <header className="account-topbar">
         <div className="account-topbar-inner">
           <div className="account-topbar-left">
-            <Link href="/" className="account-back-link">
+            <Link href="/app" className="account-back-link">
               <BackArrow size={16} />
               <span>{copy.backToClassroom}</span>
             </Link>
             <div className="account-topbar-divider" />
-            <Link href="/" className="account-brand-chip">
+            <Link href="/app" className="account-brand-chip">
               <span className="brand-mark small-mark">{lang === "en" ? "D" : "د"}</span>
               <div>
                 <b>{copy.brandName}</b>
@@ -222,10 +222,10 @@ export default function AccountShell({
                   major: majorCode,
                 });
                 if (topicTitle) qp.set("topic", topicTitle);
-                router.push(`/?${qp.toString()}`);
+                router.push(`/app?${qp.toString()}`);
               }}
-              onStudentSelectChat={(chatId) => router.push(`/?chatId=${encodeURIComponent(chatId)}`)}
-              onStudentSelectExam={(examId) => router.push(`/?examId=${encodeURIComponent(examId)}`)}
+              onStudentSelectChat={(chatId) => router.push(`/app?chatId=${encodeURIComponent(chatId)}`)}
+              onStudentSelectExam={(examId) => router.push(`/app?examId=${encodeURIComponent(examId)}`)}
               onNavigateRoute={(href) => router.push(href)}
               onRequestLogin={() => openLoginModal()}
             />
@@ -255,7 +255,7 @@ export default function AccountShell({
                 <Phone size={16} />
                 <span>{copy.auth.loginCta}</span>
               </button>
-              <Link href="/" className="outline-button">
+              <Link href="/app" className="outline-button">
                 {copy.backToClassroom}
               </Link>
             </div>

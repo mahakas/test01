@@ -84,7 +84,12 @@ class User(Base):
     # and an optional reference to the plans table alongside the legacy plan_code.
     grade_level: Mapped[int | None] = mapped_column(Integer, nullable=True)
     major: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    plan_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    plan_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("plans.id", ondelete="SET NULL", name="fk_users_plan_id_plans"),
+        nullable=True,
+        index=True,
+    )
     _json_type = JSON().with_variant(JSONB, "postgresql")
     preferences: Mapped[dict] = mapped_column(_json_type, default=dict, server_default="{}", nullable=False)
     plan_code: Mapped[str] = mapped_column(String(32), default="trial", nullable=False, index=True)
@@ -197,6 +202,8 @@ class UserFile(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
     storage_path: Mapped[str] = mapped_column(String(1024), nullable=False)
+    storage_backend: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     mime_type: Mapped[str] = mapped_column(String(120), nullable=False)
     # Mutually exclusive category ("image" | "audio" | "file") so storage bytes are never double-counted.
     category: Mapped[str] = mapped_column(String(24), nullable=False, index=True)

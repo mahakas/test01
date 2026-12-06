@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import AdminRbacMatrixSection from "@/components/AdminRbacMatrixSection";
 
 export type AdminRoleUser = {
   id: string;
@@ -32,8 +33,9 @@ type QuotaPolicy = {
 type FeatureOverrides = Record<string, Partial<QuotaPolicy>>;
 
 const ROLE_LABELS: Record<string, string> = {
-  admin: "مدیر",
   super_admin: "مدیر ارشد",
+  admin: "مدیر",
+  moderator: "ناظر",
   teacher: "معلم",
   student: "دانش‌آموز",
   guardian: "ولی",
@@ -438,9 +440,9 @@ export default function AdminRolesQuotasPanel({
                         disabled={busyUser === user.id || user.role === "super_admin"}
                       >
                         {Object.entries(ROLE_LABELS)
-                          .filter(([value]) =>
-                            (value !== "super_admin" || user.role === "super_admin") &&
-                            (value !== "guardian" || user.role === "guardian"),
+                          .filter(
+                            ([value]) =>
+                              value !== "super_admin" || user.role === "super_admin"
                           )
                           .map(([value, label]) => (
                           <option key={value} value={value}>
@@ -482,6 +484,8 @@ export default function AdminRolesQuotasPanel({
           </div>
         )}
       </section>
+
+      <AdminRbacMatrixSection authHeaders={authHeaders} onUnauthorized={onUnauthorized} />
     </div>
   );
 }

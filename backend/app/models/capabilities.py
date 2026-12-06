@@ -206,6 +206,8 @@ class SourceFigure(Base):
     printed_page_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
     chapter_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
     image_path: Mapped[str] = mapped_column(String(1024), nullable=False)
+    storage_backend: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     figure_label: Mapped[str | None] = mapped_column(String(120), nullable=True)
     figure_type: Mapped[str] = mapped_column(String(64), default="embedded_image", nullable=False)
     caption: Mapped[str | None] = mapped_column(Text, nullable=True)

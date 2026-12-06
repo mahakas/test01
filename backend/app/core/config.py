@@ -104,8 +104,8 @@ class Settings(BaseSettings):
     # Persistent development test account (Phase 4). Never enabled in production.
     dev_seed_enabled: bool = False
     dev_seed_apply_env: Literal["local", "development", "dev", "test", ""] = "local"
-    dev_seed_name: str = "mahdi"
-    dev_seed_phone: str = "09134303348"
+    dev_seed_name: str = ""
+    dev_seed_phone: str = ""
     dev_seed_password: str = ""
     dev_seed_role: str = "user"
     # Only for the documented local test account (password "123"); never in production.
@@ -153,6 +153,29 @@ class Settings(BaseSettings):
     # days; listing the bin purges anything older, so the promise in the settings
     # UI ("permanently deleted after N days") is enforced by the API itself.
     recycle_bin_retention_days: int = Field(default=30, ge=1, le=365)
+
+    # Phase 2 (T2.2): Object storage abstraction ("local" dev default or S3-compatible
+    # MinIO / ArvanCloud / AWS S3 using SigV4 over httpx).
+    storage_backend: Literal["local", "s3"] = "local"
+    storage_local_root: str = ""
+    s3_endpoint_url: str | None = None
+    s3_region: str = "us-east-1"
+    s3_bucket: str | None = None
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: str | None = None
+    s3_key_prefix: str = "darsyar"
+    s3_force_path_style: bool = True
+    s3_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+
+    # Phase 2 (T2.3): Optional ClamAV malware scanning via clamd INSTREAM protocol.
+    # "off" = disabled (local dev default), "warn" = block infected / log scanner errors,
+    # "strict" = block infected AND fail-closed (503) if clamd is unreachable (prod recommended).
+    clamav_mode: Literal["off", "warn", "strict"] = "off"
+    clamav_host: str = "127.0.0.1"
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_socket_path: str | None = None
+    clamav_timeout_seconds: float = Field(default=5.0, gt=0, le=120)
+    clamav_max_stream_bytes: int = Field(default=104_857_600, gt=0)
 
 
 @lru_cache

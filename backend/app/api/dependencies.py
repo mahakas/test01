@@ -81,10 +81,16 @@ async def get_optional_student(
     return await _resolve_user_from_request(request, session)
 
 
-async def require_student(
+KNOWN_USER_ROLES: frozenset[str] = frozenset(
+    {"student", "guardian", "teacher", "moderator", "admin", "super_admin"}
+)
+
+
+async def require_authenticated_user(
     request: Request,
     session: AsyncSession = Depends(get_session),
 ) -> User:
+    """Resolve any live, active, non-deleted user account regardless of portal role."""
     user = await _resolve_user_from_request(request, session)
     if user is None:
         raise HTTPException(status_code=401, detail="برای ادامه لطفاً با شماره موبایل وارد شوید.")
@@ -93,11 +99,36 @@ async def require_student(
         raise HTTPException(status_code=401, detail="برای ادامه لطفاً با شماره موبایل وارد شوید.")
     if not user.is_active:
         raise HTTPException(status_code=403, detail="حساب کاربری شما غیرفعال شده است.")
+    role = (getattr(user, "role", None) or "").strip().lower()
+    if role not in KNOWN_USER_ROLES:
+        raise HTTPException(status_code=403, detail="نقش کاربری شما معتبر نیست.")
+    request.state.current_user = user
+    return user
+
+
+async def require_student(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> User:
+    user = await require_authenticated_user(request, session)
     # Teachers/admins/moderators may use student-facing preview tools; guardians and
     # unknown roles must fail closed rather than being normalized to "student".
     role = (getattr(user, "role", None) or "").strip().lower()
     if role not in {"student", "teacher", "admin", "super_admin", "moderator"}:
         raise HTTPException(status_code=403, detail="این بخش برای نقش کاربری شما در دسترس نیست.")
+    request.state.current_user = user
+    return user
+
+
+async def require_guardian(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> User:
+    """Guard for the dedicated parent/guardian portal (`/api/v1/parent/*`)."""
+    user = await require_authenticated_user(request, session)
+    role = (getattr(user, "role", None) or "").strip().lower()
+    if role not in {"guardian", "admin", "super_admin"}:
+        raise HTTPException(status_code=403, detail="این بخش ویژهٔ حساب‌های والد / ولی است.")
     request.state.current_user = user
     return user
 
@@ -112,9 +143,10 @@ def enforce_student_grade_level(user: User, grade_number: int) -> None:
     assigned_grade = getattr(user, "grade_level", None)
     role = (getattr(user, "role", None) or "student").strip().lower()
     if assigned_grade is None:
-        # Teacher/admin preview is not a student account. Preserve their
-        # authorized preview workflow; actual student accounts still fail closed.
-        if role in {"teacher", "admin"}:
+        # Staff preview (teacher/moderator/admin/super_admin) is not a student account.
+        # Preserve their authorized preview workflow (matching `require_student` above);
+        # actual student accounts still fail closed.
+        if role in {"teacher", "moderator", "admin", "super_admin"}:
             return
         if not settings.demo_mode and getattr(settings, "require_student_grade_profile", True):
             # Self-service policy: the student picks their own grade in the

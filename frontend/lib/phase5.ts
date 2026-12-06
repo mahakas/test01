@@ -116,21 +116,21 @@ export function nextChapterStep(
     return {
       reason: "هنوز هیچ شواهد آزمونی برای این فصل ثبت نشده است",
       label: "آزمون کوتاه بساز",
-      href: "/?action=new-exam",
+      href: "/app?action=new-exam",
     };
   }
   if (total("solve") === 0) {
     return {
       reason: "شواهد آزمون ثبت شده اما حل گام‌به‌گام برای این فصل خالی است",
       label: "حل گام‌به‌گام یک مسئله",
-      href: "/deep-solve",
+      href: "/app/deep-solve",
     };
   }
   if (total("flash") === 0) {
     return {
       reason: "شواهد آزمون و حل ثبت شده‌اند اما مرور فلش‌کارت برای این فصل خالی است",
       label: "مرور فلش‌کارت‌ها",
-      href: "/flashcards",
+      href: "/app/flashcards",
     };
   }
   const below = chapter.score === null || chapter.score < chapter.threshold;
@@ -138,7 +138,7 @@ export function nextChapterStep(
     return {
       reason: "هر سه منبع شواهد فعال شده‌اند اما امتیاز فصل زیر آستانه است",
       label: "مرور اشتباهات ثبت‌شده",
-      href: "/mistakes",
+      href: "/app/mistakes",
     };
   }
   return null;

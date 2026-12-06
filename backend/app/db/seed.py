@@ -485,10 +485,12 @@ async def seed_database() -> None:
         await seed_curriculum_taxonomy(session)
         await seed_plans(session)
         await seed_billing_settings(session)
-        # Phase 2: capability registry + skills (idempotent, admin-safe).
+        # Phase 2: capability registry + skills + Phase 1 dynamic RBAC (idempotent, admin-safe).
         from app.services.capability_service import seed_capabilities
+        from app.services.rbac_matrix_service import seed_rbac
         from app.services.skill_seed import seed_skills
 
+        await seed_rbac(session)
         await seed_capabilities(session)
         await seed_skills(session)
         await session.flush()

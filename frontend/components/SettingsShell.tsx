@@ -26,42 +26,42 @@ export default function SettingsShell({ children }: SettingsShellProps) {
 
   const tabs = [
     {
-      href: "/account/settings/general",
+      href: "/app/account/settings/general",
       label: copy.nav.general,
       descFa: "زبان رابط کاربری، منطقهٔ زمانی و پیش‌فرض معلم",
       descEn: "Language, timezone, and default tutor mode",
       icon: SlidersHorizontal,
     },
     {
-      href: "/account/settings/appearance",
+      href: "/app/account/settings/appearance",
       label: copy.nav.appearance,
       descFa: "تم‌های مستقل روشن/تاریک، فونت، کنتراست و حرکت",
       descEn: "Independent Light/Dark themes, fonts, contrast & motion",
       icon: Palette,
     },
     {
-      href: "/account/settings/storage",
+      href: "/app/account/settings/storage",
       label: copy.nav.storage,
       descFa: "سهمیه فضا، تفکیک فایل‌ها، پیش‌نمایش و مدیریت حذف",
       descEn: "Storage quota, file breakdown, preview & cleanup",
       icon: HardDrive,
     },
     {
-      href: "/account/settings/notifications",
+      href: "/app/account/settings/notifications",
       label: copy.nav.notifications,
       descFa: "هشدارهای مصرف توکن، فضای ذخیره‌سازی و انقضا",
       descEn: "Token usage alerts, storage warnings & reminders",
       icon: Bell,
     },
     {
-      href: "/account/settings/privacy",
+      href: "/app/account/settings/privacy",
       label: copy.nav.privacy,
       descFa: "ذخیرهٔ تاریخچه و پیوست‌ها، نشست‌های فعال و خروج",
       descEn: "History & attachment retention, active sessions & logout",
       icon: Shield,
     },
     {
-      href: "/account/settings/recycle-bin",
+      href: "/app/account/settings/recycle-bin",
       label: copy.nav.recycleBin,
       descFa: "بازیابی یا حذف دائمی گفت‌وگوهای حذف‌شده",
       descEn: "Restore or permanently delete deleted chats",

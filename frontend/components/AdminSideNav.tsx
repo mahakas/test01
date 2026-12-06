@@ -12,6 +12,7 @@ import {
   Eye,
   KeyRound,
   Layers,
+  LayoutGrid,
   Menu,
   MessageSquareWarning,
   Mic,
@@ -32,6 +33,7 @@ export type AdminNavKey =
   | "integrations"
   | "providers"
   | "capabilities"
+  | "widgets"
   | "skills"
   | "flashcards"
   | "deep_learning"
@@ -58,6 +60,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "integrations",
   "providers",
   "capabilities",
+  "widgets",
   "skills",
   "flashcards",
   "deep_learning",
@@ -119,6 +122,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     title: "قابلیت‌ها و مهارت‌ها",
     items: [
       { key: "capabilities", label: "قابلیت‌ها و فلگ‌ها", icon: ToggleRight },
+      { key: "widgets", label: "مدیریت ویجت‌های داشبورد", icon: LayoutGrid },
       { key: "skills", label: "مهارت‌ها و پرامپت‌ها", icon: Sparkles },
     ],
   },

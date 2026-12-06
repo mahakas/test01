@@ -166,7 +166,7 @@ export default function DeepSolveWorkspace() {
               </div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
                 {session.book_id ? (
-                  <Link className="btn-ghost" href={`/study/${session.book_id}`} style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
+                  <Link className="btn-ghost" href={`/app/study/${session.book_id}`} style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
                     <BookOpen size={15} /> منبع در کتاب
                   </Link>
                 ) : null}
@@ -174,7 +174,7 @@ export default function DeepSolveWorkspace() {
                   <Repeat2 size={15} /> مسئلهٔ تازه
                 </button>
                 <span style={{ fontSize: 13, opacity: 0.8 }}>
-                  این حل به‌عنوان شواهد تسلط برای فصل ثبت شد؛ در <Link href="/mastery">مسیر تسلط</Link> ببینید.
+                  این حل به‌عنوان شواهد تسلط برای فصل ثبت شد؛ در <Link href="/app/mastery">مسیر تسلط</Link> ببینید.
                 </span>
               </div>
             </div>

@@ -27,36 +27,36 @@ describe("nextChapterStep — deterministic, explainable, server-data only", () 
     expect(next).toEqual({
       reason: "هنوز هیچ شواهد آزمونی برای این فصل ثبت نشده است",
       label: "آزمون کوتاه بساز",
-      href: "/?action=new-exam",
+      href: "/app?action=new-exam",
     });
   });
 
   it("missing solve evidence suggests deep solve", () => {
     const next = nextChapterStep({ ...base, evidence: { exam: { correct: 1, total: 2 } } });
-    expect(next?.href).toBe("/deep-solve");
+    expect(next?.href).toBe("/app/deep-solve");
     expect(next?.reason).toContain("حل گام‌به‌گام");
   });
 
   it("missing flashcard evidence suggests reviewing cards", () => {
     const next = nextChapterStep({ ...base, evidence: { exam: { correct: 1, total: 2 }, solve: { correct: 1, total: 1 } } });
-    expect(next?.href).toBe("/flashcards");
+    expect(next?.href).toBe("/app/flashcards");
     expect(next?.reason).toContain("فلش‌کارت");
   });
 
   it("all sources present but below threshold suggests mistake review", () => {
     const next = nextChapterStep(base);
-    expect(next?.href).toBe("/mistakes");
+    expect(next?.href).toBe("/app/mistakes");
     expect(next?.reason).toContain("زیر آستانه");
   });
 
   it("null score counts as below threshold", () => {
     const next = nextChapterStep({ ...base, score: null, status: "not_started" });
-    expect(next?.href).toBe("/mistakes");
+    expect(next?.href).toBe("/app/mistakes");
   });
 
   it("empty evidence object behaves like not started (exam first)", () => {
     const next = nextChapterStep({ ...base, evidence: null, status: "not_started" });
-    expect(next?.href).toBe("/?action=new-exam");
+    expect(next?.href).toBe("/app?action=new-exam");
   });
 });
 

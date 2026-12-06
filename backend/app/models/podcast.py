@@ -78,6 +78,8 @@ class PodcastEpisode(Base):
     script_json: Mapped[dict[str, Any]] = mapped_column(_json_type, nullable=False, default=dict)
     transcript: Mapped[str] = mapped_column(Text, nullable=False, default="")
     audio_file_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    storage_backend: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     duration_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     byte_size: Mapped[int | None] = mapped_column(Integer, nullable=True)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="queued")

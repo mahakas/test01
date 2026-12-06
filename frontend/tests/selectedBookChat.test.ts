@@ -3,10 +3,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 describe("selected-book-only chat contract", () => {
-  const studentApp = readFileSync(
-    join(process.cwd(), "components", "StudentApp.tsx"),
-    "utf-8"
-  );
+  const studentApp = [
+    readFileSync(join(process.cwd(), "components", "StudentApp.tsx"), "utf-8"),
+    readFileSync(join(process.cwd(), "components", "student", "useStudentChatTurns.ts"), "utf-8"),
+    readFileSync(join(process.cwd(), "components", "student", "StudentMessageList.tsx"), "utf-8"),
+    readFileSync(join(process.cwd(), "components", "student", "StudentCurriculumStrip.tsx"), "utf-8"),
+  ].join("\n");
   const streamClient = readFileSync(
     join(process.cwd(), "lib", "tutorStream.ts"),
     "utf-8"

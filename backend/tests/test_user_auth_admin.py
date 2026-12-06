@@ -1017,7 +1017,7 @@ async def test_user_list_filters_pagination_and_sessions(tmp_path, monkeypatch):
             roles = await cl.get("/api/v1/admin/users/roles", headers=headers)
             assert roles.status_code == 200
             codes = [r["code"] for r in roles.json()["roles"]]
-            assert codes == ["student", "teacher", "moderator", "admin", "super_admin"]
+            assert codes == ["student", "guardian", "teacher", "moderator", "admin", "super_admin"]
 
             audit = await cl.get("/api/v1/admin/users/audit", headers=headers)
             assert audit.status_code == 200

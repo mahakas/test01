@@ -22,8 +22,8 @@ from app.models.capabilities import Capability
 
 logger = logging.getLogger(__name__)
 
-# Roles recognised by the RBAC layer (see app.services.rbac).
-KNOWN_ROLES = ("admin", "teacher", "student", "guardian")
+# Roles recognised by the RBAC layer (aligned with app.services.permissions.MAINTAINABLE_ROLES).
+KNOWN_ROLES = ("super_admin", "admin", "moderator", "teacher", "student", "guardian")
 
 # Seed catalogue: key -> (title_fa, description_fa, icon, is_enabled,
 # default_route_key, sort_order). `flashcards` ships enabled from Phase 3 (admins can disable it).
@@ -67,7 +67,7 @@ SEED_CAPABILITIES: tuple[dict[str, Any], ...] = (
     {
         "key": "flashcards",
         "title_fa": "فلش‌کارت هوشمند",
-        "description_fa": "فلش‌کارت‌های تکرار فاصله‌دار (SM-2) ساخته‌شده از فصل‌های کتاب. در فاز ۳ فعال می‌شود.",
+        "description_fa": "فلش‌کارت‌های تکرار فاصله‌دار (SM-2) ساخته‌شده از فصل‌های کتاب.",
         "icon": "Layers",
         "is_enabled": True,
         "default_route_key": "flashcards",

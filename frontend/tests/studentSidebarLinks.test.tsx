@@ -51,6 +51,7 @@ describe("StudentApp sidebar", () => {
     render(<StudentApp />);
     const sidebar = document.querySelector(".sidebar");
     expect(sidebar).not.toBeNull();
+    expect(sidebar?.querySelector('a[href="/app/account/upgrade"]')).toBeNull();
     expect(sidebar?.querySelector('a[href="/account/upgrade"]')).toBeNull();
     expect(screen.queryByText("پلن‌ها و اعتبار توکن")).not.toBeInTheDocument();
   });

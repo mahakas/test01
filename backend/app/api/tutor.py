@@ -39,7 +39,7 @@ from app.services.auth_billing_service import (
 from app.services.capability_service import check_capability_access
 from app.services.quota_service import enforce_ai_quota
 from app.services.search_normalize import search_key
-from app.services.upload_guard import verify_audio
+from app.services.upload_guard import enforce_upload_malware_scan, verify_audio
 from app.services.multimodal_service import answer_audio_question, answer_image_question
 from app.services.tutor_service import TutorMode, answer_from_textbook
 from app.core.config import get_settings
@@ -608,6 +608,12 @@ async def ask_tutor_with_image(
     await check_capability_access(session, "multimodal", current_user)
     await enforce_ai_quota(session, user=current_user, feature_key="vision_ocr")
     image_bytes = await _read_upload_limited(image, MAX_IMAGE_BYTES)
+    await enforce_upload_malware_scan(
+        image_bytes,
+        filename=image.filename or "question.png",
+        context="tutor_image_upload",
+        actor_label=current_user.id,
+    )
     image_bytes = _normalize_image(image_bytes, image.content_type or "")
     saved_file = await _maybe_store_tutor_attachment(
         session,
@@ -696,6 +702,12 @@ async def ask_tutor_with_audio(
         raise HTTPException(status_code=415, detail="unsupported audio format")
     audio_bytes = await _read_upload_limited(audio, MAX_AUDIO_BYTES)
     verify_audio(content_type, audio_bytes)
+    await enforce_upload_malware_scan(
+        audio_bytes,
+        filename=filename,
+        context="tutor_audio_upload",
+        actor_label=current_user.id,
+    )
     saved_file = await _maybe_store_tutor_attachment(
         session,
         user=current_user,

@@ -458,18 +458,36 @@ async def save_user_file(
         ext = ".bin"
     category = categorize_mime(mime_type, clean_name)
 
-    root = user_storage_root(user.id)
-    dest = (root / f"{file_id}{ext}").resolve()
-    if not dest.is_relative_to(root):
-        raise HTTPException(status_code=400, detail="نام فایل معتبر نیست.")
-    dest.write_bytes(content_bytes)
+    from app.core.config import get_settings
+    from app.services.storage_backend import get_storage_backend
+
+    clean_mime = (mime_type or "application/octet-stream").split(";")[0].strip().lower()
+    object_key = f"user_files/{user.id}/{file_id}{ext}"
+    settings = get_settings()
+    if getattr(settings, "storage_backend", "local") == "s3":
+        backend = get_storage_backend(settings)
+        stored = await backend.put_bytes(object_key, content_bytes, content_type=clean_mime)
+        storage_path_str = stored.uri
+        storage_backend_name = stored.backend
+        storage_key_str = stored.key
+    else:
+        root = user_storage_root(user.id)
+        dest = (root / f"{file_id}{ext}").resolve()
+        if not dest.is_relative_to(root):
+            raise HTTPException(status_code=400, detail="نام فایل معتبر نیست.")
+        dest.write_bytes(content_bytes)
+        storage_path_str = str(dest)
+        storage_backend_name = "local"
+        storage_key_str = object_key
 
     row = UserFile(
         id=file_id,
         user_id=user.id,
         original_filename=clean_name,
-        storage_path=str(dest),
-        mime_type=(mime_type or "application/octet-stream").split(";")[0].strip().lower(),
+        storage_path=storage_path_str,
+        storage_backend=storage_backend_name,
+        storage_key=storage_key_str,
+        mime_type=clean_mime,
         category=category,
         size_bytes=size,
         source_context=source_context,

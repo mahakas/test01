@@ -155,7 +155,7 @@ export default function MasteryWorkspace() {
           <div className="glass-panel" style={{ padding: 16, display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "space-between" }}>
             <span>{shownTree.book.title} · {toPersianDigits(shownTree.mastered_count)} از {toPersianDigits(shownTree.chapters.length)} فصل تسلط‌یافته</span>
             <span>آستانهٔ تسلط: {toPersianDigits(Math.round(shownTree.threshold * 100))}٪ · حالت: {shownTree.unlock_mode === "sequential" ? "ترتیبی" : "باز"}</span>
-            <Link href={`/study/${shownTree.book.id}`}>مطالعهٔ کتاب</Link>
+            <Link href={`/app/study/${shownTree.book.id}`}>مطالعهٔ کتاب</Link>
           </div>
           <ol className="mastery-timeline" aria-label="مسیر فصل‌های تسلط">
             {shownTree.chapters.map((chapter) => {

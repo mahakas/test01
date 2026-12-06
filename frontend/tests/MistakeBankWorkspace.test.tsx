@@ -118,8 +118,8 @@ describe("MistakeBankWorkspace — redesign phase 05 integration", () => {
   it("links every mistake to its book source and converted cards to the flashcards page", async () => {
     render(<MistakeBankWorkspace />);
     const sourceLinks = await screen.findAllByRole("link", { name: /منبع در کتاب/ });
-    expect(sourceLinks.map((link) => link.getAttribute("href"))).toEqual(["/study/3", "/study/3"]);
-    expect(screen.getByRole("link", { name: /مشاهدهٔ فلش‌کارت‌ها/ }).getAttribute("href")).toBe("/flashcards");
+    expect(sourceLinks.map((link) => link.getAttribute("href"))).toEqual(["/app/study/3", "/app/study/3"]);
+    expect(screen.getByRole("link", { name: /مشاهدهٔ فلش‌کارت‌ها/ }).getAttribute("href")).toBe("/app/flashcards");
     await userEvent.click(screen.getByRole("button", { name: /ارسال به فلش‌کارت‌ها/ }));
     await waitFor(() => expect(authFetchMock).toHaveBeenCalledWith("/api/v1/mistakes/11/flashcard", expect.objectContaining({ method: "POST" })));
   });

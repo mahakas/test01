@@ -199,6 +199,23 @@ export default function AppProvider({ children }: { children: React.ReactNode })
     };
   }, []);
 
+  // Keep guardian accounts on their isolated `/app/parent` portal (plus self-service `/app/account/*`)
+  // so they never land on student-only routes that intentionally return 403.
+  useEffect(() => {
+    if (!authReady || user?.role !== "guardian") return;
+    if (!pathname) return;
+    const allowed =
+      pathname === "/" ||
+      pathname === "/app/parent" ||
+      pathname.startsWith("/app/parent/") ||
+      pathname === "/app/account" ||
+      pathname.startsWith("/app/account/") ||
+      pathname.startsWith("/admin");
+    if (!allowed) {
+      router.replace("/app/parent");
+    }
+  }, [authReady, pathname, router, user?.role]);
+
   // Apply CSS variables & document dir/lang whenever preferences or system theme change
   // Admin routes manage their own independent Admin Appearance preferences.
   const isAdminRoute = pathname?.startsWith("/admin") ?? false;
@@ -377,7 +394,7 @@ export default function AppProvider({ children }: { children: React.ReactNode })
         } catch {
           // ignore: tabs still recover on their own next request
         }
-        if (pathname?.startsWith("/account") && pathname !== "/account/help") {
+        if (pathname?.startsWith("/app/account") && pathname !== "/app/account/help") {
           router.replace("/");
         }
       }
@@ -478,7 +495,7 @@ export default function AppProvider({ children }: { children: React.ReactNode })
       }
       setLogoutBusy(false);
       setLogoutModalOpen(false);
-      if (pathname?.startsWith("/account")) {
+      if (pathname?.startsWith("/app/account")) {
         router.replace("/");
       }
     }
@@ -541,6 +558,9 @@ export default function AppProvider({ children }: { children: React.ReactNode })
           setAuthSession(nextToken, loggedUser);
           setAuthNotice("");
           void refreshAccount();
+          if (loggedUser?.role === "guardian" && pathname !== "/app/parent") {
+            router.replace("/app/parent");
+          }
         }}
       />
 

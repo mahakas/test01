@@ -157,6 +157,8 @@ class Book(Base):
     catalog_status: Mapped[str] = mapped_column(String(32), nullable=False, default="legacy_unverified", server_default="legacy_unverified")
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     pdf_file_path: Mapped[str] = mapped_column(String(1024), nullable=False)
+    storage_backend: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     total_pdf_pages: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[BookStatus] = mapped_column(
         Enum(BookStatus, name="book_status"), default=BookStatus.created, nullable=False

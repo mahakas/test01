@@ -21,6 +21,7 @@ import {
   Trash2,
   Zap,
 } from "lucide-react";
+import AdminInfrastructureCards from "@/components/AdminInfrastructureCards";
 
 export type RuntimeConfigValues = {
   demo_mode: boolean;
@@ -179,6 +180,13 @@ export default function AdminIntegrationsPanel({
   const [smsTesting, setSmsTesting] = useState(false);
   const [smsTestPhone, setSmsTestPhone] = useState("");
   const [smsTestResult, setSmsTestResult] = useState<SmsTestResult | null>(null);
+
+  const [confirmLegacyRevoke, setConfirmLegacyRevoke] = useState(false);
+  const [legacyRevoking, setLegacyRevoking] = useState(false);
+  const [legacyRevokeResult, setLegacyRevokeResult] = useState<{
+    ok: boolean;
+    detail: string;
+  } | null>(null);
 
   const onUnauthorizedRef = useRef(onUnauthorized);
   const onSettingsAppliedRef = useRef(onSettingsApplied);
@@ -431,6 +439,46 @@ export default function AdminIntegrationsPanel({
       });
     } finally {
       setSmsTesting(false);
+    }
+  };
+
+  const handleRevokeLegacySessions = async () => {
+    setLegacyRevoking(true);
+    setLegacyRevokeResult(null);
+    try {
+      const res = await fetch("/api/v1/admin/auth/revoke-legacy-sessions", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: authHeaders,
+      });
+      if (res.status === 401 || res.status === 403) {
+        onUnauthorizedRef.current();
+        return;
+      }
+      const payload = (await res.json().catch(() => ({}))) as {
+        revoked_count?: number;
+        detail?: string;
+      };
+      if (!res.ok) {
+        throw new Error(payload.detail ?? "لغو نشست‌های رمز مشترک انجام نشد.");
+      }
+      const count = Number(payload.revoked_count ?? 0);
+      setConfirmLegacyRevoke(false);
+      setLegacyRevokeResult({
+        ok: true,
+        detail:
+          count > 0
+            ? `${count} نشست فعال رمز مشترک محلی لغو شد. نشست‌های کاربری RBAC بدون تغییر باقی ماندند.`
+            : "هیچ نشست فعال رمز مشترک محلی وجود نداشت. نشست‌های کاربری RBAC بدون تغییر باقی ماندند.",
+      });
+    } catch (cause) {
+      setLegacyRevokeResult({
+        ok: false,
+        detail:
+          cause instanceof Error ? cause.message : "خطا در لغو نشست‌های رمز مشترک محلی",
+      });
+    } finally {
+      setLegacyRevoking(false);
     }
   };
 
@@ -1150,6 +1198,70 @@ export default function AdminIntegrationsPanel({
               </div>
             )}
           </div>
+
+          <div className="admin-tester-box">
+            <div className="admin-tester-head">
+              <div>
+                <b>لغو نشست‌های رمز مشترک محلی (Legacy Admin Sessions)</b>
+                <small>
+                  تمام توکن‌های فعالِ ورود با رمز مشترک محلی را از سمت سرور باطل می‌کند؛ نشست‌های
+                  مدیران RBAC دست‌نخورده باقی می‌مانند.
+                </small>
+              </div>
+              <div className="admin-tester-controls">
+                {confirmLegacyRevoke ? (
+                  <>
+                    <button
+                      type="button"
+                      className="outline-button"
+                      disabled={legacyRevoking}
+                      onClick={() => void handleRevokeLegacySessions()}
+                    >
+                      {legacyRevoking ? (
+                        <LoaderCircle className="spin" size={15} />
+                      ) : (
+                        <ShieldCheck size={15} />
+                      )}
+                      تأیید لغو همه نشست‌ها
+                    </button>
+                    <button
+                      type="button"
+                      className="outline-button"
+                      disabled={legacyRevoking}
+                      onClick={() => setConfirmLegacyRevoke(false)}
+                    >
+                      انصراف
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="outline-button"
+                    disabled={legacyRevoking}
+                    onClick={() => {
+                      setConfirmLegacyRevoke(true);
+                      setLegacyRevokeResult(null);
+                    }}
+                  >
+                    <Trash2 size={15} />
+                    لغو نشست‌های رمز مشترک
+                  </button>
+                )}
+              </div>
+            </div>
+            {legacyRevokeResult && (
+              <div className={`admin-test-result ${legacyRevokeResult.ok ? "ok" : "err"}`}>
+                <div className="admin-test-result-head">
+                  {legacyRevokeResult.ok ? (
+                    <CheckCircle2 size={16} />
+                  ) : (
+                    <AlertCircle size={16} />
+                  )}
+                  <b>{legacyRevokeResult.detail}</b>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -1220,6 +1332,9 @@ export default function AdminIntegrationsPanel({
           </div>
         </div>
       </section>
+
+      {/* Phase 2 (T2.2 & T2.3): Object Storage & ClamAV Malware Scanner Health */}
+      <AdminInfrastructureCards authHeaders={authHeaders} />
 
       {/* Bottom Save & Global Reset Actions */}
       <section className="admin-card admin-integrations-footer">
