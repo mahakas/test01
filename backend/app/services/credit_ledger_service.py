@@ -67,6 +67,10 @@ class InsufficientCreditsError(ValueError):
     """Raised when a wallet lacks enough available AI Credits for a debit/reserve."""
 
 
+class ParentCreditLimitError(InsufficientCreditsError):
+    """Raised when an active guardian's daily/monthly AI Credit cap blocks a reserve."""
+
+
 class ReservationNotFoundError(ValueError):
     """Raised when settling or refunding an unknown reservation key."""
 
@@ -728,6 +732,17 @@ async def reserve_credits(
     )
     if existing is not None:
         return existing
+
+    # Phase 10 (T10.2): Enforce active guardian daily/monthly spending caps before debiting.
+    from app.services.parent_service import check_parent_credit_cap
+
+    cap_ok, cap_reason = await check_parent_credit_cap(
+        session, user_id=user_id, requested_credits=amt
+    )
+    if not cap_ok:
+        raise ParentCreditLimitError(
+            cap_reason or "سقف مصرف AI Credit تعیین‌شده توسط ولی تکمیل شده است."
+        )
 
     # Ensure row exists before acquiring write lock (never auto-migrate inside tight retry if present)
     wallet = await session.scalar(

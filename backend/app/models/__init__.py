@@ -119,10 +119,22 @@ from app.models.verification import (  # noqa: F401
     AnswerVerificationLog,
     AnswerVerificationPolicy,
 )
-from app.models.learning_sciences import (
+from app.models.learning_sciences import (  # noqa: F401
     BktSkillState,
     ExamRubric,
     QuestionBankItem,
+)
+from app.models.roles_hub import (  # noqa: F401
+    Assignment,
+    AssignmentSubmission,
+    Classroom,
+    ClassroomMember,
+    Notification,
+    NotificationDelivery,
+    ParentStudentLink,
+    StudyExamTarget,
+    StudyPlan,
+    StudyPlanTask,
 )
 
 __all__ = [
@@ -191,4 +203,14 @@ __all__ = [
     "BktSkillState",
     "ExamRubric",
     "QuestionBankItem",
+    "Classroom",
+    "ClassroomMember",
+    "Assignment",
+    "AssignmentSubmission",
+    "ParentStudentLink",
+    "StudyPlan",
+    "StudyPlanTask",
+    "StudyExamTarget",
+    "Notification",
+    "NotificationDelivery",
 ]

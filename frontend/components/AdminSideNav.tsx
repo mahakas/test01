@@ -50,6 +50,7 @@ export type AdminNavKey =
   | "verification"
   | "podcasts"
   | "users"
+  | "classrooms"
   | "plans"
   | "credits"
   | "roles"
@@ -82,6 +83,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "verification",
   "podcasts",
   "users",
+  "classrooms",
   "plans",
   "credits",
   "roles",
@@ -125,6 +127,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     title: "کاربران و دسترسی",
     items: [
       { key: "users", label: "کاربران و سهمیه‌ها", icon: Users },
+      { key: "classrooms", label: "کلاس‌ها، والدین و اعلان‌ها", icon: GraduationCap },
       { key: "roles", label: "نقش‌ها و دسترسی", icon: ShieldCheck },
     ],
   },

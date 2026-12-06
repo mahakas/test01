@@ -197,9 +197,13 @@ from app.api.admin_agents import admin_router as agents_admin_router  # noqa: E4
 from app.api.admin_agents import router as agents_router  # noqa: E402
 from app.api.admin_rag import router as admin_rag_router  # noqa: E402
 from app.api.admin_exams import router as admin_exams_router  # noqa: E402
+from app.api.admin_classrooms import router as admin_classrooms_router  # noqa: E402
 from app.api.admin_verification import router as admin_verification_router  # noqa: E402
 from app.api.credits import admin_router as credits_admin_router  # noqa: E402
 from app.api.credits import router as credits_router  # noqa: E402
+from app.api.notifications import router as notifications_router  # noqa: E402
+from app.api.planner import router as planner_router  # noqa: E402
+from app.api.teacher import router as teacher_router  # noqa: E402
 from app.api.widgets import admin_router as widgets_admin_router  # noqa: E402
 from app.api.widgets import router as widgets_router  # noqa: E402
 
@@ -240,3 +244,7 @@ app.include_router(credits_router)
 app.include_router(credits_admin_router)
 app.include_router(admin_verification_router)
 app.include_router(admin_exams_router)
+app.include_router(teacher_router)
+app.include_router(admin_classrooms_router)
+app.include_router(planner_router)
+app.include_router(notifications_router)

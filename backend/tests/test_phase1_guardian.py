@@ -117,7 +117,7 @@ async def test_guardian_can_use_parent_and_self_service_account_but_not_student_
         pdata = parent_res.json()
         assert pdata["user"]["role"] == "guardian"
         assert pdata["linked_students"] == []
-        assert pdata["linking"]["enabled"] is False
+        assert pdata["linking"]["enabled"] is True
         assert "parent.portal" in pdata["permissions"]
 
         assert (await client.get("/api/v1/account/me", headers=guardian_h)).status_code == 200

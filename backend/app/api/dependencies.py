@@ -133,6 +133,19 @@ async def require_guardian(
     return user
 
 
+async def require_teacher(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> User:
+    """Guard for the dedicated teacher portal (`/api/v1/teacher/*`)."""
+    user = await require_authenticated_user(request, session)
+    role = (getattr(user, "role", None) or "").strip().lower()
+    if role not in {"teacher", "admin", "super_admin"}:
+        raise HTTPException(status_code=403, detail="این بخش ویژهٔ حساب‌های معلم است.")
+    request.state.current_user = user
+    return user
+
+
 def enforce_student_grade_level(user: User, grade_number: int) -> None:
     """Prevent a profiled student from accessing content above their assigned grade.
 

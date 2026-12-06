@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, Layers, ListTree, MessageSquare, Sparkles } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Layers, ListTree, MessageSquare, PenTool, Sparkles } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
+import InteractiveWhiteboard from "@/components/InteractiveWhiteboard";
 import MathContent from "@/components/MathContent";
+import { clearSavedTutorStream, readSavedTutorStream, type SavedTutorStreamCheckpoint } from "@/lib/tutorStream";
 import {
   findPdfPageIndex,
   parseCitation,
@@ -40,7 +42,21 @@ export default function ImmersiveReader({ bookId, initialPage = null }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [tab, setTab] = useState<"toc" | "figures">("toc");
   const [mobilePane, setMobilePane] = useState<"page" | "chat">("page");
+  const [whiteboardOpen, setWhiteboardOpen] = useState(false);
+  const [savedStream, setSavedStream] = useState<SavedTutorStreamCheckpoint | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      const cp = readSavedTutorStream();
+      if (cp && cp.cursor > 0) setSavedStream(cp);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -374,7 +390,73 @@ export default function ImmersiveReader({ bookId, initialPage = null }: Props) {
           <button type="button" className="btn-ghost" disabled={busy} onClick={() => void runAssist("explain")}>
             <BookOpen size={14} /> توضیح بده
           </button>
+          <button
+            type="button"
+            className={whiteboardOpen ? "btn-primary" : "btn-ghost"}
+            onClick={() => setWhiteboardOpen((v) => !v)}
+            aria-pressed={whiteboardOpen}
+          >
+            <PenTool size={14} /> {whiteboardOpen ? "بستن تخته سفید" : "تخته سفید"}
+          </button>
         </div>
+        {savedStream ? (
+          <div
+            role="status"
+            style={{
+              padding: "8px 10px",
+              borderRadius: 8,
+              background: "rgba(37,99,235,0.08)",
+              fontSize: 12,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <span>پاسخ نیمه‌تمام ذخیره‌شده در نشست قبلی یافت شد (گام {toPersianDigits(savedStream.cursor)}).</span>
+            <div style={{ display: "flex", gap: 6 }}>
+              {savedStream.text ? (
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => {
+                    setTurns((prev) => [...prev, { role: "assistant", content: savedStream.text }]);
+                    clearSavedTutorStream(savedStream.streamId);
+                    setSavedStream(null);
+                  }}
+                >
+                  بازیابی
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  clearSavedTutorStream(savedStream.streamId);
+                  setSavedStream(null);
+                }}
+              >
+                پاک کردن
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {whiteboardOpen && overview ? (
+          <InteractiveWhiteboard
+            bookId={bookId}
+            gradeNumber={overview.grade_number ?? 1}
+            majorCode={overview.major_code}
+            authFetch={authFetch}
+            onClose={() => setWhiteboardOpen(false)}
+            onAnswer={(answer, label) => {
+              setTurns((prev) => [
+                ...prev,
+                { role: "user", content: label },
+                { role: "assistant", content: answer },
+              ]);
+            }}
+          />
+        ) : null}
         <div style={{ display: "grid", gap: 10, maxHeight: 520, overflowY: "auto" }}>
           {turns.length === 0 ? <div style={{ fontSize: 13, opacity: 0.8 }}>سؤال خود را دربارهٔ این کتاب بپرسید. پاسخ‌ها فقط بر اساس متن کتاب است.</div> : null}
           {turns.map((turn, idx) => (

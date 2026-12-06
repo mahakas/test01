@@ -303,6 +303,10 @@ export default function StudentHomeDashboard({
             firstActiveExamId={td.first_active_exam_id}
             flashcardsEnabled={td.flashcards_enabled}
             mistakeBankEnabled={td.mistake_bank_enabled}
+            plannedTasksTotal={td.planned_tasks_total ?? 0}
+            plannedTasksDone={td.planned_tasks_done ?? 0}
+            plannedMinutesToday={td.planned_minutes_today ?? 0}
+            nextExam={td.next_exam ?? null}
             onContinueExam={onContinueExam}
           />
         );

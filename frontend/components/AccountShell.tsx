@@ -21,6 +21,7 @@ import {
 import AccountAvatar from "@/components/AccountAvatar";
 import { useAppContext } from "@/components/AppProvider";
 import GlobalSearch, { type SearchItem } from "@/components/GlobalSearch";
+import NotificationBell from "@/components/NotificationBell";
 import { COPY } from "@/lib/i18n";
 
 type AccountShellProps = {
@@ -71,6 +72,46 @@ export default function AccountShell({
         badge: lang === "en" ? "Archive" : "آرشیو",
         icon: "exam",
         onSelect: () => router.push("/app?action=exams"),
+      },
+      {
+        id: "acc-cmd-planner",
+        category: "commands",
+        title: lang === "en" ? "Weekly Study Planner" : "برنامه‌ریز مطالعهٔ هفتگی",
+        subtitle: lang === "en" ? "Auto-generate weekly plan & exam targets" : "برنامهٔ هوشمند ۷روزه و تاریخ امتحانات",
+        badge: lang === "en" ? "Planner" : "برنامه",
+        icon: "exam",
+        onSelect: () => router.push("/app/planner"),
+      },
+      {
+        id: "acc-cmd-classes",
+        category: "commands",
+        title: lang === "en" ? "My Classrooms" : "کلاس‌های من",
+        subtitle: lang === "en" ? "Join with code & submit assignments" : "عضویت با کد معلم و ارسال تکلیف",
+        badge: lang === "en" ? "Classes" : "کلاس‌ها",
+        icon: "chat",
+        onSelect: () => router.push("/app/classes"),
+      },
+      ...(user && ["teacher", "admin", "super_admin"].includes(user.role)
+        ? [
+            {
+              id: "acc-cmd-teacher",
+              category: "commands" as const,
+              title: lang === "en" ? "Teacher Panel" : "پنل معلم",
+              subtitle: lang === "en" ? "Classrooms, grading & BKT reports" : "مدیریت کلاس، تصحیح و کارنامه جمعی",
+              badge: lang === "en" ? "Teacher" : "معلم",
+              icon: "exam" as const,
+              onSelect: () => router.push("/app/teacher"),
+            },
+          ]
+        : []),
+      {
+        id: "acc-cmd-notifications",
+        category: "commands",
+        title: lang === "en" ? "Notification Center" : "مرکز اعلان‌ها",
+        subtitle: lang === "en" ? "Inbox, parent links & delivery logs" : "صندوق اعلان‌ها و تأیید اتصال والد",
+        badge: lang === "en" ? "Inbox" : "اعلان‌ها",
+        icon: "appearance",
+        onSelect: () => router.push("/app/notifications"),
       },
       {
         id: "acc-cmd-storage",
@@ -130,7 +171,7 @@ export default function AccountShell({
         onSelect: () => router.push("/app/account/help"),
       },
     ],
-    [lang, router]
+    [lang, router, user]
   );
 
   const navLinks = [
@@ -223,6 +264,7 @@ export default function AccountShell({
                 <span>{copy.auth.loginCta}</span>
               </button>
             ) : null}
+            <NotificationBell />
             <GlobalSearch
               mode="student"
               lang={lang}

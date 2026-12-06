@@ -725,8 +725,65 @@ async def _aggregate_widget_payloads(
             target = {"kind": "exam", "id": ex.id, "title": ex.title, "status": ex.status}
         data["continue_learning"] = {"target": target}
 
-    # 8) Today plan (computed strictly from real counts — zero extra SQL)
+    # 8) Today plan (real counts + single batched study-planner / exam-target query)
     if "today_plan" in allowed_keys:
+        from datetime import date as _date
+        from sqlalchemy import case as _case
+        from app.models.roles_hub import StudyExamTarget, StudyPlanTask
+
+        today_dt = now.date()
+        today_iso = today_dt.isoformat()
+        next_exam_sub_title = (
+            select(StudyExamTarget.title)
+            .where(StudyExamTarget.user_id == user.id, StudyExamTarget.exam_date >= today_iso)
+            .order_by(StudyExamTarget.exam_date.asc())
+            .limit(1)
+            .scalar_subquery()
+        )
+        next_exam_sub_date = (
+            select(StudyExamTarget.exam_date)
+            .where(StudyExamTarget.user_id == user.id, StudyExamTarget.exam_date >= today_iso)
+            .order_by(StudyExamTarget.exam_date.asc())
+            .limit(1)
+            .scalar_subquery()
+        )
+        p_row = (
+            await session.execute(
+                select(
+                    func.count(StudyPlanTask.id),
+                    func.coalesce(
+                        func.sum(_case((StudyPlanTask.status == "done", 1), else_=0)),
+                        0,
+                    ),
+                    func.coalesce(
+                        func.sum(
+                            _case(
+                                (StudyPlanTask.status.in_(("pending", "in_progress")), 1),
+                                else_=0,
+                            )
+                        ),
+                        0,
+                    ),
+                    func.coalesce(func.sum(StudyPlanTask.duration_minutes), 0),
+                    next_exam_sub_title,
+                    next_exam_sub_date,
+                ).where(
+                    StudyPlanTask.user_id == user.id,
+                    StudyPlanTask.task_date == today_iso,
+                )
+            )
+        ).one()
+        next_exam_obj = None
+        if p_row[4] and p_row[5]:
+            try:
+                days_left = (_date.fromisoformat(str(p_row[5])) - today_dt).days
+            except Exception:
+                days_left = 0
+            next_exam_obj = {
+                "title": str(p_row[4]),
+                "exam_date": str(p_row[5]),
+                "days_left": days_left,
+            }
         data["today_plan"] = {
             "due_flashcards": due_total if need_flashcards else 0,
             "unresolved_mistakes": unresolved_total if need_mistakes else 0,
@@ -735,6 +792,11 @@ async def _aggregate_widget_payloads(
             "flashcards_enabled": bool(active_caps.get("flashcards", False)),
             "mistake_bank_enabled": bool(active_caps.get("mistake_bank", False)),
             "quiz_enabled": bool(active_caps.get("quiz", False)),
+            "planned_tasks_total": int(p_row[0] or 0),
+            "planned_tasks_done": int(p_row[1] or 0),
+            "planned_tasks_pending": int(p_row[2] or 0),
+            "planned_minutes_today": int(p_row[3] or 0),
+            "next_exam": next_exam_obj,
         }
 
     # 9) My books (single query of ready textbooks matching grade/major if set)

@@ -46,6 +46,15 @@ export type TodayWidgetData = {
   flashcards_enabled: boolean;
   mistake_bank_enabled: boolean;
   quiz_enabled: boolean;
+  planned_tasks_total?: number;
+  planned_tasks_done?: number;
+  planned_tasks_pending?: number;
+  planned_minutes_today?: number;
+  next_exam?: {
+    title: string;
+    exam_date: string;
+    days_left: number;
+  } | null;
 };
 
 export type MyBookItem = {
