@@ -94,6 +94,10 @@ export type MasteryComponentEvidence = { correct: number; total: number };
 
 export type MasteryChapter = ImmersiveChapter & {
   score: number | null;
+  weighted_score?: number | null;
+  bkt_p_know?: number | null;
+  bkt_observations?: number;
+  bkt_predicted_correct?: number | null;
   threshold: number;
   status: "locked" | "mastered" | "in_progress" | "not_started";
   locked_reason: string | null;
@@ -148,6 +152,8 @@ export type MasteryTree = {
   book: { id: number; title: string };
   threshold: number;
   unlock_mode: "sequential" | "open";
+  mastery_mode?: "off" | "shadow" | "blend" | "bkt_only";
+  bkt_blend_weight?: number;
   mastered_count: number;
   chapters: MasteryChapter[];
 };

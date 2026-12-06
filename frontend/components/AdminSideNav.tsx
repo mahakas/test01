@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import {
   Activity,
   Bot,
+  ClipboardCheck,
   GraduationCap,
   BookOpen,
   Coins,
@@ -40,6 +41,7 @@ export type AdminNavKey =
   | "agents"
   | "skills"
   | "flashcards"
+  | "exams"
   | "deep_learning"
   | "rich_study"
   | "books"
@@ -71,6 +73,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "agents",
   "skills",
   "flashcards",
+  "exams",
   "deep_learning",
   "rich_study",
   "books",
@@ -112,6 +115,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
       { key: "rag", label: "مرکز کنترل RAG", icon: SearchCheck },
       { key: "verification", label: "راستی‌آزمایی پاسخ (QA)", icon: ShieldCheck },
       { key: "flashcards", label: "فلش‌کارت‌ها", icon: Layers },
+      { key: "exams", label: "آزمون و بانک سؤال", icon: ClipboardCheck },
       { key: "podcasts", label: "پادکست‌های آموزشی", icon: Mic },
       { key: "deep_learning", label: "یادگیری عمیق", icon: Layers },
       { key: "rich_study", label: "مطالعهٔ غنی", icon: Layers },

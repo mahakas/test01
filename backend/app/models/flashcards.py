@@ -100,6 +100,25 @@ class FlashcardReview(Base):
     last_rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
     review_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Phase 9 (T9.1): FSRS spaced-repetition columns (soft-migrated from SM-2).
+    scheduler_algo: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="sm2", server_default="sm2"
+    )
+    fsrs_stability: Mapped[float | None] = mapped_column(Float, nullable=True)
+    fsrs_difficulty: Mapped[float | None] = mapped_column(Float, nullable=True)
+    fsrs_elapsed_days: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    fsrs_scheduled_days: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    fsrs_lapses: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    fsrs_state: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="new", server_default="new"
+    )
+    fsrs_retrievability: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 STUDY_MODES: tuple[str, ...] = ("full", "smart", "subset")

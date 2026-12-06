@@ -153,6 +153,18 @@ async def my_objective_mastery_path(
     return await mastery_service.objective_tree(session, user_id=current_user.id, book_id=book_id)
 
 
+@router.get("/api/v1/mastery/books/{book_id}/bkt")
+async def my_bkt_skill_states(
+    book_id: int,
+    current_user: User = Depends(require_student),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """Return Bayesian Knowledge Tracing skill posteriors for this book (Phase 9 — T9.2)."""
+    await enforce_student_book_grade_level(session, current_user, book_id)
+    await check_capability_access(session, "mastery_path", current_user)
+    return await mastery_service.book_bkt_states(session, user_id=current_user.id, book_id=book_id)
+
+
 @router.post("/api/v1/mastery/evidence", status_code=201)
 async def record_mastery_evidence(
     body: LearningEvidenceBody,

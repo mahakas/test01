@@ -61,6 +61,7 @@ export type StudentMessageListProps = {
   ) => Promise<void>;
   setFeedbackTarget: React.Dispatch<React.SetStateAction<string | null>>;
   regenerateLastAnswer: () => Promise<void>;
+  sendQuickFollowUp?: (promptText: string) => Promise<void>;
   startEditingMessage: (message: ChatMessage) => void;
   convertMessageToFlashcards: (message: ChatMessage) => Promise<void>;
   convertMessageToNotebook: (message: ChatMessage) => Promise<void>;
@@ -95,6 +96,7 @@ export default function StudentMessageList(props: StudentMessageListProps) {
     submitFeedback,
     setFeedbackTarget,
     regenerateLastAnswer,
+    sendQuickFollowUp,
     startEditingMessage,
     convertMessageToFlashcards,
     convertMessageToNotebook,
@@ -232,6 +234,14 @@ export default function StudentMessageList(props: StudentMessageListProps) {
                                     : "پاسخ تصویری یا صوتی را نمی‌شود به‌صورت متنی دوباره ساخت."
                                   : undefined
                               }
+                              onQuickAction={
+                                isLastAnswer && sendQuickFollowUp && !message.noAnswer
+                                  ? (_action, promptText) => {
+                                      void sendQuickFollowUp(promptText);
+                                    }
+                                  : undefined
+                              }
+                              quickActionDisabled={busy}
                             />
                           )}
                           {message.role === "user" && (

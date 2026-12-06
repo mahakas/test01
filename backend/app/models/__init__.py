@@ -119,6 +119,11 @@ from app.models.verification import (  # noqa: F401
     AnswerVerificationLog,
     AnswerVerificationPolicy,
 )
+from app.models.learning_sciences import (
+    BktSkillState,
+    ExamRubric,
+    QuestionBankItem,
+)
 
 __all__ = [
     "Grade",
@@ -183,4 +188,7 @@ __all__ = [
     "AiCreditLedger",
     "AnswerVerificationPolicy",
     "AnswerVerificationLog",
+    "BktSkillState",
+    "ExamRubric",
+    "QuestionBankItem",
 ]

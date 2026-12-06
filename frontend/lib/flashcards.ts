@@ -41,6 +41,15 @@ export type FlashcardReview = {
   next_review_at: string;
   last_rating: number | null;
   review_count: number;
+  scheduler_algo?: "sm2" | "fsrs";
+  fsrs_stability?: number | null;
+  fsrs_difficulty?: number | null;
+  fsrs_elapsed_days?: number;
+  fsrs_scheduled_days?: number;
+  fsrs_lapses?: number;
+  fsrs_state?: string | null;
+  fsrs_retrievability?: number | null;
+  fsrs_current_retrievability?: number | null;
 };
 
 export type Flashcard = {

@@ -30,8 +30,11 @@ from app.models.curriculum import (
     PageStatus,
     Subject,
 )
+from app.models.learning_sciences import BktSkillState
 from app.models.phase5 import MasteryBookSettings, MasteryChapterProgress
+from app.services import bkt as bkt_service
 from app.services.curriculum_access import is_student_visible_book
+from app.services.learning_config_service import get_learning_science_config
 
 WEIGHTS: dict[str, float] = {"exam": 0.5, "flash": 0.3, "solve": 0.2}
 DEFAULT_THRESHOLD = 0.7
@@ -120,6 +123,20 @@ async def record_component(
     setattr(row, f"{component}_total", int(getattr(row, f"{component}_total") or 0) + total)
     row.updated_at = datetime.now(timezone.utc)
     await session.flush()
+
+    # Phase 9 (T9.2): update BKT skill state in shadow / blend / bkt_only modes.
+    cfg = await get_learning_science_config(session)
+    if cfg.bkt_mastery_mode != "off":
+        await bkt_service.upsert_bkt_observation(
+            session,
+            user_id=user_id,
+            book_id=book_id,
+            skill_key=bkt_service.chapter_skill_key(chapter_number),
+            chapter_number=chapter_number,
+            component=component,
+            correct=correct,
+            total=total,
+        )
     return row
 
 
@@ -204,6 +221,7 @@ async def book_tree(session: AsyncSession, *, user_id: str, book_id: int) -> dic
     settings = await get_settings(session, book_id)
     threshold = float(settings.threshold)
     overrides = dict(settings.chapter_overrides_json or {})
+    cfg = await get_learning_science_config(session)
     progress = {
         row.chapter_number: row
         for row in (
@@ -215,12 +233,55 @@ async def book_tree(session: AsyncSession, *, user_id: str, book_id: int) -> dic
             )
         ).all()
     }
+    bkt_rows = {
+        row.chapter_number: row
+        for row in (
+            await session.scalars(
+                select(BktSkillState).where(
+                    BktSkillState.user_id == user_id,
+                    BktSkillState.book_id == book_id,
+                    BktSkillState.chapter_number.is_not(None),
+                )
+            )
+        ).all()
+    }
     nodes: list[dict[str, Any]] = []
     previous_mastered = True
     for index, chapter in enumerate(await _chapters(session, book_id)):
         number = chapter["chapter_number"]
         row = progress.get(number)
-        score = chapter_score(row)
+        bkt_row = bkt_rows.get(number)
+        weighted = chapter_score(row)
+        bkt_p_know = (
+            round(float(bkt_row.p_know), 4)
+            if bkt_row is not None and int(bkt_row.observations or 0) > 0
+            else None
+        )
+        bkt_pred = (
+            round(
+                bkt_service.bkt_predict_correct(
+                    float(bkt_row.p_know),
+                    bkt_service.BktParams(
+                        p_init=float(bkt_row.p_init),
+                        p_transit=float(bkt_row.p_transit),
+                        p_slip=float(bkt_row.p_slip),
+                        p_guess=float(bkt_row.p_guess),
+                    ),
+                ),
+                4,
+            )
+            if bkt_row is not None and int(bkt_row.observations or 0) > 0
+            else None
+        )
+        blended = bkt_service.combine_mastery_score(
+            weighted, bkt_p_know, mode="blend", blend_weight=cfg.bkt_blend_weight
+        )
+        score = bkt_service.combine_mastery_score(
+            weighted,
+            bkt_p_know,
+            mode=cfg.bkt_mastery_mode,
+            blend_weight=cfg.bkt_blend_weight,
+        )
         mastered = score is not None and score >= threshold
         override = overrides.get(str(number))
         locked_reason: str | None = None
@@ -242,6 +303,11 @@ async def book_tree(session: AsyncSession, *, user_id: str, book_id: int) -> dic
             {
                 **chapter,
                 "score": score,
+                "weighted_score": weighted,
+                "bkt_p_know": bkt_p_know,
+                "bkt_predicted_correct": bkt_pred,
+                "bkt_observations": int(bkt_row.observations or 0) if bkt_row else 0,
+                "blended_score": blended,
                 "threshold": threshold,
                 "status": status,
                 "locked_reason": locked_reason,
@@ -254,8 +320,35 @@ async def book_tree(session: AsyncSession, *, user_id: str, book_id: int) -> dic
         "book": {"id": book.id, "title": book.title},
         "threshold": threshold,
         "unlock_mode": settings.unlock_mode,
+        "mastery_mode": cfg.bkt_mastery_mode,
+        "bkt_blend_weight": cfg.bkt_blend_weight,
         "mastered_count": sum(1 for node in nodes if node["status"] == "mastered"),
         "chapters": nodes,
+    }
+
+
+async def book_bkt_states(
+    session: AsyncSession, *, user_id: str, book_id: int
+) -> dict[str, Any]:
+    """Return raw BKT skill posteriors for a student on one book."""
+    book = await session.get(Book, book_id)
+    if not is_student_visible_book(book):
+        raise HTTPException(status_code=404, detail="کتاب آماده و منتشرشده یافت نشد.")
+    cfg = await get_learning_science_config(session)
+    rows = list(
+        (
+            await session.scalars(
+                select(BktSkillState)
+                .where(BktSkillState.user_id == user_id, BktSkillState.book_id == book_id)
+                .order_by(BktSkillState.chapter_number.asc(), BktSkillState.skill_key.asc())
+            )
+        ).all()
+    )
+    return {
+        "book": {"id": book.id, "title": book.title},
+        "mastery_mode": cfg.bkt_mastery_mode,
+        "bkt_blend_weight": cfg.bkt_blend_weight,
+        "skills": [bkt_service.serialize_bkt_state(r) for r in rows],
     }
 
 

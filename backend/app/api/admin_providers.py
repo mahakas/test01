@@ -45,6 +45,7 @@ FEATURE_ROUTE_LABELS: dict[str, str] = {
     "audio_podcast_tts": "تولید صدای پادکست (TTS)",
     "rag_reranker": "رتبه‌بندی مجدد RAG (Reranker)",
     "answer_verifier": "راستی‌آزمای مستقل پاسخ (Answer Verifier)",
+    "exam_grader": "تصحیح خودکار آزمون تشریحی (Exam Grader)",
 }
 
 

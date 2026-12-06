@@ -76,13 +76,28 @@ async def load_active_skill(
     if not rows:
         return None
 
-    def specificity(skill: Skill) -> tuple[int, int]:
+    # Scoped BloomTutor pedagogy skills (e.g. ``pedagogy:feynman``) are opt-in:
+    # never shadow the generic capability skill unless the caller asks for that exact scope.
+    rows = [
+        skill
+        for skill in rows
+        if not (
+            skill.subject_scope
+            and skill.subject_scope.startswith("pedagogy:")
+            and skill.subject_scope != subject_scope
+        )
+    ]
+    if not rows:
+        return None
+
+    def specificity(skill: Skill) -> tuple[int, int, int]:
         score = 0
         if skill.subject_scope and subject_scope and skill.subject_scope == subject_scope:
             score += 2
         if skill.grade_scope and grade_scope and skill.grade_scope == grade_scope:
             score += 1
-        return (score, skill.version)
+        unscoped_tiebreak = 1 if (skill.subject_scope is None and skill.grade_scope is None) else 0
+        return (score, unscoped_tiebreak, skill.version)
 
     rows.sort(key=specificity, reverse=True)
     return rows[0]

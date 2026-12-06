@@ -252,6 +252,7 @@ export default function StudentApp() {
     cancelEditing,
     regenerateLastAnswer,
     sendMessage,
+    sendQuickFollowUp,
   } = useStudentChatTurns({
     lang,
     preferences,
@@ -453,6 +454,7 @@ export default function StudentApp() {
               submitFeedback={submitFeedback}
               setFeedbackTarget={setFeedbackTarget}
               regenerateLastAnswer={regenerateLastAnswer}
+              sendQuickFollowUp={sendQuickFollowUp}
               startEditingMessage={startEditingMessage}
               convertMessageToFlashcards={convertMessageToFlashcards}
               convertMessageToNotebook={convertMessageToNotebook}

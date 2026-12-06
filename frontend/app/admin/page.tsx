@@ -51,6 +51,7 @@ import AdminAgentStudioPanel from "@/components/AdminAgentStudioPanel";
 import AdminRagControlPanel from "@/components/AdminRagControlPanel";
 import AdminCreditsPanel from "@/components/AdminCreditsPanel";
 import AdminVerificationPanel from "@/components/AdminVerificationPanel";
+import AdminExamsPanel from "@/components/AdminExamsPanel";
 import GlobalSearch, { type SearchItem } from "@/components/GlobalSearch";
 import {
   applyPreferencesToDocument,
@@ -675,6 +676,10 @@ function AdminPageBody() {
 
           {adminTab === "flashcards" && (
             <AdminFlashcardsPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "exams" && (
+            <AdminExamsPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
           )}
 
           {adminTab === "deep_learning" && (

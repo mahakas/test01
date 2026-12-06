@@ -887,6 +887,33 @@ function LegacyStudyView({
             )}
           </div>
 
+          {card.review && card.review.fsrs_stability != null ? (
+            <div
+              className="fc-fsrs-meta"
+              title="شاخص‌های حافظهٔ FSRS (پایداری، دشواری و احتمال یادآوری فعلی)"
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: 10,
+                flexWrap: "wrap",
+                fontSize: 11,
+                opacity: 0.85,
+                marginBottom: 8,
+              }}
+            >
+              <span>
+                الگوریتم: <b>{card.review.scheduler_algo === "fsrs" ? "FSRS" : "SM-2 (سایه FSRS)"}</b>
+              </span>
+              <span>پایداری: {card.review.fsrs_stability.toFixed(1)} روز</span>
+              {card.review.fsrs_difficulty != null ? (
+                <span>دشواری: {card.review.fsrs_difficulty.toFixed(1)}/10</span>
+              ) : null}
+              {card.review.fsrs_current_retrievability != null ? (
+                <span>یادآوری: {Math.round(card.review.fsrs_current_retrievability * 100)}٪</span>
+              ) : null}
+            </div>
+          ) : null}
+
           {flipped ? (
             <div className="fc-rating-row" role="group" aria-label="امتیاز مرور">
               {RATING_BUTTONS.map((item) => (

@@ -206,6 +206,15 @@ class Settings(BaseSettings):
     rag_official_weight: float = Field(default=1.0, gt=0.0, le=5.0)
     rag_supplement_weight: float = Field(default=0.72, gt=0.0, le=5.0)
 
+    # Phase 9 (T9.1–T9.3): Learning sciences — FSRS spaced repetition, BKT mastery,
+    # and multi-type descriptive exam AI grading.
+    flashcard_scheduler: Literal["sm2", "fsrs"] = "sm2"
+    fsrs_desired_retention: float = Field(default=0.9, gt=0.5, lt=0.99)
+    fsrs_maximum_interval_days: int = Field(default=36500, ge=30, le=36500)
+    bkt_mastery_mode: Literal["off", "shadow", "blend", "bkt_only"] = "shadow"
+    bkt_blend_weight: float = Field(default=0.5, ge=0.0, le=1.0)
+    exam_enable_llm_grader: bool = False
+
 
 @lru_cache
 def _get_base_settings() -> Settings:

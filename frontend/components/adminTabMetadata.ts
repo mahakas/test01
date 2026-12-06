@@ -89,6 +89,10 @@ export const ADMIN_TAB_METADATA: Record<AdminNavKey, AdminTabMetadata> = {
     title: "مرکز راستی‌آزمایی پاسخ (Answer Verification)",
     description: "پایش ۵لایه ضدتوهم (استناد صفحه، نقل‌قول فارسی، SymPy/AST، Verifier مستقل و اصلاح خودکار)، نمودار نرخ pass/repair/refuse، سیاست‌های درس/پایه و صف بررسی انسانی.",
   },
+  exams: {
+    title: "آزمون جامع، بانک سؤال و علوم یادگیری (FSRS / BKT)",
+    description: "مدیریت بانک سؤال ۵‌نوعی (چهارگزینه‌ای، کوتاه‌پاسخ، تشریحی، جای‌خالی، تطبیقی)، روبریک‌های تصحیح، آزمایشگاه سپر ضدتزریق، و تنظیمات و مهاجرت نرم FSRS و BKT.",
+  },
   roles: {
     title: "نقش‌ها و دسترسی‌ها",
     description: "نقش‌های مدیریتی و سطح دسترسی کاربران را بررسی و مدیریت کنید.",

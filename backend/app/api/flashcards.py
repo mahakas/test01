@@ -386,6 +386,17 @@ async def review_card(
     return {"card_id": card.id, "review": fs.serialize_review(review)}
 
 
+@router.get("/cards/{card_id}/preview")
+async def preview_review_intervals(
+    card_id: int,
+    current_user: User = Depends(require_flashcards_enabled),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """Return SM-2 and FSRS next-interval previews (days) for ratings 1..4."""
+    card, _ = await fs.get_owned_card(session, current_user, card_id)
+    return await fs.preview_card_intervals(session, current_user, card)
+
+
 @router.get("/decks/{deck_id}/export/anki")
 async def export_anki(
     deck_id: int,

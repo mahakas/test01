@@ -57,7 +57,26 @@ def build_mistake_rows(
         if question is None or str(question["id"]) in skip_question_ids:
             continue
         source = dict(question.get("source") or {})
+        q_type = str(question.get("question_type") or "mcq")
         answer = item.get("answer")
+        is_mcq = q_type == "mcq"
+        if is_mcq:
+            error_tag = "skipped" if answer not in CHOICE_KEYS else "wrong"
+            raw_correct = str(question.get("correct_option") or "A")
+            correct_char = raw_correct if raw_correct in CHOICE_KEYS else "A"
+            student_char = answer if answer in CHOICE_KEYS else None
+            choices_payload = dict(question.get("choices") or {})
+        else:
+            is_unanswered = bool(item.get("unanswered")) or answer is None or answer == "" or answer == [] or answer == {}
+            error_tag = "skipped" if is_unanswered else "wrong"
+            correct_char = "-"
+            student_char = None
+            choices_payload = dict(question.get("choices") or {})
+            source = {
+                **source,
+                "question_type": q_type,
+                "expected_summary": str(item.get("correct_option") or "")[:300],
+            }
         row = MistakeBankItem(
             user_id=user_id,
             exam_id=exam.id,
@@ -67,12 +86,12 @@ def build_mistake_rows(
             chapter_title=source.get("chapter_title"),
             printed_page_number=source.get("printed_page_number"),
             topic_tag=str(source.get("chapter_title") or "عمومی")[:255],
-            error_tag="skipped" if answer not in CHOICE_KEYS else "wrong",
+            error_tag=error_tag,
             prompt=str(question.get("prompt") or ""),
-            choices_json=dict(question.get("choices") or {}),
-            correct_option=str(question.get("correct_option") or "A"),
-            student_answer=answer if answer in CHOICE_KEYS else None,
-            explanation=str(question.get("explanation") or ""),
+            choices_json=choices_payload,
+            correct_option=correct_char,
+            student_answer=student_char,
+            explanation=str(question.get("explanation") or item.get("feedback_fa") or ""),
             source_json=source,
             status="unresolved",
             correct_streak=0,
