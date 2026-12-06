@@ -168,6 +168,7 @@ async def system_status(session: AsyncSession = Depends(get_session)) -> dict[st
 from app.api.account import router as account_router  # noqa: E402
 from app.api.academic_profile import router as academic_profile_router  # noqa: E402
 from app.api.admin import router as admin_router  # noqa: E402
+from app.api.admin_roles import router as admin_roles_router  # noqa: E402
 from app.api.admin_users import router as admin_users_router  # noqa: E402
 from app.api.admin_catalog import router as admin_catalog_router  # noqa: E402
 from app.api.auth import router as auth_router  # noqa: E402
@@ -186,18 +187,25 @@ from app.api.feedback import router as feedback_router  # noqa: E402
 from app.api.kb import router as kb_router  # noqa: E402
 from app.api.learning_analytics import router as learning_analytics_router  # noqa: E402
 from app.api.learning_progress import router as learning_progress_router  # noqa: E402
+from app.api.parent import router as parent_router  # noqa: E402
 from app.api.plans import router as plans_router  # noqa: E402
 from app.api.podcast import router as podcast_router  # noqa: E402
 from app.api.podcast_admin import router as podcast_admin_router  # noqa: E402
 from app.api.skills import router as skills_router  # noqa: E402
 from app.api.tutor import router as tutor_router  # noqa: E402
+from app.api.admin_agents import admin_router as agents_admin_router  # noqa: E402
+from app.api.admin_agents import router as agents_router  # noqa: E402
+from app.api.widgets import admin_router as widgets_admin_router  # noqa: E402
+from app.api.widgets import router as widgets_router  # noqa: E402
 
 app.include_router(account_router)
 app.include_router(academic_profile_router)
 app.include_router(admin_router)
+app.include_router(admin_roles_router)
 app.include_router(admin_users_router)
 app.include_router(admin_catalog_router)
 app.include_router(auth_router)
+app.include_router(parent_router)
 app.include_router(curriculum_router)
 app.include_router(plans_router)
 app.include_router(tutor_router)
@@ -218,3 +226,7 @@ app.include_router(phase6_router)
 app.include_router(phase6_admin_router)
 app.include_router(podcast_router)
 app.include_router(podcast_admin_router)
+app.include_router(widgets_router)
+app.include_router(widgets_admin_router)
+app.include_router(agents_router)
+app.include_router(agents_admin_router)

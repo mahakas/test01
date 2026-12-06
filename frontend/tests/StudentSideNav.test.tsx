@@ -44,42 +44,42 @@ function renderNav(opts: RenderOpts = {}) {
   return { onAfterNavigate, onOpenExams };
 }
 beforeEach(() => {
-  mocks.pathname = "/";
+  mocks.pathname = "/app";
 });
 describe("StudentSideNav", () => {
   it("keeps the classroom visible and groups the remaining tools into compact sections", () => {
     renderNav();
-    expect(linkFor("/")).toHaveTextContent("کلاس درس");
+    expect(linkFor("/app")).toHaveTextContent("کلاس درس");
     for (const area of ["یادگیری", "تمرین", "پیشرفت"]) {
       expect(screen.getByRole("button", { name: area })).toHaveAttribute("aria-expanded", "false");
     }
     for (const href of [
-      "/living-book",
-      "/notebook",
-      "/podcast",
-      "/flashcards",
-      "/mistakes",
-      "/deep-solve",
-      "/mastery",
-      "/analytics",
-      "/progress",
-      "/#today-class",
+      "/app/living-book",
+      "/app/notebook",
+      "/app/podcast",
+      "/app/flashcards",
+      "/app/mistakes",
+      "/app/deep-solve",
+      "/app/mastery",
+      "/app/analytics",
+      "/app/progress",
+      "/app#today-class",
     ]) {
       expect(linkFor(href)).toBeInTheDocument();
     }
   });
   it("derives the active item from the URL and opens its section", () => {
-    renderNav({ pathname: "/flashcards" });
-    const flashcards = linkFor("/flashcards");
+    renderNav({ pathname: "/app/flashcards" });
+    const flashcards = linkFor("/app/flashcards");
     expect(flashcards).toHaveClass("active");
     expect(flashcards).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("button", { name: "تمرین" })).toHaveAttribute("aria-expanded", "true");
-    expect(linkFor("/")).not.toHaveClass("active");
+    expect(linkFor("/app")).not.toHaveClass("active");
   });
-  it("marks the classroom active on /", () => {
-    renderNav({ pathname: "/" });
-    expect(linkFor("/")).toHaveClass("active");
-    expect(linkFor("/flashcards")).not.toHaveClass("active");
+  it("marks the classroom active on /app", () => {
+    renderNav({ pathname: "/app" });
+    expect(linkFor("/app")).toHaveClass("active");
+    expect(linkFor("/app/flashcards")).not.toHaveClass("active");
   });
   it("hides capability-gated items and drops empty sections", () => {
     renderNav({
@@ -90,11 +90,11 @@ describe("StudentSideNav", () => {
         audio_podcast: false,
       },
     });
-    expect(document.querySelector('a[href="/mistakes"]')).toBeNull();
-    expect(document.querySelector('a[href="/living-book"]')).toBeNull();
+    expect(document.querySelector('a[href="/app/mistakes"]')).toBeNull();
+    expect(document.querySelector('a[href="/app/living-book"]')).toBeNull();
     // Textbooks are a non-gated item in Learning, so the section remains.
     expect(screen.getByRole("button", { name: "یادگیری" })).toBeInTheDocument();
-    expect(linkFor("/#today-class")).toBeInTheDocument();
+    expect(linkFor("/app#today-class")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "تمرین" })).toBeInTheDocument();
   });
   it("drops chat management from the rail entirely", () => {
@@ -121,7 +121,7 @@ describe("StudentSideNav", () => {
     // In-app actions do not need onAfterNavigate; route links do.
     expect(handlers.onAfterNavigate).toHaveBeenCalledTimes(0);
     await user.click(screen.getByRole("button", { name: "تمرین" }));
-    await user.click(linkFor("/flashcards"));
+    await user.click(linkFor("/app/flashcards"));
     expect(handlers.onAfterNavigate).toHaveBeenCalledTimes(1);
   });
   it("renders English labels when lang=en", () => {
@@ -129,6 +129,6 @@ describe("StudentSideNav", () => {
     for (const area of ["Learning", "Practice", "Progress"]) {
       expect(screen.getByRole("button", { name: area })).toBeInTheDocument();
     }
-    expect(linkFor("/")).toHaveTextContent("Classroom");
+    expect(linkFor("/app")).toHaveTextContent("Classroom");
   });
 });

@@ -26,7 +26,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import extract_user_token, get_optional_student, require_student
+from app.api.dependencies import (
+    extract_user_token,
+    get_optional_student,
+    require_authenticated_user,
+)
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.models.auth import OtpCode, User, UserSession
@@ -484,7 +488,7 @@ async def change_password(
     body: ChangePasswordBody,
     request: Request,
     response: Response,
-    user: User = Depends(require_student),
+    user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     issued, revoked = await auth_service.change_password(
@@ -627,7 +631,7 @@ async def get_me(
 @router.put("/me")
 async def update_me(
     body: UpdateProfileBody,
-    user: User = Depends(require_student),
+    user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     user.full_name = body.full_name.strip()[:120]

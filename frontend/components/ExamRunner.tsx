@@ -120,7 +120,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
           </div>
           <div className="report-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginInlineStart: 18 }}>
             {report.wrong > 0 || report.unanswered > 0 ? (
-              <Link className="primary-button" href="/mistakes" style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
+              <Link className="primary-button" href="/app/mistakes" style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
                 <ClipboardList size={16} /> مرور اشتباهات در بانک اشتباهات
               </Link>
             ) : null}
@@ -133,14 +133,14 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
               className="outline-button"
               href={
                 reviewSourcePage != null
-                  ? `/study/${exam.book_id}?page=${reviewSourcePage}`
-                  : `/study/${exam.book_id}`
+                  ? `/app/study/${exam.book_id}?page=${reviewSourcePage}`
+                  : `/app/study/${exam.book_id}`
               }
               style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}
             >
               <BookOpen size={16} /> منبع کتاب
             </Link>
-            <Link className="text-button" href="/mastery" style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
+            <Link className="text-button" href="/app/mastery" style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
               <Layers size={16} /> شواهد تسلط
             </Link>
           </div>

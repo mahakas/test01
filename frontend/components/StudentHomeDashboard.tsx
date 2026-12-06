@@ -1,21 +1,56 @@
 "use client";
 
-import Link from "next/link";
 import {
+  AlertTriangle,
   BookOpen,
-  ClipboardList,
+  CalendarCheck,
+  ClipboardCheck,
+  Crown,
+  Eye,
+  GraduationCap,
   Layers,
   NotebookPen,
   PlayCircle,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
-  XCircle,
+  TrendingUp,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  fetchDashboardWidgets,
+  resetDashboardLayout,
+  saveDashboardLayout,
+  type ContinueWidgetData,
+  type DashboardWidgetRecord,
+  type DashboardWidgetsPayload,
+  type DueFlashcardsWidgetData,
+  type IdentityWidgetData,
+  type LayoutSaveItem,
+  type MasterySummaryWidgetData,
+  type MistakesWidgetData,
+  type MyBooksWidgetData,
+  type PlanQuotaWidgetData,
+  type RecentExamsWidgetData,
+  type SavedNotebookWidgetData,
+  type SmartSuggestionsWidgetData,
+  type TodayWidgetData,
+} from "@/lib/dashboardWidgets";
 import { pickContinueTarget } from "@/lib/handoffs";
-import { formatNumber } from "@/lib/i18n";
 import type { ChatSessionSummary, ExamSummary } from "@/lib/types";
 import { useStudentHomeData } from "@/lib/useStudentHomeData";
+import ContinueWidget from "@/components/widgets/ContinueWidget";
+import DueFlashcardsWidget from "@/components/widgets/DueFlashcardsWidget";
+import IdentityWidget from "@/components/widgets/IdentityWidget";
+import MasterySummaryWidget from "@/components/widgets/MasterySummaryWidget";
+import MistakesWidget from "@/components/widgets/MistakesWidget";
+import MyBooksWidget from "@/components/widgets/MyBooksWidget";
+import PlanQuotaWidget from "@/components/widgets/PlanQuotaWidget";
+import RecentExamsWidget from "@/components/widgets/RecentExamsWidget";
+import SavedNotebookWidget from "@/components/widgets/SavedNotebookWidget";
+import SmartSuggestionsWidget from "@/components/widgets/SmartSuggestionsWidget";
+import TodayWidget from "@/components/widgets/TodayWidget";
+import WidgetFrame, { WidgetErrorState } from "@/components/widgets/WidgetFrame";
 
 export type StudentHomeDashboardProps = {
   lang: "fa" | "en";
@@ -42,18 +77,42 @@ export type StudentHomeDashboardProps = {
   onRequireLogin: () => void;
 };
 
-type CardProps = { title: string; icon: React.ReactNode; children: React.ReactNode; className?: string };
+function widgetIcon(key: string): ReactNode {
+  switch (key) {
+    case "academic_identity":
+      return <GraduationCap size={15} />;
+    case "continue_learning":
+      return <PlayCircle size={15} />;
+    case "today_plan":
+      return <CalendarCheck size={15} />;
+    case "my_books":
+      return <BookOpen size={15} />;
+    case "mastery_summary":
+      return <TrendingUp size={15} />;
+    case "due_flashcards":
+      return <Layers size={15} />;
+    case "recent_exams":
+      return <ClipboardCheck size={15} />;
+    case "unresolved_mistakes":
+      return <AlertTriangle size={15} />;
+    case "saved_notebook":
+      return <NotebookPen size={15} />;
+    case "plan_quota":
+      return <Crown size={15} />;
+    case "smart_suggestions":
+      return <Sparkles size={15} />;
+    default:
+      return <Sparkles size={15} />;
+  }
+}
 
-function DashboardCard({ title, icon, children, className }: CardProps) {
-  return (
-    <section className={`home-card ${className ?? ""}`}>
-      <div className="home-card-head">
-        {icon}
-        <b>{title}</b>
-      </div>
-      {children}
-    </section>
-  );
+function toLayoutItems(list: DashboardWidgetRecord[]): LayoutSaveItem[] {
+  return list.map((w, idx) => ({
+    key: w.key,
+    visible: w.is_pinned ? true : w.visible,
+    column: w.column,
+    order: (idx + 1) * 10,
+  }));
 }
 
 export default function StudentHomeDashboard({
@@ -69,167 +128,254 @@ export default function StudentHomeDashboard({
   onRequireLogin,
 }: StudentHomeDashboardProps) {
   const en = lang === "en";
+  const [serverPayload, setServerPayload] = useState<DashboardWidgetsPayload | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [savingLayout, setSavingLayout] = useState(false);
+  const [layoutMessage, setLayoutMessage] = useState<string | null>(null);
+
+  const loadWidgets = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!isAuthenticated || typeof fetch !== "function") {
+        setServerPayload(null);
+        setServerError(null);
+        return;
+      }
+      try {
+        const res = await fetchDashboardWidgets(signal);
+        setServerPayload(res);
+        setServerError(null);
+      } catch (err) {
+        if ((err as { name?: string })?.name === "AbortError") return;
+        // Preserve honest fallback mode when endpoint is offline or unmocked in isolated tests.
+        setServerPayload(null);
+        setServerError(err instanceof Error ? err.message : "خطا در بارگذاری ویجت‌های داشبورد.");
+      }
+    },
+    [isAuthenticated]
+  );
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => {
+      void loadWidgets(ctrl.signal);
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [isAuthenticated, loadWidgets]);
+
+  const activePayload = isAuthenticated ? serverPayload : null;
+  const activeError = isAuthenticated ? serverError : null;
+  const activeEditing = isAuthenticated && editing;
+
+  // Fallback prop-backed data hook (stays active only when server registry has not loaded yet).
   const homeData = useStudentHomeData({
-    flashcardsEnabled: isAuthenticated && capabilities.flashcards,
-    mistakeBankEnabled: isAuthenticated && capabilities.mistake_bank,
-    notebookEnabled: isAuthenticated && capabilities.learning_notebook,
+    flashcardsEnabled: isAuthenticated && !activePayload && capabilities.flashcards,
+    mistakeBankEnabled: isAuthenticated && !activePayload && capabilities.mistake_bank,
+    notebookEnabled: isAuthenticated && !activePayload && capabilities.learning_notebook,
   });
 
   const activeExams = useMemo(() => exams.filter((exam) => exam.status === "active"), [exams]);
-  const submittedExams = useMemo(
-    () => exams.filter((exam) => exam.status !== "active"),
-    [exams]
+  const submittedExams = useMemo(() => exams.filter((exam) => exam.status !== "active"), [exams]);
+
+  const fallbackContinue = useMemo(() => {
+    if (!isAuthenticated) return null;
+    const raw = pickContinueTarget({
+      activeExams,
+      chatSessions,
+      dueFlashcards: capabilities.flashcards ? homeData.dueFlashcards : null,
+      openMistakes: capabilities.mistake_bank ? homeData.openMistakes : null,
+      submittedExams,
+    });
+    if (!raw) return null;
+    if (raw.kind === "flashcards") return { kind: "flashcards" as const, due_count: raw.dueCount };
+    if (raw.kind === "mistakes") return { kind: "mistakes" as const, open_count: raw.openCount };
+    return raw;
+  }, [activeExams, capabilities.flashcards, capabilities.mistake_bank, chatSessions, homeData.dueFlashcards, homeData.openMistakes, isAuthenticated, submittedExams]);
+
+  const persistWidgets = useCallback(async (nextList: DashboardWidgetRecord[]) => {
+    setSavingLayout(true);
+    setLayoutMessage(null);
+    try {
+      const updated = await saveDashboardLayout(toLayoutItems(nextList));
+      setServerPayload(updated);
+      setLayoutMessage(null);
+    } catch (err) {
+      setLayoutMessage(err instanceof Error ? err.message : "ذخیرهٔ چیدمان ناموفق بود.");
+    } finally {
+      setSavingLayout(false);
+    }
+  }, []);
+
+  const handleMove = useCallback(
+    (key: string, delta: -1 | 1) => {
+      if (!serverPayload) return;
+      const list = [...serverPayload.widgets];
+      const visibleIndices = list
+        .map((w, idx) => (w.visible ? idx : -1))
+        .filter((idx) => idx >= 0);
+      const pos = visibleIndices.findIndex((idx) => list[idx].key === key);
+      const swapPos = pos + delta;
+      if (pos < 0 || swapPos < 0 || swapPos >= visibleIndices.length) return;
+      const a = visibleIndices[pos];
+      const b = visibleIndices[swapPos];
+      [list[a], list[b]] = [list[b], list[a]];
+      void persistWidgets(list);
+    },
+    [persistWidgets, serverPayload]
   );
 
-  const continueTarget = isAuthenticated
-    ? pickContinueTarget({
-        activeExams,
-        chatSessions,
-        dueFlashcards: capabilities.flashcards ? homeData.dueFlashcards : null,
-        openMistakes: capabilities.mistake_bank ? homeData.openMistakes : null,
-        submittedExams,
-      })
-    : null;
+  const handleChangeColumn = useCallback(
+    (key: string, nextColumn: 1 | 2 | 3) => {
+      if (!serverPayload) return;
+      const list = serverPayload.widgets.map((w) =>
+        w.key === key ? { ...w, column: nextColumn } : w
+      );
+      void persistWidgets(list);
+    },
+    [persistWidgets, serverPayload]
+  );
 
-  const continueCard = (() => {
-    if (!isAuthenticated) {
-      return (
-        <div className="home-empty">
-          <p>
-            {en
-              ? "Sign in to save your progress and pick up where you left off."
-              : "برای ذخیرهٔ پیشرفت و ادامهٔ کار از همان‌جا که رها کردی، وارد شو."}
-          </p>
-          <button type="button" className="home-cta" onClick={onRequireLogin}>
-            <PlayCircle size={16} /> {en ? "Sign in" : "ورود به درسیار"}
-          </button>
-        </div>
+  const handleToggleVisible = useCallback(
+    (key: string, visible: boolean) => {
+      if (!serverPayload) return;
+      const target = serverPayload.widgets.find((w) => w.key === key);
+      if (!target || (target.is_pinned && !visible)) return;
+      const list = serverPayload.widgets.map((w) =>
+        w.key === key ? { ...w, visible } : w
       );
-    }
-    if (!continueTarget) {
-      return (
-        <div className="home-empty">
-          <p>
-            {en
-              ? "Nothing to continue yet. Pick your textbook and start your first lesson."
-              : "هنوز فعالیت ثبت‌شده‌ای نداری. کتابت را انتخاب کن و اولین درس را شروع کن."}
-          </p>
-          <button type="button" className="home-cta" onClick={onStart}>
-            <BookOpen size={16} /> {en ? "Pick a textbook" : "انتخاب کتاب"}
-          </button>
-        </div>
-      );
-    }
-    if (continueTarget.kind === "exam") {
-      const resuming = continueTarget.status === "active";
-      return (
-        <div className="home-empty">
-          <p>
-            {resuming
-              ? en
-                ? `Unfinished exam: “${continueTarget.title}”.`
-                : `آزمون نیمه‌تمام: «${continueTarget.title}»`
-              : en
-                ? `Last exam: “${continueTarget.title}”.`
-                : `آخرین آزمون: «${continueTarget.title}»`}
-          </p>
-          <button
-            type="button"
-            className="home-cta"
-            onClick={() => onContinueExam(continueTarget.id)}
-          >
-            <PlayCircle size={16} />
-            {resuming
-              ? en
-                ? "Resume exam"
-                : "ادامهٔ آزمون"
-              : en
-                ? "View report card"
-                : "مشاهدهٔ کارنامه"}
-          </button>
-        </div>
-      );
-    }
-    if (continueTarget.kind === "chat") {
-      return (
-        <div className="home-empty">
-          <p>
-            {en ? `Last conversation: “${continueTarget.title}”.` : `آخرین گفت‌وگو: «${continueTarget.title}»`}
-          </p>
-          <button
-            type="button"
-            className="home-cta"
-            onClick={() => onContinueChat(continueTarget.id)}
-          >
-            <PlayCircle size={16} /> {en ? "Continue conversation" : "ادامهٔ گفت‌وگو"}
-          </button>
-        </div>
-      );
-    }
-    if (continueTarget.kind === "flashcards") {
-      return (
-        <div className="home-empty">
-          <p>
-            {en
-              ? `${formatNumber(continueTarget.dueCount, lang)} flashcards are due for review.`
-              : `${formatNumber(continueTarget.dueCount, lang)} فلش‌کارت برای مرور سررسیده است.`}
-          </p>
-          <Link href="/flashcards" className="home-cta">
-            <RotateCcw size={16} /> {en ? "Review now" : "شروع مرور"}
-          </Link>
-        </div>
-      );
-    }
-    return (
-      <div className="home-empty">
-        <p>
-          {en
-            ? `${formatNumber(continueTarget.openCount, lang)} unresolved mistakes are waiting for practice.`
-            : `${formatNumber(continueTarget.openCount, lang)} اشتباه حل‌نشده برای تمرین داری.`}
-        </p>
-        <Link href="/mistakes" className="home-cta">
-          <XCircle size={16} /> {en ? "Practice mistakes" : "تمرین اشتباهات"}
-        </Link>
-      </div>
-    );
-  })();
+      void persistWidgets(list);
+    },
+    [persistWidgets, serverPayload]
+  );
 
-  const todayPlanItems: React.ReactNode[] = [];
-  if (isAuthenticated) {
-    if (capabilities.flashcards && homeData.dueFlashcards !== null && homeData.dueFlashcards > 0) {
-      todayPlanItems.push(
-        <Link key="plan-due" href="/flashcards" className="home-plan-chip">
-          <RotateCcw size={14} />
-          {en
-            ? `${formatNumber(homeData.dueFlashcards, lang)} due flashcards`
-            : `${formatNumber(homeData.dueFlashcards, lang)} مرور فلش‌کارت سررسید`}
-        </Link>
-      );
+  const handleResetLayout = useCallback(async () => {
+    setSavingLayout(true);
+    setLayoutMessage(null);
+    try {
+      const reset = await resetDashboardLayout();
+      setServerPayload(reset);
+    } catch (err) {
+      setLayoutMessage(err instanceof Error ? err.message : "بازنشانی چیدمان ناموفق بود.");
+    } finally {
+      setSavingLayout(false);
     }
-    if (capabilities.mistake_bank && homeData.openMistakes !== null && homeData.openMistakes > 0) {
-      todayPlanItems.push(
-        <Link key="plan-mistakes" href="/mistakes" className="home-plan-chip">
-          <XCircle size={14} />
-          {en
-            ? `${formatNumber(homeData.openMistakes, lang)} unresolved mistakes`
-            : `${formatNumber(homeData.openMistakes, lang)} اشتباه حل‌نشده`}
-        </Link>
-      );
+  }, []);
+
+  const renderWidgetBody = (w: DashboardWidgetRecord): ReactNode => {
+    switch (w.key) {
+      case "academic_identity":
+        return (
+          <IdentityWidget
+            lang={lang}
+            data={w.data as unknown as IdentityWidgetData}
+            fallbackContext={context}
+          />
+        );
+      case "continue_learning": {
+        const cw = w.data as unknown as ContinueWidgetData;
+        return (
+          <ContinueWidget
+            lang={lang}
+            isAuthenticated={isAuthenticated}
+            target={cw.target ?? null}
+            onContinueChat={onContinueChat}
+            onContinueExam={onContinueExam}
+            onStart={onStart}
+            onRequireLogin={onRequireLogin}
+          />
+        );
+      }
+      case "today_plan": {
+        const td = w.data as unknown as TodayWidgetData;
+        return (
+          <TodayWidget
+            lang={lang}
+            isAuthenticated={isAuthenticated}
+            dueFlashcards={td.due_flashcards}
+            unresolvedMistakes={td.unresolved_mistakes}
+            activeExamsCount={td.active_exams}
+            firstActiveExamId={td.first_active_exam_id}
+            flashcardsEnabled={td.flashcards_enabled}
+            mistakeBankEnabled={td.mistake_bank_enabled}
+            onContinueExam={onContinueExam}
+          />
+        );
+      }
+      case "my_books":
+        return (
+          <MyBooksWidget
+            lang={lang}
+            data={w.data as unknown as MyBooksWidgetData}
+            onStart={onStart}
+          />
+        );
+      case "mastery_summary":
+        return (
+          <MasterySummaryWidget
+            lang={lang}
+            data={w.data as unknown as MasterySummaryWidgetData}
+          />
+        );
+      case "due_flashcards":
+        return (
+          <DueFlashcardsWidget
+            lang={lang}
+            data={w.data as unknown as DueFlashcardsWidgetData}
+          />
+        );
+      case "recent_exams":
+        return (
+          <RecentExamsWidget
+            lang={lang}
+            data={w.data as unknown as RecentExamsWidgetData}
+            onContinueExam={onContinueExam}
+            onStart={onStart}
+          />
+        );
+      case "unresolved_mistakes":
+        return (
+          <MistakesWidget
+            lang={lang}
+            data={w.data as unknown as MistakesWidgetData}
+          />
+        );
+      case "saved_notebook": {
+        const nb = w.data as unknown as SavedNotebookWidgetData;
+        return (
+          <SavedNotebookWidget
+            lang={lang}
+            notebooks={nb.items ?? []}
+            notebookCount={nb.notebook_count}
+          />
+        );
+      }
+      case "plan_quota":
+        return (
+          <PlanQuotaWidget
+            lang={lang}
+            data={w.data as unknown as PlanQuotaWidgetData}
+          />
+        );
+      case "smart_suggestions":
+        return (
+          <SmartSuggestionsWidget
+            lang={lang}
+            data={w.data as unknown as SmartSuggestionsWidgetData}
+            onContinueChat={onContinueChat}
+            onContinueExam={onContinueExam}
+            onStart={onStart}
+          />
+        );
+      default:
+        return null;
     }
-    if (activeExams.length > 0) {
-      todayPlanItems.push(
-        <button
-          key="plan-exam"
-          type="button"
-          className="home-plan-chip"
-          onClick={() => onContinueExam(activeExams[0].id)}
-        >
-          <ClipboardList size={14} />
-          {en ? "1 exam in progress" : "۱ آزمون در جریان"}
-        </button>
-      );
-    }
-  }
+  };
 
   const contextLine = [
     context.gradeTitle,
@@ -239,6 +385,111 @@ export default function StudentHomeDashboard({
   ]
     .filter(Boolean)
     .join(" · ");
+
+  // Server-driven 11-widget modular 3-column RTL dashboard (Phase 3 — T3.2 & T3.3)
+  if (activePayload) {
+    const visibleWidgets = activePayload.widgets.filter((w) => w.visible);
+    const hiddenWidgets = activePayload.widgets.filter((w) => !w.visible && !w.is_pinned);
+
+    return (
+      <section
+        className="home-dashboard authenticated widget-dashboard"
+        aria-label={en ? "Student dashboard" : "داشبورد یادگیری"}
+      >
+        <div className="home-dashboard-head widget-dashboard-head">
+          <div>
+            <b>{en ? "Continue learning" : "ادامهٔ یادگیری"}</b>
+            {contextLine && <span>{contextLine}</span>}
+          </div>
+          <div className="widget-dashboard-actions">
+            {activePayload.customized && (
+              <button
+                type="button"
+                className="widget-toolbar-btn"
+                onClick={() => void handleResetLayout()}
+                disabled={savingLayout}
+              >
+                <RotateCcw size={13} />
+                <span>{en ? "Reset default" : "بازنشانی پیش‌فرض"}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className={`widget-toolbar-btn ${activeEditing ? "active" : ""}`}
+              onClick={() => setEditing((prev) => !prev)}
+              aria-pressed={activeEditing}
+            >
+              <SlidersHorizontal size={13} />
+              <span>
+                {activeEditing
+                  ? en
+                    ? "Done"
+                    : "پایان ویرایش"
+                  : en
+                    ? "Customize"
+                    : "شخصی‌سازی داشبورد"}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {layoutMessage && (
+          <WidgetErrorState message={layoutMessage} lang={lang} />
+        )}
+
+        {hiddenWidgets.length > 0 && (
+          <div className="widget-hidden-bar" aria-label={en ? "Hidden widgets" : "ویجت‌های مخفی"}>
+            <span className="widget-hidden-label">
+              {en ? "Hidden widgets:" : "ویجت‌های مخفی:"}
+            </span>
+            {hiddenWidgets.map((w) => (
+              <button
+                key={w.key}
+                type="button"
+                className="widget-restore-chip"
+                disabled={savingLayout}
+                onClick={() => handleToggleVisible(w.key, true)}
+              >
+                <Eye size={12} />
+                <span>{en ? w.title_en : w.title_fa}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="home-grid widget-grid">
+          {visibleWidgets.map((w, idx) => (
+            <WidgetFrame
+              key={w.key}
+              widgetKey={w.key}
+              title={en ? w.title_en : w.title_fa}
+              icon={widgetIcon(w.key)}
+              span={w.span}
+              column={w.column}
+              isPinned={w.is_pinned}
+              editing={activeEditing}
+              canMoveUp={idx > 0}
+              canMoveDown={idx < visibleWidgets.length - 1}
+              busy={savingLayout}
+              lang={lang}
+              onMoveUp={() => handleMove(w.key, -1)}
+              onMoveDown={() => handleMove(w.key, 1)}
+              onChangeColumn={(col) => handleChangeColumn(w.key, col)}
+              onHide={() => handleToggleVisible(w.key, false)}
+            >
+              {renderWidgetBody(w)}
+            </WidgetFrame>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  // Anonymous visitor or graceful offline/prop-backed fallback using the same honest widgets
+  const showFallbackSaved =
+    isAuthenticated &&
+    ((homeData.decks !== null && homeData.decks.length > 0) ||
+      (homeData.notebooks !== null && homeData.notebooks.length > 0));
 
   return (
     <section
@@ -251,78 +502,68 @@ export default function StudentHomeDashboard({
           {contextLine && <span>{contextLine}</span>}
         </div>
       </div>
+
+      {activeError && (
+        <WidgetErrorState
+          message={activeError}
+          onRetry={() => void loadWidgets()}
+          lang={lang}
+        />
+      )}
+
       <div className="home-grid">
-        <DashboardCard
+        <WidgetFrame
+          widgetKey="continue_learning"
           title={en ? "Pick up where you left off" : "ادامه بده"}
           icon={<PlayCircle size={15} />}
+          lang={lang}
         >
-          {continueCard}
-        </DashboardCard>
+          <ContinueWidget
+            lang={lang}
+            isAuthenticated={isAuthenticated}
+            target={fallbackContinue}
+            onContinueChat={onContinueChat}
+            onContinueExam={onContinueExam}
+            onStart={onStart}
+            onRequireLogin={onRequireLogin}
+          />
+        </WidgetFrame>
 
-        <DashboardCard title={en ? "Today" : "برنامهٔ امروز"} icon={<Sparkles size={15} />}>
-          {!isAuthenticated ? (
-            <p className="home-note">
-              {en ? "Sign in to see your plan." : "برای دیدن برنامهٔ امروز وارد شو."}
-            </p>
-          ) : todayPlanItems.length > 0 ? (
-            <div className="home-plan-list">{todayPlanItems}</div>
-          ) : homeData.loading ? (
-            <p className="home-note">{en ? "Checking your plan…" : "در حال بررسی…"}</p>
-          ) : (
-            <p className="home-note">
-              {en
-                ? "No reviews are due and no exam is open today."
-                : "امروز مرور سررسیدی و آزمون بازی نداری."}
-            </p>
-          )}
-          {homeData.errors.due && (
-            <p className="home-error">{en ? "Review data is unavailable." : "دادهٔ مرورها در دسترس نیست."}</p>
-          )}
-          {homeData.errors.mistakes && (
-            <p className="home-error">
-              {en ? "Mistake data is unavailable." : "دادهٔ اشتباهات در دسترس نیست."}
-            </p>
-          )}
-        </DashboardCard>
+        <WidgetFrame
+          widgetKey="today_plan"
+          title={en ? "Today" : "برنامهٔ امروز"}
+          icon={<Sparkles size={15} />}
+          lang={lang}
+        >
+          <TodayWidget
+            lang={lang}
+            isAuthenticated={isAuthenticated}
+            loading={homeData.loading}
+            dueFlashcards={homeData.dueFlashcards}
+            unresolvedMistakes={homeData.openMistakes}
+            activeExamsCount={activeExams.length}
+            firstActiveExamId={activeExams[0]?.id ?? null}
+            flashcardsEnabled={capabilities.flashcards}
+            mistakeBankEnabled={capabilities.mistake_bank}
+            errors={{ due: homeData.errors.due, mistakes: homeData.errors.mistakes }}
+            onContinueExam={onContinueExam}
+          />
+        </WidgetFrame>
 
-        {isAuthenticated &&
-          ((homeData.decks !== null && homeData.decks.length > 0) ||
-            (homeData.notebooks !== null && homeData.notebooks.length > 0)) && (
-            <DashboardCard title={en ? "Saved items" : "ذخیره‌شده‌ها"} icon={<Layers size={15} />}>
-              <ul className="home-saved-list">
-                {(homeData.decks ?? []).map((deck) => (
-                  <li key={`deck-${deck.id}`}>
-                    <Link href="/flashcards">
-                      <Layers size={14} />
-                      <span className="home-recent-title">{deck.title}</span>
-                      <span className="home-recent-meta">
-                        {deck.due > 0
-                          ? `${formatNumber(deck.due, lang)} ${en ? "due" : "سررسید"}`
-                          : `${formatNumber(deck.total, lang)} ${en ? "cards" : "کارت"}`}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-                {(homeData.notebooks ?? []).map((notebook) => (
-                  <li key={`nb-${notebook.id}`}>
-                    <Link href="/notebook">
-                      <NotebookPen size={14} />
-                      <span className="home-recent-title">{notebook.title}</span>
-                      <span className="home-recent-meta">
-                        {`${formatNumber(notebook.block_count, lang)} ${en ? "blocks" : "بلوک"}`}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {homeData.errors.decks && (
-                <p className="home-error">{en ? "Deck list is unavailable." : "فهرست دسته‌ها در دسترس نیست."}</p>
-              )}
-              {homeData.errors.notebooks && (
-                <p className="home-error">{en ? "Notebook list is unavailable." : "فهرست دفترچه‌ها در دسترس نیست."}</p>
-              )}
-            </DashboardCard>
-          )}
+        {showFallbackSaved && (
+          <WidgetFrame
+            widgetKey="saved_notebook"
+            title={en ? "Saved items" : "ذخیره‌شده‌ها"}
+            icon={<Layers size={15} />}
+            lang={lang}
+          >
+            <SavedNotebookWidget
+              lang={lang}
+              decks={homeData.decks ?? []}
+              notebooks={homeData.notebooks ?? []}
+            />
+          </WidgetFrame>
+        )}
       </div>
     </section>
   );

@@ -40,8 +40,6 @@ class CreateUserBody(BaseModel):
     # data; admins can view it but can no longer set it here.
     model_config = ConfigDict(extra="forbid")
 
-    model_config = ConfigDict(extra="forbid")
-
     phone_number: str = Field(min_length=9, max_length=24)
     password: str | None = Field(default=None, min_length=1, max_length=128)
     full_name: str | None = Field(default=None, max_length=120)

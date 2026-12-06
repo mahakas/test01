@@ -150,4 +150,74 @@ describe("AdminProvidersPanel provider lifecycle", () => {
     expect(body.clear_api_key).toBe(true);
     expectNoAutomaticProviderCalls();
   });
+
+  it("renders circuit breaker state, resets an open breaker, and exposes podcast routing keys", async () => {
+    const user = userEvent.setup();
+    let breakerState: "open" | "closed" = "open";
+    fetchMock.mockImplementation(async (url: string, init: RequestInit = {}) => {
+      const path = String(url);
+      if (path === "/api/v1/auth/csrf") return jsonResponse({ csrf_token: "tok-1" });
+      if (path === "/api/v1/admin/providers/local-bge-readiness") return jsonResponse(localBge);
+      if (path === "/api/v1/admin/providers" && (!init.method || init.method === "GET")) {
+        return jsonResponse({
+          ...providerList,
+          circuit_breakers: {
+            enabled: true,
+            backend: "memory",
+            failure_threshold: 3,
+            cooldown_seconds: 60,
+            half_open_max_calls: 1,
+            open_count: breakerState === "open" ? 1 : 0,
+            half_open_count: 0,
+            by_provider_id: {
+              "41": {
+                provider_id: 41,
+                provider_key: "provider:41",
+                state: breakerState,
+                consecutive_failures: breakerState === "open" ? 3 : 0,
+                failure_threshold: 3,
+                total_failures: 3,
+                total_opened: 1,
+                retry_after_seconds: breakerState === "open" ? 42 : 0,
+                cooldown_seconds: 60,
+                last_error: breakerState === "open" ? "ConnectTimeout" : null,
+                half_open_in_flight: 0,
+              },
+            },
+          },
+        });
+      }
+      if (path === "/api/v1/admin/providers/41/circuit-breaker/reset" && init.method === "POST") {
+        breakerState = "closed";
+        return jsonResponse({ ok: true, circuit_breaker: { state: "closed" } });
+      }
+      if (path === "/api/v1/admin/routes") {
+        return jsonResponse({
+          routes: [],
+          providers: [{ id: 41, name: "Provider Alpha", is_active: true, capabilities: ["chat", "tts"] }],
+          feature_keys: [
+            { key: "audio_podcast_script", label_fa: "اسکریپت پادکست آموزشی" },
+            { key: "audio_podcast_tts", label_fa: "تولید صدای پادکست (TTS)" },
+          ],
+        });
+      }
+      return jsonResponse({ detail: "unexpected request" }, 404);
+    });
+
+    render(<AdminProvidersPanel authHeaders={{ Authorization: "Bearer x" }} onUnauthorized={vi.fn()} />);
+
+    expect(await screen.findByText(/باز \(42ث\)/)).toBeInTheDocument();
+    expect(screen.getByText("اسکریپت پادکست آموزشی")).toBeInTheDocument();
+    expect(screen.getByText("تولید صدای پادکست (TTS)")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /بازنشانی مدار/ }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/admin/providers/41/circuit-breaker/reset",
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+    expect(await screen.findByText(/بسته \(سالم\)/)).toBeInTheDocument();
+    expectNoAutomaticProviderCalls();
+  });
 });

@@ -166,7 +166,7 @@ describe("StudentHomeDashboard", () => {
     expect(screen.getByText("۷ مرور فلش‌کارت سررسید")).toBeInTheDocument();
     expect(screen.getByText("۲ اشتباه حل‌نشده")).toBeInTheDocument();
     const deckLink = screen.getByText("کارت‌های کار و انرژی");
-    expect(deckLink.closest("a")).toHaveAttribute("href", "/flashcards");
+    expect(deckLink.closest("a")).toHaveAttribute("href", "/app/flashcards");
     expect(screen.getByText("۷ سررسید")).toBeInTheDocument();
   });
 
@@ -180,7 +180,7 @@ describe("StudentHomeDashboard", () => {
   it("saved notebooks link to the real notebook workspace", () => {
     renderDashboard({ data: { notebooks: [{ id: 5, title: "دفترچهٔ فیزیک ۱", book_id: 3, block_count: 4 }] } });
     const link = screen.getByText("دفترچهٔ فیزیک ۱");
-    expect(link.closest("a")).toHaveAttribute("href", "/notebook");
+    expect(link.closest("a")).toHaveAttribute("href", "/app/notebook");
     expect(screen.getByText("۴ بلوک")).toBeInTheDocument();
   });
 

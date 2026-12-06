@@ -175,14 +175,35 @@ def _episode_media_type(path: Path) -> str:
     return "audio/wav" if path.suffix == ".wav" else "audio/mpeg"
 
 
-@router.get("/{episode_id}/audio")
+@router.get("/{episode_id}/audio", response_model=None)
 async def stream_podcast_audio(
     episode_id: int,
     current_user: User = Depends(require_student),
     session: AsyncSession = Depends(get_session),
-) -> FileResponse:
+):
+    from starlette.responses import StreamingResponse
+    from app.services.storage_backend import StorageObjectNotFound, get_storage_backend
+
     await ps.require_podcast_enabled(session, current_user)
     episode = await ps.get_owned_episode(session, current_user, episode_id)
+    if episode.storage_backend == "s3" and episode.storage_key:
+        backend = get_storage_backend()
+        suffix = Path(episode.storage_key).suffix or ".mp3"
+        if not await backend.exists(episode.storage_key):
+            raise HTTPException(status_code=404, detail="فایل صوتی این پادکست روی ذخیره‌سازی یافت نشد.")
+
+        async def _stream():
+            try:
+                async for chunk in backend.open_stream(episode.storage_key or ""):
+                    yield chunk
+            except StorageObjectNotFound:
+                return
+
+        return StreamingResponse(
+            _stream(),
+            media_type="audio/wav" if suffix == ".wav" else "audio/mpeg",
+            headers={"Content-Disposition": f'inline; filename="podcast-{episode.id}{suffix}"'},
+        )
     if not episode.audio_file_path or not Path(episode.audio_file_path).is_file():
         raise HTTPException(status_code=404, detail="فایل صوتی این پادکست هنوز آماده نیست.")
     path = Path(episode.audio_file_path)
@@ -190,14 +211,36 @@ async def stream_podcast_audio(
     return FileResponse(path, media_type=_episode_media_type(path), filename=f"podcast-{episode.id}{path.suffix}")
 
 
-@router.get("/{episode_id}/download")
+@router.get("/{episode_id}/download", response_model=None)
 async def download_podcast(
     episode_id: int,
     current_user: User = Depends(require_student),
     session: AsyncSession = Depends(get_session),
-) -> FileResponse:
+):
+    from starlette.responses import StreamingResponse
+    from app.services.storage_backend import StorageObjectNotFound, get_storage_backend
+
     await ps.require_podcast_enabled(session, current_user)
     episode = await ps.get_owned_episode(session, current_user, episode_id)
+    if episode.storage_backend == "s3" and episode.storage_key:
+        backend = get_storage_backend()
+        suffix = Path(episode.storage_key).suffix or ".mp3"
+        if not await backend.exists(episode.storage_key):
+            raise HTTPException(status_code=404, detail="فایل صوتی این پادکست روی ذخیره‌سازی یافت نشد.")
+        filename = f"darsyar-podcast-{episode.id}{suffix}"
+
+        async def _stream_dl():
+            try:
+                async for chunk in backend.open_stream(episode.storage_key or ""):
+                    yield chunk
+            except StorageObjectNotFound:
+                return
+
+        return StreamingResponse(
+            _stream_dl(),
+            media_type="audio/wav" if suffix == ".wav" else "audio/mpeg",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
     if not episode.audio_file_path or not Path(episode.audio_file_path).is_file():
         raise HTTPException(status_code=404, detail="فایل صوتی این پادکست هنوز آماده نیست.")
     path = Path(episode.audio_file_path)

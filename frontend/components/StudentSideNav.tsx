@@ -71,17 +71,17 @@ export default function StudentSideNav({
       title: en ? "Learning" : "یادگیری",
       items: [
         ...(enabled.living_book
-          ? [{ kind: "route", href: "/living-book", icon: BookOpenCheck, label: en ? "Living book" : "کتاب زنده فصل" } as RouteItem]
+          ? [{ kind: "route", href: "/app/living-book", icon: BookOpenCheck, label: en ? "Living book" : "کتاب زنده فصل" } as RouteItem]
           : []),
         ...(enabled.learning_notebook
-          ? [{ kind: "route", href: "/notebook", icon: NotebookPen, label: en ? "Notebook" : "دفترچهٔ یادداشت" } as RouteItem]
+          ? [{ kind: "route", href: "/app/notebook", icon: NotebookPen, label: en ? "Notebook" : "دفترچهٔ یادداشت" } as RouteItem]
           : []),
         ...(enabled.audio_podcast
-          ? [{ kind: "route", href: "/podcast", icon: Mic, label: en ? "Podcast" : "پادکست آموزشی" } as RouteItem]
+          ? [{ kind: "route", href: "/app/podcast", icon: Mic, label: en ? "Podcast" : "پادکست آموزشی" } as RouteItem]
           : []),
         {
           kind: "route",
-          href: "/#today-class",
+          href: "/app#today-class",
           icon: Library,
           label: en ? "Textbooks" : "کتاب‌های درسی",
         } as RouteItem,
@@ -104,13 +104,13 @@ export default function StudentSideNav({
             ]
           : []),
         ...(enabled.flashcards
-          ? [{ kind: "route", href: "/flashcards", icon: Layers, label: en ? "Flashcards" : "فلش‌کارت‌ها" } as RouteItem]
+          ? [{ kind: "route", href: "/app/flashcards", icon: Layers, label: en ? "Flashcards" : "فلش‌کارت‌ها" } as RouteItem]
           : []),
         ...(enabled.mistake_bank
-          ? [{ kind: "route", href: "/mistakes", icon: XCircle, label: en ? "Mistake bank" : "بانک اشتباهات" } as RouteItem]
+          ? [{ kind: "route", href: "/app/mistakes", icon: XCircle, label: en ? "Mistake bank" : "بانک اشتباهات" } as RouteItem]
           : []),
         ...(enabled.deep_solve
-          ? [{ kind: "route", href: "/deep-solve", icon: Calculator, label: en ? "Deep solve" : "حل گام‌به‌گام" } as RouteItem]
+          ? [{ kind: "route", href: "/app/deep-solve", icon: Calculator, label: en ? "Deep solve" : "حل گام‌به‌گام" } as RouteItem]
           : []),
       ],
     },
@@ -118,10 +118,10 @@ export default function StudentSideNav({
       id: "progress",
       title: en ? "Progress" : "پیشرفت",
       items: [
-        { kind: "route", href: "/analytics", icon: Activity, label: en ? "Learning analytics" : "تحلیل یادگیری" } as RouteItem,
-        { kind: "route", href: "/progress", icon: GraduationCap, label: en ? "My learning progress" : "پیشرفت آموزشی من" } as RouteItem,
+        { kind: "route", href: "/app/analytics", icon: Activity, label: en ? "Learning analytics" : "تحلیل یادگیری" } as RouteItem,
+        { kind: "route", href: "/app/progress", icon: GraduationCap, label: en ? "My learning progress" : "پیشرفت آموزشی من" } as RouteItem,
         ...(enabled.mastery_path
-          ? [{ kind: "route", href: "/mastery", icon: Route, label: en ? "Mastery path" : "مسیر تسلط" } as RouteItem]
+          ? [{ kind: "route", href: "/app/mastery", icon: Route, label: en ? "Mastery path" : "مسیر تسلط" } as RouteItem]
           : []),
       ],
     },
@@ -137,12 +137,12 @@ export default function StudentSideNav({
   const openArea = manualExpansion?.pathname === pathname
     ? manualExpansion.areaId
     : activeArea;
-  const classroomActive = pathname === "/";
+  const classroomActive = pathname === "/app";
 
   return (
     <nav className="student-side-nav" aria-label={en ? "Student navigation" : "ناوبری دانش‌آموز"}>
       <Link
-        href="/"
+        href="/app"
         className={`sidebar-item student-sidebar-home${classroomActive ? " active" : ""}`}
         onClick={onAfterNavigate}
         aria-current={classroomActive ? "page" : undefined}

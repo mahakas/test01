@@ -178,8 +178,8 @@ async def test_objective_tree_handles_prerequisites_and_scoped_units(curriculum_
 
 
 @pytest.mark.asyncio
-async def test_ready_book_is_exposed_by_chapter_mastery_tree_without_approval(curriculum_session):
-    """Auto-publish hotfix: a ready book (even with legacy catalog_status) is usable."""
+async def test_unapproved_book_is_blocked_from_chapter_mastery_tree_until_qa_approved(curriculum_session):
+    """Human QA gate: unverified books return 404 until explicitly approved."""
     session = curriculum_session
     grade = Grade(number=5, title="پنجم", has_major=False)
     session.add(grade)
@@ -195,6 +195,12 @@ async def test_ready_book_is_exposed_by_chapter_mastery_tree_without_approval(cu
     session.add(book)
     await session.commit()
 
+    with pytest.raises(HTTPException) as err:
+        await mastery_service.book_tree(session, user_id="student-1", book_id=book.id)
+    assert err.value.status_code == 404
+
+    book.catalog_status = "approved"
+    await session.commit()
     tree = await mastery_service.book_tree(session, user_id="student-1", book_id=book.id)
     assert tree["book"]["id"] == book.id
 

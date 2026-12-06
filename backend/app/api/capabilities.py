@@ -98,27 +98,60 @@ def _validate_roles(roles: list[str]) -> list[str]:
     return roles
 
 
+def _clean_plans(plans: list[str]) -> list[str]:
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for raw in plans:
+        code = raw.strip().lower()
+        if code and code not in seen:
+            seen.add(code)
+            cleaned.append(code)
+    return cleaned
+
+
 @admin_router.post("", status_code=201)
 async def create_admin_capability(
     body: CapabilityCreateBody,
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
-    existing = await capability_service.get_capability(session, body.key)
+    key = body.key.strip()
+    if not key:
+        raise HTTPException(status_code=422, detail="کلید قابلیت نمی‌تواند خالی باشد.")
+    existing = await capability_service.get_capability(session, key)
     if existing is not None:
-        raise HTTPException(status_code=409, detail=f"قابلیت «{body.key}» از قبل وجود دارد.")
+        raise HTTPException(status_code=409, detail=f"قابلیت «{key}» از قبل وجود دارد.")
+    roles = _validate_roles(body.allowed_roles)
+    plans = _clean_plans(body.allowed_plans)
     cap = Capability(
-        key=body.key,
-        title_fa=body.title_fa,
-        description_fa=body.description_fa,
+        key=key,
+        title_fa=body.title_fa.strip(),
+        description_fa=body.description_fa.strip(),
         icon=body.icon,
         is_enabled=body.is_enabled,
-        allowed_roles_json=_validate_roles(body.allowed_roles),
-        allowed_plans_json=list(body.allowed_plans),
-        default_route_key=body.default_route_key,
+        allowed_roles_json=roles,
+        allowed_plans_json=plans,
+        default_route_key=body.default_route_key.strip() if body.default_route_key else None,
         config_json=dict(body.config),
         sort_order=body.sort_order,
     )
     session.add(cap)
+    from app.models.phase5 import AdminActionLog
+
+    session.add(
+        AdminActionLog(
+            actor="admin",
+            action="capability.create",
+            target=f"capability:{key}",
+            payload_json={
+                "key": key,
+                "title_fa": cap.title_fa,
+                "is_enabled": cap.is_enabled,
+                "allowed_roles": roles,
+                "allowed_plans": plans,
+                "default_route_key": cap.default_route_key,
+            },
+        )
+    )
     await session.commit()
     await session.refresh(cap)
     return capability_service.serialize_capability(cap)
@@ -144,7 +177,7 @@ async def update_admin_capability(
     if body.allowed_roles is not None:
         cap.allowed_roles_json = _validate_roles(body.allowed_roles)
     if body.allowed_plans is not None:
-        cap.allowed_plans_json = list(body.allowed_plans)
+        cap.allowed_plans_json = _clean_plans(body.allowed_plans)
     if body.default_route_key is not None:
         cap.default_route_key = body.default_route_key
     if body.config is not None:
@@ -175,6 +208,16 @@ async def delete_admin_capability(
     cap = await capability_service.get_capability(session, key)
     if cap is None:
         raise HTTPException(status_code=404, detail=f"قابلیت «{key}» یافت نشد.")
+    from app.models.phase5 import AdminActionLog
+
+    session.add(
+        AdminActionLog(
+            actor="admin",
+            action="capability.delete",
+            target=f"capability:{key}",
+            payload_json={"key": key, "title_fa": cap.title_fa},
+        )
+    )
     await session.delete(cap)
     await session.commit()
     return {"ok": True, "deleted": key}

@@ -1,21 +1,48 @@
-"""Student-facing access policy for the textbook catalogue.
+"""Student-facing access policy for the textbook catalogue (fail-closed Human QA gate).
 
-Hotfix (auto-publish): manual catalog approval and the official-source URL are no
-longer publication gates. A book is student-visible as soon as its processing
-pipeline reached `Book.status == ready` — nothing else. All grade/branch/field/
-subject curriculum filters, `BookCurriculumLink` mappings and the RAG page-status
-filters are unchanged and remain enforced at their call sites.
+Policy decision #2 (supersedes the legacy auto-publish hotfix):
+Ingestion pipelines MUST leave processed books unpublished (`status=created`,
+`catalog_status="pending_review"`). A textbook edition becomes student-visible
+(catalogue lists, tutor RAG, exams, flashcards, living book, podcasts, dashboard
+widgets, vector indexing) ONLY when:
 
-Deprecated legacy columns (`catalog_status`, `official_source_url`, `approved_at`)
-still exist in the database for backward compatibility, but no runtime path
-depends on them for visibility.
+1. `book.status == BookStatus.ready`, AND
+2. `book.catalog_status in ("approved", "demo")`.
+
+All grade/branch/field/subject curriculum filters, `BookCurriculumLink` mappings,
+and per-page `PageStatus.done` guards remain strictly enforced alongside this gate.
 """
 
 from __future__ import annotations
 
+from sqlalchemy import and_
+from sqlalchemy.sql.elements import ColumnElement
+
 from app.models.curriculum import Book, BookStatus
+
+QA_STATUS_PENDING = "pending_review"
+QA_STATUS_APPROVED = "approved"
+QA_STATUS_REJECTED = "rejected"
+QA_STATUS_LEGACY = "legacy_unverified"
+QA_STATUS_DEMO = "demo"
+
+PUBLISHED_CATALOG_STATUSES: frozenset[str] = frozenset({QA_STATUS_APPROVED, QA_STATUS_DEMO})
 
 
 def is_student_visible_book(book: Book | None) -> bool:
-    """A book is visible the moment processing reached `ready` — no manual approval."""
-    return bool(book is not None and book.status == BookStatus.ready)
+    """Return True iff the edition passed both processing (`ready`) and human QA approval."""
+    if book is None:
+        return False
+    status_val = book.status.value if hasattr(book.status, "value") else str(book.status)
+    if status_val != BookStatus.ready.value:
+        return False
+    catalog_status = getattr(book, "catalog_status", None)
+    return catalog_status in PUBLISHED_CATALOG_STATUSES
+
+
+def student_visible_book_clause() -> ColumnElement[bool]:
+    """Reusable SQLAlchemy predicate enforcing both `ready` status and QA approval."""
+    return and_(
+        Book.status == BookStatus.ready,
+        Book.catalog_status.in_(tuple(sorted(PUBLISHED_CATALOG_STATUSES))),
+    )

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_USER_ROUTE_REDIRECTS } from "./lib/appRoutes";
 
 const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://127.0.0.1:8000";
 const allowedDevOrigins = (process.env.NEXT_ALLOWED_DEV_ORIGINS ?? "")
@@ -73,6 +74,9 @@ const nextConfig: NextConfig = {
           ]
         : []),
     ];
+  },
+  async redirects() {
+    return LEGACY_USER_ROUTE_REDIRECTS;
   },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backendOrigin}/api/:path*` }];

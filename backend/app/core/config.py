@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     audio_base_url: str | None = None
     audio_api_key: str | None = None
     escalate_figures: bool = False
+    # Human QA publishing gate: flag pages containing diagrams/images, markdown tables,
+    # or display math formulas (`$$...$$` / `\[...\]`) as `needs_review` after extraction.
+    require_qa_for_visuals: bool = True
 
     llm_timeout: float = Field(default=120, gt=0)
     max_concurrency: int = Field(default=3, ge=1)
@@ -104,8 +107,8 @@ class Settings(BaseSettings):
     # Persistent development test account (Phase 4). Never enabled in production.
     dev_seed_enabled: bool = False
     dev_seed_apply_env: Literal["local", "development", "dev", "test", ""] = "local"
-    dev_seed_name: str = "mahdi"
-    dev_seed_phone: str = "09134303348"
+    dev_seed_name: str = ""
+    dev_seed_phone: str = ""
     dev_seed_password: str = ""
     dev_seed_role: str = "user"
     # Only for the documented local test account (password "123"); never in production.
@@ -153,6 +156,43 @@ class Settings(BaseSettings):
     # days; listing the bin purges anything older, so the promise in the settings
     # UI ("permanently deleted after N days") is enforced by the API itself.
     recycle_bin_retention_days: int = Field(default=30, ge=1, le=365)
+
+    # Phase 2 (T2.2): Object storage abstraction ("local" dev default or S3-compatible
+    # MinIO / ArvanCloud / AWS S3 using SigV4 over httpx).
+    storage_backend: Literal["local", "s3"] = "local"
+    storage_local_root: str = ""
+    s3_endpoint_url: str | None = None
+    s3_region: str = "us-east-1"
+    s3_bucket: str | None = None
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: str | None = None
+    s3_key_prefix: str = "darsyar"
+    s3_force_path_style: bool = True
+    s3_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+
+    # Phase 2 (T2.3): Optional ClamAV malware scanning via clamd INSTREAM protocol.
+    # "off" = disabled (local dev default), "warn" = block infected / log scanner errors,
+    # "strict" = block infected AND fail-closed (503) if clamd is unreachable (prod recommended).
+    clamav_mode: Literal["off", "warn", "strict"] = "off"
+    clamav_host: str = "127.0.0.1"
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_socket_path: str | None = None
+    clamav_timeout_seconds: float = Field(default=5.0, gt=0, le=120)
+    clamav_max_stream_bytes: int = Field(default=104_857_600, gt=0)
+
+    # Phase 4 (T4.1): AI Gateway per-provider circuit breaker (Redis with in-process fallback).
+    ai_circuit_breaker_enabled: bool = True
+    ai_circuit_breaker_failure_threshold: int = Field(default=3, ge=1, le=50)
+    ai_circuit_breaker_cooldown_seconds: float = Field(default=60.0, gt=0, le=3600)
+    ai_circuit_breaker_half_open_max_calls: int = Field(default=1, ge=1, le=10)
+
+    # Phase 5 (T5.1 / T5.2): Isolated PDF decode subprocess limits & safe URL ingestion.
+    pdf_isolation_enabled: bool = True
+    pdf_isolation_timeout_seconds: float = Field(default=30.0, gt=0.5, le=600)
+    pdf_isolation_max_memory_mb: int = Field(default=1024, ge=128, le=16384)
+    pdf_isolation_max_cpu_seconds: int = Field(default=25, ge=1, le=600)
+    url_ingest_timeout_seconds: float = Field(default=15.0, gt=1.0, le=120)
+    url_ingest_max_bytes: int = Field(default=20_971_520, ge=1024, le=104_857_600)
 
 
 @lru_cache

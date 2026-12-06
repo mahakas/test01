@@ -251,10 +251,11 @@ async def test_heartbeat_stage_and_progress_written_per_page(phase2_env, tmp_pat
     assert job.status == kb_ingestion_service.JOB_COMPLETED
     assert job.processed_pages == 3
     assert job.heartbeat_at is not None
-    assert job.current_stage == "تکمیل شد"
+    assert job.current_stage == "در انتظار تأیید QA انسانی"
     assert job.claimed_by == "worker-hb"
     assert job.result_reference == f"book:{book_id}"
-    assert book.status == BookStatus.ready  # auto-publish contract unchanged
+    assert book.status == BookStatus.created  # Human QA gate: never auto-published
+    assert book.catalog_status == "pending_review"
 
 
 # ---------------------------------------------------------------------------

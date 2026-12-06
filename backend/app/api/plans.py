@@ -100,7 +100,7 @@ async def checkout_plan(
     await session.flush()
 
     origin = settings.public_app_url or str(request.base_url).rstrip("/")
-    callback_url = f"{origin}/?payment_tx={tx.id}"
+    callback_url = f"{origin}/app/account/upgrade?payment_tx={tx.id}"
     try:
         init_res = await provider.create_payment(
             transaction_id=tx.id,

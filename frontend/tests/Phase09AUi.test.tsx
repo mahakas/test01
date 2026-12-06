@@ -73,13 +73,13 @@ describe("Phase 09-A — exam report deep link", () => {
   it("deep-links the first wrong question to its PDF page (?page=)", async () => {
     await submitAndReachReport(reportFor(11));
     const link = screen.getByRole("link", { name: /منبع کتاب/ });
-    expect(link.getAttribute("href")).toBe("/study/7?page=11");
+    expect(link.getAttribute("href")).toBe("/app/study/7?page=11");
   });
 
   it("falls back to the book-level link when the wrong question has no pdf page", async () => {
     await submitAndReachReport(reportFor(null));
     const link = screen.getByRole("link", { name: /منبع کتاب/ });
-    expect(link.getAttribute("href")).toBe("/study/7");
+    expect(link.getAttribute("href")).toBe("/app/study/7");
   });
 });
 
@@ -87,7 +87,10 @@ describe("Phase 09-A — source pill bidi isolation", () => {
   it("keeps unicode-bidi plaintext on .source-pill and dir=auto in the component", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf-8");
     expect(css).toMatch(/\.source-pill \{[^}]*unicode-bidi: plaintext/);
-    const component = readFileSync(join(process.cwd(), "components", "StudentApp.tsx"), "utf-8");
+    const component = readFileSync(
+      join(process.cwd(), "components", "student", "StudentMessageList.tsx"),
+      "utf-8"
+    );
     // The pill element carries dir="auto"; its class list also names the
     // compact variant, so match the attribute pair independent of order.
     const pill = component.match(/<a\s+className="source-pill[^"]*"[^>]*>/g) ?? [];

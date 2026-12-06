@@ -1,8 +1,8 @@
 """Idempotent development-only test account seed (hotfix 2026-11-22).
 
-The persistent dev login (`mahdi` / `09134303348`) is **never** hardcoded here: the phone,
+The persistent dev login is **never** hardcoded here: the phone,
 display name, role and password all come from the environment (`.env.demo.example`
-documents the conventional values). The seed:
+documents example local values). The seed:
 
 * is skipped entirely unless `DEV_SEED_ENABLED=true`;
 * refuses to run when `APP_ENV` is production;
@@ -14,7 +14,7 @@ documents the conventional values). The seed:
 
 Removal before a real deployment: either delete the row
 
-    DELETE FROM users WHERE phone_number = '09134303348';
+    DELETE FROM users WHERE phone_number = '<DEV_SEED_PHONE>';
 
 or (preferred, keeps financial history) soft-delete it from
 `/admin` → کاربران → حذف, and set `DEV_SEED_ENABLED=false` so it is never recreated.

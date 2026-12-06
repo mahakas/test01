@@ -25,8 +25,13 @@ class ExamSession(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     book_id: Mapped[int] = mapped_column(ForeignKey("books.id"), nullable=False, index=True)
-    # Nullable until phase 6 introduces student accounts.
-    user_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    # Nullable until phase 6 introduces student accounts; SET NULL preserves history.
+    user_id: Mapped[str | None] = mapped_column(
+        String(64),
+        ForeignKey("users.id", ondelete="SET NULL", name="fk_exam_sessions_user_id_users"),
+        nullable=True,
+        index=True,
+    )
     grade_number: Mapped[int] = mapped_column(Integer, nullable=False)
     major_code: Mapped[str] = mapped_column(String(64), nullable=False)
     branch_code: Mapped[str | None] = mapped_column(String(64), nullable=True)

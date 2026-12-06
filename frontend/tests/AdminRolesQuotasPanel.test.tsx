@@ -39,7 +39,7 @@ describe("AdminRolesQuotasPanel role controls", () => {
     const studentRoleSelect = within(studentRow as HTMLElement).getByRole("combobox");
     expect(studentRoleSelect).toHaveValue("student");
     expect(studentRoleSelect).not.toBeDisabled();
-    expect(within(studentRoleSelect).queryByRole("option", { name: "ولی" })).not.toBeInTheDocument();
+    expect(within(studentRoleSelect).getByRole("option", { name: "ولی" })).toBeInTheDocument();
     expect(within(studentRoleSelect).queryByRole("option", { name: "مدیر ارشد" })).not.toBeInTheDocument();
 
     await waitFor(() => expect(fetch).toHaveBeenCalled());

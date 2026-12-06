@@ -102,6 +102,20 @@ def production_violations(settings: Any) -> list[str]:
     return problems
 
 
+def production_warnings(settings: Any) -> list[str]:
+    """Recommended-but-nonfatal production hardening warnings (logged at startup)."""
+    warnings: list[str] = []
+    if str(getattr(settings, "storage_backend", "local") or "local").strip().lower() == "local":
+        warnings.append(
+            "STORAGE_BACKEND is 'local'; configure 's3' (MinIO/Arvan/AWS) for multi-node or ephemeral containers"
+        )
+    if str(getattr(settings, "clamav_mode", "off") or "off").strip().lower() == "off":
+        warnings.append(
+            "CLAMAV_MODE is 'off'; set CLAMAV_MODE=strict with a reachable clamd daemon to scan uploads"
+        )
+    return warnings
+
+
 def enforce_production_settings(settings: Any) -> None:
     """Raise RuntimeError in production when a development secret is still in use."""
     if not is_production(settings):
@@ -111,3 +125,8 @@ def enforce_production_settings(settings: Any) -> None:
         raise RuntimeError(
             "Refusing to start in production with insecure settings: " + "; ".join(problems)
         )
+    import logging
+
+    _log = logging.getLogger("app.security.production_guard")
+    for note in production_warnings(settings):
+        _log.warning("production_hardening_warning: %s", note)

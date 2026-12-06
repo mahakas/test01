@@ -1,5 +1,15 @@
 """ORM models. Imported so Alembic autogenerate sees every table."""
 
+from app.models.agents import (  # noqa: F401
+    AgentDefinition,
+    AgentExecutionTrace,
+    AgentToolBinding,
+)
+from app.models.extraction import (  # noqa: F401
+    ExtractedChart,
+    ExtractedFormula,
+    ExtractedTable,
+)
 from app.models.auth import (  # noqa: F401
     BillingSettings,
     LegacyAdminSession,
@@ -30,6 +40,7 @@ from app.models.curriculum import (  # noqa: F401
     EducationCycle,
     FieldOfStudy,
     Grade,
+    IngestionReviewDecision,
     LearningObjective,
     LearningEvidence,
     Major,
@@ -88,6 +99,12 @@ from app.models.governance import (  # noqa: F401
     FeatureModelRoute,
     UserQuota,
 )
+from app.models.rbac import Permission, Role, RolePermission  # noqa: F401
+from app.models.widgets import (  # noqa: F401
+    RoleDefaultWidgetConfig,
+    UserDashboardLayout,
+    WidgetDefinition,
+)
 
 __all__ = [
     "Grade",
@@ -135,4 +152,13 @@ __all__ = [
     "SkillVersion",
     "KbIngestionJob",
     "SourceFigure",
+    "WidgetDefinition",
+    "RoleDefaultWidgetConfig",
+    "UserDashboardLayout",
+    "AgentDefinition",
+    "AgentToolBinding",
+    "AgentExecutionTrace",
+    "ExtractedFormula",
+    "ExtractedTable",
+    "ExtractedChart",
 ]

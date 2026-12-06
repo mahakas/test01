@@ -486,7 +486,7 @@ export default function GlobalSearch({
               icon: "file",
               onSelect: () => {
                 if (trimmed) rememberQuery(trimmed);
-                onNavigateRoute?.(`/account/settings/storage?q=${encodeURIComponent(f.filename)}`);
+                onNavigateRoute?.(`/app/account/settings/storage?q=${encodeURIComponent(f.filename)}`);
                 closeModal();
               },
             });

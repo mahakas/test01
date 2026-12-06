@@ -85,6 +85,7 @@ async def env(tmp_path, monkeypatch):
             pdf_file_path="/tmp/none.pdf",
             total_pdf_pages=4,
             status=BookStatus.ready,
+            catalog_status="approved",
         )
         # Grade-10 book for the general/subject scenarios.
         book10 = Book(
@@ -94,6 +95,7 @@ async def env(tmp_path, monkeypatch):
             pdf_file_path="/tmp/none.pdf",
             total_pdf_pages=3,
             status=BookStatus.ready,
+            catalog_status="approved",
         )
         # Grade-12 book of the same branch but a different field.
         foreign_field_book = Book(
@@ -103,6 +105,7 @@ async def env(tmp_path, monkeypatch):
             pdf_file_path="/tmp/none.pdf",
             total_pdf_pages=2,
             status=BookStatus.ready,
+            catalog_status="approved",
         )
         session.add_all([book12, book10, foreign_field_book])
         await session.flush()
@@ -178,7 +181,7 @@ async def _listed_book_ids(grade_number: int, branch: str | None = None, field: 
 
 @pytest.mark.asyncio
 async def test_upload_auto_publishes_without_manual_approval(env):
-    """A book becomes visible the moment processing marks it ready — no approval step."""
+    """Policy decision #2 (Human QA gate): uploaded books stay hidden until approved."""
     doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((72, 72), "قانون اول نیوتن دربارهٔ اینرسی است.")
@@ -210,23 +213,51 @@ async def test_upload_auto_publishes_without_manual_approval(env):
         )
         assert response.status_code == 200, response.text
         payload = response.json()
+        book_id = payload["book_id"]
         # Scenario B: processing books are not student-selectable yet.
         assert payload["status"] == "ingesting"
         listed = await _listed_book_ids(12, "theoretical", "math_physics")
-        assert payload["book_id"] not in listed
+        assert book_id not in listed
 
-        # The approval endpoint is gone entirely.
-        assert (await client.patch(f"/api/v1/admin/books/{payload['book_id']}/approval",
-                                   headers=ADMIN_HEADERS, json={"approved": True})).status_code in (404, 405)
+        # Legacy approval endpoint stays removed (replaced by /qa-decision).
+        assert (
+            await client.patch(
+                f"/api/v1/admin/books/{book_id}/approval",
+                headers=ADMIN_HEADERS,
+                json={"approved": True},
+            )
+        ).status_code in (404, 405)
 
-    # Processing completes → `ready` → instantly visible. No approval call anywhere.
-    async with env.factory() as session:
-        book = await session.get(Book, payload["book_id"])
-        book.status = BookStatus.ready
-        await session.commit()
+        # Processing completes without QA approval -> STILL hidden from students.
+        async with env.factory() as session:
+            book = await session.get(Book, book_id)
+            book.status = BookStatus.created
+            book.catalog_status = "pending_review"
+            session.add(
+                BookPage(
+                    book_id=book_id,
+                    pdf_page_index=1,
+                    printed_page_number=1,
+                    markdown_content="متن تایید شده",
+                    page_image_path="",
+                    status=PageStatus.done,
+                )
+            )
+            await session.commit()
+
+        assert book_id not in await _listed_book_ids(12, "theoretical", "math_physics")
+
+        # Explicit human QA approval publishes the book.
+        qa_res = await client.post(
+            f"/api/v1/admin/books/{book_id}/qa-decision",
+            headers=ADMIN_HEADERS,
+            json={"decision": "approve", "note": "تایید انسانی"},
+        )
+        assert qa_res.status_code == 200, qa_res.text
+        assert qa_res.json()["book"]["is_published"] is True
 
     listed = await _listed_book_ids(12, "theoretical", "math_physics")
-    assert payload["book_id"] in listed  # Scenario A: auto-published, zero manual steps
+    assert book_id in listed
 
 
 # ---------------------------------------------------------------------------
@@ -378,7 +409,7 @@ async def test_general_book_mapping_is_unchanged(env):
         theoretical = await session.scalar(select(EducationBranch).where(EducationBranch.code == "theoretical"))
         general_book = Book(title="کتاب عمومی مشترک", grade_id=(await session.scalar(select(Grade).where(Grade.number == 12))).id,
                             major_id=None, pdf_file_path="/tmp/none.pdf", total_pdf_pages=1,
-                            status=BookStatus.ready)
+                            status=BookStatus.ready, catalog_status="approved")
         session.add(general_book)
         await session.flush()
         session.add(BookCurriculumLink(book_id=general_book.id, branch_id=theoretical.id,
@@ -394,9 +425,12 @@ async def test_general_book_mapping_is_unchanged(env):
 
 
 def test_visibility_helper_ignores_legacy_catalog_columns():
-    """The gate is exactly `Book.status == ready`; legacy columns never matter."""
-    for legacy in ("legacy_unverified", "pending_review", "approved", "demo"):
-        assert is_student_visible_book(SimpleNamespace(status=BookStatus.ready, catalog_status=legacy))
+    """Human QA gate: student visibility requires BOTH `ready` AND `approved`/`demo`."""
+    for unapproved in ("legacy_unverified", "pending_review", "rejected", None):
+        assert not is_student_visible_book(SimpleNamespace(status=BookStatus.ready, catalog_status=unapproved))
+    for published in ("approved", "demo"):
+        assert is_student_visible_book(SimpleNamespace(status=BookStatus.ready, catalog_status=published))
+    assert not is_student_visible_book(SimpleNamespace(status=BookStatus.created, catalog_status="approved"))
     assert not is_student_visible_book(SimpleNamespace(status=BookStatus.ingesting, catalog_status="approved"))
     assert not is_student_visible_book(SimpleNamespace(status=BookStatus.failed, catalog_status="approved"))
     assert not is_student_visible_book(None)

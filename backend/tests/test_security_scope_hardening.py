@@ -187,7 +187,7 @@ async def _return_user(user):
     return user
 
 
-@pytest.mark.parametrize("role", ["teacher", "admin"])
+@pytest.mark.parametrize("role", ["teacher", "moderator", "admin", "super_admin"])
 def test_teacher_admin_preview_does_not_require_student_grade_profile(monkeypatch, role):
     monkeypatch.setattr(
         dependencies,
@@ -197,5 +197,20 @@ def test_teacher_admin_preview_does_not_require_student_grade_profile(monkeypatc
     user = type("UserStub", (), {"role": role, "grade_level": None})()
 
     # Preview access still relies on the normal book/branch/capability checks.
-    # This helper only avoids treating a teacher/admin as an unprofiled student.
+    # This helper only avoids treating staff preview accounts as unprofiled students.
     dependencies.enforce_student_grade_level(user, 12)
+
+
+@pytest.mark.parametrize("role", ["student", "guardian", ""])
+def test_non_staff_without_grade_profile_still_fails_closed(monkeypatch, role):
+    monkeypatch.setattr(
+        dependencies,
+        "get_settings",
+        lambda: type("Settings", (), {"demo_mode": False, "require_student_grade_profile": True})(),
+    )
+    user = type("UserStub", (), {"role": role, "grade_level": None})()
+
+    with pytest.raises(HTTPException) as error:
+        dependencies.enforce_student_grade_level(user, 12)
+
+    assert error.value.status_code == 409

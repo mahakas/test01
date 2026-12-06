@@ -114,10 +114,20 @@ async def speak(
         user=user,
         enforce=True,
     )
+    from app.core.config import get_settings
+    from app.services.storage_backend import get_storage_backend
+
     extension = ".wav" if audio[:4] == b"RIFF" else ".mp3"
+    object_key = f"tts_cache/{key[:2]}/{key}{extension}"
     path = TTS_ROOT / key[:2] / f"{key}{extension}"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(audio)
+    storage_backend_name = "local"
+    settings = get_settings()
+    if getattr(settings, "storage_backend", "local") == "s3":
+        media = "audio/wav" if extension == ".wav" else "audio/mpeg"
+        await get_storage_backend(settings).put_bytes(object_key, audio, content_type=media)
+        storage_backend_name = "s3"
     session.add(
         AudioCacheEntry(
             cache_key=key,
@@ -128,6 +138,8 @@ async def speak(
             text_chars=len(cleaned),
             byte_size=len(audio),
             file_path=str(path),
+            storage_backend=storage_backend_name,
+            storage_key=object_key,
             hit_count=0,
         )
     )

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ensureCsrfToken } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
 import {
   AlertTriangle,
@@ -11,9 +12,11 @@ import {
   Plus,
   Pencil,
   RefreshCw,
+  RotateCcw,
   Route,
   Save,
   Search,
+  ShieldAlert,
   Trash2,
   X,
   Zap,
@@ -46,11 +49,37 @@ export type AdminFeatureRoute = {
   is_active: boolean;
 };
 
+export type CircuitBreakerSnapshot = {
+  provider_id?: number;
+  provider_key: string;
+  state: "closed" | "open" | "half_open";
+  consecutive_failures: number;
+  failure_threshold: number;
+  total_failures: number;
+  total_opened: number;
+  retry_after_seconds: number;
+  cooldown_seconds: number;
+  last_error: string | null;
+  half_open_in_flight: number;
+};
+
+export type CircuitBreakerOverview = {
+  enabled: boolean;
+  backend: "redis" | "memory" | string;
+  failure_threshold: number;
+  cooldown_seconds: number;
+  half_open_max_calls: number;
+  open_count: number;
+  half_open_count: number;
+  by_provider_id: Record<string, CircuitBreakerSnapshot>;
+};
+
 type ProviderListPayload = {
   providers: AdminProvider[];
   provider_types: string[];
   capabilities: string[];
   media_generation?: MediaGenerationReadiness;
+  circuit_breakers?: CircuitBreakerOverview;
 };
 
 type MediaGenerationAction = {
@@ -139,6 +168,7 @@ export default function AdminProvidersPanel({
   const [providerTypes, setProviderTypes] = useState<string[]>([]);
   const [capabilities, setCapabilities] = useState<string[]>([]);
   const [mediaReadiness, setMediaReadiness] = useState<MediaGenerationReadiness | null>(null);
+  const [circuitBreakers, setCircuitBreakers] = useState<CircuitBreakerOverview | null>(null);
   const [localBgeReadiness, setLocalBgeReadiness] = useState<LocalBgeReadiness | null>(null);
   const [routePayload, setRoutePayload] = useState<RouteListPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -201,6 +231,7 @@ export default function AdminProvidersPanel({
       setProviderTypes(providerData.provider_types);
       setCapabilities(providerData.capabilities);
       setMediaReadiness(providerData.media_generation ?? null);
+      setCircuitBreakers(providerData.circuit_breakers ?? null);
       setRoutePayload((await routesRes.json()) as RouteListPayload);
       setLocalBgeReadiness(
         bgeRes.ok ? ((await bgeRes.json()) as LocalBgeReadiness) : null,
@@ -274,6 +305,36 @@ export default function AdminProvidersPanel({
     setEditingProviderId(null);
     setEditApiKey("");
     setClearEditApiKey(false);
+  }
+
+  async function resetCircuitBreaker(provider: AdminProvider) {
+    setBusyId(provider.id);
+    setError("");
+    setMessage("");
+    try {
+      const headers: Record<string, string> = { ...authHeaders };
+      const csrf = await ensureCsrfToken().catch(() => null);
+      if (csrf) headers["X-CSRF-Token"] = csrf;
+      const response = await fetch(
+        `/api/v1/admin/providers/${provider.id}/circuit-breaker/reset`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers,
+        },
+      );
+      if (!handle(response.status)) {
+        const detail = await response.json().catch(() => ({}));
+        setError(detail?.detail ?? "بازنشانی مدار ارائه‌دهنده ناموفق بود.");
+        return;
+      }
+      const msg = `مدار محافظ (Circuit Breaker) ارائه‌دهندهٔ «${provider.name}» بازنشانی و بسته شد.`;
+      setMessage(msg);
+      toast.success(msg);
+      await load();
+    } finally {
+      setBusyId(null);
+    }
   }
 
   async function saveProviderEdit(event: React.FormEvent) {
@@ -754,6 +815,36 @@ export default function AdminProvidersPanel({
           </button>
         </div>
 
+        {circuitBreakers && (
+          <div
+            className="admin-chip-row"
+            style={{
+              marginBottom: 12,
+              padding: "8px 12px",
+              borderRadius: 10,
+              border: "1px solid var(--border, #e2e8f0)",
+              fontSize: "0.82rem",
+              justifyContent: "space-between",
+            }}
+            aria-label="وضعیت کلی مدار محافظ AI Gateway"
+          >
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <ShieldAlert size={14} />
+              <b>مدار محافظ (Circuit Breaker):</b>{" "}
+              {circuitBreakers.enabled ? "فعال" : "غیرفعال"} ·{" "}
+              ذخیره‌سازی: {circuitBreakers.backend === "redis" ? "Redis مشترک" : "حافظهٔ فرآیند"} ·{" "}
+              آستانه خطا: {circuitBreakers.failure_threshold} ·{" "}
+              زمان انتظار: {Math.round(circuitBreakers.cooldown_seconds)}ث
+            </span>
+            <span>
+              مدار باز: <b>{circuitBreakers.open_count}</b>
+              {circuitBreakers.half_open_count > 0
+                ? ` · نیمه‌باز: ${circuitBreakers.half_open_count}`
+                : ""}
+            </span>
+          </div>
+        )}
+
         {providers.length === 0 ? (
           <div className="admin-empty">
             <div>
@@ -771,13 +862,20 @@ export default function AdminProvidersPanel({
                   <th>نوع</th>
                   <th>کلید</th>
                   <th>قابلیت‌ها</th>
+                  <th>مدار محافظ</th>
                   <th>آخرین تست</th>
                   <th>وضعیت</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
-                {providers.map((provider) => (
+                {providers.map((provider) => {
+                  const cb = circuitBreakers?.by_provider_id?.[String(provider.id)];
+                  const cbState = cb?.state ?? "closed";
+                  const showResetCb = Boolean(
+                    cb && (cbState !== "closed" || cb.consecutive_failures > 0),
+                  );
+                  return (
                   <tr key={provider.id}>
                     <td>
                       <b>{provider.name}</b>
@@ -797,6 +895,38 @@ export default function AdminProvidersPanel({
                             .map((cap) => CAPABILITY_LABELS[cap] ?? cap)
                             .join(" · ")
                         : "—"}
+                    </td>
+                    <td>
+                      {cb ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-start" }}>
+                          <span
+                            className={`admin-status ${cbState === "closed" ? "ok" : "bad"}`}
+                            title={cb.last_error ?? undefined}
+                          >
+                            {cbState === "open"
+                              ? `باز (${Math.ceil(cb.retry_after_seconds)}ث)`
+                              : cbState === "half_open"
+                                ? "نیمه‌باز (آزمایشی)"
+                                : "بسته (سالم)"}
+                            {cb.consecutive_failures > 0
+                              ? ` · ${cb.consecutive_failures}/${cb.failure_threshold}`
+                              : ""}
+                          </span>
+                          {showResetCb && (
+                            <button
+                              type="button"
+                              className="admin-theme-chip"
+                              disabled={busyId === provider.id}
+                              onClick={() => void resetCircuitBreaker(provider)}
+                              style={{ fontSize: "0.75rem", padding: "2px 8px" }}
+                            >
+                              <RotateCcw size={12} /> بازنشانی مدار
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="admin-muted">—</span>
+                      )}
                     </td>
                     <td>
                       {provider.last_test_status ? (
@@ -871,7 +1001,8 @@ export default function AdminProvidersPanel({
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

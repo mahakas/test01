@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Eye,
   EyeOff,
+  GraduationCap,
   KeyRound,
   LoaderCircle,
   LockKeyhole,
   LogOut,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 
 const ADMIN_TOKEN_STORAGE_KEY = "iran_tutor_admin_token";
@@ -45,6 +48,7 @@ export default function AdminGate({
     onUnauthorized: () => void;
   }) => React.ReactNode;
 }) {
+  const pathname = usePathname() ?? "";
   const [authState, setAuthState] = useState<"checking" | "locked" | "authenticated">("checking");
   const [legacyLoginEnabled, setLegacyLoginEnabled] = useState(true);
   const [token, setToken] = useState<string | null>(null);
@@ -254,15 +258,28 @@ export default function AdminGate({
           <span>درسیار · مدیریت</span>
         </div>
         <nav className="admin-tabs" aria-label="بخش‌های مدیریت">
-          <Link className="admin-tab" href="/admin">
-            <ArrowRight size={14} /> پنل اصلی
-          </Link>
-          <Link className="admin-tab" href="/admin/providers">
-            <KeyRound size={14} /> ارائه‌دهنده‌ها
-          </Link>
-          <Link className="admin-tab active" href="/admin/observability">
-            <Eye size={14} /> شفافیت
-          </Link>
+          {[
+            { href: "/admin", label: "پنل اصلی", icon: ArrowRight, exact: true },
+            { href: "/admin/education", label: "نظام آموزشی", icon: GraduationCap, exact: false },
+            { href: "/admin/providers", label: "ارائه‌دهنده‌ها", icon: KeyRound, exact: false },
+            { href: "/admin/roles", label: "نقش‌ها و سهمیه‌ها", icon: Users, exact: false },
+            { href: "/admin/observability", label: "شفافیت", icon: Eye, exact: false },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                className={`admin-tab${active ? " active" : ""}`}
+                aria-current={active ? "page" : undefined}
+                href={item.href}
+              >
+                <Icon size={14} /> {item.label}
+              </Link>
+            );
+          })}
         </nav>
         <button type="button" className="admin-logout-btn" onClick={() => void handleLogout()}>
           <LogOut size={14} /> خروج

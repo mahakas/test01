@@ -17,14 +17,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy import asc, desc, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import require_student
+from app.api.dependencies import require_authenticated_user, require_student
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.models.auth import OtpCode, User, UserFile, UserSession
 from app.models.chat import ChatSession
 from app.models.curriculum import Book, BookPage, BookStatus, Grade, Major, PageStatus
 from app.models.exam import ExamSession
-from app.services.upload_guard import verify_extension
+from app.services.curriculum_access import student_visible_book_clause
+from app.services.upload_guard import enforce_upload_malware_scan, verify_extension
 from app.services.account_service import (
     ALLOWED_PERSONAL_FILE_EXTS,
     MAX_SINGLE_USER_UPLOAD_BYTES,
@@ -145,10 +146,20 @@ def _normalize_avatar_png(data: bytes, content_type: str) -> bytes:
         raise HTTPException(status_code=422, detail="فایل تصویر معتبر نیست.") from exc
 
 
+@router.get("/me")
+async def get_account_me(
+    response: Response,
+    current_user: User = Depends(require_authenticated_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    _no_store(response)
+    return {"user": await _serialize_account_user(session, current_user)}
+
+
 @router.get("/profile")
 async def get_profile(
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -159,7 +170,7 @@ async def get_profile(
 async def update_profile(
     body: ProfileUpdateBody,
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -197,7 +208,7 @@ async def update_profile(
 async def upload_profile_avatar(
     response: Response,
     avatar: UploadFile = File(...),
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -207,6 +218,12 @@ async def upload_profile_avatar(
     if len(raw) > MAX_AVATAR_BYTES:
         raise HTTPException(status_code=413, detail="حجم تصویر پروفایل نباید بیشتر از ۵ مگابایت باشد.")
 
+    await enforce_upload_malware_scan(
+        raw,
+        filename=avatar.filename or "avatar",
+        context="account_avatar_upload",
+        actor_label=current_user.id,
+    )
     png_bytes = _normalize_avatar_png(raw, avatar.content_type or "")
     billing = await get_or_init_billing_settings(session)
 
@@ -222,10 +239,18 @@ async def upload_profile_avatar(
         ).all()
     )
     for old_file in old_avatars:
-        try:
-            ensure_user_file_path(current_user.id, old_file.storage_path).unlink(missing_ok=True)
-        except HTTPException:
-            pass
+        if old_file.storage_backend == "s3" and old_file.storage_key:
+            from app.services.storage_backend import get_storage_backend
+
+            try:
+                await get_storage_backend().delete(old_file.storage_key)
+            except Exception:  # noqa: BLE001
+                pass
+        else:
+            try:
+                ensure_user_file_path(current_user.id, old_file.storage_path).unlink(missing_ok=True)
+            except HTTPException:
+                pass
         await session.delete(old_file)
     await session.flush()
 
@@ -249,7 +274,7 @@ async def upload_profile_avatar(
 @router.delete("/profile/avatar")
 async def delete_profile_avatar(
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -271,10 +296,18 @@ async def delete_profile_avatar(
         ).all()
     )
     for f in avatar_files:
-        try:
-            ensure_user_file_path(current_user.id, f.storage_path).unlink(missing_ok=True)
-        except HTTPException:
-            pass
+        if f.storage_backend == "s3" and f.storage_key:
+            from app.services.storage_backend import get_storage_backend
+
+            try:
+                await get_storage_backend().delete(f.storage_key)
+            except Exception:  # noqa: BLE001
+                pass
+        else:
+            try:
+                ensure_user_file_path(current_user.id, f.storage_path).unlink(missing_ok=True)
+            except HTTPException:
+                pass
         await session.delete(f)
 
     current_user.updated_at = datetime.now(timezone.utc)
@@ -283,12 +316,32 @@ async def delete_profile_avatar(
     return {"user": await _serialize_account_user(session, current_user)}
 
 
-@router.get("/profile/avatar")
+@router.get("/profile/avatar", response_model=None)
 async def get_profile_avatar(
-    current_user: User = Depends(require_student),
-) -> FileResponse:
+    current_user: User = Depends(require_authenticated_user),
+    session: AsyncSession = Depends(get_session),
+) -> Response:
     if not current_user.avatar_path:
         raise HTTPException(status_code=404, detail="تصویر پروفایل ثبت نشده است.")
+    avatar_row = await session.scalar(
+        select(UserFile)
+        .where(
+            UserFile.user_id == current_user.id,
+            UserFile.source_context == "profile_avatar",
+            UserFile.status == "active",
+        )
+        .order_by(UserFile.created_at.desc())
+        .limit(1)
+    )
+    if avatar_row is not None and avatar_row.storage_backend == "s3" and avatar_row.storage_key:
+        from app.services.storage_backend import get_storage_backend
+
+        backend = get_storage_backend()
+        try:
+            data = await backend.get_bytes(avatar_row.storage_key)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="فایل تصویر پروفایل یافت نشد.") from exc
+        return Response(content=data, media_type="image/png", headers={"Cache-Control": "no-store"})
     path = ensure_user_file_path(current_user.id, current_user.avatar_path)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="فایل تصویر پروفایل یافت نشد.")
@@ -300,7 +353,7 @@ async def request_phone_change_otp(
     body: PhoneChangeRequestBody,
     request: Request,
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -393,7 +446,7 @@ async def verify_phone_change(
     body: PhoneChangeVerifyBody,
     request: Request,
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -476,7 +529,7 @@ async def verify_phone_change(
 @router.get("/preferences")
 async def get_preferences(
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
 ) -> dict[str, object]:
     _no_store(response)
     return {"preferences": normalize_preferences(current_user.preferences)}
@@ -486,7 +539,7 @@ async def get_preferences(
 async def update_preferences(
     body: PreferencesPatchBody,
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -510,7 +563,7 @@ async def update_preferences(
 async def reset_preferences(
     body: PreferencesResetBody,
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -624,6 +677,12 @@ async def upload_personal_file(
         raise HTTPException(status_code=413, detail="حجم فایل نباید بیشتر از ۲۵ مگابایت باشد.")
 
     verify_extension(filename, data)
+    await enforce_upload_malware_scan(
+        data,
+        filename=filename,
+        context="account_personal_upload",
+        actor_label=current_user.id,
+    )
     if expected_mime.startswith("image/"):
         try:
             with Image.open(io.BytesIO(data)) as img:
@@ -672,13 +731,13 @@ async def get_storage_file_detail(
     return {"file": serialize_user_file(row, dependencies=deps)}
 
 
-@router.get("/storage/files/{file_id}/content")
+@router.get("/storage/files/{file_id}/content", response_model=None)
 async def download_or_preview_storage_file(
     file_id: str,
     download: bool = Query(default=False),
     current_user: User = Depends(require_student),
     session: AsyncSession = Depends(get_session),
-) -> FileResponse:
+) -> Response:
     row = await session.scalar(
         select(UserFile).where(
             UserFile.id == file_id,
@@ -688,13 +747,42 @@ async def download_or_preview_storage_file(
     )
     if row is None:
         raise HTTPException(status_code=404, detail="فایل مورد نظر یافت نشد.")
-    path = ensure_user_file_path(current_user.id, row.storage_path)
-    if not path.is_file():
-        raise HTTPException(status_code=404, detail="فایل روی سرور یافت نشد.")
+    from starlette.responses import StreamingResponse
+    from urllib.parse import quote
+    from app.services.storage_backend import StorageObjectNotFound, get_storage_backend
 
     # Never execute user-uploaded HTML inline as text/html
     safe_media_type = "text/plain; charset=utf-8" if row.mime_type == "text/html" and not download else row.mime_type
     disposition = "attachment" if download else "inline"
+
+    if row.storage_backend == "s3" and row.storage_key:
+        backend = get_storage_backend()
+        try:
+            exists = await backend.exists(row.storage_key)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=502, detail="خطا در خواندن فایل از ذخیره‌سازی شی‌محور.") from exc
+        if not exists:
+            raise HTTPException(status_code=404, detail="فایل روی ذخیره‌سازی سرور یافت نشد.")
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        if download:
+            encoded_name = quote(row.original_filename or "file")
+            headers["Content-Disposition"] = f"attachment; filename*=UTF-8''{encoded_name}"
+        else:
+            headers["Content-Disposition"] = "inline"
+
+        async def _stream():
+            try:
+                async for chunk in backend.open_stream(row.storage_key or ""):
+                    yield chunk
+            except StorageObjectNotFound:
+                return
+
+        return StreamingResponse(_stream(), media_type=safe_media_type, headers=headers)
+
+    path = ensure_user_file_path(current_user.id, row.storage_path)
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="فایل روی سرور یافت نشد.")
+
     return FileResponse(
         path,
         media_type=safe_media_type,
@@ -722,10 +810,18 @@ async def delete_storage_file(
     if row is None:
         raise HTTPException(status_code=404, detail="فایل مورد نظر یافت نشد یا قبلاً حذف شده است.")
 
-    try:
-        ensure_user_file_path(current_user.id, row.storage_path).unlink(missing_ok=True)
-    except HTTPException:
-        pass
+    if row.storage_backend == "s3" and row.storage_key:
+        from app.services.storage_backend import get_storage_backend
+
+        try:
+            await get_storage_backend().delete(row.storage_key)
+        except Exception:  # noqa: BLE001
+            pass
+    else:
+        try:
+            ensure_user_file_path(current_user.id, row.storage_path).unlink(missing_ok=True)
+        except HTTPException:
+            pass
 
     if row.source_context == "profile_avatar" or (
         current_user.avatar_path and current_user.avatar_path == row.storage_path
@@ -745,7 +841,7 @@ async def delete_storage_file(
 async def list_user_sessions(
     request: Request,
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -770,7 +866,7 @@ async def revoke_single_session(
     session_id: str,
     request: Request,
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -796,7 +892,7 @@ async def revoke_single_session(
 async def revoke_other_sessions(
     request: Request,
     response: Response,
-    current_user: User = Depends(require_student),
+    current_user: User = Depends(require_authenticated_user),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
     _no_store(response)
@@ -833,7 +929,7 @@ async def search_account_workspace(
         select(Book, Grade.number, Grade.title, Major.code, Major.title)
         .join(Grade, Book.grade_id == Grade.id)
         .outerjoin(Major, Book.major_id == Major.id)
-        .where(Book.status == BookStatus.ready)
+        .where(student_visible_book_clause())
     )
     if pattern is not None:
         book_stmt = book_stmt.where(
@@ -846,7 +942,7 @@ async def search_account_workspace(
         .join(Book, BookPage.book_id == Book.id)
         .join(Grade, Book.grade_id == Grade.id)
         .outerjoin(Major, Book.major_id == Major.id)
-        .where(Book.status == BookStatus.ready, BookPage.status == PageStatus.done)
+        .where(student_visible_book_clause(), BookPage.status == PageStatus.done)
     )
     if pattern is not None:
         topic_stmt = topic_stmt.where(

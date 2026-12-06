@@ -541,8 +541,8 @@ async def upload_edition_pdf(
     before = _snapshot("editions", edition)
     edition.pdf_file_path = str(target)
     edition.source_checksum = digest
-    # Auto-publish rule preserved: the admin upload NEVER sets ready; the ingest
-    # pipeline keeps exclusive ownership of the published state.
+    # Human QA gate: admin upload NEVER publishes; after ingestion finishes the edition
+    # stays unpublished until an explicit human QA approval passes every page.
     await session.commit()
     after = _snapshot("editions", edition)
     await log_action(
@@ -637,6 +637,7 @@ async def create_entity(session: AsyncSession, *, actor: permissions.AdminActor,
         data.setdefault("pdf_file_path", "")
         data.setdefault("total_pdf_pages", 0)
         data["status"] = BookStatus.created  # never created as ready
+        data["catalog_status"] = "pending_review"
 
     await _check_unique(session, entity, data)
     obj = model(**data)

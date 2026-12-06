@@ -4,9 +4,35 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable
+import re
 from typing import Any
 
 _STATUS_RANK = {"done": 0, "needs_review": 1, "failed": 2}
+_MARKDOWN_TABLE_SEP_RE = re.compile(
+    r"(?m)^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$"
+)
+_DISPLAY_MATH_RE = re.compile(r"(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\])")
+
+
+def detect_visual_or_math_qa_reasons(
+    markdown_content: str | None,
+    visual_elements: list | dict | None,
+) -> list[str]:
+    """Return human-readable QA warnings for pages containing figures, tables, or display math."""
+    reasons: list[str] = []
+    has_visuals = (
+        (isinstance(visual_elements, list) and len(visual_elements) > 0)
+        or (isinstance(visual_elements, dict) and len(visual_elements) > 0)
+    )
+    if has_visuals:
+        count = len(visual_elements) if visual_elements is not None else 0
+        reasons.append(f"visual_qa_required: صفحه شامل {count} عنصر بصری/تصویر یا نمودار است")
+    text = markdown_content or ""
+    if _MARKDOWN_TABLE_SEP_RE.search(text):
+        reasons.append("visual_qa_required: صفحه شامل جدول است")
+    if _DISPLAY_MATH_RE.search(text):
+        reasons.append("visual_qa_required: صفحه شامل فرمول ریاضی بلوکی (LaTeX/KaTeX) است")
+    return reasons
 
 
 def _status_value(status: Any) -> str:

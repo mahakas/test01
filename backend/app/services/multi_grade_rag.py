@@ -36,6 +36,7 @@ from app.models.curriculum import (
     PageStatus,
     Subject,
 )
+from app.services.curriculum_access import student_visible_book_clause
 from app.services.retrieval_service import TextbookScope, search_textbook_scopes
 
 MAX_GRADES = 3
@@ -157,7 +158,7 @@ async def resolve_curriculum_book_ids(
         else Book.academic_year_id.is_(None)
     )
     predicates = [
-        Book.status == BookStatus.ready,
+        student_visible_book_clause(),
         Grade.number.in_(grades),
         year_condition,
         or_(*applicable_links),
@@ -219,7 +220,7 @@ async def build_scopes(
         .outerjoin(Major, Book.major_id == Major.id)
         .where(
             Grade.number.in_(grades),
-            Book.status == BookStatus.ready,
+            student_visible_book_clause(),
             )
         .order_by(Grade.number.asc(), Book.id.asc())
     )
@@ -332,7 +333,7 @@ async def expand_with_concept_links(
             .outerjoin(Major, Book.major_id == Major.id)
             .where(
                 Book.id.in_(target_ids),
-                Book.status == BookStatus.ready,
+                student_visible_book_clause(),
                     )
         )
     ).all()

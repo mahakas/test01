@@ -17,6 +17,7 @@ from sqlalchemy import Text, cast, func, select, text as sql_text
 
 from app.core.config import get_settings
 from app.services.ai_gateway import CallContext, embed_via_gateway
+from app.services.curriculum_access import is_student_visible_book, student_visible_book_clause
 from app.db.session import async_session_factory
 from app.models.curriculum import Book, BookPage, BookStatus, Grade, Major, PageStatus
 
@@ -308,7 +309,7 @@ async def index_book(book_id: int, batch_size: int = 32) -> dict[str, int]:
         book = await session.get(Book, book_id)
         if book is None:
             raise ValueError(f"book {book_id} does not exist")
-        if book.status != BookStatus.ready:
+        if not is_student_visible_book(book):
             raise ValueError("only an approved ready textbook may be indexed")
         grade = await session.get(Grade, book.grade_id)
         if grade is None:
@@ -446,7 +447,7 @@ def _scope_sql_clause(scopes: Sequence[TextbookScope]):
     for scope in scopes:
         conditions = [
             Book.id == scope.book_id,
-            Book.status == BookStatus.ready,
+            student_visible_book_clause(),
             Grade.number == scope.grade_number,
         ]
         if scope.chapter_numbers:
@@ -597,7 +598,7 @@ async def _search_postgres(
                     .where(
                         Book.id == book_id,
                         Grade.number == grade_number,
-                        Book.status == BookStatus.ready,
+                        student_visible_book_clause(),
                         BookPage.status == PageStatus.done,
                     )
                     .order_by(BookPage.pdf_page_index.asc())
@@ -653,7 +654,7 @@ async def _search_postgres(
             .where(
                 Book.id == book_id,
                 Grade.number == grade_number,
-                Book.status == BookStatus.ready,
+                student_visible_book_clause(),
                 BookPage.status == PageStatus.done,
                 ts_document.op("@@")(ts_query),
             )

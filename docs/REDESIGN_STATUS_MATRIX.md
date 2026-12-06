@@ -1,6 +1,6 @@
 # REDESIGN — ماتریس وضعیت قابلیت‌ها (فاز ۰۰)
 
-> **تاریخ:** ۲۰۲۶-۱۱-۲۳ · **منبع:** کد جاری + اجرای واقعی تست‌ها (نه مستندات)
+> **تاریخ پایه:** ۲۰۲۶-۱۱-۲۳ *(یادداشت به‌روزرسانی ۲۰۲۶-۱۲-۰۶: ممیزی جامع جدید مخزن و نقشه راه فاز ۰ تا ۱۴ در `docs/audit/` ثبت شده و ردیف `grounding_guard` زیر با کد واقعی فاز ۰۹ هماهنگ شد.)* · **منبع:** کد جاری + اجرای واقعی تست‌ها (نه مستندات)
 > ستون «وضعیت اعتبارسنجی» سه مقدار دارد: **تأیید از کد+تست** (کد و تست محافظ هر دو بررسی/اجرا شدند)، **تأیید از کد** (کد بررسی شد؛ تست اختصاصی اجرا نشد یا شبیه‌سازی است)، **نیازمند اعتبارسنجی واقعی** (نیازمند سرویس/دستگاه/مدل واقعی).
 > ستون «اقدام پیشنهادی» فقط پیشنهاد است و تصمیم با مالک پروژه است.
 
@@ -62,7 +62,7 @@
 | کلید آزمون مخفی | `exam_service.public_exam` (بدون `correct_option`/`explanation` قبل از submission) | `POST /exams` · `GET /{id}` · `submit` | ExamRunner | `test_exams.py` (11) | تأیید از کد+تست | حفظ |
 | سهمیه/نرخ | `quota_service.py` (per-feature override) · `rate_limiter.py` (Redis یا درون‌پردازه‌ای) | اعمال در tutor/exams/quiz · مدیریت `/admin/quotas*` | بخش «سقف مصرف به‌تفکیک قابلیت» | `test_phase1_governance.py` (11-14) · `test_phase7_followup.py` | تأیید از کد+تست (Redis واقعی اجرا نشد — fallback تست شده) | در استقرار multi-worker Redis الزامی شود |
 | گزارش خرابی پاسخ | `api/feedback.py` (ownership: `user_id == caller or NULL`) | `POST /feedback/flag` | دکمهٔ گزارش در چت | `test_phase1_governance.py` (16,20) · `test_phase7_followup.py` (403 foreign) | تأیید از کد+تست | حفظ |
-| grounding guard | `grounding_guard.py` (book/ready/cross-book/printed page) — فقط flag، هرگز بلاک | — | صف `flagged` در observability | `test_phase7_hardening/followup` | تأیید از کد+تست | حفظ |
+| grounding guard | `grounding_guard.py` (book/ready/cross-book/printed page) + `validate_answer_citations_strict` با رد قطعی (`STRICT_REFUSAL_DETAIL`) در `tutor_service.py:553-565` *(Verifier مستقل LLM و SymPy هنوز در فاز ۸ برنامه‌ریزی شده‌اند)* | — | صف `flagged` در observability | `test_phase7_hardening/followup` | تأیید از کد+تست | حفظ و تکمیل با Answer Verification در فاز ۸ |
 | قابلیت‌ها (registry) | `capability_service.py` + `capabilities.py` (model) + `capability_runtime.py` | `GET /capabilities/me` + CRUD ادمین | منوی پویا با `capabilityMenuEnabled` | `test_phase2_capabilities_kb.py` | تأیید از کد+تست | حفظ |
 | skills/prompts | `skills.py` (model) + `skill_seed.py` + `api/skills.py` | CRUD + `rollback` + `test` | `AdminSkillsPanel` | `test_phase2_capabilities_kb.py` | تأیید از کد+تست | حفظ |
 | TTS / Audio Overview | `tts_service.py` + `speech_via_gateway` + `audio_cache` | endpointهای phase6 + `audio-cache` ادمین | `AudioButton.tsx` | `test_phase6_rich_study.py` | تأیید از کد (صوت واقعی نیازمند سرویس) | اعتبارسنجی با provider واقعی |

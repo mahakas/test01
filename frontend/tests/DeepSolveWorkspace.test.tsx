@@ -89,8 +89,8 @@ describe("DeepSolveWorkspace — server-driven stage progression", () => {
     await userEvent.click(await screen.findByRole("button", { name: /مسئلهٔ حرکت/ }));
     expect(await screen.findByText(/پاسخ نهایی:/)).toBeTruthy();
     expect(screen.getByText(/سرعت ۲۰ متر بر ثانیه/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: /منبع در کتاب/ }).getAttribute("href")).toBe("/study/5");
-    expect(screen.getByRole("link", { name: /مسیر تسلط/ }).getAttribute("href")).toBe("/mastery");
+    expect(screen.getByRole("link", { name: /منبع در کتاب/ }).getAttribute("href")).toBe("/app/study/5");
+    expect(screen.getByRole("link", { name: /مسیر تسلط/ }).getAttribute("href")).toBe("/app/mastery");
     await userEvent.click(screen.getByRole("button", { name: /مسئلهٔ تازه/ }));
     await waitFor(() => expect(screen.queryByText(/پاسخ نهایی:/)).toBeNull());
   });

@@ -79,3 +79,31 @@ require_student_role = require_roles("student", "admin", "super_admin", "teacher
 def require_moderator_role() -> Callable[[Request, AsyncSession], Awaitable[User]]:
     """Moderator and above may read user/session/audit data (writes re-checked in service)."""
     return require_roles("moderator", "admin", "super_admin")
+
+
+def require_permission(
+    permission_key: str,
+) -> Callable[[Request, AsyncSession], Awaitable[User]]:
+    """Dependency requiring the authenticated user's role to hold `permission_key` in RBAC."""
+
+    async def dependency(
+        request: Request, session: AsyncSession = Depends(get_session)
+    ) -> User:
+        from app.services import rbac_matrix_service
+
+        user = await rbac.get_optional_user(request, session)
+        if user is None:
+            raise HTTPException(status_code=401, detail="برای دسترسی به این بخش باید وارد شوید.")
+        if getattr(user, "deleted_at", None) is not None:
+            raise HTTPException(status_code=401, detail="برای دسترسی به این بخش باید وارد شوید.")
+        if not user.is_active:
+            raise HTTPException(status_code=403, detail="حساب کاربری شما غیرفعال شده است.")
+        if not await rbac_matrix_service.has_permission(session, user.role, permission_key):
+            raise HTTPException(
+                status_code=403,
+                detail="مجوز لازم برای این عملیات در نقش کاربری شما فعال نیست.",
+            )
+        request.state.current_user = user
+        return user
+
+    return dependency

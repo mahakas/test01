@@ -5,7 +5,7 @@ Roles (highest privilege last):
 | role         | rank | purpose                                             |
 |--------------|------|-----------------------------------------------------|
 | `student`    | 10   | learner (default)                                   |
-| `guardian`   | 20   | parent/guardian (legacy, read-only learner context) |
+| `guardian`   | 20   | parent/guardian (dedicated `/parent` portal, isolated from student routes) |
 | `teacher`    | 30   | staff, student-facing tools                         |
 | `moderator`  | 40   | read-only admin: user list, sessions, audit trail   |
 | `admin`      | 50   | user administration (never above its own rank)      |
@@ -39,7 +39,7 @@ ROLE_RANKS: dict[str, int] = {
 }
 
 # Roles an administrator can assign, ordered for the UI.
-ASSIGNABLE_ROLES: tuple[str, ...] = ("student", "teacher", "moderator", "admin", "super_admin")
+ASSIGNABLE_ROLES: tuple[str, ...] = ("student", "guardian", "teacher", "moderator", "admin", "super_admin")
 MAINTAINABLE_ROLES: tuple[str, ...] = ("student", "guardian", "teacher", "moderator", "admin", "super_admin")
 
 ADMIN_ROLES: frozenset[str] = frozenset({"admin", "super_admin"})

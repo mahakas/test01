@@ -243,8 +243,52 @@ async def test_admin_capability_endpoints_require_admin_and_toggle_flag(phase2_e
             json={"allowed_roles": ["wizard"]},
         )
         assert bad_role.status_code == 422
+        staff_roles = await client.put(
+            "/api/v1/admin/capabilities/chat",
+            headers=ADMIN_HEADERS,
+            json={"allowed_roles": ["super_admin", "moderator", "student"], "allowed_plans": [" Pro ", "vip", "pro"]},
+        )
+        assert staff_roles.status_code == 200
+        assert staff_roles.json()["allowed_roles"] == ["super_admin", "moderator", "student"]
+        assert staff_roles.json()["allowed_plans"] == ["pro", "vip"]
+        # Reset allow-lists for the anonymous /me check below.
+        reset = await client.put(
+            "/api/v1/admin/capabilities/chat",
+            headers=ADMIN_HEADERS,
+            json={"allowed_roles": [], "allowed_plans": []},
+        )
+        assert reset.status_code == 200
+        # Create and delete a custom capability, ensuring both are audited.
+        created = await client.post(
+            "/api/v1/admin/capabilities",
+            headers=ADMIN_HEADERS,
+            json={
+                "key": "custom_flag",
+                "title_fa": "قابلیت آزمایشی",
+                "allowed_roles": ["moderator"],
+                "allowed_plans": ["vip"],
+            },
+        )
+        assert created.status_code == 201
+        assert created.json()["key"] == "custom_flag"
+        deleted = await client.delete(
+            "/api/v1/admin/capabilities/custom_flag",
+            headers=ADMIN_HEADERS,
+        )
+        assert deleted.status_code == 200
         me = await client.get("/api/v1/capabilities/me")
     assert "flashcards" in {c["key"] for c in me.json()["capabilities"]}
+    flash_spec = next(s for s in capability_service.SEED_CAPABILITIES if s["key"] == "flashcards")
+    assert "فاز ۳" not in flash_spec["description_fa"]
+    from app.models.phase5 import AdminActionLog
+
+    async with phase2_env() as session:
+        actions = list(
+            await session.scalars(
+                select(AdminActionLog.action).where(AdminActionLog.target == "capability:custom_flag")
+            )
+        )
+    assert actions == ["capability.create", "capability.delete"]
 
 
 # ---------------------------------------------------------------------------
@@ -848,7 +892,8 @@ async def test_run_ingestion_job_tracks_progress_and_syncs_book_status(phase2_en
     assert job.status == kb_ingestion_service.JOB_COMPLETED
     assert job.processed_pages == 3
     assert job.finished_at is not None
-    assert book.status == BookStatus.ready
+    assert book.status == BookStatus.created
+    assert book.catalog_status == "pending_review"
 
 
 @pytest.mark.asyncio
@@ -1070,4 +1115,5 @@ async def test_web_upload_from_admin_ingests_and_extracts_figures_without_cli(
     assert figures[0]["pdf_page_index"] == 1
     async with phase2_env() as session:
         book = await session.get(Book, book_id)
-    assert book.status == BookStatus.ready
+    assert book.status == BookStatus.created
+    assert book.catalog_status == "pending_review"

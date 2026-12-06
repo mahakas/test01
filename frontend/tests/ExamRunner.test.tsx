@@ -90,9 +90,9 @@ describe("ExamRunner — redesign phase 05", () => {
     await userEvent.click(screen.getByRole("button", { name: /سؤال بعدی/ }));
     await userEvent.click(screen.getByRole("button", { name: /ثبت و دریافت کارنامه/ }));
     const mistakesLink = await screen.findByRole("link", { name: /مرور اشتباهات در بانک اشتباهات/ });
-    expect(mistakesLink.getAttribute("href")).toBe("/mistakes");
-    expect(screen.getByRole("link", { name: /منبع کتاب/ }).getAttribute("href")).toBe("/study/3");
-    expect(screen.getByRole("link", { name: /شواهد تسلط/ }).getAttribute("href")).toBe("/mastery");
+    expect(mistakesLink.getAttribute("href")).toBe("/app/mistakes");
+    expect(screen.getByRole("link", { name: /منبع کتاب/ }).getAttribute("href")).toBe("/app/study/3");
+    expect(screen.getByRole("link", { name: /شواهد تسلط/ }).getAttribute("href")).toBe("/app/mastery");
     await userEvent.click(screen.getByRole("button", { name: /تمرین دوباره/ }));
     expect(onStartNewExam).toHaveBeenCalledTimes(1);
     expect(onExit).not.toHaveBeenCalled();
