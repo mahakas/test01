@@ -14,6 +14,12 @@ from app.models.rag import (  # noqa: F401
     DocumentChunk,
     RagBenchmarkCase,
 )
+from app.models.credits import (  # noqa: F401
+    AiCreditLedger,
+    AiCreditWallet,
+    CreditConversionRule,
+    ModelPricingCatalog,
+)
 from app.models.auth import (  # noqa: F401
     BillingSettings,
     LegacyAdminSession,
@@ -167,4 +173,8 @@ __all__ = [
     "ExtractedChart",
     "DocumentChunk",
     "RagBenchmarkCase",
+    "ModelPricingCatalog",
+    "CreditConversionRule",
+    "AiCreditWallet",
+    "AiCreditLedger",
 ]

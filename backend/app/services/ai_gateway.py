@@ -59,11 +59,8 @@ from app.services.local_bge_embeddings import embed_texts as embed_local_texts
 
 logger = logging.getLogger(__name__)
 
-# Rough USD prices per 1M tokens, used only for the admin cost estimate.
-# Intentionally conservative defaults; admins can refine per-provider later.
-_PRICE_PER_MTOK: dict[str, tuple[float, float]] = {
-    "default": (2.50, 10.00),
-}
+# Phase 7 (T7.2): All per-model pricing lives in ``model_pricing_catalog``
+# (zero hardcoded rate tables inside ai_gateway).
 
 STATUS_SUCCESS = "success"
 STATUS_ERROR = "error"
@@ -73,7 +70,7 @@ STATUS_FLAGGED = "flagged"
 
 @dataclass
 class CallContext:
-    """Who/why for one gateway call — everything the audit row needs."""
+    """Who/why for one gateway call — everything the audit row & credit ledger need."""
 
     feature_key: str
     user_id: str | None = None
@@ -83,11 +80,17 @@ class CallContext:
     textbook_strict: bool = False
     citations: list[dict[str, Any]] = field(default_factory=list)
     rag_hit_count: int | None = None
+    # Phase 7 (T7.2): optional atomic reserve -> settle / refund AI Credit tracking
+    charge_credits: bool = False
+    estimated_credits: int | None = None
+    idempotency_key: str | None = None
+    audio_seconds: float = 0.0
+    image_count: int = 0
 
 
 @dataclass
 class GatewayResult:
-    """Response payload plus the audit metadata the caller may echo back."""
+    """Response payload plus the audit & cost metadata the caller may echo back."""
 
     content: Any
     audit_id: str | None = None
@@ -96,14 +99,135 @@ class GatewayResult:
     model_name: str | None = None
     tokens_in: int = 0
     tokens_out: int = 0
+    cost_usd: float = 0.0
+    credits_charged: int = 0
     latency_ms: int = 0
     status: str = STATUS_SUCCESS
 
 
 def estimate_cost_usd(model_name: str | None, tokens_in: int, tokens_out: int) -> float:
-    prompt_price, completion_price = _PRICE_PER_MTOK["default"]
-    cost = (tokens_in / 1_000_000) * prompt_price + (tokens_out / 1_000_000) * completion_price
-    return round(cost, 6)
+    """Sync compatibility helper backed by the last DB-loaded ``model_pricing_catalog`` default."""
+    from app.services.credit_ledger_service import get_cached_default_rates
+
+    prompt_price, completion_price = get_cached_default_rates()
+    raw = (max(0, tokens_in) / 1_000_000) * prompt_price + (
+        max(0, tokens_out) / 1_000_000
+    ) * completion_price
+    cost = round(raw, 8)
+    return 1e-8 if (raw > 0 and cost == 0) else cost
+
+
+async def estimate_cost_from_catalog(
+    session: AsyncSession | None,
+    *,
+    model_name: str | None,
+    tokens_in: int,
+    tokens_out: int,
+    audio_seconds: float = 0.0,
+    image_count: int = 0,
+) -> tuple[float, int, int]:
+    """Look up live per-model pricing from ``model_pricing_catalog`` (USD, Toman, credits)."""
+    from app.services.credit_ledger_service import calculate_ai_cost
+
+    try:
+        if session is not None:
+            bd = await calculate_ai_cost(
+                session,
+                model_name=model_name,
+                tokens_in=tokens_in,
+                tokens_out=tokens_out,
+                audio_seconds=audio_seconds,
+                image_count=image_count,
+            )
+            return bd.cost_usd, bd.cost_toman, bd.credits
+        async with async_session_factory() as own_session:
+            bd = await calculate_ai_cost(
+                own_session,
+                model_name=model_name,
+                tokens_in=tokens_in,
+                tokens_out=tokens_out,
+                audio_seconds=audio_seconds,
+                image_count=image_count,
+            )
+            await own_session.commit()
+            return bd.cost_usd, bd.cost_toman, bd.credits
+    except Exception:  # noqa: BLE001 - never break answers if catalog table unavailable
+        logger.debug("ai_gateway.pricing_catalog_fallback model=%s", model_name, exc_info=True)
+        return estimate_cost_usd(model_name, tokens_in, tokens_out), 0, 0
+
+
+async def execute_with_credit_reservation(
+    *,
+    session: AsyncSession,
+    ctx: CallContext,
+    estimated_credits: int,
+    model_name: str | None,
+    operation: Callable[[], Awaitable[GatewayResult]],
+) -> GatewayResult:
+    """Run any AI gateway operation wrapped in atomic ``reserve`` -> ``settle`` / ``refund``."""
+    from uuid import uuid4
+    from app.services.credit_ledger_service import (
+        refund_reservation,
+        reserve_credits,
+        settle_reservation,
+    )
+
+    if not ctx.user_id:
+        raise ValueError("user_id برای رزرو AI Credit الزامی است.")
+
+    res_key = ctx.idempotency_key or f"gw:{ctx.feature_key}:{ctx.user_id}:{uuid4().hex}"
+    await reserve_credits(
+        session,
+        user_id=ctx.user_id,
+        estimated_credits=max(1, int(estimated_credits)),
+        idempotency_key=res_key,
+        feature_key=ctx.feature_key,
+        model_name=model_name,
+    )
+    try:
+        result = await operation()
+    except Exception as exc:
+        await refund_reservation(
+            session,
+            reservation_idempotency_key=res_key,
+            reason=f"{type(exc).__name__}: {str(exc)[:180]}",
+        )
+        raise
+
+    if result.status == STATUS_ERROR:
+        await refund_reservation(
+            session,
+            reservation_idempotency_key=res_key,
+            reason="provider returned error status",
+            audit_id=result.audit_id,
+        )
+        result.credits_charged = 0
+        return result
+
+    cost_usd, cost_toman, actual_credits = await estimate_cost_from_catalog(
+        session,
+        model_name=result.model_name or model_name,
+        tokens_in=result.tokens_in,
+        tokens_out=result.tokens_out,
+        audio_seconds=ctx.audio_seconds,
+        image_count=ctx.image_count,
+    )
+    await settle_reservation(
+        session,
+        reservation_idempotency_key=res_key,
+        actual_credits=actual_credits,
+        tokens_in=result.tokens_in,
+        tokens_out=result.tokens_out,
+        audio_seconds=ctx.audio_seconds,
+        image_count=ctx.image_count,
+        cost_usd=cost_usd,
+        cost_toman=cost_toman,
+        model_name=result.model_name or model_name,
+        audit_id=result.audit_id,
+    )
+    result.cost_usd = cost_usd
+    result.credits_charged = actual_credits
+    return result
 
 
 def _summarize_messages(messages: Any) -> list[dict[str, Any]]:
@@ -204,6 +328,15 @@ async def _write_audit(
         effective_status = STATUS_FLAGGED
         effective_flag = effective_flag or "rag_miss_in_textbook_strict_mode"
 
+    cost_usd, _cost_toman, _credits = await estimate_cost_from_catalog(
+        session,
+        model_name=model_name,
+        tokens_in=max(0, tokens_in),
+        tokens_out=max(0, tokens_out),
+        audio_seconds=ctx.audio_seconds,
+        image_count=ctx.image_count,
+    )
+
     record = AiAuditLog(
         user_id=ctx.user_id,
         session_id=ctx.session_id,
@@ -217,7 +350,7 @@ async def _write_audit(
         rag_hit_count=hit_count,
         tokens_in=max(0, tokens_in),
         tokens_out=max(0, tokens_out),
-        estimated_cost_usd=estimate_cost_usd(model_name, tokens_in, tokens_out),
+        estimated_cost_usd=cost_usd,
         latency_ms=max(0, latency_ms),
         status=effective_status,
         error_message=(error_message or "")[:2000] or None,
@@ -434,28 +567,63 @@ async def complete_text_via_gateway(
             max_tokens=route.max_tokens,
         )
 
-    started = time.perf_counter()
-    route, text = await _call_provider_candidates(
-        ctx=ctx, messages=messages, session=session, invoke=invoke
-    )
-    effective_model = (route.model_name if route else None) or model or settings.tutor_model
-    latency = max(1, int(round((time.perf_counter() - started) * 1000)))
-    tokens_in = max(50, sum(len(str(m.get("content", ""))) for m in messages) // 4)
-    tokens_out = max(20, len(text) // 4)
-    if usage_hook is not None:
-        usage_hook(tokens_in, tokens_out)
-    audit_id = await _write_audit(
-        ctx=ctx, route=route, model_name=effective_model, messages=messages,
-        response_text=text, tokens_in=tokens_in, tokens_out=tokens_out,
-        latency_ms=latency, status=STATUS_SUCCESS, session=None if audit_in_own_transaction else session,
-    )
-    return GatewayResult(
-        content=text, audit_id=audit_id,
-        provider_id=route.provider_id if route else None,
-        provider_name=route.provider_name if route else None,
-        model_name=effective_model, tokens_in=tokens_in,
-        tokens_out=tokens_out, latency_ms=latency,
-    )
+    async def _run_once() -> GatewayResult:
+        started = time.perf_counter()
+        route, text = await _call_provider_candidates(
+            ctx=ctx, messages=messages, session=session, invoke=invoke
+        )
+        effective_model = (route.model_name if route else None) or model or settings.tutor_model
+        latency = max(1, int(round((time.perf_counter() - started) * 1000)))
+        tokens_in = max(50, sum(len(str(m.get("content", ""))) for m in messages) // 4)
+        tokens_out = max(20, len(text) // 4)
+        if usage_hook is not None:
+            usage_hook(tokens_in, tokens_out)
+        audit_session = None if audit_in_own_transaction else session
+        audit_id = await _write_audit(
+            ctx=ctx, route=route, model_name=effective_model, messages=messages,
+            response_text=text, tokens_in=tokens_in, tokens_out=tokens_out,
+            latency_ms=latency, status=STATUS_SUCCESS, session=audit_session,
+        )
+        cost_usd, _cost_toman, _credits = await estimate_cost_from_catalog(
+            audit_session,
+            model_name=effective_model,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            audio_seconds=ctx.audio_seconds,
+            image_count=ctx.image_count,
+        )
+        return GatewayResult(
+            content=text, audit_id=audit_id,
+            provider_id=route.provider_id if route else None,
+            provider_name=route.provider_name if route else None,
+            model_name=effective_model, tokens_in=tokens_in,
+            tokens_out=tokens_out, cost_usd=cost_usd, latency_ms=latency,
+        )
+
+    if ctx.charge_credits and ctx.user_id and session is not None:
+        est_in = max(50, sum(len(str(m.get("content", ""))) for m in messages) // 4)
+        est_model = model or settings.tutor_model
+        if ctx.estimated_credits is not None:
+            reserve_amt = max(1, int(ctx.estimated_credits))
+        else:
+            _, _, est_credits = await estimate_cost_from_catalog(
+                session,
+                model_name=est_model,
+                tokens_in=est_in,
+                tokens_out=max(200, est_in),
+                audio_seconds=ctx.audio_seconds,
+                image_count=ctx.image_count,
+            )
+            reserve_amt = max(1, est_credits)
+        return await execute_with_credit_reservation(
+            session=session,
+            ctx=ctx,
+            estimated_credits=reserve_amt,
+            model_name=est_model,
+            operation=_run_once,
+        )
+
+    return await _run_once()
 
 
 

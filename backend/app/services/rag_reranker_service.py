@@ -256,7 +256,7 @@ async def _call_llm_reranker(
     *,
     session: AsyncSession | None,
 ) -> list[float]:
-    from app.services.ai_gateway import CallContext, complete_via_gateway
+    from app.services.ai_gateway import CallContext, complete_text_via_gateway
 
     snippets = "\n".join(
         f"[{i}] {d[:360].replace(chr(10), ' ')}" for i, d in enumerate(docs)
@@ -266,11 +266,9 @@ async def _call_llm_reranker(
         "فقط JSON معتبر به شکل {\"scores\": [{\"index\": 0, \"score\": 0.9}]} برگردان.\n"
         f"پرسش: {query}\nقطعات:\n{snippets}"
     )
-    result = await complete_via_gateway(
+    result = await complete_text_via_gateway(
         ctx=CallContext(feature_key="rag_reranker"),
         messages=[{"role": "user", "content": prompt}],
-        temperature=0.0,
-        max_tokens=400,
         session=session,
     )
     raw = str(result.content or "").strip()

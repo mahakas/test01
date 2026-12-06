@@ -196,6 +196,8 @@ from app.api.tutor import router as tutor_router  # noqa: E402
 from app.api.admin_agents import admin_router as agents_admin_router  # noqa: E402
 from app.api.admin_agents import router as agents_router  # noqa: E402
 from app.api.admin_rag import router as admin_rag_router  # noqa: E402
+from app.api.credits import admin_router as credits_admin_router  # noqa: E402
+from app.api.credits import router as credits_router  # noqa: E402
 from app.api.widgets import admin_router as widgets_admin_router  # noqa: E402
 from app.api.widgets import router as widgets_router  # noqa: E402
 
@@ -232,3 +234,5 @@ app.include_router(widgets_admin_router)
 app.include_router(agents_router)
 app.include_router(agents_admin_router)
 app.include_router(admin_rag_router)
+app.include_router(credits_router)
+app.include_router(credits_admin_router)

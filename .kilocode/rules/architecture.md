@@ -1,8 +1,8 @@
 # Darsyar (Iran AI Tutor): Architecture Rules
 
-> Updated: 2026-12-06 (Phase 6 complete — see `docs/audit/PHASE_6_REPORT.md`, `PHASE_5_REPORT.md`,
-> `PHASE_4_REPORT.md`, `PHASE_3_REPORT.md`, `PHASE_2_REPORT.md`, `PHASE_1_REPORT.md`,
-> `PHASE_0_REPORT.md`). See `docs/audit/PROJECT_AUDIT.md` and
+> Updated: 2026-12-06 (Phase 7 complete — see `docs/audit/PHASE_7_REPORT.md`, `PHASE_6_REPORT.md`,
+> `PHASE_5_REPORT.md`, `PHASE_4_REPORT.md`, `PHASE_3_REPORT.md`, `PHASE_2_REPORT.md`,
+> `PHASE_1_REPORT.md`, `PHASE_0_REPORT.md`). See `docs/audit/PROJECT_AUDIT.md` and
 > `docs/audit/IMPLEMENTATION_ROADMAP.md` for the full inventory and Phase 0–14 plan.
 
 Persian AI private tutor platform grounded in official Iranian textbooks (and explicitly tagged
@@ -24,20 +24,23 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
 
 ## Current Architecture Snapshot
 
-- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (43 migrations, single head
-  `a9b0c1d2e3f4`), 40 modules in `app/api/` (including `admin.py` facade + 8 self-guarded domain
-  sub-routers, `admin_roles.py`, `admin_agents.py`, `admin_rag.py`, `parent.py`, `widgets.py`, and
-  2 dependency modules; 333 OpenAPI operations, 164 `app/**/*.py` files), 85 ORM tables (including
-  dynamic RBAC `roles`/`permissions`/`role_permissions`, nullable `storage_backend`/`storage_key`
-  columns on 5 binary-owning tables via migration `f7a8b9c0d1e2`, Phase 3 widget registry tables
-  `widget_definitions`, `role_default_widget_configs`, `user_dashboard_layouts` via migration
-  `a8b9c0d1e2f3`, the human QA publishing gate table `ingestion_review_decisions` plus
-  `books.qa_reviewed_by`/`qa_note` via migration `b9c0d1e2f3a4`, Phase 4 Agent Studio tables
-  `agent_definitions`, `agent_tool_bindings`, `agent_execution_traces` via migration
-  `c0d1e2f3a4b5`, Phase 5 structured extraction tables `extracted_formulas`, `extracted_tables`,
-  `extracted_charts` via migration `f5a6b7c8d9e0`, and Phase 6 RAG tables `document_chunks`
-  (Parent-Child) & `rag_benchmark_cases` plus `books.source_type` via migration `a9b0c1d2e3f4`),
-  81 service modules (`82` `.py` incl. `__init__.py`, adding Phase 6 `services/rag_chunking_service.py`,
+- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (44 migrations, single head
+  `b0c1d2e3f4a5`), 41 modules in `app/api/` (including `admin.py` facade + 8 self-guarded domain
+  sub-routers, `admin_roles.py`, `admin_agents.py`, `admin_rag.py`, `credits.py`, `parent.py`,
+  `widgets.py`, and 2 dependency modules; 345 OpenAPI operations, 167 `app/**/*.py` files), 89 ORM
+  tables (including dynamic RBAC `roles`/`permissions`/`role_permissions`, nullable
+  `storage_backend`/`storage_key` columns on 5 binary-owning tables via migration `f7a8b9c0d1e2`,
+  Phase 3 widget registry tables `widget_definitions`, `role_default_widget_configs`,
+  `user_dashboard_layouts` via migration `a8b9c0d1e2f3`, the human QA publishing gate table
+  `ingestion_review_decisions` plus `books.qa_reviewed_by`/`qa_note` via migration `b9c0d1e2f3a4`,
+  Phase 4 Agent Studio tables `agent_definitions`, `agent_tool_bindings`, `agent_execution_traces`
+  via migration `c0d1e2f3a4b5`, Phase 5 structured extraction tables `extracted_formulas`,
+  `extracted_tables`, `extracted_charts` via migration `f5a6b7c8d9e0`, Phase 6 RAG tables
+  `document_chunks` (Parent-Child) & `rag_benchmark_cases` plus `books.source_type` via migration
+  `a9b0c1d2e3f4`, and Phase 7 AI Credit tables `model_pricing_catalog`, `credit_conversion_rules`,
+  `ai_credit_wallets`, and append-only `ai_credit_ledger` with SQLite/PG triggers via migration
+  `b0c1d2e3f4a5`), 82 service modules (`83` `.py` incl. `__init__.py`, adding Phase 7
+  `services/credit_ledger_service.py` and Phase 6 `services/rag_chunking_service.py`,
   `services/rag_reranker_service.py`, `services/rag_control_service.py`, plus `rag_reranker` as the
   20th entry in `ROUTABLE_FEATURE_KEYS`, alongside Phase 0–5 services: zero-dep async
   `services/storage_backend.py`, ClamAV + anti-zip-bomb `services/upload_guard.py`, SSRF-hardened
@@ -52,20 +55,23 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
   (`scripts/migrate_storage_to_s3.py`, dry-run default), and orphan-ref auditor
   (`scripts/check_orphan_refs.py`).
 - **Frontend (`frontend/`):** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, RTL
-  Persian + LTR KaTeX, 43 `page.tsx` routes (`43/43` static generation workers in `next build`):
-  public RTL landing page at `/` (live `GET /api/v1/plans`), 22 user/account/guardian routes under
-  `/app/*` (including `/app/study/[bookId]`, with 14 non-permanent legacy redirects in
-  `lib/appRoutes.ts` / `next.config.ts`), modular 11-widget 3-column RTL student dashboard in
-  `components/widgets/*` + `StudentHomeDashboard.tsx` (customizable layout via
-  `PUT /api/v1/dashboard/layout` and `POST /api/v1/dashboard/layout/reset`, respecting `is_pinned`
-  and live capability auto-hide), and 20 admin routes under `/admin/*` (including `/admin/users/[id]`,
-  20 admin sidebar tabs incl. Widget Manager `/admin?tab=widgets`, Agent Studio `/admin?tab=agents`,
-  and Phase 6 RAG Control Center `/admin?tab=rag` in `AdminRagControlPanel.tsx`). Modularized
+  Persian + LTR KaTeX, 45 `page.tsx` routes (`45/45` static generation workers in `next build`):
+  public RTL landing page at `/` (live `GET /api/v1/plans`), 24 user/account/guardian routes under
+  `/app/*` (including `/app/study/[bookId]`, `/app/account/billing`, and `/app/account/usage`, with
+  14 non-permanent legacy redirects in `lib/appRoutes.ts` / `next.config.ts`), modular 11-widget
+  3-column RTL student dashboard in `components/widgets/*` + `StudentHomeDashboard.tsx` (customizable
+  layout via `PUT /api/v1/dashboard/layout` and `POST /api/v1/dashboard/layout/reset`, respecting
+  `is_pinned` and live capability auto-hide), and 20 admin routes under `/admin/*` (including
+  `/admin/users/[id]`, 21 admin sidebar tabs incl. Widget Manager `/admin?tab=widgets`, Agent Studio
+  `/admin?tab=agents`, Phase 6 RAG Control Center `/admin?tab=rag`, and Phase 7 AI Credit Financial
+  Console `/admin?tab=credits` in `AdminCreditsPanel.tsx`). Modularized
   `app/admin/page.tsx` (`components/admin/*`) and
   `StudentApp.tsx` (`components/student/*`).
 - **AI Gateway (`services/ai_gateway.py`):** Single boundary for all LLM/vision/STT/TTS/embedding
   calls (`core/llm_client.py` holds the SDK import). All keys are Fernet-encrypted (`core/crypto.py`)
-  and never returned in plaintext (`api_key: null`). Every call logs to `ai_audit_logs`.
+  and never returned in plaintext (`api_key: null`). Every call logs real per-model cost from
+  `model_pricing_catalog` (`_PRICE_PER_MTOK` removed in Phase 7) to `ai_audit_logs`, and supports
+  atomic `reserve → settle / refund` AI Credit accounting via `execute_with_credit_reservation`.
 - **Auth & Security:** Argon2id passwords (`core/passwords.py`), SMS OTP (`demo`/`kavenegar`/
   `sms_ir`/`webhook`), HMAC-signed revocable `user_sessions`, CSRF double-submit (`core/csrf.py`),
   RBAC roles (`student`, `guardian`, `teacher`, `moderator`, `admin`, `super_admin`), magic-byte +

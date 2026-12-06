@@ -7,6 +7,7 @@ import {
   Bot,
   GraduationCap,
   BookOpen,
+  Coins,
   Cpu,
   Crown,
   Database,
@@ -47,6 +48,7 @@ export type AdminNavKey =
   | "podcasts"
   | "users"
   | "plans"
+  | "credits"
   | "roles"
   | "feedback";
 
@@ -76,6 +78,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "podcasts",
   "users",
   "plans",
+  "credits",
   "roles",
   "feedback",
 ];
@@ -136,7 +139,10 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
   },
   {
     title: "مصرف و مالی",
-    items: [{ key: "plans", label: "پلن‌ها و قیمت توکن", icon: Crown }],
+    items: [
+      { key: "plans", label: "پلن‌ها و قیمت توکن", icon: Crown },
+      { key: "credits", label: "دفترکل AI Credit و سود/زیان", icon: Coins },
+    ],
   },
   {
     title: "کیفیت و ممیزی",

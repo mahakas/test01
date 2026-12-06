@@ -6,7 +6,9 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   CircleHelp,
+  Coins,
   Crown,
   LoaderCircle,
   LogIn,
@@ -133,6 +135,18 @@ export default function AccountShell({
 
   const navLinks = [
     { href: "/app/account/upgrade", label: copy.nav.upgrade, icon: Crown, match: "/app/account/upgrade" },
+    {
+      href: "/app/account/billing",
+      label: lang === "en" ? "Billing" : "صورتحساب",
+      icon: Coins,
+      match: "/app/account/billing",
+    },
+    {
+      href: "/app/account/usage",
+      label: lang === "en" ? "AI Usage" : "مصرف AI",
+      icon: BarChart3,
+      match: "/app/account/usage",
+    },
     { href: "/app/account/profile", label: copy.nav.profile, icon: UserIcon, match: "/app/account/profile" },
     {
       href: "/app/account/settings/general",
