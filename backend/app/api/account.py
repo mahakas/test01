@@ -424,8 +424,28 @@ async def request_phone_change_otp(
     await session.commit()
 
     try:
+        from app.services.sms_wallet_service import (
+            InsufficientSmsBalanceError,
+            send_tracked_otp,
+        )
+
         provider = get_sms_provider(settings)
-        delivery = await provider.send_otp(phone_number=new_phone, code=code)
+        delivery, _ = await send_tracked_otp(
+            session,
+            phone_number=new_phone,
+            code=code,
+            purpose="phone_change",
+            user_id=current_user.id,
+            settings=settings,
+            provider=provider,
+            commit=True,
+        )
+    except InsufficientSmsBalanceError as exc:
+        logger.error("Phone change OTP blocked due to SMS wallet balance: %s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail="موجودی کیف‌پول پیامک احراز هویت کافی نیست.",
+        ) from exc
     except Exception as exc:  # noqa: BLE001
         logger.exception("Phone change OTP SMS failed")
         raise HTTPException(status_code=503, detail="ارسال پیامک با خطا مواجه شد.") from exc

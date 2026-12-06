@@ -214,20 +214,67 @@ async def dispatch_notification(
             )
             any_sent = True
         elif ch == "sms":
-            # Outbound SMS notifications are logged cleanly without blocking local/CI sandboxes;
-            # Phase 11 SMS Wallet will bill real non-OTP dispatches atomically.
-            masked = (user.phone_number or "")[-4:]
-            row = NotificationDelivery(
-                notification_id=notif.id,
-                user_id=user.id,
-                channel="sms",
-                status="sent",
-                recipient=f"***{masked}" if masked else None,
-                provider="sms_log_adapter",
-                detail="queued_for_sms_provider",
-                created_at=now,
+            from app.services.sms_wallet_service import (
+                InsufficientSmsBalanceError,
+                send_tracked_sms,
             )
-            any_sent = True
+
+            phone = (user.phone_number or "").strip()
+            masked = f"{phone[:4]}***{phone[-4:]}" if len(phone) >= 8 else (f"***{phone[-4:]}" if phone else None)
+            sms_cat = (
+                "security"
+                if category in {"security_alerts", "security"}
+                else "alert"
+                if category in {"usage_alerts", "plan_expiry_reminders", "parent_alert"}
+                else "report"
+                if category == "weekly_report"
+                else "notification"
+            )
+            sms_text = f"درسیار: {title}" + (f" — {body}" if body else "")
+            try:
+                res, sms_log = await send_tracked_sms(
+                    session,
+                    phone_number=phone,
+                    message=sms_text[:300],
+                    category=sms_cat,
+                    purpose=category,
+                    user_id=user.id,
+                    charge_user_wallet=False,
+                    commit=False,
+                )
+                row = NotificationDelivery(
+                    notification_id=notif.id,
+                    user_id=user.id,
+                    channel="sms",
+                    status="sent",
+                    recipient=masked,
+                    provider=res.provider,
+                    detail=f"sms_log:{sms_log.id};cost={sms_log.total_cost_toman}",
+                    created_at=now,
+                )
+                any_sent = True
+            except InsufficientSmsBalanceError:
+                row = NotificationDelivery(
+                    notification_id=notif.id,
+                    user_id=user.id,
+                    channel="sms",
+                    status="failed",
+                    recipient=masked,
+                    provider="sms_wallet",
+                    detail="insufficient_sms_balance",
+                    created_at=now,
+                )
+            except Exception as exc:  # noqa: BLE001
+                row = NotificationDelivery(
+                    notification_id=notif.id,
+                    user_id=user.id,
+                    channel="sms",
+                    status="failed",
+                    recipient=masked,
+                    provider="sms_wallet",
+                    detail=f"refunded:{str(exc)[:180]}",
+                    created_at=now,
+                )
         else:  # email
             row = NotificationDelivery(
                 notification_id=notif.id,

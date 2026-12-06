@@ -50,16 +50,114 @@ MAJORS: list[tuple[str, str]] = [
     ("humanities", "علوم انسانی"),
 ]
 
+# Phase 11 (T11.1): 4 official Blueprint subscription tiers + 3 active legacy aliases
+# preserved verbatim so existing subscribers and API contracts (`normal`/`pro`/`vip`) stay safe.
 DEFAULT_PLANS: list[dict[str, object]] = [
+    {
+        "code": "gift",
+        "name": "هدیه (Gift)",
+        "description": "بستهٔ خوش‌آمد و آشنایی رایگان با معلم هوشمند، فلش‌کارت FSRS و برنامه‌ریز مطالعه — ۱۴ روز",
+        "price_toman": 0,
+        "token_quota": 20_000,
+        "monthly_ai_credits": 2_000,
+        "monthly_sms_quota": 5,
+        "storage_quota_bytes": 50 * 1024 * 1024,
+        "duration_days": 14,
+        "tier": "gift",
+        "legacy_alias_of": None,
+        "is_legacy": False,
+        "badge_fa": "رایگان / هدیه",
+        "features_json": [
+            "۲٬۰۰۰ AI Credit هدیه برای گفتگو و حل تمرین مستند",
+            "۵ سهمیه پیامک یادآور و اطلاع‌رسانی",
+            "۵۰ مگابایت فضای دفترچه و فایل‌های درسی",
+            "دسترسی به کتاب درسی تعاملی و برنامه‌ریز مطالعه",
+        ],
+        "sort_order": 1,
+    },
+    {
+        "code": "basic",
+        "name": "پایه (Basic)",
+        "description": "مناسب مرور روزانه درس‌ها، حل تمرین و آزمون فصل‌به‌فصل — ۴۹۰٬۰۰۰ تومان برای ۳۰ روز",
+        "price_toman": 490_000,
+        "token_quota": 500_000,
+        "monthly_ai_credits": 50_000,
+        "monthly_sms_quota": 25,
+        "storage_quota_bytes": 150 * 1024 * 1024,
+        "duration_days": 30,
+        "tier": "basic",
+        "legacy_alias_of": None,
+        "is_legacy": False,
+        "badge_fa": "اقتصادی",
+        "features_json": [
+            "۵۰٬۰۰۰ AI Credit ماهانه با قیمت واقعی هر مدل",
+            "۲۵ پیامک ماهانه (یادآور آزمون و گزارش والد)",
+            "۱۵۰ مگابایت فضای ذخیره‌سازی شخصی",
+            "معلم سقراطی، فلش‌کارت FSRS و بانک اشتباهات",
+        ],
+        "sort_order": 2,
+    },
+    {
+        "code": "professional",
+        "name": "حرفه‌ای (Professional)",
+        "description": "سهمیه بالا برای حل تصویری با تخته سفید، پادکست، آزمون تشریحی و تحلیل BKT — ۸۹۰٬۰۰۰ تومان برای ۳۰ روز",
+        "price_toman": 890_000,
+        "token_quota": 1_200_000,
+        "monthly_ai_credits": 120_000,
+        "monthly_sms_quota": 60,
+        "storage_quota_bytes": 500 * 1024 * 1024,
+        "duration_days": 30,
+        "tier": "professional",
+        "legacy_alias_of": None,
+        "is_legacy": False,
+        "badge_fa": "پیشنهاد محبوب",
+        "features_json": [
+            "۱۲۰٬۰۰۰ AI Credit ماهانه + اولویت راستی‌آزمایی SymPy",
+            "۶۰ پیامک ماهانه (گزارش هفتگی والد و هشدار تکلیف)",
+            "۵۰۰ مگابایت فضای ذخیره‌سازی",
+            "آزمون ۵‌نوعه با تصحیح روبریک، پادکست آموزشی و تخته سفید",
+        ],
+        "sort_order": 3,
+    },
+    {
+        "code": "premium",
+        "name": "ویژه (Premium)",
+        "description": "بیشترین سهمیه AI Credit و پیامک برای آمادگی مستمر، نهایی و کنکور — ۱٬۵۹۰٬۰۰۰ تومان برای ۳۰ روز",
+        "price_toman": 1_590_000,
+        "token_quota": 2_500_000,
+        "monthly_ai_credits": 250_000,
+        "monthly_sms_quota": 150,
+        "storage_quota_bytes": 2 * 1024 * 1024 * 1024,
+        "duration_days": 30,
+        "tier": "premium",
+        "legacy_alias_of": None,
+        "is_legacy": False,
+        "badge_fa": "ویژه نهایی و کنکور",
+        "features_json": [
+            "۲۵۰٬۰۰۰ AI Credit ماهانه برای تمام ایجنت‌ها و حل عمیق",
+            "۱۵۰ پیامک ماهانه برای خانواده، کلاس و یادآورهای هوشمند",
+            "۲ گیگابایت فضای ذخیره‌سازی ابری",
+            "دسترسی کامل به تحلیل چندپایه کنکور و پشتیبانی ویژه",
+        ],
+        "sort_order": 4,
+    },
+    # Legacy aliases (kept active with original prices/quotas for backward compatibility)
     {
         "code": "normal",
         "name": "اقتصادی",
         "description": "مناسب مرور روزانه درس‌ها و حل تمرین — ۵۰۰٬۰۰۰ تومان برای ۳۰ روز",
         "price_toman": 500_000,
         "token_quota": 500_000,
+        "monthly_ai_credits": 50_000,
+        "monthly_sms_quota": 25,
         "storage_quota_bytes": 100 * 1024 * 1024,
         "duration_days": 30,
-        "sort_order": 1,
+        "tier": "basic",
+        "legacy_alias_of": "basic",
+        "is_legacy": True,
+        "badge_fa": "نسخه قبلی پایه",
+        "features_json": ["معادل رسمی: بستهٔ پایه (Basic)", "۵۰٬۰۰۰ AI Credit + ۲۵ پیامک"],
+        "sort_order": 101,
     },
     {
         "code": "pro",
@@ -67,9 +165,16 @@ DEFAULT_PLANS: list[dict[str, object]] = [
         "description": "سهمیهٔ توکن بیشتر برای پرسش تصویری، صوتی و آزمون — ۹۰۰٬۰۰۰ تومان برای ۳۰ روز",
         "price_toman": 900_000,
         "token_quota": 1_200_000,
+        "monthly_ai_credits": 120_000,
+        "monthly_sms_quota": 60,
         "storage_quota_bytes": 250 * 1024 * 1024,
         "duration_days": 30,
-        "sort_order": 2,
+        "tier": "professional",
+        "legacy_alias_of": "professional",
+        "is_legacy": True,
+        "badge_fa": "نسخه قبلی حرفه‌ای",
+        "features_json": ["معادل رسمی: بستهٔ حرفه‌ای (Professional)", "۱۲۰٬۰۰۰ AI Credit + ۶۰ پیامک"],
+        "sort_order": 102,
     },
     {
         "code": "vip",
@@ -77,30 +182,63 @@ DEFAULT_PLANS: list[dict[str, object]] = [
         "description": "بیشترین سهمیهٔ توکن برای آمادگی مستمر و کنکور — ۲٬۷۵۰٬۰۰۰ تومان برای ۹۰ روز",
         "price_toman": 2_750_000,
         "token_quota": 4_000_000,
+        "monthly_ai_credits": 400_000,
+        "monthly_sms_quota": 250,
         "storage_quota_bytes": 1024 * 1024 * 1024,
         "duration_days": 90,
-        "sort_order": 3,
+        "tier": "premium",
+        "legacy_alias_of": "premium",
+        "is_legacy": True,
+        "badge_fa": "نسخه قبلی ویژه",
+        "features_json": ["معادل رسمی: بستهٔ ویژه (Premium)", "۴۰۰٬۰۰۰ AI Credit + ۲۵۰ پیامک (۹۰ روز)"],
+        "sort_order": 103,
     },
 ]
 
 
 async def seed_plans(session: AsyncSession) -> None:
-    existing = set((await session.scalars(select(Plan.code))).all())
+    existing_rows = {
+        plan.code: plan for plan in (await session.scalars(select(Plan))).all()
+    }
     for item in DEFAULT_PLANS:
-        if item["code"] not in existing:
+        code = str(item["code"])
+        existing = existing_rows.get(code)
+        if existing is None:
             session.add(
                 Plan(
-                    code=str(item["code"]),
+                    code=code,
                     name=str(item["name"]),
                     description=str(item["description"]),
                     price_toman=int(item["price_toman"]),  # type: ignore[arg-type]
                     token_quota=int(item["token_quota"]),  # type: ignore[arg-type]
+                    monthly_ai_credits=int(item["monthly_ai_credits"]),  # type: ignore[arg-type]
+                    monthly_sms_quota=int(item["monthly_sms_quota"]),  # type: ignore[arg-type]
                     storage_quota_bytes=int(item["storage_quota_bytes"]),  # type: ignore[arg-type]
                     duration_days=int(item["duration_days"]),  # type: ignore[arg-type]
+                    tier=str(item["tier"]),
+                    legacy_alias_of=item["legacy_alias_of"],  # type: ignore[arg-type]
+                    is_legacy=bool(item["is_legacy"]),
+                    badge_fa=item["badge_fa"],  # type: ignore[arg-type]
+                    features_json=list(item["features_json"]),  # type: ignore[arg-type]
                     sort_order=int(item["sort_order"]),  # type: ignore[arg-type]
                     is_active=True,
                 )
             )
+        else:
+            # Safe idempotent backfill of new Phase 11 metadata on pre-existing rows without overwriting edits.
+            if (existing.tier or "legacy") == "legacy" and item["tier"] != "legacy":
+                existing.tier = str(item["tier"])
+            if int(existing.monthly_ai_credits or 0) == 0 and int(item["monthly_ai_credits"]) > 0:  # type: ignore[arg-type]
+                existing.monthly_ai_credits = int(item["monthly_ai_credits"])  # type: ignore[arg-type]
+            if int(existing.monthly_sms_quota or 0) == 0 and int(item["monthly_sms_quota"]) > 0:  # type: ignore[arg-type]
+                existing.monthly_sms_quota = int(item["monthly_sms_quota"])  # type: ignore[arg-type]
+            if existing.legacy_alias_of is None and item["legacy_alias_of"] is not None:
+                existing.legacy_alias_of = str(item["legacy_alias_of"])
+                existing.is_legacy = bool(item["is_legacy"])
+            if not existing.badge_fa and item["badge_fa"]:
+                existing.badge_fa = str(item["badge_fa"])
+            if not existing.features_json and item["features_json"]:
+                existing.features_json = list(item["features_json"])  # type: ignore[arg-type]
 
 
 async def seed_billing_settings(session: AsyncSession) -> None:

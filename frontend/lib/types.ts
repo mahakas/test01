@@ -138,19 +138,29 @@ export type StudentUser = {
 export type PlanItem = {
   id: number;
   code: string;
+  canonical_code?: string;
+  tier?: string;
   name: string;
   description: string;
   price_toman: number;
   token_quota: number;
+  monthly_ai_credits?: number;
+  monthly_sms_quota?: number;
   duration_days: number;
   storage_quota_bytes: number;
   effective_toman_per_1k: number;
+  is_legacy?: boolean;
+  legacy_alias_of?: string | null;
+  badge_fa?: string | null;
+  features?: string[];
   is_active: boolean;
   sort_order: number;
 };
 
 export type PublicPlansPayload = {
   plans: PlanItem[];
+  official_plans?: PlanItem[];
+  legacy_mapping?: Record<string, string>;
   token_price_per_1k_toman: number;
   starter_tokens: number;
   starter_duration_days: number;

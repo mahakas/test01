@@ -136,6 +136,12 @@ from app.models.roles_hub import (  # noqa: F401
     StudyPlan,
     StudyPlanTask,
 )
+from app.models.sms_wallet import (  # noqa: F401
+    SmsDeliveryLog,
+    SmsLedger,
+    SmsTariffRule,
+    SmsWallet,
+)
 
 __all__ = [
     "Grade",
@@ -213,4 +219,8 @@ __all__ = [
     "StudyExamTarget",
     "Notification",
     "NotificationDelivery",
+    "SmsWallet",
+    "SmsLedger",
+    "SmsDeliveryLog",
+    "SmsTariffRule",
 ]

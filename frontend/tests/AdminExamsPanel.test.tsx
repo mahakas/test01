@@ -160,7 +160,8 @@ describe("Phase 9 — AdminExamsPanel, 5-type ExamRunner, MessageActions & routi
     const navKeys = ADMIN_NAV_CATEGORIES.flatMap((c) => c.items.map((i) => i.key));
     expect(ADMIN_TAB_KEYS).toContain("exams");
     expect(ADMIN_TAB_KEYS).toContain("classrooms");
-    expect(ADMIN_TAB_KEYS).toHaveLength(24);
+    expect(ADMIN_TAB_KEYS).toContain("sms");
+    expect(ADMIN_TAB_KEYS).toHaveLength(25);
     expect(new Set(navKeys)).toEqual(new Set(ADMIN_TAB_KEYS));
     expect(new Set(Object.keys(ADMIN_TAB_METADATA))).toEqual(new Set(ADMIN_TAB_KEYS));
     expect(LEGACY_USER_ROUTE_REDIRECTS.some((r) => r.source === "/exams" && r.destination === "/app/exams")).toBe(

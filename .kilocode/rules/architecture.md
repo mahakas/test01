@@ -1,6 +1,6 @@
 # Darsyar (Iran AI Tutor): Architecture Rules
 
-> Updated: 2026-12-06 (Phase 10 complete — see `docs/audit/PHASE_10_REPORT.md`, `PHASE_9_REPORT.md`,
+> Updated: 2026-12-06 (Phase 11 complete — see `docs/audit/PHASE_11_REPORT.md`, `PHASE_10_REPORT.md`, `PHASE_9_REPORT.md`,
 > `PHASE_8_REPORT.md`, `PHASE_7_REPORT.md`, `PHASE_6_REPORT.md`, `PHASE_5_REPORT.md`, `PHASE_4_REPORT.md`,
 > `PHASE_3_REPORT.md`, `PHASE_2_REPORT.md`, `PHASE_1_REPORT.md`, `PHASE_0_REPORT.md`). See
 > `docs/audit/PROJECT_AUDIT.md` and `docs/audit/IMPLEMENTATION_ROADMAP.md` for the full inventory
@@ -25,12 +25,12 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
 
 ## Current Architecture Snapshot
 
-- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (47 migrations, single head
-  `f4a5b6c7d8e9`), 46 modules in `app/api/` (`47` `.py` incl. `__init__.py`, including `admin.py` facade +
+- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (48 migrations, single head
+  `f8a9b0c1d2e3`), 47 modules in `app/api/` (`48` `.py` incl. `__init__.py`, including `admin.py` facade +
   self-guarded domain sub-routers, `admin_roles.py`, `admin_agents.py`, `admin_rag.py`,
-  `admin_verification.py`, `admin_exams.py`, `admin_classrooms.py`, `credits.py`, `parent.py`,
+  `admin_verification.py`, `admin_exams.py`, `admin_classrooms.py`, `admin_sms.py`, `credits.py`, `parent.py`,
   `teacher.py`, `planner.py`, `notifications.py`, `widgets.py`, and 2 dependency
-  modules; 414 OpenAPI operations, 186 `app/**/*.py` files), 104 ORM tables (including dynamic RBAC
+  modules; 427 OpenAPI operations, 189 `app/**/*.py` files), 108 ORM tables (including dynamic RBAC
   `roles`/`permissions`/`role_permissions`,
   nullable `storage_backend`/`storage_key` columns on 5 binary-owning tables via migration
   `f7a8b9c0d1e2`, Phase 3 widget registry tables `widget_definitions`, `role_default_widget_configs`,
@@ -48,8 +48,14 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
   `flashcard_reviews` via migration `e3f4a5b6c7d8`, and Phase 10 Roles/Planner/Notifications tables
   `classrooms`, `classroom_members`, `assignments`, `assignment_submissions`,
   `parent_student_links`, `study_plans`, `study_plan_tasks`, `study_exam_targets`,
-  `notifications`, and `notification_deliveries` via migration `f4a5b6c7d8e9`), 92 service modules
-  (`93` `.py` incl. `__init__.py`, adding Phase 10 `services/teacher_service.py`,
+  `notifications`, and `notification_deliveries` via migration `f4a5b6c7d8e9`, and Phase 11
+  independent SMS Wallet tables `sms_wallets`, append-only `sms_ledger` (SQLite/PG triggers + ORM
+  listeners), `sms_delivery_logs`, and `sms_tariff_rules` plus 7 additive tier/quota columns on
+  `plans` via migration `f8a9b0c1d2e3`), 93 service modules
+  (`94` `.py` incl. `__init__.py`, adding Phase 11 `services/sms_wallet_service.py` with isolated
+  `system_otp` vs `system_general` pools, atomic reserve/auto-refund & legacy plan migration, plus
+  4 official Blueprint tiers `gift`/`basic`/`professional`/`premium` with backward-compatible
+  `normal`/`pro`/`vip`/`trial` alias matching; Phase 10 `services/teacher_service.py`,
   `services/parent_service.py` with real `ParentCreditLimitError` enforcement inside
   `credit_ledger_service.reserve_credits`, `services/planner_service.py` wired into batched
   `widget_service.py:today_plan`, and `services/notification_service.py` honoring user
@@ -83,12 +89,13 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
   5-type `ExamRunner.tsx` + `ExamsWorkspace.tsx`, BKT badge in `MasteryWorkspace.tsx`, FSRS memory
   badge in `FlashcardsWorkspace.tsx`, T9.5 quick actions + BloomTutor pedagogy chips in
   `MessageActions.tsx`, and 20 admin routes under `/admin/*` (including
-  `/admin/users/[id]`, 24 admin sidebar tabs incl. Widget Manager `/admin?tab=widgets`, Agent Studio
+  `/admin/users/[id]`, 25 admin sidebar tabs incl. Widget Manager `/admin?tab=widgets`, Agent Studio
   `/admin?tab=agents`, Phase 6 RAG Control Center `/admin?tab=rag`, Phase 7 AI Credit Financial
   Console `/admin?tab=credits` in `AdminCreditsPanel.tsx`, Phase 8 Answer Verification Center
   `/admin?tab=verification` in `AdminVerificationPanel.tsx`, Phase 9 Exams, Question Bank &
-  Learning Sciences Center `/admin?tab=exams` in `AdminExamsPanel.tsx`, and Phase 10 Classrooms,
-  Parent Links & Notification Supervision `/admin?tab=classrooms` in `AdminClassroomsPanel.tsx`, plus student
+  Learning Sciences Center `/admin?tab=exams` in `AdminExamsPanel.tsx`, Phase 10 Classrooms,
+  Parent Links & Notification Supervision `/admin?tab=classrooms` in `AdminClassroomsPanel.tsx`,
+  and Phase 11 SMS Wallet & 4-Tier Plan Console `/admin?tab=sms` in `AdminSmsWalletPanel.tsx`, plus student
   `VerificationBadge.tsx`).
   Modularized
   `app/admin/page.tsx` (`components/admin/*`) and

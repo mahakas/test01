@@ -31,6 +31,10 @@ class SmsProvider(ABC):
     async def send_otp(self, *, phone_number: str, code: str) -> SmsDeliveryResult:
         """Send a one-time verification code to an Iranian mobile number."""
 
+    async def send_text(self, *, phone_number: str, message: str) -> SmsDeliveryResult:
+        """Send a general transactional/notification SMS text message."""
+        raise NotImplementedError(f"{self.provider_name} does not implement send_text")
+
 
 class DemoSmsProvider(SmsProvider):
     """Local/demo provider that logs delivery without calling an external gateway."""
@@ -46,6 +50,21 @@ class DemoSmsProvider(SmsProvider):
             )
         )
         return SmsDeliveryResult(provider=self.provider_name, delivered=True, message_id="demo")
+
+    async def send_text(self, *, phone_number: str, message: str) -> SmsDeliveryResult:
+        masked = f"{phone_number[:4]}***{phone_number[-4:]}" if len(phone_number) >= 8 else "***"
+        logger.info(
+            json.dumps(
+                {
+                    "event": "sms.text.demo",
+                    "phone": masked,
+                    "chars": len(message or ""),
+                    "demo_mode": get_settings().demo_mode,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return SmsDeliveryResult(provider=self.provider_name, delivered=True, message_id="demo-text")
 
 
 class KavenegarSmsProvider(SmsProvider):
@@ -73,6 +92,21 @@ class KavenegarSmsProvider(SmsProvider):
                 }
                 if self._sender:
                     data["sender"] = self._sender
+            response = await client.post(url, data=data)
+            response.raise_for_status()
+            payload = response.json()
+        return SmsDeliveryResult(
+            provider=self.provider_name,
+            delivered=True,
+            message_id=str(payload.get("entries", [{}])[0].get("messageid", "")) or None,
+        )
+
+    async def send_text(self, *, phone_number: str, message: str) -> SmsDeliveryResult:
+        url = f"https://api.kavenegar.com/v1/{self._api_key}/sms/send.json"
+        data: dict[str, str] = {"receptor": phone_number, "message": message}
+        if self._sender:
+            data["sender"] = self._sender
+        async with httpx.AsyncClient(timeout=15.0) as client:
             response = await client.post(url, data=data)
             response.raise_for_status()
             payload = response.json()
@@ -114,6 +148,22 @@ class SmsIrSmsProvider(SmsProvider):
             message_id=str((payload.get("data") or {}).get("messageId", "")) or None,
         )
 
+    async def send_text(self, *, phone_number: str, message: str) -> SmsDeliveryResult:
+        url = "https://api.sms.ir/v1/send/likeToLike"
+        headers = {"x-api-key": self._api_key, "Content-Type": "application/json"}
+        body = {"mobiles": [phone_number], "messageTexts": [message]}
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.post(url, headers=headers, json=body)
+            response.raise_for_status()
+            payload = response.json()
+        if payload.get("status") != 1:
+            raise RuntimeError(f"SMS.ir rejected SMS delivery: {payload.get('message')}")
+        return SmsDeliveryResult(
+            provider=self.provider_name,
+            delivered=True,
+            message_id=str((payload.get("data") or {}).get("packId", "")) or None,
+        )
+
 
 class WebhookSmsProvider(SmsProvider):
     """Generic HTTP webhook adapter for split Iran/abroad SMS relay services."""
@@ -135,6 +185,21 @@ class WebhookSmsProvider(SmsProvider):
             "code": code,
             "message": f"کد تایید درسیار: {code}",
         }
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.post(self._webhook_url, headers=headers, json=payload)
+            response.raise_for_status()
+            data = response.json() if response.content else {}
+        return SmsDeliveryResult(
+            provider=self.provider_name,
+            delivered=True,
+            message_id=str(data.get("message_id", "")) or None,
+        )
+
+    async def send_text(self, *, phone_number: str, message: str) -> SmsDeliveryResult:
+        headers = {"Content-Type": "application/json"}
+        if self._api_key:
+            headers["Authorization"] = f"Bearer {self._api_key}"
+        payload = {"phone_number": phone_number, "message": message}
         async with httpx.AsyncClient(timeout=15.0) as client:
             response = await client.post(self._webhook_url, headers=headers, json=payload)
             response.raise_for_status()

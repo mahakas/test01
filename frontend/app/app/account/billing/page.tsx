@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { BarChart3, CheckCircle2, Coins, ReceiptText, RefreshCw } from "lucide-react";
+import { BarChart3, CheckCircle2, Coins, MessageSquare, ReceiptText, RefreshCw } from "lucide-react";
 import AccountShell from "@/components/AccountShell";
 import { useAppContext } from "@/components/AppProvider";
 import { formatDateTime, formatNumber } from "@/lib/i18n";
@@ -47,6 +47,28 @@ type BillingStatement = {
   }>;
 };
 
+type UserSmsWalletSummary = {
+  plan_code: string;
+  plan_title: string | null;
+  canonical_plan_code: string | null;
+  is_legacy_plan: boolean;
+  reconciled: boolean;
+  wallet: {
+    balance_units: number;
+    lifetime_credited_units: number;
+    lifetime_debited_units: number;
+  };
+  deliveries: Array<{
+    id: string;
+    category: string;
+    provider: string;
+    segment_count: number;
+    total_cost_toman: number;
+    status: string;
+    created_at: string | null;
+  }>;
+};
+
 const ENTRY_LABELS_FA: Record<string, string> = {
   opening_balance: "موجودی افتتاحیه",
   topup: "شارژ کیف‌پول",
@@ -64,6 +86,7 @@ export default function AccountBillingPage() {
   const { user, preferences, authFetch } = useAppContext();
   const lang = preferences.general.language === "en" ? "en" : "fa";
   const [data, setData] = useState<BillingStatement | null>(null);
+  const [smsData, setSmsData] = useState<UserSmsWalletSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,7 +98,10 @@ export default function AccountBillingPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await authFetch("/api/v1/credits/statement?limit=50");
+      const [res, smsRes] = await Promise.all([
+        authFetch("/api/v1/credits/statement?limit=50"),
+        authFetch("/api/v1/plans/sms-wallet?limit=15"),
+      ]);
       if (!res.ok) {
         const body = await res.json().catch(() => null);
         throw new Error(
@@ -87,6 +113,9 @@ export default function AccountBillingPage() {
         );
       }
       setData((await res.json()) as BillingStatement);
+      if (smsRes.ok) {
+        setSmsData((await smsRes.json()) as UserSmsWalletSummary);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطای ارتباط با سرور");
     } finally {
@@ -286,6 +315,89 @@ export default function AccountBillingPage() {
               </table>
             </div>
           </section>
+
+          {smsData && (
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-bold flex items-center gap-1.5">
+                  <MessageSquare size={16} className="text-indigo-600" />
+                  {lang === "en" ? "SMS Quota Wallet" : "کیف‌پول مستقل پیامک (SMS Wallet)"}
+                </h2>
+                <span className="text-[11px] text-emerald-600 inline-flex items-center gap-1">
+                  <CheckCircle2 size={12} />
+                  {smsData.reconciled
+                    ? lang === "en"
+                      ? "Reconciled"
+                      : "تطبیق‌شده با دفترکل پیامک"
+                    : "در حال بررسی"}
+                </span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3 text-xs">
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-3">
+                  <div className="text-slate-500">
+                    {lang === "en" ? "Available SMS" : "سهمیه پیامک باقی‌مانده"}
+                  </div>
+                  <div className="mt-1 text-xl font-bold">
+                    {formatNumber(smsData.wallet.balance_units, lang)}{" "}
+                    <span className="text-xs font-normal">{lang === "en" ? "units" : "واحد"}</span>
+                  </div>
+                </div>
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-3">
+                  <div className="text-slate-500">
+                    {lang === "en" ? "Total granted" : "کل پیامک شارژشده"}
+                  </div>
+                  <div className="mt-1 text-xl font-bold">
+                    {formatNumber(smsData.wallet.lifetime_credited_units, lang)}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-3">
+                  <div className="text-slate-500">
+                    {lang === "en" ? "Subscription tier" : "سطح رسمی اشتراک"}
+                  </div>
+                  <div className="mt-1 text-sm font-bold">
+                    {smsData.canonical_plan_code || smsData.plan_code}
+                    {smsData.is_legacy_plan && (
+                      <span className="mr-1.5 text-[10px] font-normal text-amber-600">
+                        ({lang === "en" ? `legacy: ${smsData.plan_code}` : `نگاشت از ${smsData.plan_code}`})
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              {smsData.deliveries.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                        <th className="py-1.5 text-right">{lang === "en" ? "Category" : "دسته"}</th>
+                        <th className="py-1.5 text-right">{lang === "en" ? "Segments" : "بخش"}</th>
+                        <th className="py-1.5 text-right">{lang === "en" ? "Status" : "وضعیت"}</th>
+                        <th className="py-1.5 text-right">{lang === "en" ? "Time" : "زمان"}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {smsData.deliveries.map((d) => (
+                        <tr key={d.id} className="border-b border-slate-50 dark:border-slate-800/50">
+                          <td className="py-1.5">{d.category}</td>
+                          <td className="py-1.5">{formatNumber(d.segment_count, lang)}</td>
+                          <td className="py-1.5">
+                            {d.status === "sent"
+                              ? "ارسال‌شده"
+                              : d.status === "refunded"
+                                ? "بازگشت وجه"
+                                : d.status}
+                          </td>
+                          <td className="py-1.5 text-slate-500">
+                            {d.created_at ? formatDateTime(d.created_at, lang) : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
     </AccountShell>

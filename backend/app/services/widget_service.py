@@ -308,8 +308,11 @@ def is_widget_allowed_for(
         return False, "role_restricted"
 
     allowed_plans = _normalize_str_list(defn.allowed_plans_json)
-    if allowed_plans and plan_code.lower() not in allowed_plans:
-        return False, "plan_restricted"
+    if allowed_plans:
+        from app.services.auth_billing_service import plan_matches_allowed_list
+
+        if not plan_matches_allowed_list(plan_code, allowed_plans):
+            return False, "plan_restricted"
 
     if defn.required_capability:
         cap = capabilities_by_key.get(defn.required_capability)

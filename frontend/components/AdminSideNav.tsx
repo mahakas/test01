@@ -17,6 +17,7 @@ import {
   Layers,
   LayoutGrid,
   Menu,
+  MessageSquare,
   MessageSquareWarning,
   Mic,
   Palette,
@@ -53,6 +54,7 @@ export type AdminNavKey =
   | "classrooms"
   | "plans"
   | "credits"
+  | "sms"
   | "roles"
   | "feedback";
 
@@ -86,6 +88,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "classrooms",
   "plans",
   "credits",
+  "sms",
   "roles",
   "feedback",
 ];
@@ -152,6 +155,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     items: [
       { key: "plans", label: "پلن‌ها و قیمت توکن", icon: Crown },
       { key: "credits", label: "دفترکل AI Credit و سود/زیان", icon: Coins },
+      { key: "sms", label: "کیف‌پول پیامک و پلن‌ها", icon: MessageSquare },
     ],
   },
   {

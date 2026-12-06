@@ -11,6 +11,7 @@ import {
   Crown,
   HardDrive,
   LoaderCircle,
+  MessageSquare,
   ReceiptText,
   Zap,
 } from "lucide-react";
@@ -71,6 +72,7 @@ export default function UpgradePlanPage() {
   const [paymentTxs, setPaymentTxs] = useState<PaymentTransactionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [checkoutCode, setCheckoutCode] = useState<string | null>(null);
+  const [showLegacyPlans, setShowLegacyPlans] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
 
@@ -372,6 +374,30 @@ export default function UpgradePlanPage() {
           <span>{feedback}</span>
         </div>
       )}
+
+      {plansPayload?.official_plans && plansPayload.official_plans.length > 0 && (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
+          <span style={{ fontSize: 12, opacity: 0.78 }}>
+            {lang === "en"
+              ? "Official 4-tier plans include AI Credit & SMS Wallet quota."
+              : "۴ بستهٔ رسمی جدید (Gift / Basic / Professional / Premium) شامل شارژ AI Credit و سهمیه پیامک هستند."}
+          </span>
+          <button
+            type="button"
+            className="account-mini-link"
+            style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}
+            onClick={() => setShowLegacyPlans((prev) => !prev)}
+          >
+            {showLegacyPlans
+              ? lang === "en"
+                ? "Show 4 official tiers only"
+                : "نمایش فقط ۴ بستهٔ رسمی"
+              : lang === "en"
+                ? "Include legacy plans"
+                : "نمایش پلن‌های قدیمی (normal/pro/vip)"}
+          </button>
+        </div>
+      )}
       {error && <div className="inline-error plans-notice">{error}</div>}
 
       {loading && !plansPayload ? (
@@ -382,20 +408,30 @@ export default function UpgradePlanPage() {
       ) : (
         <>
           <section className="plans-grid account-plans-grid">
-            {(plansPayload?.plans ?? []).map((plan) => {
+            {(showLegacyPlans
+              ? plansPayload?.plans ?? []
+              : plansPayload?.official_plans && plansPayload.official_plans.length > 0
+                ? plansPayload.official_plans
+                : plansPayload?.plans ?? []
+            ).map((plan) => {
               const isCurrent = user?.plan_code === plan.code && !user.is_expired;
+              const isFeatured = plan.code === "professional" || plan.code === "pro";
               return (
                 <article
                   key={plan.code}
-                  className={`plan-card ${plan.code === "pro" ? "featured" : ""}`}
+                  className={`plan-card ${isFeatured ? "featured" : ""}`}
                 >
                   <div className="plan-card-top">
                     <h3>
                       {lang === "en" ? plan.name : `پلن ${plan.name}`}
                     </h3>
-                    {plan.code === "pro" && (
+                    {(plan.badge_fa || isFeatured) && (
                       <span className="plan-tag">
-                        {lang === "en" ? "Recommended" : "پیشنهادی"}
+                        {lang === "en"
+                          ? isFeatured
+                            ? "Recommended"
+                            : plan.tier || plan.code
+                          : plan.badge_fa || "پیشنهادی"}
                       </span>
                     )}
                     {isCurrent && (
@@ -405,19 +441,37 @@ export default function UpgradePlanPage() {
                     )}
                   </div>
                   <div className="plan-price">
-                    <strong>{formatNumber(plan.price_toman, lang)}</strong>
-                    <span>{lang === "en" ? "Toman" : "تومان"}</span>
+                    <strong>
+                      {plan.price_toman === 0
+                        ? lang === "en"
+                          ? "Free"
+                          : "رایگان"
+                        : formatNumber(plan.price_toman, lang)}
+                    </strong>
+                    {plan.price_toman > 0 && (
+                      <span>{lang === "en" ? "Toman" : "تومان"}</span>
+                    )}
                   </div>
                   <p className="plan-desc">{plan.description}</p>
                   <ul className="plan-specs">
                     <li>
                       <Coins size={14} />
-                      {lang === "en" ? "Token quota:" : "سهمیه:"}{" "}
+                      {lang === "en" ? "Monthly AI Credit:" : "شارژ ماهانه AI Credit:"}{" "}
                       <b>
-                        {formatNumber(plan.token_quota, lang)}{" "}
-                        {lang === "en" ? "tokens" : "توکن"}
+                        {formatNumber(plan.monthly_ai_credits ?? Math.floor(plan.token_quota / 10), lang)}{" "}
+                        {lang === "en" ? "credits" : "کردیت"}
                       </b>
                     </li>
+                    {typeof plan.monthly_sms_quota === "number" && (
+                      <li>
+                        <MessageSquare size={14} />
+                        {lang === "en" ? "SMS quota:" : "سهمیه پیامک ماهانه:"}{" "}
+                        <b>
+                          {formatNumber(plan.monthly_sms_quota, lang)}{" "}
+                          {lang === "en" ? "SMS" : "پیامک"}
+                        </b>
+                      </li>
+                    )}
                     <li>
                       <HardDrive size={14} />
                       {lang === "en" ? "Personal storage:" : "فضای ذخیره‌سازی:"}{" "}
@@ -431,14 +485,16 @@ export default function UpgradePlanPage() {
                         {lang === "en" ? "days" : "روز"}
                       </b>
                     </li>
-                    <li>
-                      <Zap size={14} />
-                      {lang === "en" ? "Effective rate:" : "تعرفهٔ مؤثر:"}{" "}
-                      <b>
-                        {formatNumber(plan.effective_toman_per_1k, lang)}{" "}
-                        {lang === "en" ? "Toman / 1K" : "تومان / ۱٬۰۰۰ توکن"}
-                      </b>
-                    </li>
+                    {plan.price_toman > 0 && (
+                      <li>
+                        <Zap size={14} />
+                        {lang === "en" ? "Effective rate:" : "تعرفهٔ مؤثر:"}{" "}
+                        <b>
+                          {formatNumber(plan.effective_toman_per_1k, lang)}{" "}
+                          {lang === "en" ? "Toman / 1K" : "تومان / ۱٬۰۰۰ توکن"}
+                        </b>
+                      </li>
+                    )}
                   </ul>
                   <button
                     type="button"

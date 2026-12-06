@@ -37,8 +37,15 @@ class PlanUpdateBody(BaseModel):
     description: str | None = Field(default=None, max_length=1000)
     price_toman: int | None = Field(default=None, ge=0, le=1_000_000_000)
     token_quota: int | None = Field(default=None, ge=1, le=1_000_000_000)
+    monthly_ai_credits: int | None = Field(default=None, ge=0, le=1_000_000_000)
+    monthly_sms_quota: int | None = Field(default=None, ge=0, le=1_000_000)
     duration_days: int | None = Field(default=None, ge=1, le=3650)
     storage_quota_bytes: int | None = Field(default=None, ge=1_048_576, le=107_374_182_400)
+    tier: str | None = Field(default=None, max_length=24)
+    badge_fa: str | None = Field(default=None, max_length=64)
+    features: list[str] | None = None
+    is_legacy: bool | None = None
+    legacy_alias_of: str | None = Field(default=None, max_length=32)
     is_active: bool | None = None
 
 
@@ -117,10 +124,24 @@ async def update_admin_plan(plan_code: str, request: Request, body: PlanUpdateBo
             plan.price_toman = body.price_toman
         if "token_quota" in fields and body.token_quota is not None:
             plan.token_quota = body.token_quota
+        if "monthly_ai_credits" in fields and body.monthly_ai_credits is not None:
+            plan.monthly_ai_credits = body.monthly_ai_credits
+        if "monthly_sms_quota" in fields and body.monthly_sms_quota is not None:
+            plan.monthly_sms_quota = body.monthly_sms_quota
         if "duration_days" in fields and body.duration_days is not None:
             plan.duration_days = body.duration_days
         if "storage_quota_bytes" in fields and body.storage_quota_bytes is not None:
             plan.storage_quota_bytes = body.storage_quota_bytes
+        if "tier" in fields and body.tier is not None:
+            plan.tier = body.tier.strip().lower()
+        if "badge_fa" in fields:
+            plan.badge_fa = body.badge_fa.strip() if body.badge_fa else None
+        if "features" in fields and body.features is not None:
+            plan.features_json = [str(f).strip() for f in body.features if str(f).strip()][:12]
+        if "is_legacy" in fields and body.is_legacy is not None:
+            plan.is_legacy = body.is_legacy
+        if "legacy_alias_of" in fields:
+            plan.legacy_alias_of = body.legacy_alias_of.strip().lower() if body.legacy_alias_of else None
         if "is_active" in fields and body.is_active is not None:
             plan.is_active = body.is_active
         await session.commit()

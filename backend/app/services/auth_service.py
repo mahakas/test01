@@ -329,9 +329,28 @@ async def request_otp(
 
     provider_name = str(getattr(cfg, "sms_provider", "unknown"))
     try:
+        from app.services.sms_wallet_service import (
+            InsufficientSmsBalanceError,
+            send_tracked_otp,
+        )
+
         provider = get_sms_provider(cfg)
         provider_name = provider.provider_name
-        delivery = await provider.send_otp(phone_number=phone, code=code)
+        delivery, _ = await send_tracked_otp(
+            session,
+            phone_number=phone,
+            code=code,
+            purpose=resolved_purpose,
+            settings=cfg,
+            provider=provider,
+            commit=True,
+        )
+    except InsufficientSmsBalanceError as error:
+        logger.error("SMS OTP critical wallet exhausted: %s", error)
+        raise HTTPException(
+            status_code=503,
+            detail="موجودی کیف‌پول پیامک احراز هویت کافی نیست. لطفاً با پشتیبانی تماس بگیرید.",
+        ) from error
     except Exception as error:  # noqa: BLE001
         logger.exception("SMS OTP delivery failed via %s", provider_name)
         raise HTTPException(
