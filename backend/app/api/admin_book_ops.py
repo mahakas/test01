@@ -5,10 +5,31 @@ from __future__ import annotations
 import logging
 import shutil
 
+from datetime import datetime, timezone
+
 from app.models.chat import ChatSession
-from app.models.curriculum import Book, BookPage, BookStatus, Grade, Major
+from app.models.curriculum import (
+    Book,
+    BookPage,
+    BookStatus,
+    Grade,
+    IngestionReviewDecision,
+    Major,
+)
 from app.models.exam import ExamSession
-from app.services.admin_action_log import log_admin_action
+from app.services.admin_action_log import actor_from_request, log_admin_action
+from app.services.book_qa_service import (
+    BookQaDecisionAction,
+    QA_STATUS_APPROVED,
+    QA_STATUS_PENDING,
+    QaQueueScope,
+    apply_book_qa_decision,
+    book_qa_summary_fields,
+    ensure_all_pages_done_for_publish,
+    get_book_page_counts,
+    list_book_qa_history,
+    list_qa_queue,
+)
 from app.services.ingestion_service import pdf_page_count
 from app.services.validation import validate_major_code
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -20,6 +41,48 @@ from app.api import admin as _admin
 
 logger = logging.getLogger(__name__)
 router = APIRouter(dependencies=[Depends(_admin.require_admin)])
+
+
+class AdminBookQaDecisionBody(BaseModel):
+    decision: BookQaDecisionAction
+    note: str | None = Field(default=None, max_length=2000)
+
+
+@router.get("/books/qa-queue")
+async def get_admin_books_qa_queue(
+    scope: QaQueueScope = Query(default="pending"),
+) -> dict[str, object]:
+    """List textbooks requiring or processed by the human QA publishing gate."""
+    async with _admin.async_session_factory() as session:
+        return await list_qa_queue(session, scope=scope)
+
+
+@router.get("/books/{book_id}/qa-history")
+async def get_admin_book_qa_history(
+    book_id: int,
+    limit: int = Query(default=50, ge=1, le=200),
+) -> dict[str, object]:
+    """Return immutable human QA decisions logged for a textbook edition."""
+    async with _admin.async_session_factory() as session:
+        return await list_book_qa_history(session, book_id=book_id, limit=limit)
+
+
+@router.post("/books/{book_id}/qa-decision")
+async def post_admin_book_qa_decision(
+    book_id: int,
+    request: Request,
+    body: AdminBookQaDecisionBody,
+) -> dict[str, object]:
+    """Approve & publish, reject, or unpull a textbook edition via the human QA gate."""
+    async with _admin.async_session_factory() as session:
+        return await apply_book_qa_decision(
+            session,
+            request,
+            book_id=book_id,
+            decision=body.decision,
+            note=body.note,
+        )
+
 
 class AdminBookPatchBody(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=255)
@@ -76,29 +139,36 @@ async def update_admin_book(book_id: int, request: Request, body: AdminBookPatch
 
         if "status" in fields and body.status is not None:
             requested_status = BookStatus(body.status)
-            if requested_status == BookStatus.ready and book.status != BookStatus.ready:
-                page_status_rows = (
-                    await session.execute(
-                        select(BookPage.status, func.count())
-                        .where(BookPage.book_id == book.id)
-                        .group_by(BookPage.status)
+            prev_status_val = book.status.value if hasattr(book.status, "value") else str(book.status)
+            prev_catalog_val = book.catalog_status
+            if requested_status == BookStatus.ready and (
+                book.status != BookStatus.ready or book.catalog_status not in ("approved", "demo")
+            ):
+                page_counts = await get_book_page_counts(session, book.id)
+                ensure_all_pages_done_for_publish(page_counts)
+                book.status = BookStatus.ready
+                book.catalog_status = QA_STATUS_APPROVED
+                book.approved_at = datetime.now(timezone.utc)
+                book.qa_reviewed_by = actor_from_request(request)
+                session.add(
+                    IngestionReviewDecision(
+                        book_id=book.id,
+                        decision="approved",
+                        previous_status=prev_status_val,
+                        new_status=BookStatus.ready.value,
+                        previous_catalog_status=prev_catalog_val,
+                        new_catalog_status=QA_STATUS_APPROVED,
+                        reviewer_actor=actor_from_request(request),
+                        pages_done_count=int(page_counts.get("done", 0)),
+                        pages_needs_review_count=int(page_counts.get("needs_review", 0)),
+                        pages_failed_count=int(page_counts.get("failed", 0)),
                     )
-                ).all()
-                page_counts = {
-                    (status.value if hasattr(status, "value") else str(status)): int(count)
-                    for status, count in page_status_rows
-                }
-                non_done = {status: count for status, count in page_counts.items() if status != "done"}
-                if not page_counts.get("done") or non_done:
-                    summary = ", ".join(f"{status}: {count}" for status, count in sorted(page_counts.items())) or "بدون صفحه"
-                    raise HTTPException(
-                        status_code=409,
-                        detail=(
-                            "کتاب فقط پس از بررسی انسانی همهٔ صفحات قابل انتشار است. "
-                            f"وضعیت صفحات: {summary}."
-                        ),
-                    )
-            book.status = requested_status
+                )
+            else:
+                book.status = requested_status
+                if requested_status == BookStatus.created:
+                    book.catalog_status = QA_STATUS_PENDING
+                    book.approved_at = None
 
         await session.commit()
         await session.refresh(book)
@@ -112,21 +182,13 @@ async def update_admin_book(book_id: int, request: Request, body: AdminBookPatch
                 "changed_fields": sorted(fields),
                 "title": book.title,
                 "status_after": book.status.value if hasattr(book.status, "value") else str(book.status),
+                "catalog_status_after": book.catalog_status,
             },
         )
 
         grade_obj = await session.get(Grade, book.grade_id)
         major_obj = await session.get(Major, book.major_id) if book.major_id else None
-        page_rows = (
-            await session.execute(
-                select(BookPage.status, func.count())
-                .where(BookPage.book_id == book.id)
-                .group_by(BookPage.status)
-            )
-        ).all()
-        counts = {
-            (st.value if hasattr(st, "value") else str(st)): int(cnt) for st, cnt in page_rows
-        }
+        counts = await get_book_page_counts(session, book.id)
         return {
             "book": {
                 "id": book.id,
@@ -138,6 +200,7 @@ async def update_admin_book(book_id: int, request: Request, body: AdminBookPatch
                 "total_pdf_pages": book.total_pdf_pages,
                 "status": book.status.value if hasattr(book.status, "value") else str(book.status),
                 "pages": counts,
+                **book_qa_summary_fields(book, counts),
             }
         }
 
@@ -208,6 +271,8 @@ async def reprocess_admin_book(
         start_page = min(start_page, end_page)
 
         book.status = BookStatus.ingesting
+        book.catalog_status = QA_STATUS_PENDING
+        book.approved_at = None
         await session.commit()
 
         await log_admin_action(
@@ -270,6 +335,9 @@ async def delete_admin_book(
             await session.execute(delete(ChatSession).where(ChatSession.book_id == book_id))
         if exam_count > 0:
             await session.execute(delete(ExamSession).where(ExamSession.book_id == book_id))
+        await session.execute(
+            delete(IngestionReviewDecision).where(IngestionReviewDecision.book_id == book_id)
+        )
         await session.execute(delete(BookPage).where(BookPage.book_id == book_id))
         await session.delete(book)
         await session.commit()

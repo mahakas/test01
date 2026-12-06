@@ -1,17 +1,26 @@
 "use client";
 
 import {
+  BarChart3,
   CheckCircle2,
   FileText,
   GitCompareArrows,
   LoaderCircle,
   RefreshCw,
   Save,
+  Sigma,
+  Table2,
   XCircle,
 } from "lucide-react";
 import DiffViewer from "@/components/DiffViewer";
-import { statusLabel } from "@/components/admin/adminTypes";
+import { statusLabel, type NormalizedBbox } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
+
+function formatBbox(bbox: NormalizedBbox | null | undefined): string {
+  if (!bbox) return "بدون مختصات PDF";
+  const pct = (val: number) => `${Math.round(val * 100)}%`;
+  return `x:${pct(bbox.x)} y:${pct(bbox.y)} w:${pct(bbox.w)} h:${pct(bbox.h)}`;
+}
 
 export default function AdminBookReviewSection({
   state,
@@ -45,6 +54,11 @@ export default function AdminBookReviewSection({
     saveError,
     setSaveError,
     handleSavePage,
+    handleFlagPage,
+    pageFlagReason,
+    setPageFlagReason,
+    pageFlagUnpublish,
+    setPageFlagUnpublish,
     showReviewDiff,
     setShowReviewDiff,
     diffBaseline,
@@ -61,7 +75,42 @@ export default function AdminBookReviewSection({
     previewVersion,
     previewHtml,
     processedPages,
+    pageArtifacts,
+    artifactsLoading,
+    artifactsExtracting,
+    artifactsError,
+    artifactsMessage,
+    loadBookArtifacts,
+    handleExtractBookArtifacts,
   } = state;
+
+  const activePageArtifacts =
+    book &&
+    selectedPage &&
+    pageArtifacts &&
+    pageArtifacts.book_id === book.id &&
+    (pageArtifacts.page_index === null || pageArtifacts.page_index === selectedPage.pdf_page_index)
+      ? {
+          formulas: pageArtifacts.formulas.filter((f) => f.pdf_page_index === selectedPage.pdf_page_index),
+          tables: pageArtifacts.tables.filter((t) => t.pdf_page_index === selectedPage.pdf_page_index),
+          charts: pageArtifacts.charts.filter((c) => c.pdf_page_index === selectedPage.pdf_page_index),
+        }
+      : null;
+
+  const overlayBoxes: { key: string; label: string; color: string; bbox: NormalizedBbox }[] =
+    activePageArtifacts
+      ? [
+          ...activePageArtifacts.formulas
+            .filter((f) => f.bbox)
+            .map((f) => ({ key: `f-${f.id}`, label: `F${f.sequence_index}`, color: "#7c3aed", bbox: f.bbox! })),
+          ...activePageArtifacts.tables
+            .filter((t) => t.bbox)
+            .map((t) => ({ key: `t-${t.id}`, label: `T${t.sequence_index}`, color: "#0284c7", bbox: t.bbox! })),
+          ...activePageArtifacts.charts
+            .filter((c) => c.bbox)
+            .map((c) => ({ key: `c-${c.id}`, label: `C${c.sequence_index}`, color: "#d97706", bbox: c.bbox! })),
+        ]
+      : [];
 
   return (
     <>
@@ -128,12 +177,46 @@ export default function AdminBookReviewSection({
                             <span>تصویر صفحه در دسترس نیست</span>
                           </div>
                         ) : pageImageSrc ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={pageImageSrc}
-                            alt={`صفحه PDF ${selectedPage.pdf_page_index}`}
-                            onError={() => setImageError(true)}
-                          />
+                          <div style={{ position: "relative", display: "inline-block", width: "100%" }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={pageImageSrc}
+                              alt={`صفحه PDF ${selectedPage.pdf_page_index}`}
+                              onError={() => setImageError(true)}
+                            />
+                            {overlayBoxes.map((box) => (
+                              <span
+                                key={box.key}
+                                title={`${box.label}: ${formatBbox(box.bbox)}`}
+                                style={{
+                                  position: "absolute",
+                                  left: `${box.bbox.x * 100}%`,
+                                  top: `${box.bbox.y * 100}%`,
+                                  width: `${box.bbox.w * 100}%`,
+                                  height: `${box.bbox.h * 100}%`,
+                                  border: `2px solid ${box.color}`,
+                                  backgroundColor: `${box.color}1a`,
+                                  pointerEvents: "none",
+                                  boxSizing: "border-box",
+                                }}
+                              >
+                                <small
+                                  style={{
+                                    position: "absolute",
+                                    top: -16,
+                                    left: 0,
+                                    fontSize: 10,
+                                    background: box.color,
+                                    color: "#fff",
+                                    padding: "0 4px",
+                                    borderRadius: 3,
+                                  }}
+                                >
+                                  {box.label}
+                                </small>
+                              </span>
+                            ))}
+                          </div>
                         ) : (
                           <div className="review-image-missing">
                             <LoaderCircle className="spin" size={18} />
@@ -306,7 +389,206 @@ export default function AdminBookReviewSection({
                         {savingPage ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}
                         ذخیره و تأیید نهایی صفحه
                       </button>
+
+                      {selectedPage.status === "done" && (
+                        <div
+                          style={{
+                            marginTop: 12,
+                            padding: 10,
+                            borderRadius: 8,
+                            border: "1px dashed var(--border, #cbd5e1)",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 8,
+                          }}
+                        >
+                          <label className="form-field" style={{ margin: 0 }}>
+                            <span>دلیل بازگشت به بازبینی QA (اختیاری)</span>
+                            <input
+                              type="text"
+                              value={pageFlagReason}
+                              onChange={(e) => setPageFlagReason(e.target.value)}
+                              placeholder="مثال: اشکال در فرمول یا جدول صفحه"
+                            />
+                          </label>
+                          {book.status === "ready" && (
+                            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.82rem", cursor: "pointer" }}>
+                              <input
+                                type="checkbox"
+                                checked={pageFlagUnpublish}
+                                onChange={(e) => setPageFlagUnpublish(e.target.checked)}
+                              />
+                              <span>توقف خودکار انتشار کتاب تا تأیید دوبارهٔ این صفحه</span>
+                            </label>
+                          )}
+                          <button
+                            type="button"
+                            className="outline-button danger"
+                            disabled={savingPage}
+                            onClick={() => void handleFlagPage(book.id, selectedPage.pdf_page_index)}
+                          >
+                            پرچم‌گذاری برای بازبینی مجدد
+                          </button>
+                        </div>
+                      )}
                     </form>
+                  </div>
+                )}
+
+                {selectedPage && (
+                  <div
+                    className="admin-card"
+                    style={{ marginTop: 16, padding: 14, border: "1px solid var(--border, #e2e8f0)" }}
+                    aria-label="ساختارهای استخراج‌شدهٔ صفحه"
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        marginBottom: 10,
+                      }}
+                    >
+                      <div>
+                        <b>ساختارهای استخراج‌شدهٔ صفحهٔ {selectedPage.pdf_page_index} (فرمول، جدول، نمودار + BBox)</b>
+                        <p className="muted-text" style={{ margin: "2px 0 0", fontSize: "0.82rem" }}>
+                          استخراج قطعی از متن LaTeX/Markdown و متادیتای تصویری به همراه تطبیق مختصات نرمال‌شده روی PDF ایزوله.
+                        </p>
+                      </div>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className="outline-button"
+                          disabled={artifactsLoading}
+                          onClick={() => void loadBookArtifacts(book.id, selectedPage.pdf_page_index)}
+                        >
+                          {artifactsLoading ? <LoaderCircle className="spin" size={14} /> : <RefreshCw size={14} />}
+                          بارگذاری ساختارهای صفحه
+                        </button>
+                        <button
+                          type="button"
+                          className="outline-button"
+                          disabled={artifactsExtracting}
+                          onClick={() => void handleExtractBookArtifacts(book.id, selectedPage.pdf_page_index)}
+                        >
+                          {artifactsExtracting ? <LoaderCircle className="spin" size={14} /> : <Sigma size={14} />}
+                          استخراج مجدد (+BBox PDF)
+                        </button>
+                      </div>
+                    </div>
+
+                    {artifactsError && <div className="inline-error">{artifactsError}</div>}
+                    {artifactsMessage && (
+                      <div className="review-tip" role="status" style={{ marginBottom: 10 }}>
+                        <CheckCircle2 size={14} />
+                        <span>{artifactsMessage}</span>
+                      </div>
+                    )}
+
+                    {activePageArtifacts ? (
+                      <div style={{ display: "grid", gap: 12 }}>
+                        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: "0.84rem" }}>
+                          <span className="badge-pill">
+                            <Sigma size={12} style={{ display: "inline", marginLeft: 4 }} />
+                            فرمول‌ها: {activePageArtifacts.formulas.length}
+                          </span>
+                          <span className="badge-pill">
+                            <Table2 size={12} style={{ display: "inline", marginLeft: 4 }} />
+                            جدول‌ها: {activePageArtifacts.tables.length}
+                          </span>
+                          <span className="badge-pill">
+                            <BarChart3 size={12} style={{ display: "inline", marginLeft: 4 }} />
+                            نمودار/شکل‌ها: {activePageArtifacts.charts.length}
+                          </span>
+                        </div>
+
+                        {activePageArtifacts.formulas.length > 0 && (
+                          <div>
+                            <strong style={{ fontSize: "0.85rem" }}>فرمول‌های ریاضی/علمی</strong>
+                            <ul style={{ margin: "6px 0 0", paddingInlineStart: 18, display: "grid", gap: 6 }}>
+                              {activePageArtifacts.formulas.map((item) => (
+                                <li key={item.id} style={{ fontSize: "0.83rem" }}>
+                                  <code dir="ltr" style={{ padding: "2px 6px", borderRadius: 4, background: "var(--surface-2, #f1f5f9)" }}>
+                                    {item.latex}
+                                  </code>{" "}
+                                  <small className="muted-text">
+                                    ({item.is_display ? "نمایشی" : "خطی"}
+                                    {item.variables.length > 0 ? ` · متغیرها: ${item.variables.join(", ")}` : ""}
+                                    {" · "}
+                                    <span dir="ltr">{formatBbox(item.bbox)}</span>)
+                                  </small>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {activePageArtifacts.tables.length > 0 && (
+                          <div style={{ display: "grid", gap: 8 }}>
+                            <strong style={{ fontSize: "0.85rem" }}>جدول‌های ساخت‌یافته</strong>
+                            {activePageArtifacts.tables.map((tbl) => (
+                              <div key={tbl.id} style={{ overflowX: "auto" }}>
+                                <div className="muted-text" style={{ fontSize: "0.8rem", marginBottom: 4 }}>
+                                  {tbl.caption || `جدول ${tbl.sequence_index}`} ({tbl.row_count}×{tbl.col_count}) ·{" "}
+                                  <span dir="ltr">{formatBbox(tbl.bbox)}</span>
+                                </div>
+                                <table className="admin-table" style={{ fontSize: "0.8rem" }}>
+                                  <thead>
+                                    <tr>
+                                      {tbl.headers.map((h, i) => (
+                                        <th key={i}>{h}</th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {tbl.rows.map((r, ri) => (
+                                      <tr key={ri}>
+                                        {r.map((cell, ci) => (
+                                          <td key={ci}>{cell}</td>
+                                        ))}
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {activePageArtifacts.charts.length > 0 && (
+                          <div>
+                            <strong style={{ fontSize: "0.85rem" }}>نمودارها و شکل‌ها</strong>
+                            <ul style={{ margin: "6px 0 0", paddingInlineStart: 18, display: "grid", gap: 6 }}>
+                              {activePageArtifacts.charts.map((ch) => (
+                                <li key={ch.id} style={{ fontSize: "0.83rem" }}>
+                                  <b>{ch.title || `شکل ${ch.sequence_index}`}</b> [{ch.chart_type}]
+                                  {ch.x_axis_label ? ` · محور افقی: ${ch.x_axis_label}` : ""}
+                                  {ch.y_axis_label ? ` · محور عمودی: ${ch.y_axis_label}` : ""}
+                                  {ch.description_fa ? ` — ${ch.description_fa}` : ""}{" "}
+                                  <small className="muted-text" dir="ltr">
+                                    ({formatBbox(ch.bbox)})
+                                  </small>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {activePageArtifacts.formulas.length === 0 &&
+                          activePageArtifacts.tables.length === 0 &&
+                          activePageArtifacts.charts.length === 0 && (
+                            <p className="muted-text" style={{ fontSize: "0.82rem", margin: 0 }}>
+                              هیچ فرمول، جدول یا نمودار ثبت‌شده‌ای برای این صفحه وجود ندارد.
+                            </p>
+                          )}
+                      </div>
+                    ) : (
+                      <p className="muted-text" style={{ fontSize: "0.82rem", margin: 0 }}>
+                        برای مشاهدهٔ فرمول‌ها، جدول‌ها و مختصات PDF این صفحه، روی «بارگذاری ساختارهای صفحه» یا «استخراج مجدد» کلیک کن.
+                      </p>
+                    )}
                   </div>
                 )}
               </>

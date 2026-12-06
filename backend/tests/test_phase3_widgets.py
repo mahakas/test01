@@ -143,6 +143,7 @@ async def widget_env(tmp_path):
                 pdf_file_path="/tmp/phys1.pdf",
                 total_pdf_pages=128,
                 status=BookStatus.ready,
+                catalog_status="approved",
             )
             book_draft = Book(
                 title="کتاب در حال پردازش",

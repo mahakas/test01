@@ -409,6 +409,8 @@ async def _ensure_sqlite_demo_columns(connection) -> None:
         "source_checksum": "VARCHAR(128)",
         "catalog_status": "VARCHAR(32) NOT NULL DEFAULT 'legacy_unverified'",
         "approved_at": "DATETIME",
+        "qa_reviewed_by": "VARCHAR(128)",
+        "qa_note": "TEXT",
     }
     for column, sql_type in book_additions.items():
         if book_cols and column not in book_cols:

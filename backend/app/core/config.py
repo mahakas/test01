@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     audio_base_url: str | None = None
     audio_api_key: str | None = None
     escalate_figures: bool = False
+    # Human QA publishing gate: flag pages containing diagrams/images, markdown tables,
+    # or display math formulas (`$$...$$` / `\[...\]`) as `needs_review` after extraction.
+    require_qa_for_visuals: bool = True
 
     llm_timeout: float = Field(default=120, gt=0)
     max_concurrency: int = Field(default=3, ge=1)
@@ -176,6 +179,20 @@ class Settings(BaseSettings):
     clamav_socket_path: str | None = None
     clamav_timeout_seconds: float = Field(default=5.0, gt=0, le=120)
     clamav_max_stream_bytes: int = Field(default=104_857_600, gt=0)
+
+    # Phase 4 (T4.1): AI Gateway per-provider circuit breaker (Redis with in-process fallback).
+    ai_circuit_breaker_enabled: bool = True
+    ai_circuit_breaker_failure_threshold: int = Field(default=3, ge=1, le=50)
+    ai_circuit_breaker_cooldown_seconds: float = Field(default=60.0, gt=0, le=3600)
+    ai_circuit_breaker_half_open_max_calls: int = Field(default=1, ge=1, le=10)
+
+    # Phase 5 (T5.1 / T5.2): Isolated PDF decode subprocess limits & safe URL ingestion.
+    pdf_isolation_enabled: bool = True
+    pdf_isolation_timeout_seconds: float = Field(default=30.0, gt=0.5, le=600)
+    pdf_isolation_max_memory_mb: int = Field(default=1024, ge=128, le=16384)
+    pdf_isolation_max_cpu_seconds: int = Field(default=25, ge=1, le=600)
+    url_ingest_timeout_seconds: float = Field(default=15.0, gt=1.0, le=120)
+    url_ingest_max_bytes: int = Field(default=20_971_520, ge=1024, le=104_857_600)
 
 
 @lru_cache

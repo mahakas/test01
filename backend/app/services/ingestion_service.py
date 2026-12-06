@@ -28,9 +28,11 @@ from app.core.config import get_settings
 from app.db.session import async_session_factory
 from app.models.curriculum import Book, BookPage, Grade, Major, PageStatus
 from app.services.ai_gateway import CallContext, vision_json_via_gateway
+from app.services.curriculum_access import QA_STATUS_PENDING
 from app.services.ingestion_checks import (
     check_printed_consistency,
     choose_escalation,
+    detect_visual_or_math_qa_reasons,
     outcome_quality,
     printed_page_offset,
     should_escalate,
@@ -127,7 +129,14 @@ def _timestamp() -> str:
 # ---------------------------------------------------------------------------
 
 
+_ORIG_PYMUPDF_OPEN = pymupdf.open
+
+
 def pdf_page_count(pdf_path: Path) -> int:
+    from app.services.pdf_isolated import is_pdf_isolation_enabled, isolated_pdf_page_count
+
+    if is_pdf_isolation_enabled() and pymupdf.open is _ORIG_PYMUPDF_OPEN:
+        return isolated_pdf_page_count(Path(pdf_path))
     doc = pymupdf.open(pdf_path)
     try:
         return doc.page_count
@@ -140,6 +149,18 @@ def render_pdf_pages(
 ) -> dict[int, Path]:
     if start_page < 1 or end_page < start_page:
         raise ValueError("invalid page range: expected 1 <= start_page <= end_page")
+
+    from app.services.pdf_isolated import is_pdf_isolation_enabled, isolated_render_pdf_pages
+
+    if is_pdf_isolation_enabled() and pymupdf.open is _ORIG_PYMUPDF_OPEN:
+        out_dir = page_image_path(book_id, start_page).parent
+        return isolated_render_pdf_pages(
+            Path(pdf_path),
+            out_dir=out_dir,
+            start_page=start_page,
+            end_page=end_page,
+            dpi=dpi,
+        )
 
     doc = pymupdf.open(pdf_path)
     rendered: dict[int, Path] = {}
@@ -305,6 +326,14 @@ async def _run_page(
         )
         if extraction.printed_page_number is not None:
             carry["prev_printed"] = extraction.printed_page_number
+
+        settings = get_settings()
+        if getattr(settings, "require_qa_for_visuals", True):
+            visual_reasons = detect_visual_or_math_qa_reasons(
+                extraction.markdown_content,
+                extraction.visual_elements,
+            )
+            warnings.extend(visual_reasons)
 
         status = PageStatus.needs_review if warnings else PageStatus.done
         return {
@@ -689,7 +718,12 @@ async def ingest_book_pages(
         if book is not None:
             active = [t for t in totals.values() if t["pages"]]
             all_failed = bool(active) and all(t["failed"] == t["pages"] for t in active)
-            book.status = "failed" if all_failed else "ready"
+            # Human QA gate (Policy decision #2): ingestion NEVER auto-publishes.
+            # Processed books stay unpublished (`created` + `pending_review`) until an
+            # admin explicitly verifies every page and approves publication.
+            book.status = "failed" if all_failed else "created"
+            book.catalog_status = QA_STATUS_PENDING
+            book.approved_at = None
             await session.commit()
         await session.close()
 

@@ -92,6 +92,7 @@ async def rag_env(tmp_path, monkeypatch):
             pdf_file_path="/tmp/none.pdf",
             total_pdf_pages=6,
             status=BookStatus.ready,
+            catalog_status="approved",
         )
         session.add(book)
         await session.flush()

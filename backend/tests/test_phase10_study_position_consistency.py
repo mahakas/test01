@@ -56,7 +56,8 @@ async def _build_fixture(tmp_path):
         grade = (await db.scalars(select := __import__("sqlalchemy").select(Grade).order_by(Grade.number))).first()
         major = (await db.scalars(__import__("sqlalchemy").select(Major))).first()
         db.add(Book(id=1, title="فیزیک موقعیت", grade_id=grade.id, major_id=major.id,
-                    pdf_file_path="dummy.pdf", total_pdf_pages=2, status="ready"))
+                    pdf_file_path="dummy.pdf", total_pdf_pages=2, status="ready",
+                    catalog_status="approved"))
         await db.flush()
         db.add(User(id="user-pos-1", phone_number="09120000777",
                     full_name="دانش‌آموز موقعیت", role="student", grade_level=12))

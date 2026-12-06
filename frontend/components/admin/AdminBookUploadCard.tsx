@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle2, Database, FileUp, LoaderCircle, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, Database, FileUp, Globe, LoaderCircle, ShieldCheck, Sparkles, XCircle } from "lucide-react";
+import { CLIENT_FORMAT_LABELS } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
 
 export default function AdminBookUploadCard({ state }: { state: AdminBooksState }) {
@@ -33,6 +34,10 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
     setCatalogJson,
     catalogSubmitting,
     handleImportCurriculumCatalog,
+    importUrl,
+    setImportUrl,
+    urlImporting,
+    handleImportFromUrl,
     file,
     setFile,
     selectedFileFormat,
@@ -52,7 +57,7 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
               <div className="card-heading">
               <div>
                 <h2>اطلاعات کتاب</h2>
-                <p>فایل PDF، Markdown (.md)، JSON یا HTML کتاب درسی را بارگذاری کن.</p>
+                <p>فایل PDF، Office (DOCX / PPTX / XLSX)، بستهٔ ZIP، Markdown، JSON یا HTML را بارگذاری یا از URL امن وارد کن.</p>
               </div>
               <span className="step-badge">۱</span>
             </div>
@@ -175,33 +180,27 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
                   <Sparkles size={15} />
                   <span>
                     فایل{" "}
-                    <b>
-                      {selectedFileFormat === "markdown"
-                        ? "Markdown"
-                        : selectedFileFormat === "json"
-                        ? "JSON"
-                        : "HTML"}
-                    </b>{" "}
-                    به‌صورت خودکار به صفحه‌ها/بخش‌های ساخت‌یافته تبدیل و بلافاصله برای بازبینی آماده می‌شود.
+                    <b>{CLIENT_FORMAT_LABELS[selectedFileFormat] ?? selectedFileFormat}</b>{" "}
+                    به‌صورت خودکار (با بررسی امنیتی آرشیو/XML و استخراج فرمول‌ها، جدول‌ها و نمودارها) به صفحه‌های ساخت‌یافته تبدیل و در صف تأیید QA انسانی قرار می‌گیرد.
                   </span>
                 </div>
               )}
               <label className={`pdf-dropzone ${file ? "has-file" : ""}`}>
                 <input
                   type="file"
-                  accept=".pdf,.md,.markdown,.json,.html,.htm,application/pdf,text/markdown,application/json,text/html"
+                  accept=".pdf,.md,.markdown,.json,.html,.htm,.docx,.pptx,.xlsx,.zip,application/pdf,text/markdown,application/json,text/html,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip"
                   onChange={(event) => setFile(event.target.files?.[0] ?? null)}
                 />
                 <span className="drop-icon">{file ? <CheckCircle2 size={21} /> : <FileUp size={21} />}</span>
-                <b>{file ? file.name : "فایل کتاب (PDF، MD، JSON یا HTML) را انتخاب کن"}</b>
+                <b>{file ? file.name : "فایل کتاب (PDF، Word، PowerPoint، Excel، ZIP، MD، JSON یا HTML) را انتخاب کن"}</b>
                 <small>
                   {file
-                    ? `${selectedFileFormat.toUpperCase()} · ${
+                    ? `${CLIENT_FORMAT_LABELS[selectedFileFormat]} · ${
                         file.size >= 1024 * 1024
                           ? `${(file.size / (1024 * 1024)).toFixed(1)} مگابایت`
                           : `${Math.max(1, Math.round(file.size / 1024))} کیلوبایت`
                       }`
-                    : "حداکثر ۱۰۰ مگابایت · PDF، Markdown (.md)، JSON (.json) یا HTML (.html)"}
+                    : "حداکثر ۵۰ مگابایت · PDF، DOCX، PPTX، XLSX، ZIP، Markdown، JSON یا HTML"}
                 </small>
               </label>
               {error && (
@@ -212,11 +211,48 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
                   </button>
                 </div>
               )}
+              {uploadMessage && (
+                <div className="review-tip" role="status">
+                  <CheckCircle2 size={15} />
+                  <span>{uploadMessage}</span>
+                </div>
+              )}
               <button className="primary-button admin-submit" type="submit" disabled={submitting}>
                 {submitting ? <LoaderCircle className="spin" size={17} /> : <Sparkles size={17} />}
                 آپلود و شروع پردازش
               </button>
             </form>
+            <details className="admin-card" style={{ marginTop: 16 }}>
+              <summary style={{ cursor: "pointer", fontWeight: 700, padding: 8, display: "flex", alignItems: "center", gap: 8 }}>
+                <Globe size={15} />
+                <span>دریافت کتاب از نشانی اینترنتی (URL امن با محافظ SSRF)</span>
+              </summary>
+              <p className="muted-text" style={{ marginTop: 8 }}>
+                <ShieldCheck size={14} style={{ display: "inline", verticalAlign: "middle", marginLeft: 4 }} />
+                فقط نشانی‌های عمومی HTTP/HTTPS روی پورت‌های استاندارد مجاز هستند؛ IPهای خصوصی، داخلی، metadata و ریدایرکت‌های ناامن مسدود می‌شوند. محتوا با عنوان، پایه و رشتهٔ انتخاب‌شده در فرم بالا در صف تأیید QA انسانی ثبت می‌شود.
+              </p>
+              <div className="form-row" style={{ alignItems: "flex-end", gap: 8 }}>
+                <label className="form-field" style={{ flex: 1 }}>
+                  <span>نشانی فایل یا صفحهٔ وب (HTML، MD، JSON، DOCX، PPTX، XLSX یا ZIP)</span>
+                  <input
+                    type="url"
+                    dir="ltr"
+                    value={importUrl}
+                    onChange={(event) => setImportUrl(event.target.value)}
+                    placeholder="https://example.edu/textbook/chapter1.html"
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="outline-button"
+                  disabled={urlImporting || !importUrl.trim()}
+                  onClick={() => void handleImportFromUrl()}
+                >
+                  {urlImporting ? <LoaderCircle className="spin" size={15} /> : <Globe size={15} />}
+                  دریافت و ثبت در صف QA
+                </button>
+              </div>
+            </details>
             <details className="admin-card" style={{ marginTop: 16 }}>
               <summary style={{ cursor: "pointer", fontWeight: 700, padding: 8 }}>
                 ورود / به‌روزرسانی کاتالوگ رسمی برنامهٔ درسی

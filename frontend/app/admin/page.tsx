@@ -47,6 +47,7 @@ import AdminPodcastsPanel from "@/components/AdminPodcastsPanel";
 import AdminSkillsPanel from "@/components/AdminSkillsPanel";
 import AdminCapabilitiesPanel from "@/components/AdminCapabilitiesPanel";
 import AdminWidgetsPanel from "@/components/AdminWidgetsPanel";
+import AdminAgentStudioPanel from "@/components/AdminAgentStudioPanel";
 import GlobalSearch, { type SearchItem } from "@/components/GlobalSearch";
 import {
   applyPreferencesToDocument,
@@ -648,6 +649,10 @@ function AdminPageBody() {
 
           {adminTab === "widgets" && (
             <AdminWidgetsPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "agents" && (
+            <AdminAgentStudioPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
           )}
 
           {adminTab === "flashcards" && (

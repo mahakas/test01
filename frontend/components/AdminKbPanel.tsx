@@ -104,6 +104,22 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
   const [benchPages, setBenchPages] = useState("1");
   const [benchRows, setBenchRows] = useState<BenchmarkRow[] | null>(null);
 
+  // Phase 5 on-demand structured extraction & PDF process isolation check (no mount-time fetch)
+  const [artifactSummary, setArtifactSummary] = useState<{
+    pages_scanned: number;
+    formulas_count: number;
+    tables_count: number;
+    charts_count: number;
+    pdf_bbox_pages_matched: number;
+  } | null>(null);
+  const [isolationStatus, setIsolationStatus] = useState<{
+    enabled: boolean;
+    worker_script_exists: boolean;
+    timeout_seconds: number;
+    max_memory_mb: number;
+    max_cpu_seconds: number;
+  } | null>(null);
+
   const guard = useCallback(
     (status: number) => {
       if (status === 401 || status === 403) {
@@ -326,6 +342,68 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
 
   const selectedBook = books.find((book) => book.id === selectedId) || null;
 
+  async function extractStructuredArtifacts() {
+    if (selectedId === null) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/v1/admin/kb/books/${selectedId}/artifacts/extract`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", ...authHeaders },
+        body: JSON.stringify({ replace: true, attach_pdf_bboxes: true }),
+      });
+      if (!guard(response.status)) return;
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(payload.detail || "استخراج ساختارهای کتاب ناموفق بود.");
+        return;
+      }
+      setArtifactSummary({
+        pages_scanned: Number(payload.pages_scanned ?? 0),
+        formulas_count: Number(payload.formulas_count ?? 0),
+        tables_count: Number(payload.tables_count ?? 0),
+        charts_count: Number(payload.charts_count ?? 0),
+        pdf_bbox_pages_matched: Number(payload.pdf_bbox_pages_matched ?? 0),
+      });
+      setNotice("استخراج ساخت‌یافتهٔ فرمول‌ها، جدول‌ها و نمودارها با موفقیت انجام شد.");
+    } catch {
+      setError("استخراج ساختارهای کتاب ناموفق بود.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function checkPdfIsolation() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/v1/admin/kb/pdf-isolation/status", {
+        cache: "no-store",
+        credentials: "same-origin",
+        headers: authHeaders,
+      });
+      if (!guard(response.status)) return;
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(payload.detail || "دریافت وضعیت ایزوله‌سازی PDF ناموفق بود.");
+        return;
+      }
+      setIsolationStatus({
+        enabled: Boolean(payload.enabled),
+        worker_script_exists: Boolean(payload.worker_script_exists),
+        timeout_seconds: Number(payload.timeout_seconds ?? 0),
+        max_memory_mb: Number(payload.max_memory_mb ?? 0),
+        max_cpu_seconds: Number(payload.max_cpu_seconds ?? 0),
+      });
+    } catch {
+      setError("دریافت وضعیت ایزوله‌سازی PDF ناموفق بود.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="admin-panel" dir="rtl">
       <header className="admin-panel-head">
@@ -483,6 +561,45 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
                 <FigureThumb key={figure.id} figure={figure} authHeaders={authHeaders} />
               ))}
             </div>
+          </div>
+
+          <div className="admin-card">
+            <h3>استخراج ساخت‌یافته و ایزوله‌سازی پردازش PDF</h3>
+            <p className="admin-muted">
+              فرمول‌های LaTeX، جدول‌های Markdown و نمودارها/شکل‌ها را به همراه مختصات نرمال‌شده (BBox) ذخیره کنید یا محدودیت‌های فرآیند ایزولهٔ PDF را بررسی کنید.
+            </p>
+            <div className="admin-row" style={{ flexWrap: "wrap", gap: 8 }}>
+              <button
+                type="button"
+                className="admin-btn primary"
+                disabled={busy}
+                onClick={() => void extractStructuredArtifacts()}
+              >
+                استخراج فرمول / جدول / نمودار (+BBox)
+              </button>
+              <button
+                type="button"
+                className="admin-btn"
+                disabled={busy}
+                onClick={() => void checkPdfIsolation()}
+              >
+                بررسی وضعیت ایزوله‌سازی PDF
+              </button>
+            </div>
+            {artifactSummary && (
+              <p className="admin-muted" style={{ marginTop: 8 }}>
+                صفحه‌های بررسی‌شده: {artifactSummary.pages_scanned} · فرمول: {artifactSummary.formulas_count} · جدول:{" "}
+                {artifactSummary.tables_count} · نمودار/شکل: {artifactSummary.charts_count} · صفحه‌های دارای BBox:{" "}
+                {artifactSummary.pdf_bbox_pages_matched}
+              </p>
+            )}
+            {isolationStatus && (
+              <p className="admin-muted" style={{ marginTop: 6 }}>
+                پردازش ایزوله PDF: {isolationStatus.enabled ? "فعال" : "غیرفعال"} · اسکریپت worker:{" "}
+                {isolationStatus.worker_script_exists ? "آماده" : "ناموجود"} · سقف RAM: {isolationStatus.max_memory_mb} MB ·
+                سقف CPU: {isolationStatus.max_cpu_seconds}s · Timeout: {isolationStatus.timeout_seconds}s
+              </p>
+            )}
           </div>
 
           <div className="admin-card">

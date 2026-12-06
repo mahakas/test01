@@ -34,6 +34,15 @@ FEATURE_ROUTE_LABELS: dict[str, str] = {
     "ingest_ocr": "پردازش کتاب (OCR)",
     "memory": "حافظهٔ یادگیرنده (L2/L3)",
     "intent_router": "مسیریاب هوشمند حالت‌ها",
+    "immersive_reader": "مطالعهٔ عمیق و خلاصه‌سازی صفحه",
+    "deep_solve": "حل تشریحی عمیق (Deep Solve)",
+    "quiz_validator": "راستی‌آزمای سؤال آزمون",
+    "learning_notebook": "ویرایشگر هوشمند دفترچه",
+    "web_visualize": "نمودار و تصویرسازی آموزشی",
+    "living_book": "کتابچهٔ زنده و شب امتحان",
+    "audio_tts": "روخوانی صوتی (TTS)",
+    "audio_podcast_script": "اسکریپت پادکست آموزشی",
+    "audio_podcast_tts": "تولید صدای پادکست (TTS)",
 }
 
 
@@ -113,19 +122,68 @@ class AdminUserRoleBody(BaseModel):
 
 @router.get("/providers")
 async def list_ai_providers(session: AsyncSession = Depends(get_session)) -> dict[str, object]:
-    """List configured providers. API keys are never returned in plaintext."""
+    """List configured providers + live circuit-breaker snapshots. API keys stay masked."""
     from app.services.ai_provider_service import serialize_provider
+    from app.services.circuit_breaker import snapshot_all_providers
     from app.services.media_capability_service import media_generation_readiness
 
     rows = (
         await session.scalars(select(AiProvider).order_by(AiProvider.id.asc()))
     ).all()
+    cb_overview = await snapshot_all_providers([int(p.id) for p in rows])
     return {
         "providers": [serialize_provider(provider) for provider in rows],
+        "circuit_breakers": cb_overview,
         "media_generation": media_generation_readiness(),
         "provider_types": list(PROVIDER_TYPES),
         "capabilities": list(PROVIDER_CAPABILITIES),
     }
+
+
+@router.get("/providers/circuit-breakers")
+async def list_provider_circuit_breakers(
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Inspect live AI Gateway circuit-breaker state for every configured provider."""
+    from app.services.circuit_breaker import snapshot_all_providers
+
+    rows = (
+        await session.scalars(select(AiProvider).order_by(AiProvider.id.asc()))
+    ).all()
+    overview = await snapshot_all_providers([int(p.id) for p in rows])
+    items = []
+    for p in rows:
+        snap = dict(overview["by_provider_id"].get(str(p.id), {}))
+        snap["provider_id"] = p.id
+        snap["provider_name"] = p.name
+        snap["is_active"] = p.is_active
+        items.append(snap)
+    return {**overview, "items": items}
+
+
+@router.post("/providers/{provider_id}/circuit-breaker/reset")
+async def reset_provider_circuit_breaker(
+    provider_id: int,
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Manually close/reset an open or half-open provider circuit breaker."""
+    from app.services.circuit_breaker import get_circuit_breaker, provider_breaker_key
+
+    provider = await session.get(AiProvider, provider_id)
+    if provider is None:
+        raise HTTPException(status_code=404, detail="ارائه‌دهنده پیدا نشد.")
+    snapshot = await get_circuit_breaker().reset(provider_breaker_key(provider_id))
+    snapshot["provider_id"] = provider.id
+    snapshot["provider_name"] = provider.name
+    await log_admin_action(
+        session,
+        request,
+        action="provider.circuit_breaker.reset",
+        target=f"provider:{provider.id}",
+        payload={"provider_name": provider.name, "state": snapshot["state"]},
+    )
+    return {"ok": True, "circuit_breaker": snapshot}
 
 
 @router.get("/providers/local-bge-readiness")

@@ -189,8 +189,8 @@ async def test_resolve_book_scope_rejects_field_from_another_branch():
 
 
 @pytest.mark.asyncio
-async def test_resolve_book_scope_allows_ready_book_without_manual_approval():
-    """Auto-publish hotfix: catalog_status no longer gates book resolution."""
+async def test_resolve_book_scope_rejects_unapproved_ready_book():
+    """Human QA gate: pending_review books are hidden (404) even if status is ready."""
     book = SimpleNamespace(
         id=43,
         grade_id=12,
@@ -199,16 +199,7 @@ async def test_resolve_book_scope_allows_ready_book_without_manual_approval():
         catalog_status="pending_review",
     )
     grade_row = SimpleNamespace(id=12, number=12, has_major=True)
-    branch = SimpleNamespace(id=3, code="technical_vocational", min_grade=10, max_grade=12, is_active=True)
-    session = FakeSession(
-        grade_row,
-        scalar_values=[branch, None, 501],  # no fields on branch, matching applicability link
-    )
-
-    async def fake_scalar(statement):
-        return session.scalar_values.pop(0) if session.scalar_values else None
-
-    session.scalar = fake_scalar
+    session = FakeSession(grade_row)
 
     async def fake_get(model, identifier):
         if model is Book:
@@ -219,14 +210,15 @@ async def test_resolve_book_scope_allows_ready_book_without_manual_approval():
 
     session.get = fake_get
 
-    resolved_book, resolved_grade, resolved_field = await resolve_book_scope(
-        session,
-        book_id=43,
-        grade_number=12,
-        major_code=None,
-        branch_code="technical_vocational",
-    )
-    assert resolved_book is book and resolved_grade.number == 12
+    with pytest.raises(HTTPException) as err:
+        await resolve_book_scope(
+            session,
+            book_id=43,
+            grade_number=12,
+            major_code=None,
+            branch_code="technical_vocational",
+        )
+    assert err.value.status_code == 404
 
 from app.services.mastery_service import _evidence_progress
 
@@ -278,10 +270,13 @@ def test_verified_performance_evidence_can_mark_mastery():
 
 
 
-def test_ready_book_is_visible_regardless_of_legacy_catalog_status():
-    """Auto-publish hotfix: only processing status gates student visibility."""
-    for legacy in ("legacy_unverified", "pending_review", "approved", "demo"):
-        book = SimpleNamespace(status=BookStatus.ready, catalog_status=legacy)
+def test_ready_book_visibility_requires_human_qa_approval():
+    """Human QA gate: only `approved` and `demo` ready books are student-visible."""
+    for unapproved in ("legacy_unverified", "pending_review", "rejected"):
+        book = SimpleNamespace(status=BookStatus.ready, catalog_status=unapproved)
+        assert not is_student_visible_book(book)
+    for published in ("approved", "demo"):
+        book = SimpleNamespace(status=BookStatus.ready, catalog_status=published)
         assert is_student_visible_book(book)
 
 

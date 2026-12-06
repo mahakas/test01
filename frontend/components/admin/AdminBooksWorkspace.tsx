@@ -1,5 +1,6 @@
 "use client";
 
+import AdminBookQaQueueCard from "@/components/admin/AdminBookQaQueueCard";
 import AdminBookReviewSection from "@/components/admin/AdminBookReviewSection";
 import AdminBookStatusCard from "@/components/admin/AdminBookStatusCard";
 import AdminBookUploadCard from "@/components/admin/AdminBookUploadCard";
@@ -33,6 +34,7 @@ export default function AdminBooksWorkspace({
 
   return (
     <>
+      <AdminBookQaQueueCard state={state} />
       <div className="admin-grid">
         <AdminBookUploadCard state={state} />
         <AdminBookStatusCard state={state} />

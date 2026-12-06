@@ -47,6 +47,8 @@ ROUTABLE_FEATURE_KEYS: tuple[str, ...] = (
     "web_visualize",
     "living_book",
     "audio_tts",
+    "audio_podcast_script",
+    "audio_podcast_tts",
 )
 
 

@@ -14,6 +14,54 @@ export type BookStatus = {
   total_pdf_pages: number;
   status: string;
   pages: Record<string, number>;
+  catalog_status?: string;
+  approved_at?: string | null;
+  qa_reviewed_by?: string | null;
+  qa_note?: string | null;
+  is_published?: boolean;
+  qa_ready_to_approve?: boolean;
+  visual_pages_count?: number;
+};
+
+export type QaQueueScope = "pending" | "ready_to_approve" | "rejected" | "approved" | "all";
+export type BookQaDecisionAction = "approve" | "reject" | "unpull";
+
+export type BookQaDecisionItem = {
+  id: number;
+  book_id: number;
+  pdf_page_index: number | null;
+  decision: string;
+  previous_status: string | null;
+  new_status: string | null;
+  previous_catalog_status: string | null;
+  new_catalog_status: string | null;
+  note: string | null;
+  reviewer_actor: string;
+  reviewer_user_id: string | null;
+  pages_done_count: number;
+  pages_needs_review_count: number;
+  pages_failed_count: number;
+  created_at: string | null;
+};
+
+export type BookQaQueueItem = BookStatus & {
+  last_decision?: BookQaDecisionItem | null;
+};
+
+export type BookQaQueuePayload = {
+  scope: QaQueueScope;
+  policy: string;
+  published_catalog_statuses: string[];
+  summary: {
+    total: number;
+    pending: number;
+    ready_to_approve: number;
+    rejected: number;
+    approved: number;
+    ingesting: number;
+    failed: number;
+  };
+  items: BookQaQueueItem[];
 };
 
 export type CurriculumBranchOption = {
@@ -52,21 +100,134 @@ export type AdminPageItem = {
   image_url: string | null;
 };
 
+export type NormalizedBbox = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  page_width_pt?: number;
+  page_height_pt?: number;
+};
+
+export type ExtractedFormulaItem = {
+  id: number;
+  book_id: number;
+  pdf_page_index: number;
+  sequence_index: number;
+  latex: string;
+  raw_text: string;
+  is_display: boolean;
+  label: string | null;
+  variables: string[];
+  bbox: NormalizedBbox | null;
+  confidence: number;
+  source_kind: string;
+  needs_review: boolean;
+};
+
+export type ExtractedTableItem = {
+  id: number;
+  book_id: number;
+  pdf_page_index: number;
+  sequence_index: number;
+  caption: string | null;
+  headers: string[];
+  rows: string[][];
+  row_count: number;
+  col_count: number;
+  bbox: NormalizedBbox | null;
+  confidence: number;
+  source_kind: string;
+  needs_review: boolean;
+};
+
+export type ExtractedChartItem = {
+  id: number;
+  book_id: number;
+  pdf_page_index: number;
+  sequence_index: number;
+  chart_type: string;
+  title: string | null;
+  x_axis_label: string | null;
+  y_axis_label: string | null;
+  series: Record<string, unknown>[];
+  description_fa: string;
+  bbox: NormalizedBbox | null;
+  confidence: number;
+  source_kind: string;
+  needs_review: boolean;
+};
+
+export type BookStructuredArtifactsPayload = {
+  book_id: number;
+  page_index: number | null;
+  summary: {
+    formulas: number;
+    tables: number;
+    charts: number;
+  };
+  formulas: ExtractedFormulaItem[];
+  tables: ExtractedTableItem[];
+  charts: ExtractedChartItem[];
+};
+
+export type PdfIsolationStatus = {
+  enabled: boolean;
+  worker_script_exists: boolean;
+  worker_script: string;
+  timeout_seconds: number;
+  max_memory_mb: number;
+  max_cpu_seconds: number;
+  env_stripped: boolean;
+  process_group_kill: boolean;
+};
+
+export type ClientDocumentFormat =
+  | "pdf"
+  | "markdown"
+  | "json"
+  | "html"
+  | "docx"
+  | "pptx"
+  | "xlsx"
+  | "zip"
+  | "unknown";
+
+export const CLIENT_FORMAT_LABELS: Record<ClientDocumentFormat, string> = {
+  pdf: "PDF",
+  markdown: "Markdown",
+  json: "JSON",
+  html: "HTML",
+  docx: "Word (.docx)",
+  pptx: "PowerPoint (.pptx)",
+  xlsx: "Excel (.xlsx)",
+  zip: "بستهٔ ZIP (.zip)",
+  unknown: "ناشناخته",
+};
+
 export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 export const ADMIN_TOKEN_KEY = "iran_tutor_admin_token";
 
-export function detectClientFileFormat(file: File | null): "pdf" | "markdown" | "json" | "html" | "unknown" {
+export function detectClientFileFormat(file: File | null): ClientDocumentFormat {
   if (!file) return "pdf";
   const name = file.name.toLowerCase();
   if (name.endsWith(".pdf")) return "pdf";
   if (name.endsWith(".md") || name.endsWith(".markdown")) return "markdown";
   if (name.endsWith(".json")) return "json";
   if (name.endsWith(".html") || name.endsWith(".htm")) return "html";
+  if (name.endsWith(".docx")) return "docx";
+  if (name.endsWith(".pptx")) return "pptx";
+  if (name.endsWith(".xlsx")) return "xlsx";
+  if (name.endsWith(".zip")) return "zip";
   const mime = (file.type || "").toLowerCase();
   if (mime.includes("pdf")) return "pdf";
   if (mime.includes("markdown")) return "markdown";
   if (mime.includes("json")) return "json";
   if (mime.includes("html")) return "html";
+  if (mime.includes("wordprocessingml")) return "docx";
+  if (mime.includes("presentationml")) return "pptx";
+  if (mime.includes("spreadsheetml")) return "xlsx";
+  if (mime === "application/zip" || mime === "application/x-zip-compressed") return "zip";
   return "unknown";
 }
 
@@ -105,6 +266,22 @@ export const statusLabel: Record<string, string> = {
   needs_review: "نیازمند بازبینی",
   failed: "خطا",
   pending: "در انتظار",
+};
+
+export const catalogStatusLabel: Record<string, string> = {
+  pending_review: "در انتظار تأیید QA",
+  legacy_unverified: "قدیمی (تأییدنشده)",
+  approved: "تأییدشده (منتشرشده)",
+  demo: "نسخهٔ نمایشی (منتشرشده)",
+  rejected: "ردشده در QA",
+};
+
+export const qaDecisionLabel: Record<string, string> = {
+  approved: "تأیید و انتشار کتاب",
+  rejected: "رد کتاب در QA",
+  unpulled: "لغو انتشار (بازگشت به صف QA)",
+  page_approved: "تأیید صفحه",
+  page_flagged: "پرچم‌گذاری صفحه برای بازبینی",
 };
 
 export type BillingSettingsData = {

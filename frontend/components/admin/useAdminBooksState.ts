@@ -8,11 +8,17 @@ import {
   formatFaNumber,
   MAX_UPLOAD_BYTES,
   type AdminPageItem,
+  type BookQaDecisionAction,
+  type BookQaDecisionItem,
+  type BookQaQueuePayload,
   type BookStatus,
+  type BookStructuredArtifactsPayload,
   type CurriculumBranchOption,
   type CurriculumFieldOption,
   type CurriculumSubjectOption,
+  type QaQueueScope,
 } from "@/components/admin/adminTypes";
+import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
 import { computeLineDiff } from "@/lib/diff";
 
 export type PendingBookJump = { bookId: number; pageIndex?: number } | null;
@@ -45,6 +51,16 @@ export function useAdminBooksState({
   const [deleteBookConfirm, setDeleteBookConfirm] = useState<"none" | "confirm" | "force">("none");
   const [deleteConflictDetail, setDeleteConflictDetail] = useState("");
 
+  // Human QA publishing gate state (Policy decision #2)
+  const [qaScope, setQaScope] = useState<QaQueueScope>("pending");
+  const [qaQueue, setQaQueue] = useState<BookQaQueuePayload | null>(null);
+  const [qaQueueLoading, setQaQueueLoading] = useState(false);
+  const [qaHistory, setQaHistory] = useState<BookQaDecisionItem[]>([]);
+  const [qaHistoryLoading, setQaHistoryLoading] = useState(false);
+  const [qaNote, setQaNote] = useState("");
+  const [pageFlagReason, setPageFlagReason] = useState("");
+  const [pageFlagUnpublish, setPageFlagUnpublish] = useState(true);
+
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("فیزیک ۳");
   const [grade, setGrade] = useState(12);
@@ -59,6 +75,13 @@ export function useAdminBooksState({
   const [printYear, setPrintYear] = useState("");
   const [publisher, setPublisher] = useState("");
   const [isGeneralBook, setIsGeneralBook] = useState(false);
+  const [importUrl, setImportUrl] = useState("");
+  const [urlImporting, setUrlImporting] = useState(false);
+  const [pageArtifacts, setPageArtifacts] = useState<BookStructuredArtifactsPayload | null>(null);
+  const [artifactsLoading, setArtifactsLoading] = useState(false);
+  const [artifactsExtracting, setArtifactsExtracting] = useState(false);
+  const [artifactsError, setArtifactsError] = useState("");
+  const [artifactsMessage, setArtifactsMessage] = useState("");
   const [catalogJson, setCatalogJson] = useState('{"academic_years":[],"fields":[],"subjects":[],"units":[]}');
   const [catalogSubmitting, setCatalogSubmitting] = useState(false);
   const [startPage, setStartPage] = useState(12);
@@ -333,12 +356,214 @@ export function useAdminBooksState({
       const { items } = await fetchBooks();
       setBooks(items);
       if (items.length > 0) setBook(items[0]);
+      await refreshQaQueue();
     } catch (cause) {
       setBookActionError(cause instanceof Error ? cause.message : "خطا در حذف کتاب");
     } finally {
       setBookActionBusy(null);
     }
   };
+
+  const refreshQaQueue = useCallback(
+    async (scopeOverride?: QaQueueScope) => {
+      const targetScope = scopeOverride ?? qaScope;
+      const token = getActiveToken();
+      setQaQueueLoading(true);
+      try {
+        const res = await fetch(
+          `/api/v1/admin/books/qa-queue?scope=${encodeURIComponent(targetScope)}`,
+          {
+            cache: "no-store",
+            credentials: "same-origin",
+            headers: buildAuthHeaders(token),
+          }
+        );
+        if (res.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        if (!res.ok) return;
+        const payload = (await res.json()) as BookQaQueuePayload;
+        setQaQueue(payload);
+      } catch {
+        // non-fatal network glitch; existing books card remains usable
+      } finally {
+        setQaQueueLoading(false);
+      }
+    },
+    [getActiveToken, lockAdminPanel, qaScope]
+  );
+
+  const refreshQaHistory = useCallback(
+    async (targetBookId: number) => {
+      const token = getActiveToken();
+      setQaHistoryLoading(true);
+      try {
+        const res = await fetch(`/api/v1/admin/books/${targetBookId}/qa-history?limit=25`, {
+          cache: "no-store",
+          credentials: "same-origin",
+          headers: buildAuthHeaders(token),
+        });
+        if (res.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        if (!res.ok) return;
+        const payload = (await res.json()) as { decisions?: BookQaDecisionItem[] };
+        setQaHistory(Array.isArray(payload.decisions) ? payload.decisions : []);
+      } catch {
+        setQaHistory([]);
+      } finally {
+        setQaHistoryLoading(false);
+      }
+    },
+    [getActiveToken, lockAdminPanel]
+  );
+
+  const handleQaDecision = async (
+    targetBookId: number,
+    decision: BookQaDecisionAction,
+    noteOverride?: string
+  ) => {
+    const token = getActiveToken();
+    setBookActionBusy(`qa-${decision}`);
+    setBookActionError("");
+    setBookActionMessage("");
+    try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        ...buildAuthHeaders(token),
+      };
+      const csrf = await ensureCsrfToken().catch(() => null);
+      if (csrf) headers["X-CSRF-Token"] = csrf;
+
+      const noteToSend = (noteOverride ?? qaNote).trim();
+      const res = await fetch(`/api/v1/admin/books/${targetBookId}/qa-decision`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers,
+        body: JSON.stringify({
+          decision,
+          note: noteToSend || null,
+        }),
+      });
+      if (res.status === 401) {
+        lockAdminPanel();
+        return;
+      }
+      const payload = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(detailToMessage(payload, "ثبت تصمیم QA ناموفق بود."));
+      }
+      setQaNote("");
+      setBookActionMessage(
+        decision === "approve"
+          ? "کتاب پس از تأیید انسانی QA منتشر شد و اکنون برای دانش‌آموزان قابل‌دسترسی است."
+          : decision === "reject"
+            ? "کتاب در مرحلهٔ QA رد شد و برای دانش‌آموزان نمایش داده نمی‌شود."
+            : "انتشار کتاب لغو شد و به صف بازبینی QA بازگشت."
+      );
+      await Promise.all([
+        refreshBooksAndSelect(targetBookId),
+        refreshQaQueue(),
+        refreshQaHistory(targetBookId),
+        fetchOverviewData(),
+      ]);
+    } catch (cause) {
+      setBookActionError(cause instanceof Error ? cause.message : "خطا در ثبت تصمیم QA");
+    } finally {
+      setBookActionBusy(null);
+    }
+  };
+
+  const handleFlagPage = async (targetBookId: number, pageIdx: number) => {
+    const token = getActiveToken();
+    setSavingPage(true);
+    setSaveError("");
+    setSaveMessage("");
+    try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        ...buildAuthHeaders(token),
+      };
+      const csrf = await ensureCsrfToken().catch(() => null);
+      if (csrf) headers["X-CSRF-Token"] = csrf;
+
+      const res = await fetch(`/api/v1/admin/books/${targetBookId}/pages/${pageIdx}/flag`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers,
+        body: JSON.stringify({
+          reason: pageFlagReason.trim() || null,
+          unpublish_if_ready: pageFlagUnpublish,
+        }),
+      });
+      if (res.status === 401) {
+        lockAdminPanel();
+        return;
+      }
+      const payload = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(detailToMessage(payload, "پرچم‌گذاری صفحه ناموفق بود."));
+      }
+      setPageFlagReason("");
+      const unpublished = Boolean((payload as { unpublished?: boolean } | null)?.unpublished);
+      setSaveMessage(
+        unpublished
+          ? `صفحهٔ PDF ${pageIdx} برای بازبینی مجدد علامت‌گذاری شد و انتشار کتاب تا تأیید دوباره متوقف گردید.`
+          : `صفحهٔ PDF ${pageIdx} به وضعیت «نیازمند بازبینی» بازگردانده شد.`
+      );
+      setPreviewVersion((current) => current + 1);
+      await Promise.all([
+        refreshBooksAndSelect(targetBookId),
+        refreshBookPages(targetBookId, pageIdx),
+        refreshQaQueue(),
+        refreshQaHistory(targetBookId),
+        fetchOverviewData(),
+      ]);
+    } catch (cause) {
+      setSaveError(cause instanceof Error ? cause.message : "خطا در پرچم‌گذاری صفحه");
+    } finally {
+      setSavingPage(false);
+    }
+  };
+
+  const selectBookForQa = (targetId: number) => {
+    const found = books.find((item) => item.id === targetId) ?? null;
+    if (!found) {
+      void refreshBooksAndSelect(targetId);
+      return;
+    }
+    setBook(found);
+    setPages([]);
+    setPagesLoading(found.status !== "ingesting");
+    selectPageForEdit(null);
+    setPreviewOpen(false);
+    setPreviewStatus("all");
+    setUploadMessage("");
+    setSaveMessage("");
+    setEditingBookMeta(false);
+    setDeleteBookConfirm("none");
+    setDeleteConflictDetail("");
+    setBookActionMessage("");
+    setBookActionError("");
+    setQaNote("");
+  };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void refreshQaQueue(qaScope);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [qaScope, refreshQaQueue]);
+
+  useEffect(() => {
+    if (!book?.id) return;
+    const timer = window.setTimeout(() => {
+      void refreshQaHistory(book.id);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [book?.id, refreshQaHistory]);
 
 
 
@@ -634,7 +859,9 @@ export function useAdminBooksState({
       return;
     }
     if (selectedFileFormat === "unknown") {
-      setError("فرمت فایل پشتیبانی نمی‌شود. فقط PDF، Markdown (.md)، JSON (.json) و HTML (.html) مجاز هستند.");
+      setError(
+        "فرمت فایل پشتیبانی نمی‌شود. فرمت‌های مجاز: PDF، Markdown (.md)، JSON (.json)، HTML (.html)، Word (.docx)، PowerPoint (.pptx)، Excel (.xlsx) و بستهٔ ZIP (.zip)."
+      );
       return;
     }
     if (file.size > MAX_UPLOAD_BYTES) {
@@ -691,11 +918,18 @@ export function useAdminBooksState({
       if (!response.ok) throw new Error(payload.detail ?? "آپلود و پردازش شروع نشد.");
       const nextStatus = typeof payload.status === "string" ? payload.status : "ingesting";
       const totalPages = typeof payload.total_pages === "number" ? payload.total_pages : endPage - startPage + 1;
+      const art = payload.artifacts as { formulas?: number; tables?: number; charts?: number } | undefined;
+      const artNote = art
+        ? ` (${formatFaNumber(art.formulas ?? 0)} فرمول، ${formatFaNumber(art.tables ?? 0)} جدول، ${formatFaNumber(art.charts ?? 0)} نمودار/شکل استخراج شد)`
+        : "";
       setUploadMessage(
-        nextStatus === "ready"
-          ? `کتاب با شناسهٔ ${payload.book_id} در ${formatFaNumber(totalPages)} بخش/صفحه ثبت و برای دانش‌آموزان منتشر شد.`
-          : `پردازش کتاب با شناسهٔ ${payload.book_id} شروع شد.`
+        nextStatus === "ingesting"
+          ? `پردازش کتاب با شناسهٔ ${payload.book_id} شروع شد. پس از پایان استخراج، کتاب در صف تأیید QA انسانی قرار می‌گیرد.`
+          : `کتاب با شناسهٔ ${payload.book_id} در ${formatFaNumber(totalPages)} بخش/صفحه ثبت شد${artNote} و در صف تأیید QA انسانی قرار گرفت (پیش از تأیید برای دانش‌آموزان نمایش داده نمی‌شود).`
       );
+      setPageArtifacts(null);
+      setArtifactsMessage("");
+      setArtifactsError("");
       if (nextStatus !== "ingesting") {
         setPagesLoading(true);
       }
@@ -710,16 +944,172 @@ export function useAdminBooksState({
         publisher: publisher.trim() || null,
         total_pdf_pages: totalPages,
         status: nextStatus,
+        catalog_status: typeof payload.catalog_status === "string" ? payload.catalog_status : "pending_review",
+        is_published: false,
         pages: payload.pages ?? {},
       });
       const { items } = await fetchBooks();
       if (items.length > 0) setBooks(items);
+      void refreshQaQueue();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "خطا در ارتباط با سرور");
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handleImportFromUrl = async () => {
+    const trimmedUrl = importUrl.trim();
+    if (!trimmedUrl) {
+      setError("نشانی اینترنتی (URL) معتبر وارد کن.");
+      return;
+    }
+    if (!title.trim()) {
+      setError("ابتدا عنوان کتاب را وارد کن.");
+      return;
+    }
+    setUrlImporting(true);
+    setError("");
+    setUploadMessage("");
+    try {
+      const token = getActiveToken();
+      const csrf = await ensureCsrfToken();
+      const response = await fetch("/api/v1/admin/books/import-url", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          ...buildAuthHeaders(token),
+          ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+        },
+        body: JSON.stringify({
+          url: trimmedUrl,
+          book_title: title.trim(),
+          grade_number: grade,
+          branch_code: grade >= 10 && selectedFieldCodes.length === 0 ? branchCode || null : null,
+          field_code: grade >= 10 && selectedFieldCodes.length > 0 ? selectedFieldCodes[0] : null,
+          subject_code: subjectCode || null,
+          is_general_book: grade >= 10 ? isGeneralBook : false,
+          edition_label: editionLabel.trim() || null,
+          print_year: printYear.trim() ? Number(printYear) : null,
+          publisher: publisher.trim() || null,
+        }),
+      });
+      if (response.status === 401) {
+        lockAdminPanel();
+        throw new Error("نشست مدیریت منقضی شده است؛ لطفاً دوباره وارد شوید.");
+      }
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(detailToMessage(payload.detail, "دریافت کتاب از URL ناموفق بود."));
+      }
+      const totalPages = typeof payload.total_pages === "number" ? payload.total_pages : 0;
+      const art = payload.artifacts as { formulas?: number; tables?: number; charts?: number } | undefined;
+      setUploadMessage(
+        `کتاب از نشانی امن با شناسهٔ ${payload.book_id} (${formatFaNumber(totalPages)} صفحه · ${formatFaNumber(art?.formulas ?? 0)} فرمول، ${formatFaNumber(art?.tables ?? 0)} جدول، ${formatFaNumber(art?.charts ?? 0)} نمودار) ثبت شد و در صف تأیید QA انسانی قرار گرفت.`
+      );
+      setImportUrl("");
+      setPageArtifacts(null);
+      setBook({
+        id: payload.book_id,
+        title: title.trim(),
+        grade_number: grade,
+        major_code: grade >= 10 && selectedFieldCodes.length > 0 ? selectedFieldCodes[0] : null,
+        branch_code: grade >= 10 && selectedFieldCodes.length === 0 ? branchCode : null,
+        edition_label: editionLabel.trim() || null,
+        print_year: printYear.trim() ? Number(printYear) : null,
+        publisher: publisher.trim() || null,
+        total_pdf_pages: totalPages,
+        status: typeof payload.status === "string" ? payload.status : "created",
+        catalog_status: typeof payload.catalog_status === "string" ? payload.catalog_status : "pending_review",
+        is_published: false,
+        pages: payload.pages ?? {},
+      });
+      const { items } = await fetchBooks();
+      if (items.length > 0) setBooks(items);
+      void refreshQaQueue();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "خطا در دریافت URL");
+    } finally {
+      setUrlImporting(false);
+    }
+  };
+
+  const loadBookArtifacts = useCallback(
+    async (bookId: number, pageIndex?: number | null) => {
+      setArtifactsLoading(true);
+      setArtifactsError("");
+      try {
+        const token = getActiveToken();
+        const qs = pageIndex !== undefined && pageIndex !== null ? `?page_index=${pageIndex}` : "";
+        const response = await fetch(`/api/v1/admin/kb/books/${bookId}/artifacts${qs}`, {
+          cache: "no-store",
+          credentials: "same-origin",
+          headers: buildAuthHeaders(token),
+        });
+        if (response.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          setArtifactsError(detailToMessage(payload.detail, "دریافت ساختارهای استخراج‌شده ناموفق بود."));
+          return;
+        }
+        setPageArtifacts(payload as BookStructuredArtifactsPayload);
+      } catch {
+        setArtifactsError("دریافت ساختارهای استخراج‌شده ناموفق بود.");
+      } finally {
+        setArtifactsLoading(false);
+      }
+    },
+    [getActiveToken, lockAdminPanel]
+  );
+
+  const handleExtractBookArtifacts = useCallback(
+    async (bookId: number, pageIndex?: number | null) => {
+      setArtifactsExtracting(true);
+      setArtifactsError("");
+      setArtifactsMessage("");
+      try {
+        const token = getActiveToken();
+        const csrf = await ensureCsrfToken();
+        const response = await fetch(`/api/v1/admin/kb/books/${bookId}/artifacts/extract`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            ...buildAuthHeaders(token),
+            ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+          },
+          body: JSON.stringify({
+            start_page: pageIndex ?? null,
+            end_page: pageIndex ?? null,
+            replace: true,
+            attach_pdf_bboxes: true,
+          }),
+        });
+        if (response.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          setArtifactsError(detailToMessage(payload.detail, "استخراج ساختارهای کتاب ناموفق بود."));
+          return;
+        }
+        setArtifactsMessage(
+          `استخراج انجام شد: ${formatFaNumber(payload.formulas_count ?? 0)} فرمول، ${formatFaNumber(payload.tables_count ?? 0)} جدول، ${formatFaNumber(payload.charts_count ?? 0)} نمودار/شکل (صفحه‌های دارای BBox PDF: ${formatFaNumber(payload.pdf_bbox_pages_matched ?? 0)}).`
+        );
+        await loadBookArtifacts(bookId, pageIndex ?? null);
+      } catch {
+        setArtifactsError("استخراج ساختارهای کتاب ناموفق بود.");
+      } finally {
+        setArtifactsExtracting(false);
+      }
+    },
+    [getActiveToken, loadBookArtifacts, lockAdminPanel]
+  );
 
   const handleImportCurriculumCatalog = async () => {
     let body: unknown;
@@ -809,6 +1199,8 @@ export function useAdminBooksState({
       await Promise.all([
         refreshBooksAndSelect(book.id),
         refreshBookPages(book.id, selectedPage.pdf_page_index),
+        refreshQaQueue(),
+        refreshQaHistory(book.id),
       ]);
     } catch (cause) {
       setSaveError(cause instanceof Error ? cause.message : "خطا در ذخیرهٔ صفحه");
@@ -929,7 +1321,35 @@ export function useAdminBooksState({
     handleDeleteBook,
     submit,
     handleImportCurriculumCatalog,
+    importUrl,
+    setImportUrl,
+    urlImporting,
+    handleImportFromUrl,
+    pageArtifacts,
+    artifactsLoading,
+    artifactsExtracting,
+    artifactsError,
+    artifactsMessage,
+    loadBookArtifacts,
+    handleExtractBookArtifacts,
     handleSavePage,
+    qaScope,
+    setQaScope,
+    qaQueue,
+    qaQueueLoading,
+    qaHistory,
+    qaHistoryLoading,
+    qaNote,
+    setQaNote,
+    pageFlagReason,
+    setPageFlagReason,
+    pageFlagUnpublish,
+    setPageFlagUnpublish,
+    refreshQaQueue,
+    refreshQaHistory,
+    handleQaDecision,
+    handleFlagPage,
+    selectBookForQa,
   };
 }
 

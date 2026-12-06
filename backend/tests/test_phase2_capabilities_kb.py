@@ -892,7 +892,8 @@ async def test_run_ingestion_job_tracks_progress_and_syncs_book_status(phase2_en
     assert job.status == kb_ingestion_service.JOB_COMPLETED
     assert job.processed_pages == 3
     assert job.finished_at is not None
-    assert book.status == BookStatus.ready
+    assert book.status == BookStatus.created
+    assert book.catalog_status == "pending_review"
 
 
 @pytest.mark.asyncio
@@ -1114,4 +1115,5 @@ async def test_web_upload_from_admin_ingests_and_extracts_figures_without_cli(
     assert figures[0]["pdf_page_index"] == 1
     async with phase2_env() as session:
         book = await session.get(Book, book_id)
-    assert book.status == BookStatus.ready
+    assert book.status == BookStatus.created
+    assert book.catalog_status == "pending_review"

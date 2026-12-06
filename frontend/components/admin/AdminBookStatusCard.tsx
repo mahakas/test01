@@ -2,21 +2,28 @@
 
 import Link from "next/link";
 import {
+  Ban,
   BookOpen,
   CheckCircle2,
+  Clock,
   Database,
   ExternalLink,
-  Eye,
-  FileText,
+  History,
   LoaderCircle,
   Pencil,
   RefreshCw,
+  RotateCcw,
   Save,
+  ShieldCheck,
   Sparkles,
   Trash2,
   XCircle,
 } from "lucide-react";
-import { statusLabel } from "@/components/admin/adminTypes";
+import {
+  catalogStatusLabel,
+  formatFaNumber,
+  qaDecisionLabel,
+} from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
 
 export default function AdminBookStatusCard({ state }: { state: AdminBooksState }) {
@@ -45,6 +52,11 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
     handleReindexBook,
     handleReprocessBook,
     handleDeleteBook,
+    handleQaDecision,
+    qaNote,
+    setQaNote,
+    qaHistory,
+    qaHistoryLoading,
     bookActionBusy,
     bookActionMessage,
     setBookActionMessage,
@@ -54,13 +66,32 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
     setDeleteBookConfirm,
     deleteConflictDetail,
     setDeleteConflictDetail,
-    refreshBooksAndSelect,
     selectPageForEdit,
     uploadMessage,
     setUploadMessage,
     setSaveMessage,
     fieldOptions,
   } = state;
+
+  const isPublished = Boolean(
+    book &&
+      (book.is_published ??
+        (book.status === "ready" &&
+          (book.catalog_status === "approved" || book.catalog_status === "demo")))
+  );
+  const doneCount = book?.pages.done ?? 0;
+  const reviewCount = book?.pages.needs_review ?? 0;
+  const failedCount = book?.pages.failed ?? 0;
+  const pendingCount = book?.pages.pending ?? 0;
+  const blockingCount = reviewCount + failedCount + pendingCount;
+  const canApprovePublish = Boolean(
+    book &&
+      !isPublished &&
+      book.status !== "ingesting" &&
+      book.status !== "failed" &&
+      doneCount > 0 &&
+      blockingCount === 0
+  );
 
   return (
           <section className="admin-card progress-card">
@@ -122,21 +153,31 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                     <b>{book.title}</b>
                     <span>شناسهٔ کتاب: {book.id}</span>
                   </div>
-                  <span className={`status-chip ${book.status}`}>
+                  <span className={`status-chip ${isPublished ? "ready" : book.status}`}>
                     {book.status === "ingesting" ? (
                       <>
                         <LoaderCircle className="spin" size={13} />
                         در حال پردازش
                       </>
-                    ) : book.status === "ready" ? (
+                    ) : isPublished ? (
                       <>
                         <CheckCircle2 size={13} />
-                        منتشرشده
+                        منتشرشده (تأیید QA)
                       </>
-                    ) : (
+                    ) : book.catalog_status === "rejected" ? (
+                      <>
+                        <Ban size={13} />
+                        ردشده در QA
+                      </>
+                    ) : book.status === "failed" ? (
                       <>
                         <XCircle size={13} />
                         ناموفق
+                      </>
+                    ) : (
+                      <>
+                        <Clock size={13} />
+                        {catalogStatusLabel[book.catalog_status ?? ""] ?? "در انتظار تأیید QA"}
                       </>
                     )}
                   </span>
@@ -346,6 +387,122 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                     {bookActionError}
                   </div>
                 )}
+
+                {/* Human QA Publishing Gate Controls */}
+                <div
+                  style={{
+                    marginTop: 14,
+                    padding: "12px",
+                    borderRadius: 10,
+                    border: "1px solid var(--border, #e2e8f0)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 10,
+                  }}
+                  aria-label="گیت تأیید انسانی انتشار کتاب"
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                    <strong style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.88rem" }}>
+                      <ShieldCheck size={15} />
+                      تصمیم QA انسانی و انتشار
+                    </strong>
+                    {book.qa_reviewed_by && (
+                      <span style={{ fontSize: "0.78rem", opacity: 0.75 }}>
+                        آخرین بررسی: {book.qa_reviewed_by}
+                      </span>
+                    )}
+                  </div>
+
+                  {!isPublished && book.status !== "ingesting" && (blockingCount > 0 || doneCount === 0) && (
+                    <div style={{ fontSize: "0.8rem", opacity: 0.85 }}>
+                      {doneCount === 0
+                        ? "برای تأیید و انتشار حداقل یک صفحهٔ تأییدشده (done) لازم است."
+                        : `پیش از انتشار باید ${formatFaNumber(blockingCount)} صفحهٔ باقی‌مانده (بازبینی: ${formatFaNumber(reviewCount)}، خطا: ${formatFaNumber(failedCount)}، در انتظار: ${formatFaNumber(pendingCount)}) بررسی و تأیید شوند.`}
+                    </div>
+                  )}
+
+                  <label className="form-field" style={{ margin: 0 }}>
+                    <span>یادداشت QA (ثبت در تاریخچه و گزارش ممیزی)</span>
+                    <input
+                      type="text"
+                      value={qaNote}
+                      onChange={(e) => setQaNote(e.target.value)}
+                      placeholder="مثال: فرمول‌ها و جدول‌های فصل ۱ با چاپ رسمی تطبیق داده شد"
+                    />
+                  </label>
+
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    {!isPublished ? (
+                      <>
+                        <button
+                          type="button"
+                          className="primary-button"
+                          disabled={!canApprovePublish || bookActionBusy !== null}
+                          onClick={() => void handleQaDecision(book.id, "approve")}
+                        >
+                          {bookActionBusy === "qa-approve" ? (
+                            <LoaderCircle className="spin" size={14} />
+                          ) : (
+                            <CheckCircle2 size={14} />
+                          )}
+                          <span>تأیید و انتشار برای دانش‌آموزان</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="outline-button danger"
+                          disabled={book.status === "ingesting" || bookActionBusy !== null}
+                          onClick={() => void handleQaDecision(book.id, "reject")}
+                        >
+                          {bookActionBusy === "qa-reject" ? (
+                            <LoaderCircle className="spin" size={14} />
+                          ) : (
+                            <Ban size={14} />
+                          )}
+                          <span>رد در QA</span>
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="outline-button"
+                        disabled={bookActionBusy !== null}
+                        onClick={() => void handleQaDecision(book.id, "unpull")}
+                      >
+                        {bookActionBusy === "qa-unpull" ? (
+                          <LoaderCircle className="spin" size={14} />
+                        ) : (
+                          <RotateCcw size={14} />
+                        )}
+                        <span>لغو انتشار (بازگشت به صف QA)</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* QA History */}
+                  <div style={{ fontSize: "0.8rem", marginTop: 4 }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 600, marginBottom: 4 }}>
+                      <History size={13} />
+                      <span>تاریخچهٔ تصمیمات QA</span>
+                    </div>
+                    {qaHistoryLoading ? (
+                      <div style={{ opacity: 0.7 }}>در حال بارگذاری تاریخچه…</div>
+                    ) : qaHistory.length === 0 ? (
+                      <div style={{ opacity: 0.7 }}>هنوز تصمیم QA انسانی برای این کتاب ثبت نشده است.</div>
+                    ) : (
+                      <ul style={{ margin: 0, paddingInlineStart: 18, display: "flex", flexDirection: "column", gap: 3 }}>
+                        {qaHistory.slice(0, 6).map((item) => (
+                          <li key={item.id}>
+                            <b>{qaDecisionLabel[item.decision] ?? item.decision}</b>
+                            {item.pdf_page_index !== null && ` (صفحه ${formatFaNumber(item.pdf_page_index)})`}
+                            {" · "}
+                            <span>{item.reviewer_actor}</span>
+                            {item.note ? ` — «${item.note}»` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
             <div className="review-tip">

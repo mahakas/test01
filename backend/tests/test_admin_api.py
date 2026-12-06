@@ -347,8 +347,22 @@ async def test_fix_page_clears_warnings_supports_null_and_serves_admin_lists(mon
         async def execute(self, stmt):
             sql = str(stmt)
             if "COUNT" in sql.upper() or "count(" in sql.lower():
-                return FakeExecResult([(2, page_obj.status, 1)])
+                if "book_pages.book_id," in sql:
+                    return FakeExecResult([(2, page_obj.status, 1)])
+                return FakeExecResult([(page_obj.status, 1)])
             return FakeExecResult([(book_obj, 12, "math_physics")])
+
+        def add(self, obj):
+            return None
+
+        async def flush(self):
+            return None
+
+        async def refresh(self, obj):
+            return None
+
+        async def rollback(self):
+            return None
 
         async def commit(self):
             return None
@@ -414,8 +428,12 @@ def test_document_parser_supports_markdown_json_and_html():
     assert detect_document_format("data.json") == "json"
     assert detect_document_format("lesson.htm") == "html"
     assert detect_document_format(None, "text/html; charset=utf-8") == "html"
+    assert detect_document_format("notes.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document") == "docx"
+    assert detect_document_format("slides.pptx") == "pptx"
+    assert detect_document_format("sheet.xlsx") == "xlsx"
+    assert detect_document_format("bundle.zip") == "zip"
     with pytest.raises(ValueError):
-        detect_document_format("notes.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        detect_document_format("notes.rtf", "application/rtf")
 
     md_bytes = (
         "---\n"
@@ -543,7 +561,7 @@ async def test_upload_structured_markdown_json_and_html_books(monkeypatch, tmp_p
         async def commit(self):
             await self.flush()
             for obj in self._pending:
-                if hasattr(obj, "pdf_page_index"):
+                if hasattr(obj, "markdown_content") and hasattr(obj, "pdf_page_index"):
                     stored_pages.setdefault(obj.book_id, []).append(obj)
             self._pending.clear()
 
@@ -561,7 +579,7 @@ async def test_upload_structured_markdown_json_and_html_books(monkeypatch, tmp_p
             "/api/v1/admin/books/upload-and-ingest",
             headers=ADMIN_HEADERS,
             data={"grade_number": "12", "major_code": "math_physics", "book_title": "نامعتبر"},
-            files={"file": ("notes.docx", b"hello", "application/octet-stream")},
+            files={"file": ("notes.rtf", b"hello", "application/rtf")},
         )
         assert bad_ext.status_code == 422
 
@@ -574,7 +592,7 @@ async def test_upload_structured_markdown_json_and_html_books(monkeypatch, tmp_p
         )
         assert bad_json.status_code == 422
 
-        # 3. Markdown upload -> ready immediately
+        # 3. Markdown upload -> awaiting human QA (not auto-published)
         md_resp = await client.post(
             "/api/v1/admin/books/upload-and-ingest",
             headers=ADMIN_HEADERS,
@@ -589,7 +607,9 @@ async def test_upload_structured_markdown_json_and_html_books(monkeypatch, tmp_p
         )
         assert md_resp.status_code == 200
         md_body = md_resp.json()
-        assert md_body["status"] == "ready"
+        assert md_body["status"] == "created"
+        assert md_body["catalog_status"] == "pending_review"
+        assert md_body["requires_qa"] is True
         assert md_body["format"] == "markdown"
         assert md_body["total_pages"] == 1
         md_book_id = md_body["book_id"]
@@ -621,9 +641,10 @@ async def test_upload_structured_markdown_json_and_html_books(monkeypatch, tmp_p
         )
         assert json_resp.status_code == 200
         assert json_resp.json()["format"] == "json"
-        assert json_resp.json()["status"] == "ready"
+        assert json_resp.json()["status"] == "created"
+        assert json_resp.json()["catalog_status"] == "pending_review"
 
-        # 5. HTML upload -> ready immediately
+        # 5. HTML upload -> awaiting human QA (not auto-published)
         html_resp = await client.post(
             "/api/v1/admin/books/upload-and-ingest",
             headers=ADMIN_HEADERS,
@@ -638,4 +659,5 @@ async def test_upload_structured_markdown_json_and_html_books(monkeypatch, tmp_p
         )
         assert html_resp.status_code == 200
         assert html_resp.json()["format"] == "html"
-        assert html_resp.json()["status"] == "ready"
+        assert html_resp.json()["status"] == "created"
+        assert html_resp.json()["catalog_status"] == "pending_review"

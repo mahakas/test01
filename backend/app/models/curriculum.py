@@ -149,13 +149,17 @@ class Book(Base):
     edition_label: Mapped[str | None] = mapped_column(String(80), nullable=True)
     print_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     publisher: Mapped[str | None] = mapped_column(String(180), nullable=True)
-    # Deprecated since the auto-publish hotfix: kept only for backward compatibility
-    # with existing rows (no destructive migration). Nothing reads these fields to
-    # decide student visibility — that is `Book.status == ready` alone.
+    # Human QA publishing gate (Policy decision #2 — replaces legacy auto-publish).
+    # A textbook is student-visible only when `status == ready` AND
+    # `catalog_status in ("approved", "demo")` (see `curriculum_access.py`).
     official_source_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     source_checksum: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    catalog_status: Mapped[str] = mapped_column(String(32), nullable=False, default="legacy_unverified", server_default="legacy_unverified")
+    catalog_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="pending_review", server_default="legacy_unverified"
+    )
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    qa_reviewed_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    qa_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     pdf_file_path: Mapped[str] = mapped_column(String(1024), nullable=False)
     storage_backend: Mapped[str | None] = mapped_column(String(16), nullable=True)
     storage_key: Mapped[str | None] = mapped_column(String(1024), nullable=True)
@@ -347,4 +351,36 @@ class LearningEvidence(Base):
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class IngestionReviewDecision(Base):
+    """Immutable audit log of human QA decisions on textbook editions and pages."""
+
+    __tablename__ = "ingestion_review_decisions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    book_id: Mapped[int] = mapped_column(
+        ForeignKey("books.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    pdf_page_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    decision: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    previous_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    new_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    previous_catalog_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    new_catalog_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewer_actor: Mapped[str] = mapped_column(String(128), nullable=False)
+    reviewer_user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    pages_done_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    pages_needs_review_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    pages_failed_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
     )

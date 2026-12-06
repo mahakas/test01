@@ -50,6 +50,11 @@ from app.services.ai_provider_service import (
     resolve_feature_route,
     resolve_feature_route_candidates,
 )
+from app.services.circuit_breaker import (
+    CircuitBreakerOpenError,
+    get_circuit_breaker,
+    provider_breaker_key,
+)
 from app.services.local_bge_embeddings import embed_texts as embed_local_texts
 
 logger = logging.getLogger(__name__)
@@ -310,16 +315,58 @@ async def _call_provider_candidates(
     session: AsyncSession | None,
     invoke: Callable[[ResolvedRoute | None], Awaitable[Any]],
 ) -> tuple[ResolvedRoute | None, Any]:
-    """Try configured providers in order and audit each failed upstream attempt."""
+    """Try configured providers in order, skipping open circuits and auditing failures."""
     candidates = await _resolve_candidates(ctx.feature_key, session)
+    breaker = get_circuit_breaker()
+    last_open_error: CircuitBreakerOpenError | None = None
+
     for index, route in enumerate(candidates):
+        bkey = provider_breaker_key(route.provider_id) if (route and route.provider_id is not None) else None
+        if bkey is not None:
+            allowed, retry_after, last_err = await breaker.allow_request(bkey)
+            if not allowed:
+                open_err = CircuitBreakerOpenError(bkey, retry_after, last_err)
+                last_open_error = open_err
+                has_next = index + 1 < len(candidates)
+                logger.warning(
+                    "ai_gateway.circuit_breaker_skip feature=%s provider=%s retry_after_s=%.1f has_fallback=%s",
+                    ctx.feature_key,
+                    route.provider_id if route else "env",
+                    retry_after,
+                    has_next,
+                )
+                await _write_audit(
+                    ctx=ctx,
+                    route=route,
+                    model_name=route.model_name if route else None,
+                    messages=messages,
+                    response_text=None,
+                    tokens_in=0,
+                    tokens_out=0,
+                    latency_ms=1,
+                    status=STATUS_ERROR,
+                    error_message=f"CircuitBreakerOpenError: {open_err}",
+                    session=session,
+                    record_quota=not has_next,
+                )
+                if has_next:
+                    continue
+                raise open_err
+
         started = time.perf_counter()
         try:
-            return route, await invoke(route)
+            result = await invoke(route)
+            if bkey is not None:
+                await breaker.record_success(bkey)
+            return route, result
         except Exception as error:  # noqa: BLE001 - failover is intentionally centralized
-            should_continue = (
-                index + 1 < len(candidates) and _fallback_eligible(error)
-            )
+            eligible = _fallback_eligible(error)
+            if bkey is not None:
+                if eligible:
+                    await breaker.record_failure(bkey, error)
+                else:
+                    await breaker.release_half_open_on_non_trip_error(bkey)
+            should_continue = index + 1 < len(candidates) and eligible
             await _write_audit(
                 ctx=ctx,
                 route=route,
@@ -345,6 +392,8 @@ async def _call_provider_candidates(
                 candidates[index + 1].provider_id if candidates[index + 1] else "env",
                 type(error).__name__,
             )
+    if last_open_error is not None:
+        raise last_open_error
     raise RuntimeError("no usable provider candidate")
 
 
@@ -420,9 +469,10 @@ async def stream_text_via_gateway(
     session: AsyncSession | None = None,
     usage_hook: Callable[[int, int], None] | None = None,
 ) -> GatewayResult:
-    """Stream from primary then fallback; never switch after visible output."""
+    """Stream from primary then fallback; skip open circuits and never switch after visible output."""
     settings = get_settings()
     candidates = await _resolve_candidates(ctx.feature_key, session)
+    breaker = get_circuit_breaker()
     started = time.perf_counter()
     route: ResolvedRoute | None = None
     content = ""
@@ -431,6 +481,34 @@ async def stream_text_via_gateway(
         effective_model = (candidate.model_name if candidate else None) or model or settings.tutor_model
         if not effective_model:
             raise RuntimeError("no model is configured for this feature")
+
+        bkey = (
+            provider_breaker_key(candidate.provider_id)
+            if (candidate and candidate.provider_id is not None)
+            else None
+        )
+        if bkey is not None:
+            allowed, retry_after, last_err = await breaker.allow_request(bkey)
+            if not allowed:
+                open_err = CircuitBreakerOpenError(bkey, retry_after, last_err)
+                has_next = index + 1 < len(candidates)
+                logger.warning(
+                    "ai_gateway.stream_circuit_breaker_skip feature=%s provider=%s retry_after_s=%.1f has_fallback=%s",
+                    ctx.feature_key,
+                    candidate.provider_id if candidate else "env",
+                    retry_after,
+                    has_next,
+                )
+                await _write_audit(
+                    ctx=ctx, route=candidate, model_name=effective_model, messages=messages,
+                    response_text=None, tokens_in=0, tokens_out=0,
+                    latency_ms=1,
+                    status=STATUS_ERROR, error_message=f"CircuitBreakerOpenError: {open_err}",
+                    session=session, record_quota=not has_next,
+                )
+                if has_next:
+                    continue
+                raise open_err
 
         async def forward_chunk(chunk: str) -> None:
             nonlocal emitted
@@ -450,14 +528,22 @@ async def stream_text_via_gateway(
                     temperature=candidate.temperature,
                     max_tokens=candidate.max_tokens,
                 )
+            if bkey is not None:
+                await breaker.record_success(bkey)
             route = candidate
             break
         except Exception as error:  # noqa: BLE001
+            eligible = _fallback_eligible(error)
+            if bkey is not None:
+                if eligible:
+                    await breaker.record_failure(bkey, error)
+                else:
+                    await breaker.release_half_open_on_non_trip_error(bkey)
             # Once a chunk reached the client, failover would splice two answers.
             should_continue = (
                 not emitted
                 and index + 1 < len(candidates)
-                and _fallback_eligible(error)
+                and eligible
             )
             await _write_audit(
                 ctx=ctx, route=candidate, model_name=effective_model, messages=messages,

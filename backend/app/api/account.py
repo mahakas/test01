@@ -24,6 +24,7 @@ from app.models.auth import OtpCode, User, UserFile, UserSession
 from app.models.chat import ChatSession
 from app.models.curriculum import Book, BookPage, BookStatus, Grade, Major, PageStatus
 from app.models.exam import ExamSession
+from app.services.curriculum_access import student_visible_book_clause
 from app.services.upload_guard import enforce_upload_malware_scan, verify_extension
 from app.services.account_service import (
     ALLOWED_PERSONAL_FILE_EXTS,
@@ -928,7 +929,7 @@ async def search_account_workspace(
         select(Book, Grade.number, Grade.title, Major.code, Major.title)
         .join(Grade, Book.grade_id == Grade.id)
         .outerjoin(Major, Book.major_id == Major.id)
-        .where(Book.status == BookStatus.ready)
+        .where(student_visible_book_clause())
     )
     if pattern is not None:
         book_stmt = book_stmt.where(
@@ -941,7 +942,7 @@ async def search_account_workspace(
         .join(Book, BookPage.book_id == Book.id)
         .join(Grade, Book.grade_id == Grade.id)
         .outerjoin(Major, Book.major_id == Major.id)
-        .where(Book.status == BookStatus.ready, BookPage.status == PageStatus.done)
+        .where(student_visible_book_clause(), BookPage.status == PageStatus.done)
     )
     if pattern is not None:
         topic_stmt = topic_stmt.where(

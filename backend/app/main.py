@@ -193,6 +193,8 @@ from app.api.podcast import router as podcast_router  # noqa: E402
 from app.api.podcast_admin import router as podcast_admin_router  # noqa: E402
 from app.api.skills import router as skills_router  # noqa: E402
 from app.api.tutor import router as tutor_router  # noqa: E402
+from app.api.admin_agents import admin_router as agents_admin_router  # noqa: E402
+from app.api.admin_agents import router as agents_router  # noqa: E402
 from app.api.widgets import admin_router as widgets_admin_router  # noqa: E402
 from app.api.widgets import router as widgets_router  # noqa: E402
 
@@ -226,3 +228,5 @@ app.include_router(podcast_router)
 app.include_router(podcast_admin_router)
 app.include_router(widgets_router)
 app.include_router(widgets_admin_router)
+app.include_router(agents_router)
+app.include_router(agents_admin_router)

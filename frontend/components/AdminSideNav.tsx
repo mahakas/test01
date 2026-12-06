@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import {
   Activity,
+  Bot,
   GraduationCap,
   BookOpen,
   Cpu,
@@ -34,6 +35,7 @@ export type AdminNavKey =
   | "providers"
   | "capabilities"
   | "widgets"
+  | "agents"
   | "skills"
   | "flashcards"
   | "deep_learning"
@@ -61,6 +63,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "providers",
   "capabilities",
   "widgets",
+  "agents",
   "skills",
   "flashcards",
   "deep_learning",
@@ -123,6 +126,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     items: [
       { key: "capabilities", label: "قابلیت‌ها و فلگ‌ها", icon: ToggleRight },
       { key: "widgets", label: "مدیریت ویجت‌های داشبورد", icon: LayoutGrid },
+      { key: "agents", label: "استودیوی ایجنت‌ها (Agent Studio)", icon: Bot },
       { key: "skills", label: "مهارت‌ها و پرامپت‌ها", icon: Sparkles },
     ],
   },

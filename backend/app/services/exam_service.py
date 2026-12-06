@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.models.curriculum import Book, BookPage, BookStatus, Grade, Major, PageStatus
 from app.models.exam import ExamSession, ExamStatus
+from app.services.curriculum_access import student_visible_book_clause
 from app.services.retrieval_service import page_embedding_text, search_textbook
 
 
@@ -235,7 +236,7 @@ async def create_exam(
             .outerjoin(Major, Book.major_id == Major.id)
             .where(
                 Book.id == book_id,
-                Book.status == BookStatus.ready,  # Phase 09: never draw from a non-ready book
+                student_visible_book_clause(),  # never draw from an unapproved/non-ready book
                 Grade.number == grade_number,
                 func.coalesce(Major.code, "general") == selected_major,
                 BookPage.status == PageStatus.done,

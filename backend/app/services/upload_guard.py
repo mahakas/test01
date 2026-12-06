@@ -13,6 +13,7 @@ from fastapi import HTTPException
 # Magic-number signatures per kind. A kind matches when any signature matches.
 _SIGNATURES: dict[str, tuple[tuple[int, bytes], ...]] = {
     "pdf": ((0, b"%PDF-"),),
+    "zip": ((0, b"PK\x03\x04"), (0, b"PK\x05\x06")),
     "png": ((0, b"\x89PNG\r\n\x1a\n"),),
     "jpeg": ((0, b"\xff\xd8\xff"),),
     "webp": ((0, b"RIFF"),),  # refined below: bytes 8..12 == WEBP
@@ -26,6 +27,10 @@ _SIGNATURES: dict[str, tuple[tuple[int, bytes], ...]] = {
 # Declared extension -> acceptable kinds.
 EXTENSION_KINDS: dict[str, tuple[str, ...]] = {
     ".pdf": ("pdf",),
+    ".docx": ("zip",),
+    ".pptx": ("zip",),
+    ".xlsx": ("zip",),
+    ".zip": ("zip",),
     ".png": ("png",),
     ".jpg": ("jpeg",),
     ".jpeg": ("jpeg",),
@@ -58,6 +63,7 @@ MIME_KINDS: dict[str, tuple[str, ...]] = {
 # Extension used for stored copies. Client suffixes are never trusted.
 KIND_SUFFIX: dict[str, str] = {
     "pdf": ".pdf",
+    "zip": ".zip",
     "text": ".txt",
     "png": ".png",
     "jpeg": ".jpg",
@@ -118,6 +124,99 @@ def verify_extension(filename: str, data: bytes) -> str:
         if kind in found:
             return kind
     raise HTTPException(status_code=415, detail="محتوای فایل با پسوند آن هم‌خوان نیست.")
+
+
+def validate_zip_archive_safety(
+    raw_bytes: bytes,
+    *,
+    max_entries: int = 300,
+    max_uncompressed_bytes: int = 120 * 1024 * 1024,
+    max_single_entry_bytes: int = 32 * 1024 * 1024,
+    max_compression_ratio: float = 100.0,
+    forbid_nested_zip: bool = False,
+) -> list[str]:
+    """Guard ZIP/OOXML uploads against zip-bombs, path traversal, symlinks & nested ZIPs.
+
+    Returns the safe member name list or raises ``ValueError`` with a descriptive message.
+    """
+    import io
+    from pathlib import PurePosixPath
+    import stat
+    import zipfile
+
+    if not raw_bytes or not (
+        raw_bytes.startswith(b"PK\x03\x04") or raw_bytes.startswith(b"PK\x05\x06")
+    ):
+        raise ValueError("فایل آرشیو ZIP/Office معتبر نیست.")
+
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(raw_bytes))
+    except zipfile.BadZipFile as exc:
+        raise ValueError("فایل آرشیو ZIP/Office خراب یا نامعتبر است.") from exc
+
+    names: list[str] = []
+    with zf:
+        infos = zf.infolist()
+        if len(infos) > max_entries:
+            raise ValueError(f"تعداد فایل‌های درون آرشیو ({len(infos)}) از سقف مجاز ({max_entries}) بیشتر است.")
+
+        total_declared = 0
+        total_actual = 0
+        for info in infos:
+            name = info.filename
+            if "\x00" in name:
+                raise ValueError("مسیر نامعتبر (کاراکتر NUL) درون آرشیو شناسایی شد.")
+            normalized = name.replace("\\", "/")
+            if normalized.startswith("/") or (len(normalized) >= 2 and normalized[1] == ":"):
+                raise ValueError(f"مسیر مطلق ناامن درون آرشیو رد شد: {name}")
+            parts = PurePosixPath(normalized).parts
+            if ".." in parts:
+                raise ValueError(f"تلاش برای خروج از مسیر (path traversal) درون آرشیو رد شد: {name}")
+
+            unix_mode = info.external_attr >> 16
+            if stat.S_ISLNK(unix_mode):
+                raise ValueError(f"پیوند نمادین (symlink) درون آرشیو مجاز نیست: {name}")
+            if info.flag_bits & 0x1:
+                raise ValueError(f"فایل رمزگذاری‌شده درون آرشیو پشتیبانی نمی‌شود: {name}")
+
+            if info.is_dir():
+                continue
+
+            if forbid_nested_zip and normalized.lower().endswith(".zip"):
+                raise ValueError(f"آرشیو ZIP تودرتو برای جلوگیری از zip-bomb مجاز نیست: {name}")
+
+            if info.file_size > max_single_entry_bytes:
+                raise ValueError(f"حجم بازشدهٔ فایل «{name}» از سقف مجاز بیشتر است.")
+            total_declared += info.file_size
+            if total_declared > max_uncompressed_bytes:
+                raise ValueError("مجموع حجم بازشدهٔ آرشیو از سقف مجاز بیشتر است (محافظ zip-bomb).")
+
+            if info.compress_size > 0 and info.file_size >= 64 * 1024:
+                ratio = info.file_size / info.compress_size
+                if ratio > max_compression_ratio:
+                    raise ValueError(
+                        f"نسبت فشرده‌سازی مشکوک ({ratio:.0f}x) در «{name}» شناسایی شد (محافظ zip-bomb)."
+                    )
+
+            # Verify true decompressed byte count in bounded chunks so spoofed headers fail.
+            entry_read = 0
+            with zf.open(info, "r") as stream:
+                while True:
+                    chunk = stream.read(65536)
+                    if not chunk:
+                        break
+                    entry_read += len(chunk)
+                    total_actual += len(chunk)
+                    if entry_read > max_single_entry_bytes or total_actual > max_uncompressed_bytes:
+                        raise ValueError("حجم واقعی بازشدهٔ آرشیو از سقف مجاز فراتر رفت (محافظ zip-bomb).")
+            if info.compress_size > 0 and entry_read >= 64 * 1024:
+                actual_ratio = entry_read / info.compress_size
+                if actual_ratio > max_compression_ratio:
+                    raise ValueError(
+                        f"نسبت فشرده‌سازی واقعی مشکوک ({actual_ratio:.0f}x) در «{name}» رد شد (محافظ zip-bomb)."
+                    )
+            names.append(name)
+    return names
 
 
 def verify_audio(declared_mime: str, data: bytes) -> str:

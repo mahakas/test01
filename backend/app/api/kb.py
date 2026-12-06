@@ -267,3 +267,67 @@ async def benchmark_book_models(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return result
+
+
+class ExtractArtifactsBody(BaseModel):
+    start_page: int | None = Field(default=None, ge=1)
+    end_page: int | None = Field(default=None, ge=1)
+    replace: bool = True
+    attach_pdf_bboxes: bool = True
+
+
+@router.get("/pdf-isolation/status")
+def pdf_isolation_status() -> dict[str, Any]:
+    """Inspect isolated PDF decode subprocess configuration without spawning a child."""
+    from app.services.pdf_isolated import inspect_pdf_isolation_status
+
+    return inspect_pdf_isolation_status()
+
+
+@router.post("/books/{book_id}/artifacts/extract")
+async def extract_book_artifacts(
+    book_id: int,
+    request: Request,
+    body: ExtractArtifactsBody,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """Extract structured formulas, tables, charts & optional PDF bounding boxes."""
+    from app.services.structured_extraction_service import extract_book_structured_artifacts
+
+    try:
+        summary = await extract_book_structured_artifacts(
+            session,
+            book_id=book_id,
+            start_page=body.start_page,
+            end_page=body.end_page,
+            replace=body.replace,
+            attach_pdf_bboxes=body.attach_pdf_bboxes,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    await session.commit()
+    await log_admin_action(
+        session,
+        request,
+        action="kb.artifacts.extract",
+        target=f"book:{book_id}",
+        payload=summary,
+    )
+    return summary
+
+
+@router.get("/books/{book_id}/artifacts")
+async def get_book_artifacts(
+    book_id: int,
+    page_index: int | None = None,
+    kind: str = "all",
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """Return structured extracted formulas, tables & charts (with normalized bboxes)."""
+    from app.services.structured_extraction_service import list_book_structured_artifacts
+
+    if kind not in {"all", "formulas", "tables", "charts"}:
+        raise HTTPException(status_code=422, detail="kind must be all, formulas, tables, or charts")
+    return await list_book_structured_artifacts(
+        session, book_id=book_id, page_index=page_index, kind=kind
+    )

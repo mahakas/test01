@@ -67,6 +67,11 @@ async def check_textbook_grounding(
             issues.append({"code": "book_missing", "book_id": book_id})
         elif book.status != BookStatus.ready:
             issues.append({"code": "book_not_ready", "book_id": book_id})
+        else:
+            from app.services.curriculum_access import is_student_visible_book
+
+            if not is_student_visible_book(book):
+                issues.append({"code": "book_not_qa_approved", "book_id": book_id})
 
         pages: dict[int, BookPage] = {}
         if book is not None:

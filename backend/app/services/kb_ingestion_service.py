@@ -326,6 +326,19 @@ async def _set_book_status(book_id: int, status: BookStatus) -> None:
             await session.commit()
 
 
+async def _mark_book_awaiting_qa(book_id: int) -> None:
+    """Move an ingested edition into the human QA queue (never auto-publish)."""
+    from app.services.curriculum_access import QA_STATUS_PENDING
+
+    async with async_session_factory() as session:
+        book = await session.get(Book, book_id)
+        if book is not None:
+            book.status = BookStatus.created
+            book.catalog_status = QA_STATUS_PENDING
+            book.approved_at = None
+            await session.commit()
+
+
 async def run_ingestion_job(job_id: str, worker_id: str = "inline") -> dict[str, Any]:
     """Execute a claimed ingestion job with durable bookkeeping.
 
@@ -468,7 +481,10 @@ async def run_ingestion_job(job_id: str, worker_id: str = "inline") -> dict[str,
                 heartbeat_at=_utc_now(),
             )
             return {"ok": False, "error": "cancelled", "report": report}
-        await _set_book_status(book_db_id, BookStatus.ready)
+        # Human QA gate (Policy decision #2): finished ingestion never auto-publishes;
+        # the edition remains unpublished (`created` + `pending_review`) until an admin
+        # explicitly reviews and approves it.
+        await _mark_book_awaiting_qa(book_db_id)
         # Source figures are part of the pipeline, not a manual step. A figure
         # failure must not fail the (already successful) text ingestion.
         figures_count = await _extract_figures_safely(book_db_id, start_page, end_page)
@@ -479,7 +495,7 @@ async def run_ingestion_job(job_id: str, worker_id: str = "inline") -> dict[str,
             status=JOB_COMPLETED,
             processed_pages=processed,
             failed_pages=failed,
-            current_stage="تکمیل شد",
+            current_stage="در انتظار تأیید QA انسانی",
             result_reference=f"book:{book_db_id}",
             finished_at=_utc_now(),
             heartbeat_at=_utc_now(),

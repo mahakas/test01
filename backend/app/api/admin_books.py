@@ -18,7 +18,15 @@ from app.models.curriculum import (
     Subject,
 )
 from app.services.admin_action_log import log_admin_action
+from app.services.book_qa_service import (
+    QA_STATUS_PENDING,
+    book_qa_summary_fields,
+    count_visual_pages_by_book,
+    flag_page_for_qa_review,
+    record_page_qa_approval,
+)
 from app.services.document_parser import detect_document_format, parse_structured_document
+from app.services.ingestion_checks import detect_visual_or_math_qa_reasons
 from app.services.ingestion_service import (
     _export_assets,
     build_export_pages,
@@ -36,7 +44,7 @@ from app.services.upload_guard import (
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from pathlib import Path
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from starlette.datastructures import UploadFile as StarletteUploadFile
 from uuid import uuid4
@@ -350,6 +358,8 @@ async def upload_and_ingest(
                 print_year=print_year,
                 publisher=publisher.strip() if publisher else None,
                 source_checksum=checksum,
+                catalog_status=QA_STATUS_PENDING,
+                approved_at=None,
                 pdf_file_path=str(dest),
                 total_pdf_pages=end_page - start_page + 1,
                 status="ingesting",
@@ -446,9 +456,11 @@ async def upload_and_ingest(
             print_year=print_year,
             publisher=publisher.strip() if publisher else None,
             source_checksum=checksum,
+            catalog_status=QA_STATUS_PENDING,
+            approved_at=None,
             pdf_file_path=str(dest),
             total_pdf_pages=len(selected_pages),
-            status="ready",
+            status="created",
         )
         session.add(book)
         await session.flush()
@@ -472,11 +484,20 @@ async def upload_and_ingest(
                 )
             )
 
+        require_visual_qa = bool(getattr(_admin.get_settings(), "require_qa_for_visuals", True))
         page_rows: list[BookPage] = []
         status_counts: dict[str, int] = {}
         for seq_idx, parsed in enumerate(selected_pages, start=1):
             page_idx = parsed.page_index if end_page is None and start_page == 1 else seq_idx
-            page_status = PageStatus.needs_review if parsed.warnings else PageStatus.done
+            page_warnings = list(parsed.warnings or [])
+            if require_visual_qa:
+                page_warnings.extend(
+                    detect_visual_or_math_qa_reasons(
+                        parsed.markdown_content,
+                        parsed.visual_elements,
+                    )
+                )
+            page_status = PageStatus.needs_review if page_warnings else PageStatus.done
             status_key = page_status.value
             status_counts[status_key] = status_counts.get(status_key, 0) + 1
             row = BookPage(
@@ -489,13 +510,23 @@ async def upload_and_ingest(
                 visual_elements=parsed.visual_elements,
                 page_image_path="",
                 status=page_status,
-                warnings=parsed.warnings,
+                warnings=page_warnings,
                 extraction_model=model_label,
                 edited_by_human=False,
             )
             session.add(row)
             page_rows.append(row)
 
+        await session.flush()
+        from app.services.structured_extraction_service import extract_book_structured_artifacts
+
+        artifacts_summary = await extract_book_structured_artifacts(
+            session,
+            book_id=book_id,
+            replace=False,
+            attach_pdf_bboxes=False,
+            pages_override=page_rows,
+        )
         await session.commit()
 
         try:
@@ -505,10 +536,232 @@ async def upload_and_ingest(
 
         return {
             "book_id": book_id,
-            "status": "ready",
+            "status": "created",
+            "catalog_status": QA_STATUS_PENDING,
+            "requires_qa": True,
             "format": doc_format,
             "total_pages": len(selected_pages),
             "pages": status_counts,
+            "artifacts": {
+                "formulas": artifacts_summary["formulas_count"],
+                "tables": artifacts_summary["tables_count"],
+                "charts": artifacts_summary["charts_count"],
+            },
+        }
+
+
+class ImportBookUrlBody(BaseModel):
+    url: str = Field(min_length=8, max_length=2048)
+    book_title: str = Field(min_length=1, max_length=200)
+    grade_number: int = Field(ge=1, le=12)
+    branch_code: str | None = Field(default=None, max_length=64)
+    field_code: str | None = Field(default=None, max_length=64)
+    subject_code: str | None = Field(default=None, max_length=64)
+    is_general_book: bool = False
+    edition_label: str | None = Field(default=None, max_length=120)
+    print_year: int | None = Field(default=None, ge=1300, le=2200)
+    publisher: str | None = Field(default=None, max_length=160)
+
+
+@router.post("/books/import-url", status_code=201)
+async def import_book_from_url(
+    body: ImportBookUrlBody,
+    request: Request,
+) -> dict[str, object]:
+    """Fetch a public document URL with SSRF protection and ingest it into the QA queue."""
+    from urllib.parse import urlparse
+    from app.services.structured_extraction_service import extract_book_structured_artifacts
+    from app.services.url_ingest_guard import UnsafeUrlError, fetch_safe_url_bytes
+
+    try:
+        raw_bytes, final_url, content_type = await fetch_safe_url_bytes(body.url)
+    except UnsafeUrlError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=502,
+            detail=f"خطا در دریافت محتوا از نشانی مقصد: {type(exc).__name__}",
+        ) from exc
+
+    url_filename = Path(urlparse(final_url).path).name or None
+    try:
+        doc_format = detect_document_format(url_filename, content_type)
+    except ValueError:
+        if content_type in {"", "text/plain"}:
+            doc_format = "markdown"
+        elif "html" in content_type or raw_bytes.lstrip()[:32].lower().startswith((b"<!doctype", b"<html")):
+            doc_format = "html"
+        else:
+            raise HTTPException(
+                status_code=422,
+                detail="فرمت محتوای نشانی مقصد پشتیبانی نمی‌شود (HTML، Markdown، JSON، DOCX، PPTX، XLSX یا ZIP).",
+            )
+    if doc_format == "pdf":
+        raise HTTPException(
+            status_code=422,
+            detail="برای فایل‌های PDF از آپلود مستقیم فایل جهت پردازش صفحه‌به‌صفحه استفاده کنید.",
+        )
+
+    await enforce_upload_malware_scan(
+        raw_bytes,
+        filename=url_filename or f"import.{doc_format}",
+        context="admin_book_url_import",
+        actor_label="admin",
+    )
+
+    try:
+        parsed_pages = parse_structured_document(raw_bytes, fmt=doc_format)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    async with _admin.async_session_factory() as session:
+        grade = await session.scalar(select(Grade).where(Grade.number == body.grade_number))
+        if grade is None:
+            raise HTTPException(status_code=404, detail=f"grade {body.grade_number} not found")
+
+        selected_subject = None
+        if body.subject_code:
+            selected_subject = await session.scalar(
+                select(Subject).where(Subject.code == body.subject_code, Subject.is_active.is_(True))
+            )
+            if selected_subject is None:
+                raise HTTPException(status_code=404, detail=f"subject '{body.subject_code}' not found")
+
+        selected_fields: list[FieldOfStudy] = []
+        selected_branches: list[EducationBranch] = []
+        if body.field_code:
+            field_row = await session.scalar(
+                select(FieldOfStudy).where(FieldOfStudy.code == body.field_code.strip())
+            )
+            if field_row is None:
+                raise HTTPException(status_code=404, detail=f"field '{body.field_code}' not found")
+            selected_fields.append(field_row)
+        if body.branch_code:
+            branch_row = await session.scalar(
+                select(EducationBranch).where(EducationBranch.code == body.branch_code.strip())
+            )
+            if branch_row is None:
+                raise HTTPException(status_code=404, detail=f"branch '{body.branch_code}' not found")
+            selected_branches.append(branch_row)
+
+        if grade.number >= 10 and not selected_fields and not selected_branches and not body.is_general_book:
+            raise HTTPException(
+                status_code=422,
+                detail="برای پایه‌های ۱۰ تا ۱۲، رشته/شاخه یا عمومی‌بودن کتاب باید مشخص شود.",
+            )
+
+        major_id = None
+        if len(selected_fields) == 1:
+            legacy_major = await session.scalar(
+                select(Major).where(Major.code == selected_fields[0].code)
+            )
+            if legacy_major is not None:
+                major_id = legacy_major.id
+
+        _admin.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        ext = ".md" if doc_format == "markdown" else f".{doc_format}"
+        dest = _admin.UPLOAD_DIR / f"{uuid4().hex}{ext}"
+        dest.write_bytes(raw_bytes)
+        checksum = hashlib.sha256(raw_bytes).hexdigest()
+
+        book = Book(
+            title=body.book_title.strip(),
+            grade_id=grade.id,
+            major_id=major_id,
+            edition_label=body.edition_label.strip() if body.edition_label else None,
+            print_year=body.print_year,
+            publisher=body.publisher.strip() if body.publisher else None,
+            source_checksum=checksum,
+            catalog_status=QA_STATUS_PENDING,
+            approved_at=None,
+            pdf_file_path=str(dest),
+            total_pdf_pages=len(parsed_pages),
+            status="created",
+        )
+        session.add(book)
+        await session.flush()
+
+        scope_rows = _book_curriculum_scope_rows(
+            grade_number=grade.number,
+            is_general_book=body.is_general_book,
+            subject_id=selected_subject.id if selected_subject else None,
+            branch_wide_branches=selected_branches if not selected_fields else [],
+            selected_fields=selected_fields,
+        )
+        for linked_branch_id, linked_field_id, link_subject_id, scope_code in scope_rows:
+            session.add(
+                BookCurriculumLink(
+                    book_id=book.id,
+                    branch_id=linked_branch_id,
+                    field_of_study_id=linked_field_id,
+                    subject_id=link_subject_id,
+                    scope_code=scope_code,
+                )
+            )
+
+        require_visual_qa = bool(getattr(_admin.get_settings(), "require_qa_for_visuals", True))
+        status_counts: dict[str, int] = {}
+        url_page_rows: list[BookPage] = []
+        for page_idx, parsed in enumerate(parsed_pages, start=1):
+            page_warnings = list(parsed.warnings)
+            if require_visual_qa:
+                page_warnings.extend(
+                    detect_visual_or_math_qa_reasons(parsed.markdown_content, parsed.visual_elements)
+                )
+            p_status = PageStatus.needs_review if page_warnings else PageStatus.done
+            status_counts[p_status.value] = status_counts.get(p_status.value, 0) + 1
+            row = BookPage(
+                book_id=book.id,
+                pdf_page_index=page_idx,
+                printed_page_number=parsed.printed_page_number,
+                chapter_number=parsed.chapter_number,
+                chapter_title=parsed.chapter_title,
+                markdown_content=parsed.markdown_content,
+                visual_elements=parsed.visual_elements,
+                page_image_path="",
+                status=p_status,
+                warnings=page_warnings,
+                extraction_model=f"url-{doc_format}",
+                edited_by_human=False,
+            )
+            session.add(row)
+            url_page_rows.append(row)
+
+        await session.flush()
+        artifacts_summary = await extract_book_structured_artifacts(
+            session,
+            book_id=book.id,
+            replace=False,
+            attach_pdf_bboxes=False,
+            pages_override=url_page_rows,
+        )
+        await session.commit()
+        await log_admin_action(
+            session,
+            request,
+            action="book.import_url",
+            target=f"book:{book.id}",
+            payload={
+                "source_url": final_url[:300],
+                "format": doc_format,
+                "pages": len(parsed_pages),
+                "size_bytes": len(raw_bytes),
+            },
+        )
+        return {
+            "book_id": book.id,
+            "status": "created",
+            "catalog_status": QA_STATUS_PENDING,
+            "requires_qa": True,
+            "format": doc_format,
+            "source_url": final_url,
+            "total_pages": len(parsed_pages),
+            "pages": status_counts,
+            "artifacts": {
+                "formulas": artifacts_summary["formulas_count"],
+                "tables": artifacts_summary["tables_count"],
+                "charts": artifacts_summary["charts_count"],
+            },
         }
 
 
@@ -550,6 +803,7 @@ async def list_admin_books() -> list[dict[str, object]]:
                 "total_pdf_pages": book.total_pdf_pages,
                 "status": book.status.value if hasattr(book.status, "value") else book.status,
                 "pages": counts_by_book.get(book.id, {}),
+                **book_qa_summary_fields(book, counts_by_book.get(book.id, {})),
             }
             for book, grade_number, major_code in rows
         ]
@@ -569,6 +823,7 @@ async def book_status(book_id: int) -> dict[str, object]:
             )
         ).all()
         counts = {status.value if hasattr(status, "value") else str(status): count for status, count in rows}
+        visual_counts = await count_visual_pages_by_book(session, [book_id])
         return {
             "id": book.id,
             "title": book.title,
@@ -582,6 +837,11 @@ async def book_status(book_id: int) -> dict[str, object]:
             "total_pdf_pages": book.total_pdf_pages,
             "status": book.status.value if hasattr(book.status, "value") else book.status,
             "pages": counts,
+            **book_qa_summary_fields(
+                book,
+                counts,
+                visual_pages_count=visual_counts.get(book_id, 0),
+            ),
         }
 
 
@@ -644,14 +904,16 @@ class PageFixBody(BaseModel):
 
 
 @router.put("/books/{book_id}/pages/{idx}")
-async def fix_page(book_id: int, idx: int, body: PageFixBody) -> dict[str, object]:
+async def fix_page(book_id: int, idx: int, request: Request, body: PageFixBody) -> dict[str, object]:
     async with _admin.async_session_factory() as session:
+        book = await session.get(Book, book_id)
         page = await session.scalar(
             select(BookPage).where(BookPage.book_id == book_id, BookPage.pdf_page_index == idx)
         )
-        if page is None:
+        if book is None or page is None:
             raise HTTPException(status_code=404, detail="page not found")
 
+        prev_page_status = page.status.value if hasattr(page.status, "value") else str(page.status)
         fields = body.model_fields_set
         if "markdown_content" in fields and body.markdown_content is not None:
             if getattr(page, "original_markdown_content", None) is None:
@@ -668,7 +930,14 @@ async def fix_page(book_id: int, idx: int, body: PageFixBody) -> dict[str, objec
         page.edited_by_human = True
         page.error_message = None
         page.warnings = []
-        await session.commit()
+        await session.flush()
+        await record_page_qa_approval(
+            session,
+            request,
+            book=book,
+            pdf_page_index=idx,
+            previous_page_status=prev_page_status,
+        )
 
         rows = list(
             (
@@ -688,6 +957,30 @@ async def fix_page(book_id: int, idx: int, body: PageFixBody) -> dict[str, objec
             "edited_by_human": True,
             "original_markdown_content": getattr(page, "original_markdown_content", None),
         }
+
+
+class PageFlagBody(BaseModel):
+    reason: str | None = None
+    unpublish_if_ready: bool = False
+
+
+@router.post("/books/{book_id}/pages/{idx}/flag")
+async def flag_book_page(
+    book_id: int,
+    idx: int,
+    request: Request,
+    body: PageFlagBody,
+) -> dict[str, object]:
+    """Return an extracted/approved page to `needs_review` for human QA follow-up."""
+    async with _admin.async_session_factory() as session:
+        return await flag_page_for_qa_review(
+            session,
+            request,
+            book_id=book_id,
+            pdf_page_index=idx,
+            reason=body.reason,
+            unpublish_if_ready=body.unpublish_if_ready,
+        )
 
 
 PREVIEW_STATUSES = ("all", "done", "failed", "needs_review", "pending")

@@ -48,6 +48,7 @@ from app.services.capability_service import (
     list_capabilities,
     seed_capabilities,
 )
+from app.services.curriculum_access import student_visible_book_clause
 
 MASTERED_INTERVAL_DAYS = 21
 
@@ -751,7 +752,7 @@ async def _aggregate_widget_payloads(
             )
             .outerjoin(Grade, Book.grade_id == Grade.id)
             .outerjoin(Major, Book.major_id == Major.id)
-            .where(Book.status == BookStatus.ready)
+            .where(student_visible_book_clause())
         )
         if profile_info["grade_number"] is not None:
             b_stmt = b_stmt.where(Grade.number == profile_info["grade_number"])

@@ -236,7 +236,9 @@ async def _validated_quiz(
 async def get_living_book(session: AsyncSession, user: User, *, book_id: int, chapter_number: int) -> dict[str, Any]:
     await require_capability_enabled(session, CAPABILITY_KEY, user)
     book = await session.get(Book, book_id)
-    if book is None or book.status != BookStatus.ready:
+    from app.services.curriculum_access import is_student_visible_book
+
+    if not is_student_visible_book(book):
         raise HTTPException(status_code=404, detail="کتاب آماده‌ای با این شناسه یافت نشد.")
     scope = await book_scope(session, book_id)
     require_grade(scope)

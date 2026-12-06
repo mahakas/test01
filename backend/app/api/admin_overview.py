@@ -5,7 +5,8 @@ from __future__ import annotations
 from app.core.runtime_config import get_runtime_overrides
 from app.models.auth import PaymentTransaction, Plan, TokenUsageLog, User, UserFile, UserSession
 from app.models.chat import ChatSession
-from app.models.curriculum import Book, BookPage, Grade, Major, PageStatus
+from app.models.curriculum import Book, BookPage, BookStatus, Grade, Major, PageStatus
+from app.services.curriculum_access import PUBLISHED_CATALOG_STATUSES, QA_STATUS_REJECTED
 from app.models.exam import ExamSession
 from app.services.account_service import (
     default_preferences,
@@ -320,6 +321,20 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
             or 0
         )
 
+        books_pending_qa = int(
+            await session.scalar(
+                select(func.count())
+                .select_from(Book)
+                .where(
+                    Book.status != BookStatus.failed,
+                    Book.catalog_status.notin_(
+                        tuple(sorted(PUBLISHED_CATALOG_STATUSES | {QA_STATUS_REJECTED}))
+                    ),
+                )
+            )
+            or 0
+        )
+
         review_rows = (
             await session.execute(
                 select(BookPage, Book.title)
@@ -418,6 +433,7 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
         "counts": {
             "books_total": books_total,
             "books_ready": book_by_status.get("ready", 0),
+            "books_pending_qa": books_pending_qa,
             "books_ingesting": book_by_status.get("ingesting", 0),
             "books_failed": book_by_status.get("failed", 0),
             "pages_total": pages_total,
