@@ -6,10 +6,11 @@ Codespaces are network-blocked in this environment (documented in the session
 audit). One workflow (`visual-qa.yml`, `workflow_dispatch`) captures two
 snapshots per run: **before** = `main` @ `d05ce0b`, **after** = branch
 `arena/40e89e32-test01`. Matrix: light/dark × desktop (1280×900) / mobile
-(390×844) × 22 student routes + 12 admin routes + landing = **138 screenshots
-per side**. Theme is applied through the app's own UI controls (student quick
-toggle / admin quick chip) — the exact real-user path — and verified via the
-rendered `data-theme` attribute.
+(390×844) × 22 student + 12 admin + 3 parent + 3 teacher routes + landing =
+**162 screenshots per side**, all four roles with real sessions. Theme is
+applied through the app's own mechanisms (student quick toggle, admin quick
+chip, account-preferences API for the parent/teacher portals) and verified via
+the rendered `data-theme` attribute.
 
 Artifacts (per run `qa-artifacts/<run_id>-{after,before}` branches + Actions
 artifacts `visual-qa-{after,before}`): full PNG sets, `diagnostics.jsonl`
@@ -33,47 +34,66 @@ Before/after visual evidence: `dark__desktop__app-dashboard.png`,
 `dark__desktop__admin-overview.png`, `light__mobile__admin-users.png` (before:
 table/nav clipped at viewport edge; after: fits) in the run artifacts.
 
-## 2. Remaining (reproduced by the visual QA, not yet fixed)
+## 2. Fixed in the follow-up round (run 47944770983)
 
-1. **Admin theme does not persist across in-app navigation** (16 pages/run
-   needed a theme re-apply): the admin panel's boot `GET /api/v1/admin/preferences`
-   overwrites the newer client cache (`darsyar_admin_preferences_cache_v1`) with
-   stale server state after navigation. Evidence: `diagnostics.jsonl` rows with
-   `themeReapplied: true`, `cacheTheme: "dark"` but pre-click `dataTheme: "light"`.
-   The screenshots show the corrected state (the harness re-applies the real UI
-   toggle and flags every occurrence); the underlying app bug remains.
-2. **`admin-exams` immersive tab has no theme system at all** (4/136 pages:
-   `dataTheme: null`, white canvas, no theme control in the view). Light mode
-   looks acceptable; dark mode cannot render there. Small fix candidate: wrap the
-   tab's root with `AdminThemeBoot` like the standalone pages.
-3. **BUG-UI-02 residuals**: topbar/compact layout polish on some student pages
+1. **Admin theme persistence (was: 16 pages/run needed a theme re-apply).**
+   Root cause: the admin panel discarded the login-issued token on
+   cookie-authenticated reloads (`setActiveToken(null)`), so the quick-theme
+   save went out with no `X-Admin-Token`; behind the Next.js proxy the browser
+   `Origin` never matches the API Host, the CSRF origin check rejected the PUT
+   (silent 403), and every navigation re-fetched stale-light server state.
+   Fix (two layers): the boot keeps the stored token for header auth (CSRF-exempt
+   by design), and the CI/preview deployments set `CSRF_ALLOWED_ORIGINS` for
+   cookie-authenticated mutations. Final run: **0 re-applies, 0 mismatches**.
+2. **`/admin?tab=exams` crashed the whole document** ("This page couldn't load",
+   `pageerror: Cannot read properties of undefined (reading 'coverage_pct')`).
+   Root cause: `AdminExamsPanel` read a flattened `fsrs/bkt/bank_*` payload while
+   the API ships `learning_sciences`/`question_bank`; the missing `fsrs` object
+   crashed the render and took the document down. Fixed with a normalizing
+   adapter (honest "—"/0 defaults where the API has no field, e.g. avg score).
+3. **Parent & teacher role sweeps added** (the previously-unverified gap): QA
+   fixtures `09120000003`/`QaTeacherPass1` (teacher) and `09120000004`/
+   `QaGuardianPass1` (guardian) in `seed_preview_db.py`; 3 routes per role ×
+   light/dark × desktop/mobile. Theme for these portals is set through the same
+   account-preferences API the appearance settings page uses (their chrome has
+   no quick toggle).
+
+Final state (after, run 47944770983): **160 pages, 0 overflow, 0 theme
+mismatches, 0 re-applies**; the `screenshots (after)` job is green. The
+`before` (main) job still fails on the known findings (4 overflows, 20 theme
+mismatches) — that is the honest before-state.
+
+## 3. Remaining (reproduced by the visual QA, not yet fixed)
+
+1. **8 benign console 404s** (a missing side resource on `app-exams` and
+   `admin-overview`, both themes/ports): pages render correctly; the failing
+   request should be identified and removed or added.
+2. **BUG-UI-02 residuals**: topbar/compact layout polish on some student pages
    at 390px (cosmetic; no overflow measured), BUG-UI-04/05 (44px targets, type
    scale) and BUG-API-01 (44 files raw fetch) remain as previously registered in
    `docs/audit/BUG_FIX_REPORT.md`.
 
-## 3. Unverified (could not be tested here)
+## 4. Unverified (could not be tested here)
 
-- **Parent & teacher role pages** (`/app/parent`, `/app/parent/school`,
-  `/app/teacher`) render for the student QA account in the screenshots but a
-  real guardian/teacher session flow was not exercised (QA fixtures cover
-  student + admin only).
 - **Real device testing** (iOS Safari, Android Chrome): Chromium emulation only.
 - **Persian font rendering on Windows/macOS hosts** — CI uses Linux fonts.
 - **LLM-backed flows** (deep-solve, podcast, living-book AI): pages render,
   backend AI calls run against the stub LLM endpoint; output quality unverified.
 - **Performance/load numbers** beyond the earlier P12 load reports.
 
-## 4. Numbers
+## 5. Numbers
 
-- Screenshots per side: **138** (22 student × 4 + 12 admin × 4 + 2 landing).
+- Screenshots per side: **162** (22 student + 12 admin + 3 parent + 3 teacher
+  routes × 4 combos + 2 landing).
 - Overflow pages: before **4** → after **0**.
-- Theme mismatches vs target: before **20** → after **4** (all `admin-exams`).
-- Theme re-apply events (persistence bug): before **32** → after **16**.
+- Theme mismatches vs target: before **20** → after **0**.
+- Theme re-apply events (persistence bug): before **20** → after **0**.
+- Page-crash errors: before **8** (admin-exams document crash) → after **0**.
 - Repo gates on the branch: backend `881 passed, 17 skipped, 0 failed`;
   frontend `365/365` tests (63 files, incl. 16 DesignSystem); `tsc` 0;
   `eslint` 0; `next build` 53/53 routes.
 
-## 5. How to reproduce
+## 6. How to reproduce
 
 ```bash
 gh workflow run visual-qa.yml --ref arena/40e89e32-test01 -f capture_base=true
