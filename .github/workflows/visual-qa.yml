@@ -19,9 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [after, before]
+        shot: ${{ fromJSON(inputs.capture_base && '["after","before"]' || '["after"]') }}
     name: screenshots (${{ matrix.shot }})
-    if: matrix.shot == 'after' || inputs.capture_base
     env:
       DATABASE_URL: sqlite+aiosqlite:////tmp/qa_preview.sqlite3
       LLM_BASE_URL: http://127.0.0.1:9
