@@ -3,30 +3,42 @@ import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 
 /**
  * Visual QA — real browser screenshots (light/dark, desktop/mobile) for the
- * UI unification directive. Runs against a seeded stack (backend + frontend).
+ * UI unification directive. Runs against a seeded stack (backend + frontend)
+ * with QA fixture accounts from backend/scripts/seed_preview_db.py.
  *
- * Theme is applied THROUGH THE APP'S OWN UI CONTROLS (student quick toggle /
- * admin quick chip) — the exact path a real user takes — and verified via the
- * resulting `data-theme` attribute before any screenshot is taken.
+ * Theme application is the app's own path:
+ *  - student: the real quick-toggle button (persists via token-auth PUT),
+ *  - admin:   the real quick-chip (persists via the login-issued admin token),
+ *  - parent/teacher: the account preferences API exactly as the appearance
+ *    settings page saves it (those portals expose no quick toggle).
  *
  * Soft assertions: layout problems never stop the run — they are recorded and
- * screenshots continue (per the audit directive).
+ * screenshots continue (per the audit directive). Each page also records the
+ * final URL, title, a text snippet, and any page/console errors so a crashed
+ * or replaced document is identifiable in diagnostics.jsonl.
  */
 
 const SHOTS = process.env.QA_SHOT_DIR ?? "screenshots";
 const STUDENT_PHONE = process.env.QA_STUDENT_PHONE ?? "09120000002";
 const STUDENT_PASSWORD = process.env.QA_STUDENT_PASSWORD ?? "QaVisualPass1";
+const TEACHER_PHONE = process.env.QA_TEACHER_PHONE ?? "09120000003";
+const TEACHER_PASSWORD = process.env.QA_TEACHER_PASSWORD ?? "QaTeacherPass1";
+const PARENT_PHONE = process.env.QA_PARENT_PHONE ?? "09120000004";
+const PARENT_PASSWORD = process.env.QA_PARENT_PASSWORD ?? "QaGuardianPass1";
 const ADMIN_USERNAME = process.env.QA_ADMIN_USERNAME ?? "admin";
 const ADMIN_PASSWORD = process.env.QA_ADMIN_PASSWORD ?? "QaAdminPass1";
 
 const PREFS_KEY = "darsyar_preferences_cache_v1";
 const ADMIN_PREFS_KEY = "darsyar_admin_preferences_cache_v1";
 const ADMIN_TOKEN_KEY = "iran_tutor_admin_token";
+const USER_TOKEN_KEY = "iran_tutor_user_token";
 
 const VIEWPORTS: Record<string, { width: number; height: number }> = {
   desktop: { width: 1280, height: 900 },
   mobile: { width: 390, height: 844 },
 };
+
+type Role = "student" | "admin" | "parent" | "teacher";
 
 const STUDENT_ROUTES: Array<[string, string]> = [
   ["app-dashboard", "/app"],
@@ -53,6 +65,18 @@ const STUDENT_ROUTES: Array<[string, string]> = [
   ["app-account-usage", "/app/account/usage"],
 ];
 
+const PARENT_ROUTES: Array<[string, string]> = [
+  ["parent-home", "/app/parent"],
+  ["parent-school", "/app/parent/school"],
+  ["parent-notifications", "/app/notifications"],
+];
+
+const TEACHER_ROUTES: Array<[string, string]> = [
+  ["teacher-home", "/app/teacher"],
+  ["teacher-classes", "/app/classes"],
+  ["teacher-notifications", "/app/notifications"],
+];
+
 const ADMIN_ROUTES: Array<[string, string]> = [
   ["admin-overview", "/admin"],
   ["admin-users", "/admin?tab=users"],
@@ -68,35 +92,37 @@ const ADMIN_ROUTES: Array<[string, string]> = [
   ["admin-observability", "/admin/observability"],
 ];
 
-async function loginStudent(context: BrowserContext): Promise<void> {
+function userAuthHeaders(token: string): Record<string, string> {
+  return { Authorization: `Bearer ${token}`, "X-User-Token": token };
+}
+
+async function loginUser(
+  context: BrowserContext,
+  phone: string,
+  password: string,
+  label: string
+): Promise<string> {
   const res = await context.request.post("/api/v1/auth/login", {
-    data: { phone_number: STUDENT_PHONE, password: STUDENT_PASSWORD },
+    data: { phone_number: phone, password },
   });
-  expect(res.ok(), `student login: ${res.status()}`).toBeTruthy();
+  expect(res.ok(), `${label} login: ${res.status()}`).toBeTruthy();
   const body = (await res.json()) as { token?: string };
   const token = typeof body.token === "string" ? body.token : "";
-  expect.soft(token.length, "student session token present").toBeGreaterThan(0);
-  await context.addInitScript((value) => {
-    try {
-      window.sessionStorage.setItem("iran_tutor_user_token", value);
-    } catch {
-      /* ignore */
-    }
-  }, token);
-  // Warm the client-side preference cache so theme bootstraps are instant.
+  expect.soft(token.length, `${label} session token present`).toBeGreaterThan(0);
   await context.addInitScript(
     ({ key, value }) => {
       try {
-        window.localStorage.setItem(key, JSON.stringify(value));
+        window.sessionStorage.setItem(key, value);
       } catch {
         /* ignore */
       }
     },
-    { key: PREFS_KEY, value: { appearance: { color_mode: "system" } } }
+    { key: USER_TOKEN_KEY, value: token }
   );
+  return token;
 }
 
-async function loginAdmin(context: BrowserContext): Promise<void> {
+async function loginAdmin(context: BrowserContext): Promise<string> {
   const res = await context.request.post("/api/v1/admin/auth/login", {
     data: { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
   });
@@ -114,12 +140,58 @@ async function loginAdmin(context: BrowserContext): Promise<void> {
     },
     { key: ADMIN_TOKEN_KEY, value: token }
   );
+  return token;
 }
 
 /**
- * Switch theme exactly like a real user: the student quick toggle
- * (.theme-toggle) or the admin quick chip (aria-label "تغییر سریع حالت رنگ").
- * Verifies the resulting document data-theme afterwards.
+ * Theme via the account preferences API with token auth (CSRF-exempt) — the
+ * exact save path the appearance settings page uses. Also warms the client
+ * cache so the first paint matches.
+ */
+async function setUserTheme(context: BrowserContext, token: string, theme: "light" | "dark"): Promise<void> {
+  let prefs: Record<string, unknown> = { appearance: { color_mode: theme } };
+  try {
+    const curRes = await context.request.get("/api/v1/account/preferences", {
+      headers: userAuthHeaders(token),
+    });
+    const current = (await curRes.json()) as { preferences?: Record<string, unknown> };
+    const raw = current?.preferences ?? {};
+    prefs = {
+      ...raw,
+      appearance: {
+        ...((raw.appearance ?? {}) as Record<string, unknown>),
+        color_mode: theme,
+      },
+    };
+  } catch {
+    /* best effort */
+  }
+  const csrfRes = await context.request.get("/api/v1/auth/csrf", { headers: userAuthHeaders(token) });
+  const csrf = ((await csrfRes.json().catch(() => ({}))) as { csrf_token?: string }).csrf_token ?? "";
+  const res = await context.request.put("/api/v1/account/preferences", {
+    headers: {
+      ...userAuthHeaders(token),
+      "X-CSRF-Token": csrf,
+      "Content-Type": "application/json",
+    },
+    data: prefs,
+  });
+  expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();
+  await context.addInitScript(
+    ({ key, value }) => {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        /* ignore */
+      }
+    },
+    { key: PREFS_KEY, value: prefs }
+  );
+}
+
+/**
+ * Switch theme through the app's own quick control (student toggle / admin
+ * chip) and verify the resulting document data-theme afterwards.
  */
 async function setThemeViaUi(page: Page, theme: "light" | "dark", role: "student" | "admin"): Promise<void> {
   for (let i = 0; i < 4; i++) {
@@ -146,25 +218,39 @@ async function captureRoutes(
   page: Page,
   routes: Array<[string, string]>,
   tag: string,
-  role: "student" | "admin",
+  role: Role,
   theme: "light" | "dark"
 ): Promise<void> {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (err) => pageErrors.push(`pageerror: ${String(err).slice(0, 200)}`));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") pageErrors.push(`console: ${msg.text().slice(0, 160)}`);
+  });
+
   let first = true;
   for (const [name, path] of routes) {
     await test.step(`shot ${tag}__${name}`, async () => {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      await page.waitForLoadState("networkidle").catch(() => undefined);
+      let gotoError: string | null = null;
+      try {
+        await page.goto(path, { waitUntil: "domcontentloaded" });
+        await page.waitForLoadState("networkidle").catch(() => undefined);
+      } catch (err) {
+        gotoError = String(err).slice(0, 200);
+      }
       await page.waitForTimeout(500);
       let themeReapplied = false;
       if (first) {
         first = false;
-        await setThemeViaUi(page, theme, role);
+        if (role === "student" || role === "admin") {
+          await setThemeViaUi(page, theme, role);
+        }
         await page.waitForTimeout(350);
-      } else {
+      } else if (role === "student" || role === "admin") {
         const mode = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
         if (mode !== theme) {
-          // Known app bug (visual QA finding): the theme does not persist across
-          // in-app navigation. Re-apply through the real UI toggle and flag it.
+          // Known app bug (visual QA finding): admin theme does not always
+          // persist across in-app navigation. Re-apply through the real UI
+          // toggle and flag it.
           themeReapplied = true;
           await setThemeViaUi(page, theme, role);
           await page.waitForTimeout(350);
@@ -185,8 +271,9 @@ async function captureRoutes(
             const cls = typeof el.className === "string" ? el.className : "";
             return `${el.tagName.toLowerCase()}.${cls.split(" ").filter(Boolean).slice(0, 2).join(".")}`;
           });
-        const cacheRaw = window.localStorage.getItem("darsyar_admin_preferences_cache_v1")
-          ?? window.localStorage.getItem("darsyar_preferences_cache_v1");
+        const cacheRaw =
+          window.localStorage.getItem("darsyar_admin_preferences_cache_v1") ??
+          window.localStorage.getItem("darsyar_preferences_cache_v1");
         let cacheTheme = null;
         try {
           cacheTheme = JSON.parse(cacheRaw ?? "null")?.appearance?.color_mode ?? null;
@@ -198,12 +285,23 @@ async function captureRoutes(
           bodyBg: getComputedStyle(document.body).backgroundColor,
           bodyColor: getComputedStyle(document.body).color,
           cacheTheme,
+          url: location.href.slice(0, 120),
+          title: document.title.slice(0, 60),
+          text: (document.body?.innerText ?? "").replace(/\s+/g, " ").slice(0, 90),
           wide,
         };
       });
       await fsp.appendFile(
         `${SHOTS}/diagnostics.jsonl`,
-        JSON.stringify({ shot: `${tag}__${name}`, overflow, bodyHeight, themeReapplied, ...diag }) + "\n",
+        JSON.stringify({
+          shot: `${tag}__${name}`,
+          overflow,
+          bodyHeight,
+          themeReapplied,
+          gotoError,
+          pageErrors: pageErrors.splice(0),
+          ...diag,
+        }) + "\n",
         "utf8"
       );
       await page.screenshot({ path: `${SHOTS}/${tag}__${name}.png`, fullPage: true });
@@ -229,7 +327,7 @@ for (const theme of ["light", "dark"] as const) {
       test(`capture student routes`, async ({ context, page }) => {
         test.setTimeout(300_000);
         await page.setViewportSize(vp);
-        await loginStudent(context);
+        await loginUser(context, STUDENT_PHONE, STUDENT_PASSWORD, "student");
         await captureRoutes(page, STUDENT_ROUTES, `${theme}__${vpName}`, "student", theme);
       });
     });
@@ -240,6 +338,26 @@ for (const theme of ["light", "dark"] as const) {
         await page.setViewportSize(vp);
         await loginAdmin(context);
         await captureRoutes(page, ADMIN_ROUTES, `${theme}__${vpName}`, "admin", theme);
+      });
+    });
+
+    test.describe(`parent ${theme} ${vpName}`, () => {
+      test(`capture parent routes`, async ({ context, page }) => {
+        test.setTimeout(180_000);
+        await page.setViewportSize(vp);
+        const token = await loginUser(context, PARENT_PHONE, PARENT_PASSWORD, "parent");
+        await setUserTheme(context, token, theme);
+        await captureRoutes(page, PARENT_ROUTES, `${theme}__${vpName}`, "parent", theme);
+      });
+    });
+
+    test.describe(`teacher ${theme} ${vpName}`, () => {
+      test(`capture teacher routes`, async ({ context, page }) => {
+        test.setTimeout(180_000);
+        await page.setViewportSize(vp);
+        const token = await loginUser(context, TEACHER_PHONE, TEACHER_PASSWORD, "teacher");
+        await setUserTheme(context, token, theme);
+        await captureRoutes(page, TEACHER_ROUTES, `${theme}__${vpName}`, "teacher", theme);
       });
     });
   }

@@ -78,6 +78,40 @@ async def main() -> None:
                 )
             )
 
+        # Visual-QA role accounts (teacher + guardian) for the parent/teacher
+        # screenshot sweeps. Idempotent like the student account above.
+        for phone, role, name, password in (
+            ("09120000003", "teacher", "معلم آزمون", "QaTeacherPass1"),
+            ("09120000004", "guardian", "والد آزمون", "QaGuardianPass1"),
+        ):
+            existing = await session.scalar(select(User).where(User.phone_number == phone))
+            if existing is None:
+                session.add(
+                    User(
+                        phone_number=phone,
+                        role=role,
+                        is_active=True,
+                        full_name=name,
+                        password_hash=hash_password(password),
+                        tokens_total=1_000_000,
+                        tokens_remaining=1_000_000,
+                        plan_expires_at=expires,
+                    )
+                )
+                await session.flush()
+            else:
+                await session.execute(
+                    update(User)
+                    .where(User.phone_number == phone)
+                    .values(
+                        password_hash=hash_password(password),
+                        tokens_total=1_000_000,
+                        tokens_remaining=1_000_000,
+                        plan_expires_at=expires,
+                        is_active=True,
+                    )
+                )
+
         grade6 = await session.scalar(select(Grade).where(Grade.number == 6))
         assert grade6 is not None, "seed_database must provide grades"
         book = await session.scalar(select(Book).where(Book.pdf_file_path == "qa-preview-book.pdf"))

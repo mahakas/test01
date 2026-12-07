@@ -38,6 +38,10 @@ jobs:
       SECRET_KEY: qa-visual-secret-key-32-chars-minimum
       ADMIN_PASSWORD: QaAdminPass1
       DEMO_MODE: "true"
+      # The browser calls the API through the Next.js proxy, so its Origin
+      # (http://127.0.0.1:3000) never matches the API Host — whitelist it so
+      # cookie-authenticated mutations pass the CSRF origin check.
+      CSRF_ALLOWED_ORIGINS: http://127.0.0.1:3000
       LOGIN_IP_LIMIT: "500"
       LOGIN_PHONE_LIMIT: "500"
       QA_STUDENT_PHONE: "09120000002"
