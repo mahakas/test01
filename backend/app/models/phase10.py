@@ -47,6 +47,8 @@ class LearningEvent(Base):
         UniqueConstraint("idempotency_key", name="uq_learning_events_idempotency_key"),
         Index("ix_learning_events_user_time", "user_id", "occurred_at"),
         Index("ix_learning_events_type_time", "event_type", "occurred_at"),
+        # Phase 14 (T14.4): analytics range scans filter on created_at alone.
+        Index("ix_learning_events_created_at", "created_at"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))

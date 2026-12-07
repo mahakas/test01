@@ -1,0 +1,58 @@
+name: ops-backup-drill
+
+# Phase 14 (T14.4) — real PostgreSQL backup/restore drill (pg_dump/pg_restore)
+# plus the SQLite round-trip from the ops test suite. Runs on pushes/PRs and on
+# demand; the monthly production restore drill is documented in
+# docs/OPERATIONS_RUNBOOK.md.
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  backup-restore-drill:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: darsyar
+          POSTGRES_PASSWORD: darsyar
+          POSTGRES_DB: darsyar_drill
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U darsyar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: sqlite+aiosqlite:///./ci-drill.sqlite3
+      LLM_BASE_URL: http://127.0.0.1:9
+      LLM_API_KEY: ci-drill-key
+      VISION_MODEL_A: ci-a
+      VISION_MODEL_B: ci-b
+      VISION_MODEL_PRIMARY: ci-a
+      SECRET_KEY: ci-backup-drill-secret-key-32-chars-min
+      BACKUP_PG_DRILL_URL: postgresql+asyncpg://darsyar:darsyar@localhost:5432/darsyar_drill
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.lock
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: python -m pip install --require-hashes -r requirements-dev.lock
+
+      - name: Install postgresql-client (pg_dump / pg_restore)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Run backup/restore drill (SQLite round-trip + PostgreSQL pg_dump/pg_restore)
+        working-directory: backend
+        run: python -m pytest tests/test_phase14_ops_backup_alerting.py -q

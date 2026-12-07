@@ -92,14 +92,17 @@ def validate_safe_ingest_url(
     if port not in ALLOWED_PORTS:
         raise UnsafeUrlError("فقط پورت‌های استاندارد ۸۰ و ۴۴۳ مجاز هستند (محافظ SSRF).")
 
-    # Literal IP check
+    # Literal IP check.  NOTE: UnsafeUrlError subclasses ValueError, so the block
+    # must never raise inside the `try` (Phase 14 audit finding: the swallowed
+    # error let literal private IPs fall through to DNS resolution).
     try:
         ipaddress.ip_address(host.split("%", 1)[0])
+    except ValueError:
+        pass
+    else:
         if _is_blocked_ip(host):
             raise UnsafeUrlError("دسترسی به نشانی IP خصوصی، داخلی یا metadata مجاز نیست (محافظ SSRF).")
         return cleaned, [host]
-    except ValueError:
-        pass
 
     resolver = resolve_dns or _default_resolve
     try:

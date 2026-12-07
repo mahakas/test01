@@ -126,6 +126,21 @@ class Settings(BaseSettings):
     sms_sender: str | None = None
     sms_template: str | None = None
     sms_webhook_url: str | None = None
+
+    # ---- Phase 14 (T14.4) — observability, alerting & backup/restore ----
+    # Prometheus /metrics access token (X-Metrics-Token). Required in production;
+    # when unset outside production the endpoint stays open for local scraping.
+    metrics_token: str | None = None
+    # Optional webhook (Slack/Telegram/generic) receiving threshold alerts as JSON.
+    alert_webhook_url: str | None = None
+    alert_error_rate_threshold: float = 0.05
+    alert_p95_ms_threshold: int = 300
+    alert_min_sample: int = 20
+    # Local backup directory (DB dumps + storage tree + manifests). Keep it outside
+    # the web root; sync to S3-compatible storage with `backup_s3_prefix` configured.
+    backup_dir: str = "backups"
+    backup_keep: int = 7
+    backup_s3_prefix: str | None = None
     payment_provider: Literal["demo", "zarinpal"] = "demo"
     zarinpal_merchant_id: str | None = None
     zarinpal_sandbox: bool = False
