@@ -142,7 +142,8 @@ jobs:
           git checkout -B "$BR" "origin/${GITHUB_REF_NAME}"
           mkdir -p "qa-out/screenshots-${{ matrix.shot }}"
           cp -r frontend/screenshots/. "qa-out/screenshots-${{ matrix.shot }}/" 2>/dev/null || true
-          cp /tmp/seed.log /tmp/uvicorn.log /tmp/next.log "qa-out/" 2>/dev/null || true
+          for f in /tmp/seed.log /tmp/uvicorn.log /tmp/next.log; do [ -f "$f" ] && cp "$f" "qa-out/" || true; done
+          if [ -d frontend/e2e-results ]; then cp -r frontend/e2e-results "qa-out/" || true; fi
           git add -A
           git commit -m "qa: visual screenshots (${{ matrix.shot }}) run ${GITHUB_RUN_ID}" || echo "nothing to commit"
           git push origin "$BR" --force

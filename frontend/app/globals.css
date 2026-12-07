@@ -4604,3 +4604,20 @@ img, svg, video, canvas { max-width: 100%; }
   .admin-education-page { padding: 14px; }
   .admin-catalog-toolbar { flex-direction: column; align-items: stretch; }
 }
+
+/* Phase F (visual QA findings): wide admin data tables must scroll inside their
+   wrap on small screens instead of overflowing the document (mobile overflow of
+   57px/280px measured on /admin and /admin?tab=users at 390px). Scoped to the
+   admin table families; desktop rendering is untouched. */
+@media (max-width: 640px) {
+  .admin-users-table-wrap,
+  .admin-table-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-users-table,
+  .admin-table {
+    min-width: 560px;
+  }
+}

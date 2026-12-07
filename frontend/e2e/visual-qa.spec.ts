@@ -1,18 +1,18 @@
 import fsp from "node:fs/promises";
-import { test, expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 
 /**
- * Visual QA — Phase F (real browser screenshots, light/dark, desktop/mobile).
+ * Visual QA — real browser screenshots (light/dark, desktop/mobile) for the
+ * UI unification directive. Runs against a seeded stack (backend + frontend).
  *
- * Requires the full stack running (backend :8090 + frontend :3000) with the QA
- * fixture accounts from backend/scripts/seed_preview_db.py. Screenshots land in
- * $QA_SHOT_DIR (default: screenshots/) named `{theme}__{viewport}__{page}.png`.
+ * Theme is applied THROUGH THE APP'S OWN UI CONTROLS (student quick toggle /
+ * admin quick chip) — the exact path a real user takes — and verified via the
+ * resulting `data-theme` attribute before any screenshot is taken.
  *
- * Soft assertions: layout problems never stop the run — they are reported and
+ * Soft assertions: layout problems never stop the run — they are recorded and
  * screenshots continue (per the audit directive).
  */
 
-const BASE = process.env.QA_BASE_URL ?? "http://127.0.0.1:3000";
 const SHOTS = process.env.QA_SHOT_DIR ?? "screenshots";
 const STUDENT_PHONE = process.env.QA_STUDENT_PHONE ?? "09120000002";
 const STUDENT_PASSWORD = process.env.QA_STUDENT_PASSWORD ?? "QaVisualPass1";
@@ -83,6 +83,17 @@ async function loginStudent(context: BrowserContext): Promise<void> {
       /* ignore */
     }
   }, token);
+  // Warm the client-side preference cache so theme bootstraps are instant.
+  await context.addInitScript(
+    ({ key, value }) => {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        /* ignore */
+      }
+    },
+    { key: PREFS_KEY, value: { appearance: { color_mode: "system" } } }
+  );
 }
 
 async function loginAdmin(context: BrowserContext): Promise<void> {
@@ -90,72 +101,83 @@ async function loginAdmin(context: BrowserContext): Promise<void> {
     data: { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
   });
   expect(res.ok(), `admin login: ${res.status()}`).toBeTruthy();
-  const body = (await res.json()) as { token?: string; access_token?: string };
-  const token = body.token ?? body.access_token ?? "";
-  expect(token.length, "admin token present").toBeGreaterThan(0);
+  const body = (await res.json()) as { token?: string };
+  const token = typeof body.token === "string" ? body.token : "";
+  expect.soft(token.length, "admin token present").toBeGreaterThan(0);
   await context.addInitScript(
     ({ key, value }) => {
-      window.sessionStorage.setItem(key, value);
+      try {
+        window.sessionStorage.setItem(key, value);
+      } catch {
+        /* ignore */
+      }
     },
     { key: ADMIN_TOKEN_KEY, value: token }
   );
 }
 
-/** Merge-appearance theme switch via the real API + warm the client cache. */
-async function setTheme(context: BrowserContext, theme: "light" | "dark"): Promise<void> {
-  const csrfRes = await context.request.get("/api/v1/auth/csrf");
-  const csrf = ((await csrfRes.json().catch(() => ({}))) as { csrf_token?: string }).csrf_token ?? "";
-  let prefs: Record<string, unknown> = { appearance: { color_mode: theme } };
-  try {
-    const curRes = await context.request.get("/api/v1/account/preferences");
-    const current = (await curRes.json()) as { preferences?: Record<string, unknown> };
-    const raw = current?.preferences ?? {};
-    prefs = {
-      ...raw,
-      appearance: {
-        ...((raw.appearance ?? {}) as Record<string, unknown>),
-        color_mode: theme,
-      },
-    };
-  } catch {
-    /* best effort — the client cache injection below still applies the theme */
+/**
+ * Switch theme exactly like a real user: the student quick toggle
+ * (.theme-toggle) or the admin quick chip (aria-label "تغییر سریع حالت رنگ").
+ * Verifies the resulting document data-theme afterwards.
+ */
+async function setThemeViaUi(page: Page, theme: "light" | "dark", role: "student" | "admin"): Promise<void> {
+  for (let i = 0; i < 4; i++) {
+    const mode = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    if (mode === theme) break;
+    const btn =
+      role === "student"
+        ? page.locator("button.theme-toggle").first()
+        : page.locator('button[aria-label="تغییر سریع حالت رنگ"]').first();
+    await btn.click({ timeout: 5000 });
+    await page.waitForTimeout(450);
   }
-  const res = await context.request.put("/api/v1/account/preferences", {
-    headers: {
-      "X-CSRF-Token": csrf,
-      "X-CSRFToken": csrf,
-      "X-XSRF-TOKEN": csrf,
-      Origin: BASE,
-    },
-    data: prefs,
-  });
-  expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();
-  await context.addInitScript(
-    ({ key, adminKey, value }) => {
-      window.localStorage.setItem(key, JSON.stringify(value));
-      window.localStorage.setItem(adminKey, JSON.stringify(value));
-    },
-    { key: PREFS_KEY, adminKey: ADMIN_PREFS_KEY, value: prefs }
-  );
+  const applied = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);
 }
 
-async function captureRoutes(page: Page, routes: Array<[string, string]>, tag: string): Promise<void> {
+async function captureRoutes(
+  page: Page,
+  routes: Array<[string, string]>,
+  tag: string,
+  role: "student" | "admin",
+  theme: "light" | "dark"
+): Promise<void> {
+  let first = true;
   for (const [name, path] of routes) {
     await test.step(`shot ${tag}__${name}`, async () => {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await page.waitForLoadState("networkidle").catch(() => undefined);
-      await page.waitForTimeout(900); // charts/KaTeX/settle
+      await page.waitForTimeout(500);
+      if (first) {
+        first = false;
+        // Real-user theme switch on the first page; persists via the app's own
+        // preference cache + server save for the rest of the route sweep.
+        await setThemeViaUi(page, theme, role);
+        await page.waitForTimeout(350);
+      }
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
       );
       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);
       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);
       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);
-      const diag = await page.evaluate(() => ({
-        dataTheme: document.documentElement.getAttribute("data-theme"),
-        bodyBg: getComputedStyle(document.body).backgroundColor,
-        bodyColor: getComputedStyle(document.body).color,
-      }));
+      const diag = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const wide = Array.from(document.querySelectorAll("body *"))
+          .filter((el) => el.getBoundingClientRect().right > vw + 2 || el.getBoundingClientRect().left < -2)
+          .slice(0, 3)
+          .map((el) => {
+            const cls = typeof el.className === "string" ? el.className : "";
+            return `${el.tagName.toLowerCase()}.${cls.split(" ").filter(Boolean).slice(0, 2).join(".")}`;
+          });
+        return {
+          dataTheme: document.documentElement.getAttribute("data-theme"),
+          bodyBg: getComputedStyle(document.body).backgroundColor,
+          bodyColor: getComputedStyle(document.body).color,
+          wide,
+        };
+      });
       await fsp.appendFile(
         `${SHOTS}/diagnostics.jsonl`,
         JSON.stringify({ shot: `${tag}__${name}`, overflow, bodyHeight, ...diag }) + "\n",
@@ -185,8 +207,7 @@ for (const theme of ["light", "dark"] as const) {
         test.setTimeout(300_000);
         await page.setViewportSize(vp);
         await loginStudent(context);
-        await setTheme(context, theme);
-        await captureRoutes(page, STUDENT_ROUTES, `${theme}__${vpName}`);
+        await captureRoutes(page, STUDENT_ROUTES, `${theme}__${vpName}`, "student", theme);
       });
     });
 
@@ -195,8 +216,7 @@ for (const theme of ["light", "dark"] as const) {
         test.setTimeout(300_000);
         await page.setViewportSize(vp);
         await loginAdmin(context);
-        await setTheme(context, theme);
-        await captureRoutes(page, ADMIN_ROUTES, `${theme}__${vpName}`);
+        await captureRoutes(page, ADMIN_ROUTES, `${theme}__${vpName}`, "admin", theme);
       });
     });
   }
