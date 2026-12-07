@@ -1,0 +1,1467 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.23.5/x64/bin/node",
+      "/home/runner/work/test01/test01/frontend/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.config.ts"
+    ],
+    "configFile": "/home/runner/work/test01/test01/frontend/playwright.config.ts",
+    "rootDir": "/home/runner/work/test01/test01/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/mahakas/test01/commit/fb0ef824040c55137aa847e6dd0a4424255c04a0",
+        "commitHash": "fb0ef824040c55137aa847e6dd0a4424255c04a0",
+        "buildHref": "https://github.com/mahakas/test01/actions/runs/47921482170"
+      },
+      "gitCommit": {
+        "shortHash": "fb0ef82",
+        "hash": "fb0ef824040c55137aa847e6dd0a4424255c04a0",
+        "subject": "fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch",
+        "body": "fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+        "author": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796678337000
+        },
+        "committer": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796678337000
+        },
+        "branch": "arena/40e89e32-test01"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/fb0ef824040c55137aa847e6dd0a4424255c04a0",
+            "commitHash": "fb0ef824040c55137aa847e6dd0a4424255c04a0",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/47921482170"
+          },
+          "gitCommit": {
+            "shortHash": "fb0ef82",
+            "hash": "fb0ef824040c55137aa847e6dd0a4424255c04a0",
+            "subject": "fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch",
+            "body": "fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796678337000
+            },
+            "committer": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796678337000
+            },
+            "branch": "arena/40e89e32-test01"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/fb0ef824040c55137aa847e6dd0a4424255c04a0",
+            "commitHash": "fb0ef824040c55137aa847e6dd0a4424255c04a0",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/47921482170"
+          },
+          "gitCommit": {
+            "shortHash": "fb0ef82",
+            "hash": "fb0ef824040c55137aa847e6dd0a4424255c04a0",
+            "subject": "fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch",
+            "body": "fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796678337000
+            },
+            "committer": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796678337000
+            },
+            "branch": "arena/40e89e32-test01"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "snapshotDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "fa-IR",
+          "timezoneId": "Asia/Tehran",
+          "screenshot": "off",
+          "video": "off",
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "visual-qa.spec.ts",
+      "file": "visual-qa.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "landing",
+          "file": "visual-qa.spec.ts",
+          "line": 169,
+          "column": 6,
+          "specs": [
+            {
+              "title": "public landing desktop",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1645,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T21:20:55.578Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-554ddb28b4e393cfaf0a",
+              "file": "visual-qa.spec.ts",
+              "line": 171,
+              "column": 5
+            },
+            {
+              "title": "public landing mobile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1452,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T21:20:59.137Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d3f0041ed76de5f5e90e",
+              "file": "visual-qa.spec.ts",
+              "line": 171,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "student light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 183,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 36483,
+                      "error": {
+                        "message": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:188:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 132
+                        },
+                        "snippet": "  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 132
+                          },
+                          "message": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:188:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__app-dashboard",
+                          "duration": 2104
+                        },
+                        {
+                          "title": "shot light__desktop__app-teacher",
+                          "duration": 1639
+                        },
+                        {
+                          "title": "shot light__desktop__app-study",
+                          "duration": 1775
+                        },
+                        {
+                          "title": "shot light__desktop__app-flashcards",
+                          "duration": 1619
+                        },
+                        {
+                          "title": "shot light__desktop__app-exams",
+                          "duration": 1653
+                        },
+                        {
+                          "title": "shot light__desktop__app-deep-solve",
+                          "duration": 1601
+                        },
+                        {
+                          "title": "shot light__desktop__app-mistakes",
+                          "duration": 1608
+                        },
+                        {
+                          "title": "shot light__desktop__app-mastery",
+                          "duration": 1580
+                        },
+                        {
+                          "title": "shot light__desktop__app-notebook",
+                          "duration": 1596
+                        },
+                        {
+                          "title": "shot light__desktop__app-living-book",
+                          "duration": 1603
+                        },
+                        {
+                          "title": "shot light__desktop__app-podcast",
+                          "duration": 1601
+                        },
+                        {
+                          "title": "shot light__desktop__app-progress",
+                          "duration": 1597
+                        },
+                        {
+                          "title": "shot light__desktop__app-analytics",
+                          "duration": 1586
+                        },
+                        {
+                          "title": "shot light__desktop__app-planner",
+                          "duration": 1595
+                        },
+                        {
+                          "title": "shot light__desktop__app-classes",
+                          "duration": 1616
+                        },
+                        {
+                          "title": "shot light__desktop__app-notifications",
+                          "duration": 1601
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent",
+                          "duration": 1549
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent-school",
+                          "duration": 1548
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-profile",
+                          "duration": 1712
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-appearance",
+                          "duration": 1746
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-billing",
+                          "duration": 1778
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-usage",
+                          "duration": 1598
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:21:00.599Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-student-light-desktop-capture-student-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-87f689acc636949c4278",
+              "file": "visual-qa.spec.ts",
+              "line": 184,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 193,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 21799,
+                      "error": {
+                        "message": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:198:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 132
+                        },
+                        "snippet": "  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 132
+                          },
+                          "message": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:198:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__admin-overview",
+                          "duration": 2174
+                        },
+                        {
+                          "title": "shot light__desktop__admin-users",
+                          "duration": 1778
+                        },
+                        {
+                          "title": "shot light__desktop__admin-credits",
+                          "duration": 1690
+                        },
+                        {
+                          "title": "shot light__desktop__admin-sms",
+                          "duration": 1720
+                        },
+                        {
+                          "title": "shot light__desktop__admin-exams",
+                          "duration": 1632
+                        },
+                        {
+                          "title": "shot light__desktop__admin-rag",
+                          "duration": 1702
+                        },
+                        {
+                          "title": "shot light__desktop__admin-agents",
+                          "duration": 1727
+                        },
+                        {
+                          "title": "shot light__desktop__admin-widgets",
+                          "duration": 2118
+                        },
+                        {
+                          "title": "shot light__desktop__admin-education",
+                          "duration": 1942
+                        },
+                        {
+                          "title": "shot light__desktop__admin-roles",
+                          "duration": 1696
+                        },
+                        {
+                          "title": "shot light__desktop__admin-providers",
+                          "duration": 1825
+                        },
+                        {
+                          "title": "shot light__desktop__admin-observability",
+                          "duration": 1677
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:21:37.387Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-light-desktop-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-993f4ec47bab7326de5c",
+              "file": "visual-qa.spec.ts",
+              "line": 194,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 183,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 34768,
+                      "error": {
+                        "message": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:188:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 132
+                        },
+                        "snippet": "  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 132
+                          },
+                          "message": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:188:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__app-dashboard",
+                          "duration": 1893
+                        },
+                        {
+                          "title": "shot light__mobile__app-teacher",
+                          "duration": 1584
+                        },
+                        {
+                          "title": "shot light__mobile__app-study",
+                          "duration": 1616
+                        },
+                        {
+                          "title": "shot light__mobile__app-flashcards",
+                          "duration": 1550
+                        },
+                        {
+                          "title": "shot light__mobile__app-exams",
+                          "duration": 1618
+                        },
+                        {
+                          "title": "shot light__mobile__app-deep-solve",
+                          "duration": 1551
+                        },
+                        {
+                          "title": "shot light__mobile__app-mistakes",
+                          "duration": 1545
+                        },
+                        {
+                          "title": "shot light__mobile__app-mastery",
+                          "duration": 1550
+                        },
+                        {
+                          "title": "shot light__mobile__app-notebook",
+                          "duration": 1531
+                        },
+                        {
+                          "title": "shot light__mobile__app-living-book",
+                          "duration": 1557
+                        },
+                        {
+                          "title": "shot light__mobile__app-podcast",
+                          "duration": 1561
+                        },
+                        {
+                          "title": "shot light__mobile__app-progress",
+                          "duration": 1532
+                        },
+                        {
+                          "title": "shot light__mobile__app-analytics",
+                          "duration": 1535
+                        },
+                        {
+                          "title": "shot light__mobile__app-planner",
+                          "duration": 1551
+                        },
+                        {
+                          "title": "shot light__mobile__app-classes",
+                          "duration": 1530
+                        },
+                        {
+                          "title": "shot light__mobile__app-notifications",
+                          "duration": 1558
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent",
+                          "duration": 1525
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent-school",
+                          "duration": 1517
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-profile",
+                          "duration": 1565
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-appearance",
+                          "duration": 1609
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-billing",
+                          "duration": 1553
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-usage",
+                          "duration": 1537
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:21:59.556Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-student-light-mobile-capture-student-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-4cae94cc7091365474dd",
+              "file": "visual-qa.spec.ts",
+              "line": 184,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 193,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 20037,
+                      "error": {
+                        "message": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:198:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 132
+                        },
+                        "snippet": "  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 132
+                          },
+                          "message": "Error: preferences PUT (light) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:198:9"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 151
+                          },
+                          "message": "Error: light__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n\n  149 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  150 |       );\n> 151 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  152 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  153 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  154 |       const diag = await page.evaluate(() => ({\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:151:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:144:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:199:9"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 151
+                          },
+                          "message": "Error: light__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m\n\n  149 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  150 |       );\n> 151 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  152 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  153 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  154 |       const diag = await page.evaluate(() => ({\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:151:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:144:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:199:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__admin-overview",
+                          "duration": 2000,
+                          "error": {
+                            "message": "Error: light__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m",
+                            "stack": "Error: light__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:151:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:144:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:199:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 73,
+                              "line": 151
+                            },
+                            "snippet": "  149 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  150 |       );\n> 151 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  152 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  153 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  154 |       const diag = await page.evaluate(() => ({"
+                          }
+                        },
+                        {
+                          "title": "shot light__mobile__admin-users",
+                          "duration": 1645,
+                          "error": {
+                            "message": "Error: light__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m",
+                            "stack": "Error: light__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:151:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:144:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:199:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 73,
+                              "line": 151
+                            },
+                            "snippet": "  149 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  150 |       );\n> 151 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  152 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  153 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  154 |       const diag = await page.evaluate(() => ({"
+                          }
+                        },
+                        {
+                          "title": "shot light__mobile__admin-credits",
+                          "duration": 1595
+                        },
+                        {
+                          "title": "shot light__mobile__admin-sms",
+                          "duration": 1646
+                        },
+                        {
+                          "title": "shot light__mobile__admin-exams",
+                          "duration": 1571
+                        },
+                        {
+                          "title": "shot light__mobile__admin-rag",
+                          "duration": 1660
+                        },
+                        {
+                          "title": "shot light__mobile__admin-agents",
+                          "duration": 1658
+                        },
+                        {
+                          "title": "shot light__mobile__admin-widgets",
+                          "duration": 1743
+                        },
+                        {
+                          "title": "shot light__mobile__admin-education",
+                          "duration": 1606
+                        },
+                        {
+                          "title": "shot light__mobile__admin-roles",
+                          "duration": 1588
+                        },
+                        {
+                          "title": "shot light__mobile__admin-providers",
+                          "duration": 1651
+                        },
+                        {
+                          "title": "shot light__mobile__admin-observability",
+                          "duration": 1558
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:22:34.706Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-light-mobile-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-9a253cd40589119d80cf",
+              "file": "visual-qa.spec.ts",
+              "line": 194,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 183,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 35838,
+                      "error": {
+                        "message": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:188:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 132
+                        },
+                        "snippet": "  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 132
+                          },
+                          "message": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:188:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__app-dashboard",
+                          "duration": 1965
+                        },
+                        {
+                          "title": "shot dark__desktop__app-teacher",
+                          "duration": 1621
+                        },
+                        {
+                          "title": "shot dark__desktop__app-study",
+                          "duration": 1679
+                        },
+                        {
+                          "title": "shot dark__desktop__app-flashcards",
+                          "duration": 1594
+                        },
+                        {
+                          "title": "shot dark__desktop__app-exams",
+                          "duration": 1620
+                        },
+                        {
+                          "title": "shot dark__desktop__app-deep-solve",
+                          "duration": 1589
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mistakes",
+                          "duration": 1598
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mastery",
+                          "duration": 1588
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notebook",
+                          "duration": 1571
+                        },
+                        {
+                          "title": "shot dark__desktop__app-living-book",
+                          "duration": 1596
+                        },
+                        {
+                          "title": "shot dark__desktop__app-podcast",
+                          "duration": 1601
+                        },
+                        {
+                          "title": "shot dark__desktop__app-progress",
+                          "duration": 1564
+                        },
+                        {
+                          "title": "shot dark__desktop__app-analytics",
+                          "duration": 1587
+                        },
+                        {
+                          "title": "shot dark__desktop__app-planner",
+                          "duration": 1560
+                        },
+                        {
+                          "title": "shot dark__desktop__app-classes",
+                          "duration": 1568
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notifications",
+                          "duration": 1600
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent",
+                          "duration": 1549
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent-school",
+                          "duration": 1549
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-profile",
+                          "duration": 1712
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-appearance",
+                          "duration": 1734
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-billing",
+                          "duration": 1606
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-usage",
+                          "duration": 1583
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:22:55.121Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-student-dark-desktop-capture-student-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d15fc0bfd27b6018a3c3",
+              "file": "visual-qa.spec.ts",
+              "line": 184,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 193,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 21534,
+                      "error": {
+                        "message": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:198:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 132
+                        },
+                        "snippet": "  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 132
+                          },
+                          "message": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:198:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__admin-overview",
+                          "duration": 2158
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-users",
+                          "duration": 1786
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-credits",
+                          "duration": 1647
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-sms",
+                          "duration": 1690
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-exams",
+                          "duration": 1597
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-rag",
+                          "duration": 1681
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-agents",
+                          "duration": 1718
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-widgets",
+                          "duration": 2161
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-education",
+                          "duration": 1790
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-roles",
+                          "duration": 1682
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-providers",
+                          "duration": 1811
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-observability",
+                          "duration": 1693
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:23:31.328Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-dark-desktop-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-e145b1ea78002c31b290",
+              "file": "visual-qa.spec.ts",
+              "line": 194,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 183,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 34792,
+                      "error": {
+                        "message": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:188:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 132
+                        },
+                        "snippet": "  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 132
+                          },
+                          "message": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:188:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__app-dashboard",
+                          "duration": 1898
+                        },
+                        {
+                          "title": "shot dark__mobile__app-teacher",
+                          "duration": 1568
+                        },
+                        {
+                          "title": "shot dark__mobile__app-study",
+                          "duration": 1617
+                        },
+                        {
+                          "title": "shot dark__mobile__app-flashcards",
+                          "duration": 1551
+                        },
+                        {
+                          "title": "shot dark__mobile__app-exams",
+                          "duration": 1620
+                        },
+                        {
+                          "title": "shot dark__mobile__app-deep-solve",
+                          "duration": 1543
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mistakes",
+                          "duration": 1583
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mastery",
+                          "duration": 1551
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notebook",
+                          "duration": 1534
+                        },
+                        {
+                          "title": "shot dark__mobile__app-living-book",
+                          "duration": 1555
+                        },
+                        {
+                          "title": "shot dark__mobile__app-podcast",
+                          "duration": 1545
+                        },
+                        {
+                          "title": "shot dark__mobile__app-progress",
+                          "duration": 1533
+                        },
+                        {
+                          "title": "shot dark__mobile__app-analytics",
+                          "duration": 1517
+                        },
+                        {
+                          "title": "shot dark__mobile__app-planner",
+                          "duration": 1550
+                        },
+                        {
+                          "title": "shot dark__mobile__app-classes",
+                          "duration": 1514
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notifications",
+                          "duration": 1557
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent",
+                          "duration": 1510
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent-school",
+                          "duration": 1516
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-profile",
+                          "duration": 1612
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-appearance",
+                          "duration": 1614
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-billing",
+                          "duration": 1571
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-usage",
+                          "duration": 1537
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:23:53.244Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-student-dark-mobile-capture-student-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-2df87da8f74bd418d5fa",
+              "file": "visual-qa.spec.ts",
+              "line": 184,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 193,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 20071,
+                      "error": {
+                        "message": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:198:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 132
+                        },
+                        "snippet": "  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 132
+                          },
+                          "message": "Error: preferences PUT (dark) → 403\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeTruthy\u001b[2m()\u001b[22m\n\nReceived: \u001b[31mfalse\u001b[39m\n\n  130 |     data: prefs,\n  131 |   });\n> 132 |   expect.soft(res.ok(), `preferences PUT (${theme}) → ${res.status()}`).toBeTruthy();\n      |                                                                         ^\n  133 |   await context.addInitScript(\n  134 |     ({ key, adminKey, value }) => {\n  135 |       window.localStorage.setItem(key, JSON.stringify(value));\n    at setTheme (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:73)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:198:9"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 151
+                          },
+                          "message": "Error: dark__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n\n  149 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  150 |       );\n> 151 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  152 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  153 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  154 |       const diag = await page.evaluate(() => ({\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:151:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:144:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:199:9"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 151
+                          },
+                          "message": "Error: dark__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m\n\n  149 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  150 |       );\n> 151 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  152 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  153 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  154 |       const diag = await page.evaluate(() => ({\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:151:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:144:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:199:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__admin-overview",
+                          "duration": 2001,
+                          "error": {
+                            "message": "Error: dark__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m",
+                            "stack": "Error: dark__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:151:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:144:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:199:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 73,
+                              "line": 151
+                            },
+                            "snippet": "  149 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  150 |       );\n> 151 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  152 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  153 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  154 |       const diag = await page.evaluate(() => ({"
+                          }
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-users",
+                          "duration": 1645,
+                          "error": {
+                            "message": "Error: dark__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m",
+                            "stack": "Error: dark__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:151:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:144:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:199:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 73,
+                              "line": 151
+                            },
+                            "snippet": "  149 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  150 |       );\n> 151 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  152 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  153 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  154 |       const diag = await page.evaluate(() => ({"
+                          }
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-credits",
+                          "duration": 1592
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-sms",
+                          "duration": 1664
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-exams",
+                          "duration": 1570
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-rag",
+                          "duration": 1642
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-agents",
+                          "duration": 1641
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-widgets",
+                          "duration": 1776
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-education",
+                          "duration": 1608
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-roles",
+                          "duration": 1587
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-providers",
+                          "duration": 1666
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-observability",
+                          "duration": 1558
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:24:28.410Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-dark-mobile-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-478be2042df2d420bfca",
+              "file": "visual-qa.spec.ts",
+              "line": 194,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T21:20:55.211Z",
+    "duration": 233371.416,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 8,
+    "flaky": 0
+  }
+}
