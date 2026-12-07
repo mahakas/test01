@@ -1,0 +1,1271 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.23.5/x64/bin/node",
+      "/home/runner/work/test01/test01/frontend/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.config.ts"
+    ],
+    "configFile": "/home/runner/work/test01/test01/frontend/playwright.config.ts",
+    "rootDir": "/home/runner/work/test01/test01/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/mahakas/test01/commit/6a437cd23750d4fad6cbc22a599fa5d1204d59a4",
+        "commitHash": "6a437cd23750d4fad6cbc22a599fa5d1204d59a4",
+        "buildHref": "https://github.com/mahakas/test01/actions/runs/47924122575"
+      },
+      "gitCommit": {
+        "shortHash": "d05ce0b",
+        "hash": "d05ce0bff9e301489ba8c42612fe2cc03bc79097",
+        "subject": "feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5) (#19)",
+        "body": "feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5) (#19)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>",
+        "author": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796646594000
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "time": 1796646594000
+        },
+        "branch": "main"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/6a437cd23750d4fad6cbc22a599fa5d1204d59a4",
+            "commitHash": "6a437cd23750d4fad6cbc22a599fa5d1204d59a4",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/47924122575"
+          },
+          "gitCommit": {
+            "shortHash": "d05ce0b",
+            "hash": "d05ce0bff9e301489ba8c42612fe2cc03bc79097",
+            "subject": "feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5) (#19)",
+            "body": "feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5) (#19)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796646594000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796646594000
+            },
+            "branch": "main"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/6a437cd23750d4fad6cbc22a599fa5d1204d59a4",
+            "commitHash": "6a437cd23750d4fad6cbc22a599fa5d1204d59a4",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/47924122575"
+          },
+          "gitCommit": {
+            "shortHash": "d05ce0b",
+            "hash": "d05ce0bff9e301489ba8c42612fe2cc03bc79097",
+            "subject": "feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5) (#19)",
+            "body": "feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5) (#19)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796646594000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796646594000
+            },
+            "branch": "main"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "snapshotDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "fa-IR",
+          "timezoneId": "Asia/Tehran",
+          "screenshot": "off",
+          "video": "off",
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "visual-qa.spec.ts",
+      "file": "visual-qa.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "landing",
+          "file": "visual-qa.spec.ts",
+          "line": 191,
+          "column": 6,
+          "specs": [
+            {
+              "title": "public landing desktop",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1954,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T21:34:41.656Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-554ddb28b4e393cfaf0a",
+              "file": "visual-qa.spec.ts",
+              "line": 193,
+              "column": 5
+            },
+            {
+              "title": "public landing mobile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1613,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T21:34:43.925Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d3f0041ed76de5f5e90e",
+              "file": "visual-qa.spec.ts",
+              "line": 193,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "student light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 205,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 30428,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__app-dashboard",
+                          "duration": 2422
+                        },
+                        {
+                          "title": "shot light__desktop__app-teacher",
+                          "duration": 1386
+                        },
+                        {
+                          "title": "shot light__desktop__app-study",
+                          "duration": 1545
+                        },
+                        {
+                          "title": "shot light__desktop__app-flashcards",
+                          "duration": 1291
+                        },
+                        {
+                          "title": "shot light__desktop__app-exams",
+                          "duration": 1326
+                        },
+                        {
+                          "title": "shot light__desktop__app-deep-solve",
+                          "duration": 1285
+                        },
+                        {
+                          "title": "shot light__desktop__app-mistakes",
+                          "duration": 1313
+                        },
+                        {
+                          "title": "shot light__desktop__app-mastery",
+                          "duration": 1255
+                        },
+                        {
+                          "title": "shot light__desktop__app-notebook",
+                          "duration": 1295
+                        },
+                        {
+                          "title": "shot light__desktop__app-living-book",
+                          "duration": 1322
+                        },
+                        {
+                          "title": "shot light__desktop__app-podcast",
+                          "duration": 1284
+                        },
+                        {
+                          "title": "shot light__desktop__app-progress",
+                          "duration": 1284
+                        },
+                        {
+                          "title": "shot light__desktop__app-analytics",
+                          "duration": 1264
+                        },
+                        {
+                          "title": "shot light__desktop__app-planner",
+                          "duration": 1277
+                        },
+                        {
+                          "title": "shot light__desktop__app-classes",
+                          "duration": 1233
+                        },
+                        {
+                          "title": "shot light__desktop__app-notifications",
+                          "duration": 1271
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent",
+                          "duration": 1214
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent-school",
+                          "duration": 1214
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-profile",
+                          "duration": 1355
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-appearance",
+                          "duration": 1519
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-billing",
+                          "duration": 1631
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-usage",
+                          "duration": 1263
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:34:45.559Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-87f689acc636949c4278",
+              "file": "visual-qa.spec.ts",
+              "line": 206,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 214,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18521,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__admin-overview",
+                          "duration": 2370
+                        },
+                        {
+                          "title": "shot light__desktop__admin-users",
+                          "duration": 1510
+                        },
+                        {
+                          "title": "shot light__desktop__admin-credits",
+                          "duration": 1352
+                        },
+                        {
+                          "title": "shot light__desktop__admin-sms",
+                          "duration": 1469
+                        },
+                        {
+                          "title": "shot light__desktop__admin-exams",
+                          "duration": 1290
+                        },
+                        {
+                          "title": "shot light__desktop__admin-rag",
+                          "duration": 1366
+                        },
+                        {
+                          "title": "shot light__desktop__admin-agents",
+                          "duration": 1553
+                        },
+                        {
+                          "title": "shot light__desktop__admin-widgets",
+                          "duration": 1693
+                        },
+                        {
+                          "title": "shot light__desktop__admin-education",
+                          "duration": 1638
+                        },
+                        {
+                          "title": "shot light__desktop__admin-roles",
+                          "duration": 1551
+                        },
+                        {
+                          "title": "shot light__desktop__admin-providers",
+                          "duration": 1371
+                        },
+                        {
+                          "title": "shot light__desktop__admin-observability",
+                          "duration": 1276
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:35:16.003Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-993f4ec47bab7326de5c",
+              "file": "visual-qa.spec.ts",
+              "line": 215,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 205,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27646,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__app-dashboard",
+                          "duration": 1995
+                        },
+                        {
+                          "title": "shot light__mobile__app-teacher",
+                          "duration": 1236
+                        },
+                        {
+                          "title": "shot light__mobile__app-study",
+                          "duration": 1285
+                        },
+                        {
+                          "title": "shot light__mobile__app-flashcards",
+                          "duration": 1217
+                        },
+                        {
+                          "title": "shot light__mobile__app-exams",
+                          "duration": 1274
+                        },
+                        {
+                          "title": "shot light__mobile__app-deep-solve",
+                          "duration": 1207
+                        },
+                        {
+                          "title": "shot light__mobile__app-mistakes",
+                          "duration": 1199
+                        },
+                        {
+                          "title": "shot light__mobile__app-mastery",
+                          "duration": 1184
+                        },
+                        {
+                          "title": "shot light__mobile__app-notebook",
+                          "duration": 1182
+                        },
+                        {
+                          "title": "shot light__mobile__app-living-book",
+                          "duration": 1209
+                        },
+                        {
+                          "title": "shot light__mobile__app-podcast",
+                          "duration": 1242
+                        },
+                        {
+                          "title": "shot light__mobile__app-progress",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot light__mobile__app-analytics",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot light__mobile__app-planner",
+                          "duration": 1222
+                        },
+                        {
+                          "title": "shot light__mobile__app-classes",
+                          "duration": 1176
+                        },
+                        {
+                          "title": "shot light__mobile__app-notifications",
+                          "duration": 1181
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent",
+                          "duration": 1151
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent-school",
+                          "duration": 1150
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-profile",
+                          "duration": 1281
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-appearance",
+                          "duration": 1308
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-billing",
+                          "duration": 1245
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-usage",
+                          "duration": 1178
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:35:34.540Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-4cae94cc7091365474dd",
+              "file": "visual-qa.spec.ts",
+              "line": 206,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 214,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 16637,
+                      "error": {
+                        "message": "Error: light__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m",
+                        "stack": "Error: light__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 162
+                        },
+                        "snippet": "  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 162
+                          },
+                          "message": "Error: light__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n\n  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 162
+                          },
+                          "message": "Error: light__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m\n\n  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__admin-overview",
+                          "duration": 2122,
+                          "error": {
+                            "message": "Error: light__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m",
+                            "stack": "Error: light__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 73,
+                              "line": 162
+                            },
+                            "snippet": "  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {"
+                          }
+                        },
+                        {
+                          "title": "shot light__mobile__admin-users",
+                          "duration": 1347,
+                          "error": {
+                            "message": "Error: light__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m",
+                            "stack": "Error: light__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 73,
+                              "line": 162
+                            },
+                            "snippet": "  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {"
+                          }
+                        },
+                        {
+                          "title": "shot light__mobile__admin-credits",
+                          "duration": 1274
+                        },
+                        {
+                          "title": "shot light__mobile__admin-sms",
+                          "duration": 1391
+                        },
+                        {
+                          "title": "shot light__mobile__admin-exams",
+                          "duration": 1248
+                        },
+                        {
+                          "title": "shot light__mobile__admin-rag",
+                          "duration": 1286
+                        },
+                        {
+                          "title": "shot light__mobile__admin-agents",
+                          "duration": 1351
+                        },
+                        {
+                          "title": "shot light__mobile__admin-widgets",
+                          "duration": 1448
+                        },
+                        {
+                          "title": "shot light__mobile__admin-education",
+                          "duration": 1293
+                        },
+                        {
+                          "title": "shot light__mobile__admin-roles",
+                          "duration": 1284
+                        },
+                        {
+                          "title": "shot light__mobile__admin-providers",
+                          "duration": 1274
+                        },
+                        {
+                          "title": "shot light__mobile__admin-observability",
+                          "duration": 1222
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:36:02.204Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-light-mobile-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 162
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-9a253cd40589119d80cf",
+              "file": "visual-qa.spec.ts",
+              "line": 215,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 205,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29030,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__app-dashboard",
+                          "duration": 2727
+                        },
+                        {
+                          "title": "shot dark__desktop__app-teacher",
+                          "duration": 1259
+                        },
+                        {
+                          "title": "shot dark__desktop__app-study",
+                          "duration": 1330
+                        },
+                        {
+                          "title": "shot dark__desktop__app-flashcards",
+                          "duration": 1255
+                        },
+                        {
+                          "title": "shot dark__desktop__app-exams",
+                          "duration": 1289
+                        },
+                        {
+                          "title": "shot dark__desktop__app-deep-solve",
+                          "duration": 1244
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mistakes",
+                          "duration": 1233
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mastery",
+                          "duration": 1248
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notebook",
+                          "duration": 1219
+                        },
+                        {
+                          "title": "shot dark__desktop__app-living-book",
+                          "duration": 1215
+                        },
+                        {
+                          "title": "shot dark__desktop__app-podcast",
+                          "duration": 1232
+                        },
+                        {
+                          "title": "shot dark__desktop__app-progress",
+                          "duration": 1216
+                        },
+                        {
+                          "title": "shot dark__desktop__app-analytics",
+                          "duration": 1200
+                        },
+                        {
+                          "title": "shot dark__desktop__app-planner",
+                          "duration": 1221
+                        },
+                        {
+                          "title": "shot dark__desktop__app-classes",
+                          "duration": 1213
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notifications",
+                          "duration": 1217
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent",
+                          "duration": 1172
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent-school",
+                          "duration": 1166
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-profile",
+                          "duration": 1291
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-appearance",
+                          "duration": 1375
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-billing",
+                          "duration": 1251
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-usage",
+                          "duration": 1224
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:36:19.310Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d15fc0bfd27b6018a3c3",
+              "file": "visual-qa.spec.ts",
+              "line": 206,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 214,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18537,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__admin-overview",
+                          "duration": 2709
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-users",
+                          "duration": 1514
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-credits",
+                          "duration": 1339
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-sms",
+                          "duration": 1387
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-exams",
+                          "duration": 1272
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-rag",
+                          "duration": 1329
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-agents",
+                          "duration": 1532
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-widgets",
+                          "duration": 1637
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-education",
+                          "duration": 1573
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-roles",
+                          "duration": 1537
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-providers",
+                          "duration": 1377
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-observability",
+                          "duration": 1264
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:36:48.448Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-e145b1ea78002c31b290",
+              "file": "visual-qa.spec.ts",
+              "line": 215,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 205,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26993,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__app-dashboard",
+                          "duration": 1974
+                        },
+                        {
+                          "title": "shot dark__mobile__app-teacher",
+                          "duration": 1205
+                        },
+                        {
+                          "title": "shot dark__mobile__app-study",
+                          "duration": 1254
+                        },
+                        {
+                          "title": "shot dark__mobile__app-flashcards",
+                          "duration": 1217
+                        },
+                        {
+                          "title": "shot dark__mobile__app-exams",
+                          "duration": 1258
+                        },
+                        {
+                          "title": "shot dark__mobile__app-deep-solve",
+                          "duration": 1185
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mistakes",
+                          "duration": 1187
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mastery",
+                          "duration": 1163
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notebook",
+                          "duration": 1184
+                        },
+                        {
+                          "title": "shot dark__mobile__app-living-book",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot dark__mobile__app-podcast",
+                          "duration": 1180
+                        },
+                        {
+                          "title": "shot dark__mobile__app-progress",
+                          "duration": 1148
+                        },
+                        {
+                          "title": "shot dark__mobile__app-analytics",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot dark__mobile__app-planner",
+                          "duration": 1203
+                        },
+                        {
+                          "title": "shot dark__mobile__app-classes",
+                          "duration": 1144
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notifications",
+                          "duration": 1152
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent",
+                          "duration": 1111
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent-school",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-profile",
+                          "duration": 1200
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-appearance",
+                          "duration": 1251
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-billing",
+                          "duration": 1197
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-usage",
+                          "duration": 1153
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:37:06.997Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-2df87da8f74bd418d5fa",
+              "file": "visual-qa.spec.ts",
+              "line": 206,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 214,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 17076,
+                      "error": {
+                        "message": "Error: dark__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m",
+                        "stack": "Error: dark__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 73,
+                          "line": 162
+                        },
+                        "snippet": "  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 162
+                          },
+                          "message": "Error: dark__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n\n  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9"
+                        },
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 73,
+                            "line": 162
+                          },
+                          "message": "Error: dark__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m\n\n  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__admin-overview",
+                          "duration": 2597,
+                          "error": {
+                            "message": "Error: dark__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m",
+                            "stack": "Error: dark__mobile__admin-overview horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m57\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 73,
+                              "line": 162
+                            },
+                            "snippet": "  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {"
+                          }
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-users",
+                          "duration": 1349,
+                          "error": {
+                            "message": "Error: dark__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m",
+                            "stack": "Error: dark__mobile__admin-users horizontal overflow (px)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: <= \u001b[32m2\u001b[39m\nReceived:    \u001b[31m280\u001b[39m\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:162:73\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:219:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 73,
+                              "line": 162
+                            },
+                            "snippet": "  160 |         () => document.documentElement.scrollWidth - document.documentElement.clientWidth\n  161 |       );\n> 162 |       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);\n      |                                                                         ^\n  163 |       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);\n  164 |       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);\n  165 |       const diag = await page.evaluate(() => {"
+                          }
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-credits",
+                          "duration": 1274
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-sms",
+                          "duration": 1391
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-exams",
+                          "duration": 1248
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-rag",
+                          "duration": 1270
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-agents",
+                          "duration": 1336
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-widgets",
+                          "duration": 1484
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-education",
+                          "duration": 1286
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-roles",
+                          "duration": 1280
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-providers",
+                          "duration": 1263
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-observability",
+                          "duration": 1203
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:37:34.003Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-dark-mobile-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 73,
+                        "line": 162
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-478be2042df2d420bfca",
+              "file": "visual-qa.spec.ts",
+              "line": 215,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T21:34:41.086Z",
+    "duration": 190053.056,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}
