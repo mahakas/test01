@@ -1,0 +1,1203 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.23.5/x64/bin/node",
+      "/home/runner/work/test01/test01/frontend/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.config.ts"
+    ],
+    "configFile": "/home/runner/work/test01/test01/frontend/playwright.config.ts",
+    "rootDir": "/home/runner/work/test01/test01/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/mahakas/test01/commit/cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+        "commitHash": "cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+        "buildHref": "https://github.com/mahakas/test01/actions/runs/47926211351"
+      },
+      "gitCommit": {
+        "shortHash": "cc0d11a",
+        "hash": "cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+        "subject": "fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics",
+        "body": "fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+        "author": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796679843000
+        },
+        "committer": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796679843000
+        },
+        "branch": "arena/40e89e32-test01"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+            "commitHash": "cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/47926211351"
+          },
+          "gitCommit": {
+            "shortHash": "cc0d11a",
+            "hash": "cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+            "subject": "fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics",
+            "body": "fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796679843000
+            },
+            "committer": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796679843000
+            },
+            "branch": "arena/40e89e32-test01"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+            "commitHash": "cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/47926211351"
+          },
+          "gitCommit": {
+            "shortHash": "cc0d11a",
+            "hash": "cc0d11a3230d0f36a9ff352dfcc903656134ce4a",
+            "subject": "fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics",
+            "body": "fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796679843000
+            },
+            "committer": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796679843000
+            },
+            "branch": "arena/40e89e32-test01"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "snapshotDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "fa-IR",
+          "timezoneId": "Asia/Tehran",
+          "screenshot": "off",
+          "video": "off",
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "visual-qa.spec.ts",
+      "file": "visual-qa.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "landing",
+          "file": "visual-qa.spec.ts",
+          "line": 208,
+          "column": 6,
+          "specs": [
+            {
+              "title": "public landing desktop",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1738,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T21:45:42.919Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-554ddb28b4e393cfaf0a",
+              "file": "visual-qa.spec.ts",
+              "line": 210,
+              "column": 5
+            },
+            {
+              "title": "public landing mobile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1507,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T21:45:44.947Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d3f0041ed76de5f5e90e",
+              "file": "visual-qa.spec.ts",
+              "line": 210,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "student light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 222,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29958,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__app-dashboard",
+                          "duration": 2233
+                        },
+                        {
+                          "title": "shot light__desktop__app-teacher",
+                          "duration": 1304
+                        },
+                        {
+                          "title": "shot light__desktop__app-study",
+                          "duration": 1445
+                        },
+                        {
+                          "title": "shot light__desktop__app-flashcards",
+                          "duration": 1261
+                        },
+                        {
+                          "title": "shot light__desktop__app-exams",
+                          "duration": 1274
+                        },
+                        {
+                          "title": "shot light__desktop__app-deep-solve",
+                          "duration": 1236
+                        },
+                        {
+                          "title": "shot light__desktop__app-mistakes",
+                          "duration": 1247
+                        },
+                        {
+                          "title": "shot light__desktop__app-mastery",
+                          "duration": 1205
+                        },
+                        {
+                          "title": "shot light__desktop__app-notebook",
+                          "duration": 1230
+                        },
+                        {
+                          "title": "shot light__desktop__app-living-book",
+                          "duration": 1221
+                        },
+                        {
+                          "title": "shot light__desktop__app-podcast",
+                          "duration": 1234
+                        },
+                        {
+                          "title": "shot light__desktop__app-progress",
+                          "duration": 1231
+                        },
+                        {
+                          "title": "shot light__desktop__app-analytics",
+                          "duration": 1236
+                        },
+                        {
+                          "title": "shot light__desktop__app-planner",
+                          "duration": 1228
+                        },
+                        {
+                          "title": "shot light__desktop__app-classes",
+                          "duration": 1232
+                        },
+                        {
+                          "title": "shot light__desktop__app-notifications",
+                          "duration": 1235
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent",
+                          "duration": 1165
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent-school",
+                          "duration": 1166
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-profile",
+                          "duration": 1388
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-appearance",
+                          "duration": 1392
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-billing",
+                          "duration": 2224
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-usage",
+                          "duration": 1430
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:45:46.469Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-87f689acc636949c4278",
+              "file": "visual-qa.spec.ts",
+              "line": 223,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 231,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 12651,
+                      "error": {
+                        "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n",
+                        "stack": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 15,
+                          "line": 132
+                        },
+                        "snippet": "  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 15,
+                            "line": 132
+                          },
+                          "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n\n  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__admin-overview",
+                          "duration": 2239
+                        },
+                        {
+                          "title": "shot light__desktop__admin-users",
+                          "duration": 1437
+                        },
+                        {
+                          "title": "shot light__desktop__admin-credits",
+                          "duration": 1296
+                        },
+                        {
+                          "title": "shot light__desktop__admin-sms",
+                          "duration": 1401
+                        },
+                        {
+                          "title": "shot light__desktop__admin-exams",
+                          "duration": 6208,
+                          "error": {
+                            "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n",
+                            "stack": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 15,
+                              "line": 132
+                            },
+                            "snippet": "  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:46:16.438Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-light-desktop-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 15,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-993f4ec47bab7326de5c",
+              "file": "visual-qa.spec.ts",
+              "line": 232,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 222,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26893,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__app-dashboard",
+                          "duration": 1940
+                        },
+                        {
+                          "title": "shot light__mobile__app-teacher",
+                          "duration": 1233
+                        },
+                        {
+                          "title": "shot light__mobile__app-study",
+                          "duration": 1251
+                        },
+                        {
+                          "title": "shot light__mobile__app-flashcards",
+                          "duration": 1167
+                        },
+                        {
+                          "title": "shot light__mobile__app-exams",
+                          "duration": 1238
+                        },
+                        {
+                          "title": "shot light__mobile__app-deep-solve",
+                          "duration": 1161
+                        },
+                        {
+                          "title": "shot light__mobile__app-mistakes",
+                          "duration": 1165
+                        },
+                        {
+                          "title": "shot light__mobile__app-mastery",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot light__mobile__app-notebook",
+                          "duration": 1184
+                        },
+                        {
+                          "title": "shot light__mobile__app-living-book",
+                          "duration": 1173
+                        },
+                        {
+                          "title": "shot light__mobile__app-podcast",
+                          "duration": 1175
+                        },
+                        {
+                          "title": "shot light__mobile__app-progress",
+                          "duration": 1148
+                        },
+                        {
+                          "title": "shot light__mobile__app-analytics",
+                          "duration": 1134
+                        },
+                        {
+                          "title": "shot light__mobile__app-planner",
+                          "duration": 1187
+                        },
+                        {
+                          "title": "shot light__mobile__app-classes",
+                          "duration": 1144
+                        },
+                        {
+                          "title": "shot light__mobile__app-notifications",
+                          "duration": 1192
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent",
+                          "duration": 1124
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent-school",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-profile",
+                          "duration": 1217
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-appearance",
+                          "duration": 1250
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-billing",
+                          "duration": 1182
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-usage",
+                          "duration": 1152
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:46:29.458Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-4cae94cc7091365474dd",
+              "file": "visual-qa.spec.ts",
+              "line": 223,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 231,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 12044,
+                      "error": {
+                        "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n",
+                        "stack": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 15,
+                          "line": 132
+                        },
+                        "snippet": "  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 15,
+                            "line": 132
+                          },
+                          "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n\n  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__admin-overview",
+                          "duration": 1983
+                        },
+                        {
+                          "title": "shot light__mobile__admin-users",
+                          "duration": 1301
+                        },
+                        {
+                          "title": "shot light__mobile__admin-credits",
+                          "duration": 1236
+                        },
+                        {
+                          "title": "shot light__mobile__admin-sms",
+                          "duration": 1297
+                        },
+                        {
+                          "title": "shot light__mobile__admin-exams",
+                          "duration": 6164,
+                          "error": {
+                            "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n",
+                            "stack": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 15,
+                              "line": 132
+                            },
+                            "snippet": "  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:46:56.437Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-light-mobile-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 15,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-9a253cd40589119d80cf",
+              "file": "visual-qa.spec.ts",
+              "line": 232,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 222,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27944,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__app-dashboard",
+                          "duration": 2532
+                        },
+                        {
+                          "title": "shot dark__desktop__app-teacher",
+                          "duration": 1231
+                        },
+                        {
+                          "title": "shot dark__desktop__app-study",
+                          "duration": 1277
+                        },
+                        {
+                          "title": "shot dark__desktop__app-flashcards",
+                          "duration": 1208
+                        },
+                        {
+                          "title": "shot dark__desktop__app-exams",
+                          "duration": 1222
+                        },
+                        {
+                          "title": "shot dark__desktop__app-deep-solve",
+                          "duration": 1194
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mistakes",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mastery",
+                          "duration": 1181
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notebook",
+                          "duration": 1186
+                        },
+                        {
+                          "title": "shot dark__desktop__app-living-book",
+                          "duration": 1200
+                        },
+                        {
+                          "title": "shot dark__desktop__app-podcast",
+                          "duration": 1185
+                        },
+                        {
+                          "title": "shot dark__desktop__app-progress",
+                          "duration": 1181
+                        },
+                        {
+                          "title": "shot dark__desktop__app-analytics",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot dark__desktop__app-planner",
+                          "duration": 1202
+                        },
+                        {
+                          "title": "shot dark__desktop__app-classes",
+                          "duration": 1180
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notifications",
+                          "duration": 1185
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent",
+                          "duration": 1141
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent-school",
+                          "duration": 1131
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-profile",
+                          "duration": 1237
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-appearance",
+                          "duration": 1315
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-billing",
+                          "duration": 1195
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-usage",
+                          "duration": 1178
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:47:08.861Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d15fc0bfd27b6018a3c3",
+              "file": "visual-qa.spec.ts",
+              "line": 223,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 231,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 15207,
+                      "error": {
+                        "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n",
+                        "stack": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 15,
+                          "line": 132
+                        },
+                        "snippet": "  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 15,
+                            "line": 132
+                          },
+                          "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n\n  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__admin-overview",
+                          "duration": 2585
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-users",
+                          "duration": 2141
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-credits",
+                          "duration": 2116
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-sms",
+                          "duration": 2117
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-exams",
+                          "duration": 6185,
+                          "error": {
+                            "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n",
+                            "stack": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 15,
+                              "line": 132
+                            },
+                            "snippet": "  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:47:36.926Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-dark-desktop-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 15,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-e145b1ea78002c31b290",
+              "file": "visual-qa.spec.ts",
+              "line": 232,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 222,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26384,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__app-dashboard",
+                          "duration": 1898
+                        },
+                        {
+                          "title": "shot dark__mobile__app-teacher",
+                          "duration": 1188
+                        },
+                        {
+                          "title": "shot dark__mobile__app-study",
+                          "duration": 1223
+                        },
+                        {
+                          "title": "shot dark__mobile__app-flashcards",
+                          "duration": 1146
+                        },
+                        {
+                          "title": "shot dark__mobile__app-exams",
+                          "duration": 1208
+                        },
+                        {
+                          "title": "shot dark__mobile__app-deep-solve",
+                          "duration": 1139
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mistakes",
+                          "duration": 1184
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mastery",
+                          "duration": 1131
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notebook",
+                          "duration": 1170
+                        },
+                        {
+                          "title": "shot dark__mobile__app-living-book",
+                          "duration": 1181
+                        },
+                        {
+                          "title": "shot dark__mobile__app-podcast",
+                          "duration": 1147
+                        },
+                        {
+                          "title": "shot dark__mobile__app-progress",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot dark__mobile__app-analytics",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot dark__mobile__app-planner",
+                          "duration": 1156
+                        },
+                        {
+                          "title": "shot dark__mobile__app-classes",
+                          "duration": 1128
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notifications",
+                          "duration": 1135
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent",
+                          "duration": 1111
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent-school",
+                          "duration": 1101
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-profile",
+                          "duration": 1189
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-appearance",
+                          "duration": 1224
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-billing",
+                          "duration": 1167
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-usage",
+                          "duration": 1121
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:47:52.496Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-2df87da8f74bd418d5fa",
+              "file": "visual-qa.spec.ts",
+              "line": 223,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 231,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 14950,
+                      "error": {
+                        "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n",
+                        "stack": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 15,
+                          "line": 132
+                        },
+                        "snippet": "  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 15,
+                            "line": 132
+                          },
+                          "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n\n  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__admin-overview",
+                          "duration": 2459
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-users",
+                          "duration": 2068
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-credits",
+                          "duration": 2069
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-sms",
+                          "duration": 2123
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-exams",
+                          "duration": 6165,
+                          "error": {
+                            "message": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n",
+                            "stack": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first()\u001b[22m\n\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:132:15)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:163:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:148:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:236:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 15,
+                              "line": 132
+                            },
+                            "snippet": "  130 |         ? page.locator(\"button.theme-toggle\").first()\n  131 |         : page.locator('button[aria-label=\"تغییر سریع حالت رنگ\"]').first();\n> 132 |     await btn.click({ timeout: 5000 });\n      |               ^\n  133 |     await page.waitForTimeout(450);\n  134 |   }\n  135 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:48:18.972Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-dark-mobile-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 15,
+                        "line": 132
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-478be2042df2d420bfca",
+              "file": "visual-qa.spec.ts",
+              "line": 232,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T21:45:42.457Z",
+    "duration": 171512.308,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 4,
+    "flaky": 0
+  }
+}
