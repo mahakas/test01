@@ -840,9 +840,9 @@ export default function ParentSchoolWorkspace() {
                               marginBottom: 8,
                               fontSize: 12,
                               fontWeight: 600,
-                              color: isCrisis ? "#b91c1c" : "#92400e",
+                              color: isCrisis ? "var(--color-danger)" : "var(--color-warning)",
                               background: isCrisis
-                                ? "rgba(220,38,38,0.12)"
+                                ? "color-mix(in srgb, var(--color-danger) 12%, transparent)"
                                 : "rgba(217,119,6,0.14)",
                             }}
                           >
@@ -877,7 +877,7 @@ export default function ParentSchoolWorkspace() {
                                   fontSize: 12,
                                   fontWeight: 700,
                                   textDecoration: "none",
-                                  background: isCrisis ? "#dc2626" : "#0f766e",
+                                  background: isCrisis ? "var(--color-danger)" : "var(--color-accent)",
                                   color: "#ffffff",
                                 }}
                               >
@@ -924,7 +924,7 @@ export default function ParentSchoolWorkspace() {
           ) : null}
 
           {error ? (
-            <div className="account-card" role="alert" style={{ color: "#b91c1c" }}>
+            <div className="account-card" role="alert" style={{ color: "var(--color-danger)" }}>
               {error}
             </div>
           ) : null}
@@ -979,7 +979,7 @@ export default function ParentSchoolWorkspace() {
                       style={{
                         width: `${Math.min(100, selectedCourse.progress_pct)}%`,
                         height: "100%",
-                        background: selectedCourse.is_completed ? "#16a34a" : "#2563eb",
+                        background: selectedCourse.is_completed ? "var(--color-success)" : "var(--color-info)",
                       }}
                     />
                   </div>
@@ -1027,7 +1027,7 @@ export default function ParentSchoolWorkspace() {
                           {ls.locked ? (
                             <Lock size={14} />
                           ) : isDone ? (
-                            <CheckCircle2 size={14} color="#16a34a" />
+                            <CheckCircle2 size={14} color="var(--color-success)" />
                           ) : (
                             <Circle size={14} opacity={0.5} />
                           )}
@@ -1090,7 +1090,7 @@ export default function ParentSchoolWorkspace() {
                               gap: 4,
                               fontSize: 12,
                               fontWeight: 700,
-                              color: "#15803d",
+                              color: "var(--color-success)",
                               background: "rgba(22,163,74,0.12)",
                               padding: "4px 10px",
                               borderRadius: 999,
@@ -1259,9 +1259,9 @@ export default function ParentSchoolWorkspace() {
                                       fontSize: 12,
                                       padding: "6px 10px",
                                       borderRadius: 8,
-                                      color: fb.is_correct ? "#15803d" : "#b45309",
+                                      color: fb.is_correct ? "var(--color-success)" : "var(--color-warning)",
                                       background: fb.is_correct
-                                        ? "rgba(22,163,74,0.1)"
+                                        ? "color-mix(in srgb, var(--color-success) 10%, transparent)"
                                         : "rgba(217,119,6,0.12)",
                                     }}
                                   >
@@ -1286,7 +1286,7 @@ export default function ParentSchoolWorkspace() {
                                 style={{
                                   fontSize: 13,
                                   fontWeight: 700,
-                                  color: quizResult.passed ? "#15803d" : "#b45309",
+                                  color: quizResult.passed ? "var(--color-success)" : "var(--color-warning)",
                                 }}
                               >
                                 نمره شما: {quizResult.score_pct}% ({quizResult.correct_count} از{" "}
@@ -1331,8 +1331,8 @@ export default function ParentSchoolWorkspace() {
                             padding: "8px 12px",
                             borderRadius: 8,
                             fontSize: 13,
-                            background: "rgba(22,163,74,0.1)",
-                            color: "#15803d",
+                            background: "color-mix(in srgb, var(--color-success) 10%, transparent)",
+                            color: "var(--color-success)",
                           }}
                         >
                           {progressBanner}
@@ -1471,7 +1471,7 @@ export default function ParentSchoolWorkspace() {
                                 padding: "2px 8px",
                                 borderRadius: 999,
                                 background: "rgba(22,163,74,0.14)",
-                                color: "#15803d",
+                                color: "var(--color-success)",
                                 fontWeight: 700,
                               }}
                             >
@@ -1484,7 +1484,7 @@ export default function ParentSchoolWorkspace() {
                                 padding: "2px 8px",
                                 borderRadius: 999,
                                 background: "rgba(217,119,6,0.15)",
-                                color: "#92400e",
+                                color: "var(--color-warning)",
                                 fontWeight: 700,
                                 display: "inline-flex",
                                 alignItems: "center",
@@ -1538,7 +1538,7 @@ export default function ParentSchoolWorkspace() {
                               style={{
                                 width: `${Math.min(100, course.progress_pct)}%`,
                                 height: "100%",
-                                background: course.is_completed ? "#16a34a" : "#2563eb",
+                                background: course.is_completed ? "var(--color-success)" : "var(--color-info)",
                               }}
                             />
                           </div>

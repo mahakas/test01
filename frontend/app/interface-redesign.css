@@ -17,14 +17,14 @@
   --ui-space-6: 24px;
   --ui-control-height: max(44px, var(--touch-min, 44px));
   --ui-control-height-sm: 40px;
-  --ui-radius-lg: var(--radius-card, 14px);
-  --ui-radius-md: var(--radius-control, 10px);
-  --ui-border: var(--line, #e7eceb);
-  --ui-border-strong: var(--line-strong, #d3deda);
-  --ui-surface: var(--card, #fff);
-  --ui-surface-raised: var(--elevated, #fbfcfb);
-  --ui-surface-muted: var(--surface-muted, #eff5f3);
-  --ui-shadow: 0 14px 34px rgba(27, 57, 53, .07);
+  --ui-radius-lg: var(--radius-card);
+  --ui-radius-md: var(--radius-control);
+  --ui-border: var(--line);
+  --ui-border-strong: var(--line-strong);
+  --ui-surface: var(--card);
+  --ui-surface-raised: var(--elevated);
+  --ui-surface-muted: var(--surface-muted);
+  --ui-shadow: var(--shadow);
   text-align: start;
 }
 

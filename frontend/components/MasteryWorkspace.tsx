@@ -169,7 +169,7 @@ export default function MasteryWorkspace() {
                   <div role="progressbar" aria-valuenow={percent ?? 0} aria-valuemin={0} aria-valuemax={100}
                     aria-label={`پیشرفت فصل ${chapter.chapter_number}`}
                     style={{ height: 8, borderRadius: 6, background: "rgba(0,0,0,0.08)", marginTop: 8, overflow: "hidden" }}>
-                    <div style={{ width: `${percent ?? 0}%`, height: "100%", background: "#16a34a" }} />
+                    <div style={{ width: `${percent ?? 0}%`, height: "100%", background: "var(--color-success)" }} />
                   </div>
                   <div style={{ fontSize: 13, marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                     <span>

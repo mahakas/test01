@@ -338,7 +338,7 @@ export default function TeacherWorkspace() {
           style={{
             padding: "10px 14px",
             borderRadius: 10,
-            background: "rgba(22,163,74,0.1)",
+            background: "color-mix(in srgb, var(--color-success) 10%, transparent)",
             border: "1px solid rgba(22,163,74,0.3)",
             fontSize: 13,
           }}
@@ -421,7 +421,7 @@ export default function TeacherWorkspace() {
                     style={{
                       padding: "6px 12px",
                       borderRadius: 8,
-                      background: "rgba(37,99,235,0.1)",
+                      background: "color-mix(in srgb, var(--color-info) 10%, transparent)",
                       fontFamily: "monospace",
                       fontWeight: 700,
                       letterSpacing: 1,
@@ -573,7 +573,7 @@ export default function TeacherWorkspace() {
                                     <div style={{ fontSize: 13 }}>
                                       <strong>{sub.student_name ?? "دانش‌آموز"}</strong>{" "}
                                       {sub.status === "graded" ? (
-                                        <span style={{ color: "#15803d", fontSize: 12 }}>
+                                        <span style={{ color: "var(--color-success)", fontSize: 12 }}>
                                           <CheckCircle2 size={13} style={{ display: "inline" }} /> نمره: {sub.score}/{a.max_score}
                                         </span>
                                       ) : null}
@@ -661,13 +661,13 @@ export default function TeacherWorkspace() {
               ) : report ? (
                 <div style={{ display: "grid", gap: 14 }}>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
-                    <div style={{ padding: 12, borderRadius: 10, background: "rgba(37,99,235,0.08)" }}>
+                    <div style={{ padding: 12, borderRadius: 10, background: "color-mix(in srgb, var(--color-info) 8%, transparent)" }}>
                       <div style={{ fontSize: 12, opacity: 0.75 }}>میانگین کلاس (از ۲۰)</div>
                       <strong style={{ fontSize: 22 }}>
                         {report.summary.class_avg_out_of_20 ?? "—"}
                       </strong>
                     </div>
-                    <div style={{ padding: 12, borderRadius: 10, background: "rgba(22,163,74,0.08)" }}>
+                    <div style={{ padding: 12, borderRadius: 10, background: "color-mix(in srgb, var(--color-success) 8%, transparent)" }}>
                       <div style={{ fontSize: 12, opacity: 0.75 }}>نرخ تحویل تکالیف</div>
                       <strong style={{ fontSize: 22 }}>{report.summary.submission_rate_pct}٪</strong>
                     </div>
@@ -688,7 +688,7 @@ export default function TeacherWorkspace() {
                               padding: "4px 10px",
                               borderRadius: 999,
                               fontSize: 12,
-                              background: sk.avg_p_know < 0.5 ? "rgba(220,38,38,0.12)" : "rgba(234,179,8,0.14)",
+                              background: sk.avg_p_know < 0.5 ? "color-mix(in srgb, var(--color-danger) 12%, transparent)" : "color-mix(in srgb, var(--color-warning) 14%, transparent)",
                             }}
                           >
                             {sk.skill_key}: {Math.round(sk.avg_p_know * 100)}٪ ({sk.student_count} نفر)

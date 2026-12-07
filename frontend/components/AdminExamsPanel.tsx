@@ -551,12 +551,12 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
       </div>
 
       {error ? (
-        <div role="alert" style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(220,38,38,0.10)", color: "#b91c1c", fontSize: 13 }}>
+        <div role="alert" style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(220,38,38,0.10)", color: "var(--color-danger)", fontSize: 13 }}>
           {error}
         </div>
       ) : null}
       {notice ? (
-        <div role="status" style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(22,163,74,0.10)", color: "#15803d", fontSize: 13 }}>
+        <div role="status" style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(22,163,74,0.10)", color: "var(--color-success)", fontSize: 13 }}>
           {notice}
         </div>
       ) : null}
@@ -583,7 +583,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
             </div>
             <div className="glass-panel" style={{ padding: 14 }}>
               <div style={{ fontSize: 12, opacity: 0.72 }}>حملات تزریق مهارشده</div>
-              <strong style={{ fontSize: 24, color: overview.exams.injection_flagged_answers > 0 ? "#b91c1c" : "#15803d" }}>
+              <strong style={{ fontSize: 24, color: overview.exams.injection_flagged_answers > 0 ? "var(--color-danger)" : "var(--color-success)" }}>
                 {overview.exams.injection_flagged_answers}
               </strong>
               <div style={{ fontSize: 11.5, opacity: 0.72 }}>سپر ضدتزریق تشریحی</div>
@@ -869,7 +869,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
                 style={{
                   padding: 12,
                   borderRadius: 10,
-                  background: pResult.injection_flagged ? "rgba(220,38,38,0.08)" : "rgba(22,163,74,0.08)",
+                  background: pResult.injection_flagged ? "rgba(220,38,38,0.08)" : "color-mix(in srgb, var(--color-success) 8%, transparent)",
                   display: "grid",
                   gap: 6,
                   fontSize: 13,
@@ -877,9 +877,9 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
               >
                 <div style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700 }}>
                   {pResult.injection_flagged ? (
-                    <ShieldAlert size={16} color="#b91c1c" />
+                    <ShieldAlert size={16} color="var(--color-danger)" />
                   ) : (
-                    <CheckCircle2 size={16} color="#15803d" />
+                    <CheckCircle2 size={16} color="var(--color-success)" />
                   )}
                   <span>
                     نمره: {pResult.earned_points} / {pResult.max_points} · منبع: {pResult.grading_source}
@@ -887,7 +887,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
                 </div>
                 {pResult.feedback_fa ? <div>{pResult.feedback_fa}</div> : null}
                 {pResult.injection_reasons?.length ? (
-                  <div style={{ fontSize: 11.5, color: "#b91c1c" }}>
+                  <div style={{ fontSize: 11.5, color: "var(--color-danger)" }}>
                     الگوهای شناسایی‌شده: {pResult.injection_reasons.join("، ")}
                   </div>
                 ) : null}

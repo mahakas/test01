@@ -461,7 +461,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
                   background: summary.ready_for_zero_gap
                     ? "rgba(16, 185, 129, 0.12)"
                     : "rgba(245, 158, 11, 0.12)",
-                  color: summary.ready_for_zero_gap ? "#065f46" : "#92400e",
+                  color: summary.ready_for_zero_gap ? "#065f46" : "var(--color-warning)",
                 }}
               >
                 {summary.ready_for_zero_gap ? <CheckCircle2 size={17} /> : <ShieldAlert size={17} />}

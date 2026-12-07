@@ -233,7 +233,7 @@ export default function ExamsWorkspace() {
               padding: "4px 10px",
               borderRadius: 999,
               background: "rgba(22,163,74,0.10)",
-              color: "#15803d",
+              color: "var(--color-success)",
               fontWeight: 600,
             }}
           >
@@ -373,7 +373,7 @@ export default function ExamsWorkspace() {
           </div>
 
           {error ? (
-            <div style={{ display: "flex", gap: 8, alignItems: "center", color: "#b91c1c", fontSize: 13 }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--color-danger)", fontSize: 13 }}>
               <AlertCircle size={16} />
               <span>{error}</span>
             </div>
@@ -446,7 +446,7 @@ export default function ExamsWorkspace() {
                         alignItems: "center",
                         fontSize: 13,
                         fontWeight: 700,
-                        color: "#15803d",
+                        color: "var(--color-success)",
                       }}
                     >
                       <CheckCircle2 size={15} />

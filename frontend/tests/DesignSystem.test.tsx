@@ -1,0 +1,162 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import Badge from "@/components/ui/Badge";
+import Button, { ButtonLink, buttonClass } from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Modal from "@/components/ui/Modal";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import Table from "@/components/ui/Table";
+import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/ui/States";
+
+const readCss = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
+
+describe("Design tokens contract", () => {
+  const tokens = readCss("app/tokens.css");
+
+  it("tokens.css is the single source: defines the full runtime palette contract", () => {
+    for (const name of [
+      "--ink", "--ink-secondary", "--muted", "--line", "--line-strong", "--canvas",
+      "--card", "--elevated", "--surface-muted", "--teal", "--teal-dark", "--teal-soft",
+      "--accent-ink", "--success", "--warning", "--danger", "--ui-font-family",
+      "--radius-card", "--radius-control", "--shadow", "--touch-min",
+    ]) {
+      expect(tokens, `missing ${name}`).toContain(`${name}:`);
+    }
+  });
+
+  it("defines semantic aliases and the typography/spacing/control scales", () => {
+    for (const name of [
+      "--color-text", "--color-surface", "--color-border", "--color-accent",
+      "--text-xs", "--text-sm", "--text-base", "--text-md", "--text-lg", "--text-2xl",
+      "--space-1", "--space-4", "--space-6", "--control-h", "--control-h-sm",
+      "--shadow-soft", "--radius-md", "--z-modal",
+    ]) {
+      expect(tokens, `missing ${name}`).toContain(`${name}:`);
+    }
+  });
+
+  it("keeps visual-style variants (standard / modern / compact) for radius", () => {
+    expect(tokens).toContain('[data-visual-style="modern"]');
+    expect(tokens).toContain('[data-visual-style="compact"]');
+    expect(tokens).toContain(':root[data-visual-style="standard"]');
+  });
+});
+
+describe("CSS architecture invariants (regression guards)", () => {
+  it("globals.css has no duplicated single-class definitions", () => {
+    // Regression guard for the merged duplicate definitions (Phase B):
+    // the same exact single-class selector must not appear as its own block twice.
+    // (Base + state/multi-selector rules like `.btn {}` + `.btn:hover {}` are fine.)
+    const src = readCss("app/globals.css");
+    const defs = new Map<string, number>();
+    for (const line of src.split("\n")) {
+      const m = line.match(/^(\.[a-z][\w-]*)\s*\{/);
+      if (m && !line.slice(0, line.indexOf("{")).includes(",")) {
+        defs.set(m[1], (defs.get(m[1]) ?? 0) + 1);
+      }
+    }
+    const dups = [...defs.entries()].filter(([, n]) => n > 1);
+    expect(dups, `duplicated: ${dups.map(([s]) => s).join(", ")}`).toEqual([]);
+  });
+
+  it("globals.css does not re-define design tokens (they live in tokens.css only)", () => {
+    const globals = readCss("app/globals.css");
+    expect(globals).not.toContain("--radius-card:");
+    expect(globals).not.toContain("--shadow:");
+  });
+
+  it("layout imports tokens.css before globals.css", () => {
+    const layout = readCss === undefined ? "" : fs.readFileSync(path.join(process.cwd(), "app/layout.tsx"), "utf8");
+    const tokensIdx = layout.indexOf('import "./tokens.css"');
+    const globalsIdx = layout.indexOf('import "./globals.css"');
+    expect(tokensIdx).toBeGreaterThan(-1);
+    expect(globalsIdx).toBeGreaterThan(-1);
+    expect(tokensIdx).toBeLessThan(globalsIdx);
+  });
+});
+
+describe("UI primitives", () => {
+  it("Button maps variants to the shared legacy classes + ds modifiers", () => {
+    expect(buttonClass("primary")).toContain("primary-button");
+    expect(buttonClass("danger")).toContain("danger-button");
+    expect(buttonClass("outline", "sm", true)).toContain("ds-btn--sm");
+    expect(buttonClass("outline", "sm", true)).toContain("ds-btn--block");
+  });
+
+  it("Button disables and marks busy while loading", () => {
+    render(<Button loading>ذخیره</Button>);
+    const btn = screen.getByRole("button", { name: /ذخیره/ });
+    expect(btn).toBeDisabled();
+    expect(btn.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("ButtonLink renders an anchor with button styling", () => {
+    render(<ButtonLink href="/app">برو</ButtonLink>);
+    const link = screen.getByRole("link", { name: /برو/ });
+    expect(link.getAttribute("href")).toBe("/app");
+    expect(link.className).toContain("primary-button");
+  });
+
+  it("Badge renders tone classes", () => {
+    const { container } = render(<Badge tone="success">فعال</Badge>);
+    expect(container.querySelector(".ds-badge--success")).not.toBeNull();
+  });
+
+  it("StatCard renders label/value/hint", () => {
+    render(<StatCard label="دانش‌آموزان" value="۱۲۰" hint="امروز" />);
+    expect(screen.getByText("دانش‌آموزان")).toBeDefined();
+    expect(screen.getByText("۱۲۰")).toBeDefined();
+  });
+
+  it("PageHeader renders title/description/actions", () => {
+    render(<PageHeader title="گزارش‌ها" description="ماهانه" actions={<button type="button">خروجی</button>} />);
+    expect(screen.getByRole("heading", { name: "گزارش‌ها" })).toBeDefined();
+    expect(screen.getByText("ماهانه")).toBeDefined();
+  });
+
+  it("Card renders title and body", () => {
+    render(<Card title="عنوان">بدنه</Card>);
+    expect(screen.getByRole("heading", { name: "عنوان" })).toBeDefined();
+    expect(screen.getByText("بدنه")).toBeDefined();
+  });
+
+  it("Table renders rows and the empty state", () => {
+    type Row = { id: number; name: string };
+    const cols = [{ key: "name", header: "نام" }];
+    const { rerender } = render(
+      <Table<Row> columns={cols} rows={[{ id: 1, name: "الف" }]} rowKey={(r) => String(r.id)} />
+    );
+    expect(screen.getByText("الف")).toBeDefined();
+    rerender(<Table<Row> columns={cols} rows={[]} rowKey={(r) => String(r.id)} empty={<span>خالی</span>} />);
+    expect(screen.getByText("خالی")).toBeDefined();
+  });
+
+  it("Modal closes on Escape and exposes dialog semantics", () => {
+    const onClose = vi.fn();
+    render(
+      <Modal title="عنوان" onClose={onClose}>
+        محتوا
+      </Modal>
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    fireEvent.keyDown(dialog.closest(".ds-modal-backdrop")!, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("States render with roles", () => {
+    const { container } = render(
+      <div>
+        <LoadingState />
+        <EmptyState title="چیزی نیست" />
+        <ErrorState message="خطا" onRetry={() => {}} />
+        <Skeleton height={20} />
+      </div>
+    );
+    expect(container.querySelectorAll('[role="status"]').length).toBeGreaterThan(0);
+    expect(container.querySelector('[role="alert"]')).not.toBeNull();
+  });
+});
