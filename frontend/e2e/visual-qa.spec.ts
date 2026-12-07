@@ -124,12 +124,18 @@ async function loginAdmin(context: BrowserContext): Promise<void> {
 async function setThemeViaUi(page: Page, theme: "light" | "dark", role: "student" | "admin"): Promise<void> {
   for (let i = 0; i < 4; i++) {
     const mode = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-    if (mode === theme) break;
+    if (mode === theme) return;
     const btn =
       role === "student"
         ? page.locator("button.theme-toggle").first()
         : page.locator('button[aria-label="تغییر سریع حالت رنگ"]').first();
-    await btn.click({ timeout: 5000 });
+    try {
+      await btn.click({ timeout: 3000 });
+    } catch {
+      // Page without the theme control (immersive/standalone view) — record the
+      // mismatch through the soft assertion below and continue the sweep.
+      break;
+    }
     await page.waitForTimeout(450);
   }
   const applied = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
