@@ -95,9 +95,9 @@ const OFFICIAL_PLANS = [
 ];
 
 const STATUS_BADGE: Record<string, { label: string; color: string }> = {
-  published: { label: "منتشرشده", color: "#15803d" },
-  draft: { label: "پیش‌نویس", color: "#b45309" },
-  archived: { label: "آرشیوشده", color: "#475569" },
+  published: { label: "منتشرشده", color: "var(--color-success)" },
+  draft: { label: "پیش‌نویس", color: "var(--color-warning)" },
+  archived: { label: "آرشیوشده", color: "var(--color-text-secondary)" },
 };
 
 export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: Props) {
@@ -480,14 +480,14 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
         <div
           role="status"
           className="account-card"
-          style={{ padding: "10px 14px", color: "#15803d", background: "rgba(22,163,74,0.08)" }}
+          style={{ padding: "10px 14px", color: "var(--color-success)", background: "color-mix(in srgb, var(--color-success) 8%, transparent)" }}
         >
           <CheckCircle2 size={15} style={{ display: "inline", marginInlineEnd: 6 }} />
           {message}
         </div>
       ) : null}
       {error ? (
-        <div role="alert" className="account-card" style={{ padding: "10px 14px", color: "#b91c1c" }}>
+        <div role="alert" className="account-card" style={{ padding: "10px 14px", color: "var(--color-danger)" }}>
           {error}
         </div>
       ) : null}
@@ -661,7 +661,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
             ) : (
               <div style={{ display: "grid", gap: 8 }}>
                 {courses.map((c) => {
-                  const badge = STATUS_BADGE[c.status] ?? { label: c.status, color: "#475569" };
+                  const badge = STATUS_BADGE[c.status] ?? { label: c.status, color: "var(--color-text-secondary)" };
                   return (
                     <div
                       key={c.id}
@@ -725,7 +725,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                         <button
                           type="button"
                           className="outline-button"
-                          style={{ fontSize: 12, color: "#b91c1c" }}
+                          style={{ fontSize: 12, color: "var(--color-danger)" }}
                           onClick={() => void handleDeleteCourse(c.id)}
                           aria-label={`حذف دوره ${c.title_fa}`}
                         >
@@ -761,7 +761,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13 }}>
                       {ls.sort_order}. {ls.title_fa}{" "}
-                      {ls.is_preview ? <span style={{ fontSize: 11, color: "#2563eb" }}>(پیش‌نمایش)</span> : null}
+                      {ls.is_preview ? <span style={{ fontSize: 11, color: "var(--color-info)" }}>(پیش‌نمایش)</span> : null}
                     </div>
                     <div style={{ fontSize: 11, opacity: 0.72 }}>
                       {ls.content_type} • {ls.duration_minutes} دقیقه • {ls.checklist.length} مورد چک‌لیست •{" "}
@@ -771,7 +771,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                   <button
                     type="button"
                     className="outline-button"
-                    style={{ fontSize: 12, color: "#b91c1c" }}
+                    style={{ fontSize: 12, color: "var(--color-danger)" }}
                     onClick={() => void handleDeleteLesson(ls.id)}
                     aria-label={`حذف درس ${ls.title_fa}`}
                   >
@@ -938,11 +938,11 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
             >
               <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700 }}>
                 {safetyResult.flag === "crisis_referral" ? (
-                  <ShieldAlert size={18} color="#dc2626" />
+                  <ShieldAlert size={18} color="var(--color-danger)" />
                 ) : safetyResult.flag === "safe" ? (
-                  <ShieldCheck size={18} color="#16a34a" />
+                  <ShieldCheck size={18} color="var(--color-success)" />
                 ) : (
-                  <AlertTriangle size={18} color="#d97706" />
+                  <AlertTriangle size={18} color="var(--amber)" />
                 )}
                 <span>
                   پرچم: <code>{safetyResult.flag}</code> · شدت: <code>{safetyResult.severity}</code> ·

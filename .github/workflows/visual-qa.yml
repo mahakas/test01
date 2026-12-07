@@ -1,0 +1,162 @@
+name: visual-qa
+
+# Phase F — real-browser visual QA (Playwright screenshots: light/dark × desktop/mobile).
+# The "before" job screenshots the default branch (pre-design-system baseline) for
+# before/after comparison; the "after" job screenshots this branch.
+#
+# Delivery (two channels):
+#   1. GitHub artifacts: visual-qa-before / visual-qa-after (for the Actions UI)
+#   2. Branch `qa-artifacts/<run>-<shot>` with the PNGs + server logs
+#      (downloadable via plain git — works from restricted networks)
+
+on:
+  workflow_dispatch:
+    inputs:
+      capture_base:
+        description: "Also capture the 'before' baseline from the default branch"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: ${{ fromJSON(inputs.capture_base && '["after","before"]' || '["after"]') }}
+    name: screenshots (${{ matrix.shot }})
+    env:
+      DATABASE_URL: sqlite+aiosqlite:////tmp/qa_preview.sqlite3
+      LLM_BASE_URL: http://127.0.0.1:9
+      LLM_API_KEY: qa-visual-key
+      VISION_MODEL_A: qa-a
+      VISION_MODEL_B: qa-b
+      VISION_MODEL_PRIMARY: qa-a
+      SECRET_KEY: qa-visual-secret-key-32-chars-minimum
+      ADMIN_PASSWORD: QaAdminPass1
+      DEMO_MODE: "true"
+      # The browser calls the API through the Next.js proxy, so its Origin
+      # (http://127.0.0.1:3000) never matches the API Host — whitelist it so
+      # cookie-authenticated mutations pass the CSRF origin check.
+      CSRF_ALLOWED_ORIGINS: http://127.0.0.1:3000
+      LOGIN_IP_LIMIT: "500"
+      LOGIN_PHONE_LIMIT: "500"
+      QA_STUDENT_PHONE: "09120000002"
+      QA_STUDENT_PASSWORD: "QaVisualPass1"
+      QA_ADMIN_USERNAME: "admin"
+      QA_ADMIN_PASSWORD: "QaAdminPass1"
+    steps:
+      - name: Checkout app code (${{ matrix.shot }})
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.shot == 'before' && github.event.repository.default_branch || github.ref }}
+          fetch-depth: 1
+
+      - name: Overlay QA tooling (e2e spec, config, seed script, playwright dep) from the branch
+        if: matrix.shot == 'before'
+        run: |
+          git fetch --depth=1 origin "+refs/heads/${GITHUB_REF_NAME}:refs/remotes/origin/${GITHUB_REF_NAME}"
+          git checkout "origin/${GITHUB_REF_NAME}" -- \
+            frontend/e2e frontend/playwright.config.ts \
+            frontend/package.json frontend/package-lock.json \
+            backend/scripts/seed_preview_db.py
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.lock
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: python -m pip install --require-hashes -r requirements-dev.lock
+
+      - name: Seed QA database (real seed paths + QA fixtures)
+        working-directory: backend
+        shell: bash
+        run: python scripts/seed_preview_db.py 2>&1 | tee /tmp/seed.log
+
+      - name: Start backend (uvicorn :8090)
+        working-directory: backend
+        run: |
+          nohup python -m uvicorn app.main:app --host 0.0.0.0 --port 8090 > /tmp/uvicorn.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8090/health > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:8090/health > /dev/null
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          BACKEND_ORIGIN: http://127.0.0.1:8090
+          PREVIEW_FRAME_ANCESTORS: https://*.github.dev https://*.githubpreview.dev
+        run: npx next build
+
+      - name: Start frontend (next :3000)
+        working-directory: frontend
+        env:
+          BACKEND_ORIGIN: http://127.0.0.1:8090
+        run: |
+          nohup npx next start --hostname 0.0.0.0 --port 3000 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:3000/ > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:3000/ > /dev/null
+
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture screenshots
+        working-directory: frontend
+        run: npx playwright test --config playwright.config.ts
+
+      - name: Upload screenshots (Actions artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-qa-${{ matrix.shot }}
+          path: frontend/screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish screenshots to qa-artifacts branch (git-downloadable)
+        if: always()
+        run: |
+          set -x
+          BR="qa-artifacts/${GITHUB_RUN_ID}-${{ matrix.shot }}"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git fetch --depth=1 origin "+refs/heads/${GITHUB_REF_NAME}:refs/remotes/origin/${GITHUB_REF_NAME}"
+          git checkout -B "$BR" "origin/${GITHUB_REF_NAME}"
+          mkdir -p "qa-out/screenshots-${{ matrix.shot }}"
+          cp -r frontend/screenshots/. "qa-out/screenshots-${{ matrix.shot }}/" 2>/dev/null || true
+          for f in /tmp/seed.log /tmp/uvicorn.log /tmp/next.log; do [ -f "$f" ] && cp "$f" "qa-out/" || true; done
+          if [ -d frontend/e2e-results ]; then cp -r frontend/e2e-results "qa-out/" || true; fi
+          git add -A
+          git commit -m "qa: visual screenshots (${{ matrix.shot }}) run ${GITHUB_RUN_ID}" || echo "nothing to commit"
+          git push origin "$BR" --force
+
+      - name: Failure diagnostics as annotations
+        if: failure()
+        run: |
+          echo "::error::seed log tail: $(tail -3 /tmp/seed.log 2>/dev/null | tr '\n' ' | ')"
+          echo "::error::uvicorn log tail: $(tail -3 /tmp/uvicorn.log 2>/dev/null | tr '\n' ' | ')"
+          echo "::error::next log tail: $(tail -3 /tmp/next.log 2>/dev/null | tr '\n' ' | ')"
+          tail -30 /tmp/uvicorn.log 2>/dev/null || true
+          tail -30 /tmp/next.log 2>/dev/null || true

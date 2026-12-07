@@ -266,7 +266,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                 margin: "12px 18px 0",
                 borderRadius: 12,
                 background: "rgba(220, 38, 38, 0.10)",
-                color: "#b91c1c",
+                color: "var(--color-danger)",
                 fontSize: 13,
               }}
             >
@@ -370,8 +370,8 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                         fontSize: 12,
                         padding: "3px 10px",
                         borderRadius: 999,
-                        background: "rgba(220,38,38,0.12)",
-                        color: "#b91c1c",
+                        background: "color-mix(in srgb, var(--color-danger) 12%, transparent)",
+                        color: "var(--color-danger)",
                         marginBottom: 8,
                       }}
                     >

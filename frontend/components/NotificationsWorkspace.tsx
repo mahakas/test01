@@ -231,7 +231,7 @@ export default function NotificationsWorkspace() {
           style={{
             padding: "10px 14px",
             borderRadius: 10,
-            background: "rgba(37,99,235,0.1)",
+            background: "color-mix(in srgb, var(--color-info) 10%, transparent)",
             border: "1px solid rgba(37,99,235,0.28)",
             fontSize: 13,
           }}
@@ -440,7 +440,7 @@ export default function NotificationsWorkspace() {
               ) : null}
               {item.action_url ? (
                 <div>
-                  <Link href={item.action_url} style={{ fontSize: 12.5, color: "#2563eb" }}>
+                  <Link href={item.action_url} style={{ fontSize: 12.5, color: "var(--color-info)" }}>
                     باز کردن بخش مرتبط ←
                   </Link>
                 </div>

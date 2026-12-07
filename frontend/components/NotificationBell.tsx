@@ -140,7 +140,7 @@ export default function NotificationBell() {
               height: 18,
               padding: "0 4px",
               borderRadius: 999,
-              background: "#dc2626",
+              background: "var(--color-danger)",
               color: "#fff",
               fontSize: 11,
               fontWeight: 700,
@@ -195,7 +195,7 @@ export default function NotificationBell() {
                     gap: 4,
                     background: "none",
                     border: 0,
-                    color: "#2563eb",
+                    color: "var(--color-info)",
                     cursor: "pointer",
                   }}
                 >
@@ -242,7 +242,7 @@ export default function NotificationBell() {
                           fontSize: 11,
                           background: "none",
                           border: 0,
-                          color: "#2563eb",
+                          color: "var(--color-info)",
                           cursor: "pointer",
                           flexShrink: 0,
                         }}
@@ -261,7 +261,7 @@ export default function NotificationBell() {
                         if (!item.is_read) void handleMarkRead(item.id);
                         setOpen(false);
                       }}
-                      style={{ display: "inline-block", marginTop: 4, fontSize: 11, color: "#2563eb" }}
+                      style={{ display: "inline-block", marginTop: 4, fontSize: 11, color: "var(--color-info)" }}
                     >
                       مشاهده ←
                     </Link>
@@ -281,7 +281,7 @@ export default function NotificationBell() {
             <Link
               href="/app/notifications"
               onClick={() => setOpen(false)}
-              style={{ fontSize: 12.5, fontWeight: 600, color: "#2563eb" }}
+              style={{ fontSize: 12.5, fontWeight: 600, color: "var(--color-info)" }}
             >
               باز کردن مرکز کامل اعلان‌ها
             </Link>

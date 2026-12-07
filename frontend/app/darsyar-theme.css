@@ -3,13 +3,8 @@
  * Based on the selected reference: airy pastel canvas, clean white panels,
  * mint-green emphasis, soft elevation and consistent rounded controls.
  * User-selected palette variables remain authoritative; dark mode is preserved.
+ * (Token definitions live in app/tokens.css — this file styles the theme only.)
  */
-:root[data-visual-style="standard"],
-:root:not([data-visual-style]) {
-  --radius-card: 18px;
-  --radius-control: 12px;
-  --shadow: 0 16px 42px rgba(31, 66, 57, .075);
-}
 
 html,
 body {

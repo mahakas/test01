@@ -155,7 +155,7 @@ export default function StudentClassesWorkspace() {
           style={{
             padding: "10px 14px",
             borderRadius: 10,
-            background: "rgba(37,99,235,0.1)",
+            background: "color-mix(in srgb, var(--color-info) 10%, transparent)",
             border: "1px solid rgba(37,99,235,0.28)",
             fontSize: 13,
           }}
@@ -201,7 +201,7 @@ export default function StudentClassesWorkspace() {
                       <p style={{ margin: 0, fontSize: 13.5, whiteSpace: "pre-wrap" }}>{a.instructions_md}</p>
                     ) : null}
                     {sub?.status === "graded" ? (
-                      <div style={{ padding: 10, borderRadius: 8, background: "rgba(22,163,74,0.1)", fontSize: 13 }}>
+                      <div style={{ padding: 10, borderRadius: 8, background: "color-mix(in srgb, var(--color-success) 10%, transparent)", fontSize: 13 }}>
                         <CheckCircle2 size={14} style={{ display: "inline" }} />{" "}
                         <strong>
                           نمره: {sub.score} از {a.max_score}

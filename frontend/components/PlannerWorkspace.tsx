@@ -253,7 +253,7 @@ export default function PlannerWorkspace() {
           style={{
             padding: "10px 14px",
             borderRadius: 10,
-            background: "rgba(37,99,235,0.1)",
+            background: "color-mix(in srgb, var(--color-info) 10%, transparent)",
             border: "1px solid rgba(37,99,235,0.28)",
             fontSize: 13,
           }}
@@ -304,7 +304,7 @@ export default function PlannerWorkspace() {
                 style={{
                   padding: "6px 12px",
                   borderRadius: 999,
-                  background: tg.days_left <= 7 ? "rgba(220,38,38,0.1)" : "rgba(37,99,235,0.08)",
+                  background: tg.days_left <= 7 ? "rgba(220,38,38,0.1)" : "color-mix(in srgb, var(--color-info) 8%, transparent)",
                   fontSize: 12.5,
                   display: "inline-flex",
                   alignItems: "center",
@@ -445,7 +445,7 @@ export default function PlannerWorkspace() {
                           }}
                         >
                           {t.status === "done" ? (
-                            <CheckCircle2 size={17} color="#16a34a" />
+                            <CheckCircle2 size={17} color="var(--color-success)" />
                           ) : (
                             <Circle size={17} />
                           )}

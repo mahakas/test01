@@ -108,7 +108,7 @@ export default function AdminBookReviewSection({
             .map((t) => ({ key: `t-${t.id}`, label: `T${t.sequence_index}`, color: "#0284c7", bbox: t.bbox! })),
           ...activePageArtifacts.charts
             .filter((c) => c.bbox)
-            .map((c) => ({ key: `c-${c.id}`, label: `C${c.sequence_index}`, color: "#d97706", bbox: c.bbox! })),
+            .map((c) => ({ key: `c-${c.id}`, label: `C${c.sequence_index}`, color: "var(--amber)", bbox: c.bbox! })),
         ]
       : [];
 

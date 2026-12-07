@@ -336,7 +336,7 @@ export default function ParentPortalPage() {
               style={{
                 padding: "10px 14px",
                 borderRadius: 10,
-                background: "rgba(37,99,235,0.1)",
+                background: "color-mix(in srgb, var(--color-info) 10%, transparent)",
                 border: "1px solid rgba(37,99,235,0.28)",
                 fontSize: 13,
               }}
@@ -445,7 +445,7 @@ export default function ParentPortalPage() {
                           }}
                         >
                           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                            <AlertTriangle size={17} color="#d97706" />
+                            <AlertTriangle size={17} color="var(--amber)" />
                             <h3 style={{ margin: 0, fontSize: 15 }}>هشدارهای هوشمند ({report.alerts.length})</h3>
                           </div>
                           {report.alerts.map((al, i) => (
@@ -506,7 +506,7 @@ export default function ParentPortalPage() {
                                   borderRadius: 999,
                                   fontSize: 12,
                                   background:
-                                    w.p_know < 0.5 ? "rgba(220,38,38,0.12)" : "rgba(234,179,8,0.14)",
+                                    w.p_know < 0.5 ? "color-mix(in srgb, var(--color-danger) 12%, transparent)" : "color-mix(in srgb, var(--color-warning) 14%, transparent)",
                                 }}
                               >
                                 {w.book_title} · {w.skill_key}: {Math.round(w.p_know * 100)}٪

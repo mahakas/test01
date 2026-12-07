@@ -36,7 +36,7 @@ import {
 } from "@/lib/learningAnalytics";
 
 const CHART_COLORS = {
-  reviews: "#2563eb",   // blue — flashcard reviews
+  reviews: "var(--color-info)",   // blue — flashcard reviews
   exams: "#f59e0b",     // amber — exam submissions
   exercises: "#10b981", // green — practice-question answers (Phase 12)
   other: "#a1a1aa",     // zinc — mistake bookkeeping & evidence (Phase 12)

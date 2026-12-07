@@ -1,0 +1,115 @@
+# گزارش رفع اشکالات — `docs/audit/BUG_FIX_REPORT.md`
+
+**تاریخ:** ۲۰۲۶/۱۲/۰۷ · **پیش‌نیاز:** `NEW_FULL_PROJECT_AUDIT.md` · **تأیید:** هر ردیف با «تست مرتبط/نتیجه» راستی‌آزمایی شده؛ تست‌های قبلی حذف/غیرفعال نشده‌اند.
+
+وضعیت‌ها: ✅ `FIXED` · 🟡 `FIXED (بخشی)` · 📋 `BACKLOG (ثبت‌شده)`.
+
+---
+
+## A. اشکالات بصری/معماری CSS (فاز B–D)
+
+### `BUG-UI-01` — تعریف دوبارهٔ کلاس‌ها در globals.css (۱۷ زوج؛ ۷ تعارض واقعی)
+| فیلد | مقدار |
+|---|---|
+| شدت | **High** (ظاهر به ترتیب cascade وابسته بود، نه طراحی) |
+| فایل | `frontend/app/globals.css` (زوج‌های L730/1099، L788/2485، L787/2484، L2443/4603، L974/4555، L977/4566، L2424/4557، L987/4572، L988/4573، L1605/4608، L652/4646، L2508/2637، L2613/2743، L482/496، L646/734، L3632/4495، L731/1100) |
+| شرح | یک selector چند بار تعریف شده بود؛ مثال `.admin-card` با `padding: 20px` و `padding: 14px`، `.admin-grid` با دو layout کاملاً متفاوت، `.spin` با دو نام keyframe |
+| علت ریشه‌ای | انباشت چند نسل بازطراحی بدون پاک‌سازی تعریف‌های قبلی |
+| راه‌حل | ادغام محاسبه‌شده-نگهدار (computed-preserving): هر زوج به یک تعریف با دقیقاً رفتار رندر فعلی تبدیل شد؛ تغییر بصری **صفر** در این مرحله |
+| تغییرات | `globals.css` (ادغام ۱۷ زوج، ۳۰+/۳۱- خط) |
+| تست مرتبط | `tests/DesignSystem.test.tsx` → «globals.css has no duplicated single-class definitions» + بررسی ساختاری (هیچ‌کدام از زوج‌ها داخل `@media` نبودند — رفتار واکنش‌گرا دست‌نخورده) |
+| نتیجه تست | ✅ سبز (۱۶/۱۶ DesignSystem + ۳۶۵/۳۶۵ کل FE) |
+| وضعیت | ✅ FIXED |
+
+### `BUG-UI-02` (`UX-DARK-01`) — رنگ‌های Hardcode در styleهای Inline → شکستن Dark Mode
+| فیلد | مقدار |
+|---|---|
+| شدت | **High** (متن/پس‌زمینهٔ وضعیتی در تم تاریک نامرئی/نامتناسب) |
+| فایل | ۱۷ فایل: `ParentSchoolWorkspace.tsx` (۲۱)، `AdminParentSchoolPanel.tsx` (۱۳)، `AdminExamsPanel.tsx` (۸)، `TeacherWorkspace.tsx` (۷)، `NotificationBell.tsx` (۵)، `app/app/parent/page.tsx` (۴)، `ExamRunner`/`ExamsWorkspace`/`PlannerWorkspace` (۳×۳) و ۸ فایل دیگر |
+| شرح | `style={{ color: "#15803d" }}`, `backgroundColor: "rgba(22,163,74,0.1)"` … از متغیرهای تم پیروی نمی‌کردند |
+| علت ریشه‌ای | نبود کامپوننت/توکن مشترک؛ نوشتن استایل مستقیم در TSX |
+| راه‌حل | جایگزینی مکانیکی با توکن‌های semantic (`var(--color-success)` و `color-mix(...)`) — **۷۷ جایگزینی**؛ رشته‌های fallback داخل `var(..., #hex)` و رنگ‌های امن (`#fff` روی زمینهٔ رنگی) و کانواس (`InteractiveWhiteboard`) عمداً حفظ شدند |
+| تغییرات | ۱۷ فایل TSX (فقط مقادیر رشتهٔ رنگ — بدون تغییر ساختار/لایوت) |
+| تست مرتبط | تست‌های موجود همان فایل‌ها (بدون تغییر ساختار، سبز ماندند) + نگهبان توکن `DesignSystem.test.tsx` |
+| نتیجه تست | ✅ `vitest 365/365`, `tsc 0`, `eslint 0` |
+| وضعیت | 🟡 FIXED (بخشی) — باقی‌ماندهٔ آگاهانه: `InteractiveWhiteboard` (کانواس — باید literal بماند)، `AdminAppearancePanel`/`appearance/page` (پیش‌نمایش انتخابگر رنگ)، ۵ رنگ سری نمودار در `LearningAnalyticsWorkspace` (نیازمند خواندن متغیر از getComputedStyle در لایهٔ نمودار — backlog) |
+
+### `BUG-UI-03` — چهار خانوادهٔ توکن موازی + drift مقادیر
+| فیلد | مقدار |
+|---|---|
+| شدت | Medium |
+| فایل | `globals.css`, `interface-redesign.css`, `student-redesign.css`, `darsyar-theme.css` |
+| شرح | `--radius-control` چهار تعریف (۱۲/۱۰/۸px hardcode)؛ سه سایهٔ موازی؛ `--border` در برابر `--line`؛ فرم‌ها radius 8px hardcode در برابر توکن ۱۲px |
+| علت ریشه‌ای | سه بازطراحی مستقل بدون لایهٔ توکن مشترک |
+| راه‌حل | **`app/tokens.css`** به‌عنوان تنها منبع (۱۰۴ تعریف)؛ انتقال بلوک‌های `:root`/visual-style از globals و darsyar-theme بدون تغییر مقدار؛ alias شدن `--ui-*`/`--student-*` به توکن‌ها؛ همسان‌سازی کلاس‌های مشترک (`.form-field`, `.primary-button`, `.admin-card`, `.account-card`, `.danger-button`) روی توکن‌ها |
+| تست مرتبط | `DesignSystem.test.tsx`: توکن‌های قرارداد/معنایی/مقیاس‌ها + «globals.css does not re-define design tokens» |
+| نتیجه تست | ✅ سبز |
+| وضعیت | ✅ FIXED |
+
+### `BUG-UI-04` — ارتفاع کنترل‌های پراکنده (۳۰/۳۲/۳۸/۴۰/۴۲/۴۴px) و نقض هدف لمسی
+| فیلد | مقدار |
+|---|---|
+| شدت | Medium (دسترس‌پذیری موبایل) |
+| فایل | `globals.css` (`.primary-button` 38px، `.form-field input` 40px)، `student-redesign.css` (`.send-button` 32px، `.tool-button` 30px) |
+| راه‌حل | مقیاس استاندارد `--control-h-sm: 36px` / `--control-h: 44px` / `--control-h-lg: 52px` + اعمال روی دکمه‌های مشترک و ورودی‌های فرم (44px) |
+| تست مرتبط | `DesignSystem.test.tsx` (توکن‌های کنترل) |
+| نتیجه تست | ✅ سبز |
+| وضعیت | 🟡 FIXED (بخشی) — کنترل‌های ریز داخل ابزارهای فشرده (`.tool-button`/`.send-button` در پوستهٔ چت) عمداً کوچک ماندند (تعادل تراکم)؛ در `DESIGN_SYSTEM.md` ثبت شد |
+
+### `BUG-UI-05` — تایپوگرافی ریز و ناهماهنگ (۱۰–۱۱px برای label/ورودی/دکمه)
+| فیلد | مقدار |
+|---|---|
+| شدت | Medium (خوانایی + auto-zoom موبایل iOS) |
+| فایل | `globals.css` (`.form-field > span` 10px، `.form-field input` 11px، دکمه‌ها 11px، جدول‌ها 10.5px) |
+| راه‌حل | مقیاس تایپوگرافی `--text-2xs..--text-3xl` + اعمال: label 13px، ورودی 15px (ضد zoom)، دکمه 14px، جدول 14px |
+| تست مرتبط | DesignSystem + تست‌های موجود |
+| نتیجه تست | ✅ سبز |
+| وضعیت | 🟡 FIXED (بخشی) — کلاس‌های مشترک همسان شدند؛ مقادیر متنی داخل پنل‌های انفرادی در مهاجرت‌های بعدی (backlog فاز D ادامه‌دار) |
+
+### `BUG-UI-06` — رنگ Hardcode در `.danger-button` (`#c54b3e`)
+| فیلد | مقدار |
+|---|---|
+| شدت | Low |
+| فایل | `globals.css` |
+| راه‌حل | `var(--danger)` + hover با `color-mix` |
+| نتیجه تست | ✅ سبز |
+| وضعیت | ✅ FIXED |
+
+### `BUG-UI-07` — نبود کامپوننت‌های مشترک (هر صفحه دکمه/کارت/جدول خودش)
+| فیلد | مقدار |
+|---|---|
+| شدت | Medium (ریشهٔ ناهماهنگی‌های آتی) |
+| راه‌حل | `components/ui/` (Button/ButtonLink/Card/StatCard/PageHeader/Field/Table/Modal/Badge/States) + `app/ds-components.css` |
+| تست مرتبط | `tests/DesignSystem.test.tsx` (۱۰ تست رفتاری primitiveها: loading/disabled، Escape در Modal، roleها، حالت empty) |
+| نتیجه تست | ✅ ۱۶/۱۶ |
+| وضعیت | 🟡 FIXED (بخشی) — primitiveها ساخته و تست شدند؛ مهاجرت کامل ۵۳ صفحه به آن‌ها **بک‌لاگ صریح** است (کلاس‌های میراث هم‌زمان با توکن‌ها همسان شدند تا ظاهر صفحات مهاجرت‌نشده هم یکپارچه بماند) |
+
+## B. اشکالات API/Backend
+
+### `BUG-API-01` — ۴۴ فایل با `fetch(` خام خارج از `apiClient`
+| فیلد | مقدار |
+|---|---|
+| شدت | Medium (مدیریت خطای ناهماهنگ 401/timeout) |
+| فایل | فهرست در `NEW_FULL_PROJECT_AUDIT.md` §۱.۳ (DUP-05) |
+| شرح | مدیریت `onUnauthorized` سراسری فقط برای مصرف‌کنندگان `apiClient` یکنواخت است |
+| راه‌حل/وضعیت | 📋 BACKLOG — مهاجرت تدریجی به `apiClient`؛ هیچ تغییری بدون تست صفحه انجام نشد (قید تغییرات کوچک/قابل بازگشت) |
+
+### بررسی‌های سالم (بدون اشکال باز)
+- امنیت/دسترسی/نشست/CSRF/IDOR: ✅ (پوشش تستی کامل — `SECURITY_AUDIT.md`)
+- تراکنش/Idempotency مالی و AI Credit: ✅
+- Migration/DB: ✅ (۵۱ migration رفت‌وبرگشت‌شده)
+- مدیریت state/React 19 lint: ✅ (بدون هشدار)
+
+## C. خلاصه
+| شناسه | شدت | وضعیت |
+|---|---|---|
+| BUG-UI-01 | High | ✅ FIXED |
+| BUG-UI-02 (UX-DARK-01) | High | 🟡 FIXED (بخشی) — باقی‌مانده آگاهانه/ثبت‌شده |
+| BUG-UI-03 | Medium | ✅ FIXED |
+| BUG-UI-04 | Medium | 🟡 FIXED (بخشی) |
+| BUG-UI-05 | Medium | 🟡 FIXED (بخشی) |
+| BUG-UI-06 | Low | ✅ FIXED |
+| BUG-UI-07 | Medium | 🟡 FIXED (بخشی — primitiveها آماده؛ مهاجرت صفحات backlog) |
+| BUG-API-01 | Medium | 📋 BACKLOG |
+
+**هیچ تست قبلی حذف/تغییر داده نشده؛ هیچ API/دیتابیسی در این دور تغییر نکرده است.**

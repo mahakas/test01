@@ -149,7 +149,7 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
           style={{
             padding: "10px 14px",
             borderRadius: 10,
-            background: "rgba(37,99,235,0.1)",
+            background: "color-mix(in srgb, var(--color-info) 10%, transparent)",
             border: "1px solid rgba(37,99,235,0.28)",
             fontSize: 13,
           }}

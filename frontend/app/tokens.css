@@ -1,0 +1,186 @@
+/*
+ * Darsyar Design Tokens — تنها منبع معتبر بصری (Single Source of Truth)
+ * ---------------------------------------------------------------------
+ * لایهٔ ۰ از معماری استایل درسیار. بارگذاری: قبل از همهٔ فایل‌های CSS.
+ *
+ *   tokens.css (این فایل)      → مقادیر: رنگ، تایپوگرافی، فاصله، گوشه، سایه، اندازهٔ کنترل
+ *   globals.css                → ریست + کلاس‌های عمومی (همه از توکن‌ها)
+ *   ds-components.css          → کلاس‌های کامپوننت‌های مشترک (ds-*)
+ *   interface-redesign.css     → پوسته‌های ناحیه‌ای (نگاشت --ui-* → توکن‌ها)
+ *   student-redesign.css       → پوستهٔ دانش‌آموز (نگاشت --student-* → توکن‌ها)
+ *   darsyar-theme.css          → استایل‌های تم Mint (نه تعریف توکن)
+ *
+ * قرارداد Runtime: `lib/preferences.ts` در لحظهٔ اجرا ۲۷ متغیر بخش «پالت قرارداد» را
+ * روی :root می‌نویسد (پالت کاربری + کنتراست‌سنج). مقادیر این بخش فقط «پیش‌فرض» هستند؛
+ * نام‌ها را تغییر ندهید — سایر توکن‌ها از همین نام‌ها مشتق می‌شوند.
+ */
+
+/* ============================================================
+ * ۱) پالت قرارداد (Contract palette — مرجع: globals/defaults + preferences.ts)
+ * ============================================================ */
+:root {
+  /* Surface & text (runtime: applyPreferences overrides) */
+  --ink: #202b35;
+  --ink-secondary: #43514b;
+  --muted: #76828b;
+  --line: #e7eceb;
+  --line-strong: #d3deda;
+  --canvas: #f8f6f1;
+  --sidebar-bg: #f1f6f4;
+  --card: #ffffff;
+  --elevated: #fbfcfb;
+  --surface-muted: #eff5f3;
+  --topbar-bg: rgba(255, 255, 255, .86);
+  --teal: #0f766e;
+  --teal-dark: #0b5d57;
+  --teal-soft: #e6f2f0;
+  --mint: #ccece3;
+  --accent-ink: #ffffff;
+  --coral: #d77260;
+  --gold: #d6a64a;
+  --indigo: #3730a3;
+  --amber: #d97706;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --ui-font-family: "Vazirmatn", Tahoma, "Segoe UI", Arial, sans-serif;
+  --ui-font-size: 14px;
+  --code-font-size: 13px;
+
+  /* Radius — پیش‌فرض (حالت «استاندارد» در پایین‌تر بازتعریف می‌شود) */
+  --radius-pill: 999px;
+  --radius-card: 13px;
+  --radius-control: 9px;
+  --shadow: 0 12px 36px rgba(34, 58, 62, .07);
+
+  /* کنترل‌ها و فوکوس */
+  --touch-min: 44px;
+  --focus-ring: 0 0 0 3px rgba(15, 118, 110, .35);
+}
+
+/* حالت‌های «ظاهر» (visual style) — سلکتورهای صفتی بر :root غلبه می‌کنند.
+ * مقادیر دقیقاً مطابق پیاده‌سازی قبلی (globals + darsyar-theme) حفظ شده‌اند. */
+[data-visual-style="modern"] {
+  --radius-card: 18px;
+  --radius-control: 12px;
+}
+
+[data-visual-style="compact"] {
+  --radius-card: 9px;
+  --radius-control: 6px;
+}
+
+:root[data-visual-style="standard"],
+:root:not([data-visual-style]) {
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --shadow: 0 16px 42px rgba(31, 66, 57, .075);
+}
+
+/* ============================================================
+ * ۲) توکن‌های معنایی رنگ (Semantic color aliases)
+ * ============================================================ */
+:root {
+  --color-text: var(--ink);
+  --color-text-secondary: var(--ink-secondary);
+  --color-text-muted: var(--muted);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--card);
+  --color-surface-elevated: var(--elevated);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--line);
+  --color-border-strong: var(--line-strong);
+  --color-accent: var(--teal);
+  --color-accent-strong: var(--teal-dark);
+  --color-accent-soft: var(--teal-soft);
+  --color-on-accent: var(--accent-ink);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--indigo);
+}
+
+/* ============================================================
+ * ۳) تایپوگرافی (Vazirmatn — وزن‌های موجود: 400/500/700)
+ * ============================================================ */
+:root {
+  --font-sans: var(--ui-font-family);
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --text-2xs: 10.5px;   /* ریزترین caption */
+  --text-xs: 12px;      /* caption / توضیح */
+  --text-sm: 13px;      /* label / متن ثانویه */
+  --text-base: 14px;    /* متن اصلی، دکمه، جدول */
+  --text-md: 15px;      /* ورودی فرم (ضد zoom مرورگر موبایل) */
+  --text-lg: 17px;      /* عنوان کارت */
+  --text-xl: 20px;      /* عنوان بخش */
+  --text-2xl: 24px;     /* عنوان صفحه */
+  --text-3xl: 30px;     /* عدد آماری بزرگ */
+
+  --leading-tight: 1.45;
+  --leading-normal: 1.8;
+  --leading-relaxed: 2;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+}
+
+/* ============================================================
+ * ۴) فاصله‌گذاری (پایهٔ 4px)
+ * ============================================================ */
+:root {
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+}
+
+/* ============================================================
+ * ۵) گوشه‌ها، سایه‌ها، کنترل‌ها، حرکت، لایه‌ها
+ * ============================================================ */
+:root {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(34, 58, 62, .06);
+  --shadow-soft: 0 8px 26px rgba(27, 77, 68, .06);
+  --shadow-md: var(--shadow);
+  --shadow-lg: 0 24px 60px rgba(27, 77, 68, .12);
+
+  --control-h-sm: 36px;
+  --control-h: 44px;
+  --control-h-lg: 52px;
+
+  --dur-fast: .12s;
+  --dur-base: .18s;
+  --dur-slow: .28s;
+  --ease-standard: cubic-bezier(.2, .7, .3, 1);
+
+  --z-sticky: 20;
+  --z-topbar: 30;
+  --z-dropdown: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+/* ============================================================
+ * ۶) کاهش حرکت (سازگار با data-reduce-motion از preferences)
+ * ============================================================ */
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

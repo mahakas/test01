@@ -405,7 +405,7 @@ export default function ImmersiveReader({ bookId, initialPage = null }: Props) {
             style={{
               padding: "8px 10px",
               borderRadius: 8,
-              background: "rgba(37,99,235,0.08)",
+              background: "color-mix(in srgb, var(--color-info) 8%, transparent)",
               fontSize: 12,
               display: "flex",
               justifyContent: "space-between",

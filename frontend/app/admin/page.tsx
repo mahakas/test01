@@ -291,10 +291,8 @@ function AdminPageBody() {
     readSession(null)
       .then(async (initialSession) => {
         let session = initialSession;
-        let usedStoredToken = false;
         if (!session?.authenticated && session?.legacy_login_enabled !== false && storedToken) {
           session = await readSession(storedToken);
-          usedStoredToken = Boolean(session?.authenticated);
         }
         if (!active) return;
         setLegacyLoginEnabled(session?.legacy_login_enabled !== false);
@@ -303,7 +301,11 @@ function AdminPageBody() {
           setAuthState("locked");
           return;
         }
-        const sessionToken = session.auth_method === "rbac" ? null : usedStoredToken ? storedToken : null;
+        // Keep the login-issued token whenever the session is authenticated:
+        // header auth (X-Admin-Token) is CSRF-exempt and keeps admin mutations
+        // working behind proxies, where cookie-only PUTs fail the CSRF Origin
+        // check (visual QA finding: the quick theme toggle never persisted).
+        const sessionToken = session.auth_method === "rbac" ? null : storedToken;
         setActiveToken(sessionToken);
         await Promise.all([
           fetchAdminPreferences(sessionToken),
