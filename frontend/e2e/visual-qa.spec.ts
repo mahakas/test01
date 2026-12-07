@@ -1,3 +1,4 @@
+import fsp from "node:fs/promises";
 import { test, expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 
 /**
@@ -72,6 +73,16 @@ async function loginStudent(context: BrowserContext): Promise<void> {
     data: { phone_number: STUDENT_PHONE, password: STUDENT_PASSWORD },
   });
   expect(res.ok(), `student login: ${res.status()}`).toBeTruthy();
+  const body = (await res.json()) as { token?: string };
+  const token = typeof body.token === "string" ? body.token : "";
+  expect.soft(token.length, "student session token present").toBeGreaterThan(0);
+  await context.addInitScript((value) => {
+    try {
+      window.sessionStorage.setItem("iran_tutor_user_token", value);
+    } catch {
+      /* ignore */
+    }
+  }, token);
 }
 
 async function loginAdmin(context: BrowserContext): Promise<void> {
@@ -94,16 +105,21 @@ async function loginAdmin(context: BrowserContext): Promise<void> {
 async function setTheme(context: BrowserContext, theme: "light" | "dark"): Promise<void> {
   const csrfRes = await context.request.get("/api/v1/auth/csrf");
   const csrf = ((await csrfRes.json().catch(() => ({}))) as { csrf_token?: string }).csrf_token ?? "";
-  const current = (await (await context.request.get("/api/v1/account/preferences")).json()) as {
-    preferences: Record<string, unknown>;
-  };
-  const prefs = {
-    ...current.preferences,
-    appearance: {
-      ...((current.preferences.appearance ?? {}) as Record<string, unknown>),
-      color_mode: theme,
-    },
-  };
+  let prefs: Record<string, unknown> = { appearance: { color_mode: theme } };
+  try {
+    const curRes = await context.request.get("/api/v1/account/preferences");
+    const current = (await curRes.json()) as { preferences?: Record<string, unknown> };
+    const raw = current?.preferences ?? {};
+    prefs = {
+      ...raw,
+      appearance: {
+        ...((raw.appearance ?? {}) as Record<string, unknown>),
+        color_mode: theme,
+      },
+    };
+  } catch {
+    /* best effort — the client cache injection below still applies the theme */
+  }
   const res = await context.request.put("/api/v1/account/preferences", {
     headers: {
       "X-CSRF-Token": csrf,
@@ -135,6 +151,16 @@ async function captureRoutes(page: Page, routes: Array<[string, string]>, tag: s
       expect.soft(overflow, `${tag}__${name} horizontal overflow (px)`).toBeLessThanOrEqual(2);
       const bodyHeight = await page.evaluate(() => document.body.scrollHeight);
       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);
+      const diag = await page.evaluate(() => ({
+        dataTheme: document.documentElement.getAttribute("data-theme"),
+        bodyBg: getComputedStyle(document.body).backgroundColor,
+        bodyColor: getComputedStyle(document.body).color,
+      }));
+      await fsp.appendFile(
+        `${SHOTS}/diagnostics.jsonl`,
+        JSON.stringify({ shot: `${tag}__${name}`, overflow, bodyHeight, ...diag }) + "\n",
+        "utf8"
+      );
       await page.screenshot({ path: `${SHOTS}/${tag}__${name}.png`, fullPage: true });
     });
   }
