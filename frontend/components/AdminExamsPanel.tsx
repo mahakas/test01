@@ -63,6 +63,90 @@ type OverviewPayload = {
   learning_config: LearningConfig;
 };
 
+type RawOverview = {
+  window_days?: number;
+  bank_total?: number;
+  bank_by_type?: Record<string, number>;
+  bank_by_status?: Record<string, number>;
+  rubrics_count?: number;
+  exams?: Record<string, unknown>;
+  fsrs?: Record<string, unknown>;
+  bkt?: Record<string, unknown>;
+  learning_config?: LearningConfig;
+  question_bank?: { total?: number; by_type?: Record<string, number>; by_status?: Record<string, number> };
+  learning_sciences?: {
+    config?: LearningConfig;
+    flashcard_reviews_total?: number;
+    flashcard_reviews_fsrs_ready?: number;
+    bkt_skill_states_total?: number;
+    bkt_avg_p_know?: number | null;
+  };
+};
+
+const DEFAULT_LEARNING_CONFIG: LearningConfig = {
+  flashcard_scheduler: "sm2",
+  fsrs_desired_retention: 0.9,
+  fsrs_maximum_interval_days: 36500,
+  bkt_mastery_mode: "shadow",
+  bkt_blend_weight: 0.4,
+  exam_enable_llm_grader: true,
+};
+
+function num(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+function nullable(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Adapter: the API ships `learning_sciences`/`question_bank` while this panel
+ * renders the flattened `fsrs`/`bkt`/`bank_*` shape. Without it the tab crashed
+ * on `overview.fsrs.coverage_pct` (visual QA finding). Accepts either shape and
+ * fills honest defaults where the API has no field (e.g. avg score, flags).
+ */
+function normalizeOverviewPayload(raw: RawOverview): OverviewPayload {
+  const ls = raw.learning_sciences ?? {};
+  const qb = raw.question_bank ?? {};
+  const rawExams = raw.exams ?? {};
+  const rawFsrs = raw.fsrs ?? {};
+  const rawBkt = raw.bkt ?? {};
+  const totalReviews = num(rawFsrs.total_reviews ?? ls.flashcard_reviews_total, 0);
+  const fsrsReady = num(rawFsrs.fsrs_initialized ?? ls.flashcard_reviews_fsrs_ready, 0);
+  return {
+    window_days: num(raw.window_days, 30),
+    bank_total: num(raw.bank_total ?? qb.total, 0),
+    bank_by_type: (raw.bank_by_type ?? qb.by_type ?? {}) as Record<string, number>,
+    bank_by_status: (raw.bank_by_status ?? qb.by_status ?? {}) as Record<string, number>,
+    rubrics_count: num(raw.rubrics_count, 0),
+    exams: {
+      total: num(rawExams.total, 0),
+      submitted: num(rawExams.submitted, 0),
+      active: num(rawExams.active, 0),
+      avg_score_out_of_20: nullable(rawExams.avg_score_out_of_20),
+      avg_score_percent: nullable(rawExams.avg_score_percent),
+      injection_flagged_answers: num(rawExams.injection_flagged_answers, 0),
+      recent_by_type: (rawExams.recent_by_type ?? {}) as Record<string, number>,
+    },
+    fsrs: {
+      total_reviews: totalReviews,
+      fsrs_initialized: fsrsReady,
+      fsrs_active_rows: num(rawFsrs.fsrs_active_rows ?? ls.flashcard_reviews_fsrs_ready, 0),
+      coverage_pct: num(
+        rawFsrs.coverage_pct,
+        totalReviews > 0 ? Math.round((fsrsReady / totalReviews) * 100) : 0
+      ),
+    },
+    bkt: {
+      skill_states_count: num(rawBkt.skill_states_count ?? ls.bkt_skill_states_total, 0),
+      total_observations: num(rawBkt.total_observations, 0),
+      avg_p_know: nullable(rawBkt.avg_p_know ?? ls.bkt_avg_p_know),
+    },
+    learning_config: (raw.learning_config ?? ls.config ?? DEFAULT_LEARNING_CONFIG) as LearningConfig,
+  };
+}
+
 type BankItem = {
   id: number;
   book_id: number;
@@ -204,14 +288,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
   const [pResult, setPResult] = useState<GradePreviewResult | null>(null);
 
   // Learning config form
-  const [cfg, setCfg] = useState<LearningConfig>({
-    flashcard_scheduler: "sm2",
-    fsrs_desired_retention: 0.9,
-    fsrs_maximum_interval_days: 36500,
-    bkt_mastery_mode: "shadow",
-    bkt_blend_weight: 0.4,
-    exam_enable_llm_grader: true,
-  });
+  const [cfg, setCfg] = useState<LearningConfig>(DEFAULT_LEARNING_CONFIG);
 
   const adminFetch = useCallback(
     async (url: string, init?: RequestInit) => {
@@ -254,9 +331,9 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
       ]);
 
       if (!ovRes.ok) throw new Error(detailToMessage(await ovRes.json(), "خطا در دریافت نمای کلی"));
-      const ovData = (await ovRes.json()) as OverviewPayload;
-      setOverview(ovData);
-      setCfg(ovData.learning_config);
+      const payload = normalizeOverviewPayload((await ovRes.json()) as RawOverview);
+      setOverview(payload);
+      setCfg(payload.learning_config);
 
       if (sessRes.ok) {
         const sData = await sessRes.json();
