@@ -5,7 +5,24 @@ from __future__ import annotations
 from app.core.runtime_config import get_runtime_overrides
 from app.models.auth import PaymentTransaction, Plan, TokenUsageLog, User, UserFile, UserSession
 from app.models.chat import ChatSession
-from app.models.curriculum import Book, BookPage, BookStatus, Grade, Major, PageStatus
+from app.models.curriculum import (
+    Book,
+    BookCurriculumLink,
+    BookPage,
+    BookStatus,
+    EducationBranch,
+    Grade,
+    Major,
+    PageStatus,
+)
+from app.services.overview_report_service import (
+    OverviewFilterError,
+    build_csv_bytes,
+    build_overview_report,
+    build_print_html,
+    filter_options,
+    parse_overview_filters,
+)
 from app.services.curriculum_access import PUBLISHED_CATALOG_STATUSES, QA_STATUS_REJECTED
 from app.models.exam import ExamSession
 from app.services.account_service import (
@@ -238,20 +255,67 @@ async def search_admin(
 
 
 @router.get("/overview")
-async def get_admin_overview(response: Response) -> dict[str, object]:
-    """Return full live system health, operational counts, review queue & recent telemetry."""
+async def get_admin_overview(
+    response: Response,
+    date_from: str | None = Query(default=None, max_length=40, description="ISO date/datetime range start (UTC)"),
+    date_to: str | None = Query(default=None, max_length=40, description="ISO date/datetime range end (UTC)"),
+    role: str | None = Query(default=None, max_length=32),
+    grade: int | None = Query(default=None, ge=1, le=12),
+    branch: str | None = Query(default=None, max_length=64),
+    provider: str | None = Query(default=None, max_length=32),
+    capability: str | None = Query(default=None, max_length=64),
+) -> dict[str, object]:
+    """Return full live system health, operational counts, review queue & recent telemetry.
+
+    Phase 14 (T14.1): optional filter dimensions — date range, role, grade, branch,
+    provider, capability — constrain the telemetry lists and time-scoped aggregates
+    and feed the additive ``report`` block (financial/education reports). Without
+    filters the legacy sections are computed exactly as in Phases 1–13.
+    """
     response.headers["Cache-Control"] = "no-store"
     settings = _admin.get_settings()
+    try:
+        filters = parse_overview_filters(
+            date_from=date_from,
+            date_to=date_to,
+            role=role,
+            grade=grade,
+            branch=branch,
+            provider=provider,
+            capability=capability,
+        )
+    except OverviewFilterError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     overrides = get_runtime_overrides()
     now = datetime.now(timezone.utc)
     start_of_day = now.replace(hour=0, minute=0, second=0, microsecond=0)
 
+    def _win(col: Any) -> list[Any]:
+        out: list[Any] = []
+        if filters.date_from is not None:
+            out.append(col >= filters.date_from)
+        if filters.date_to is not None:
+            out.append(col <= filters.date_to)
+        return out
+
     async with _admin.async_session_factory() as session:
         await session.execute(sql_text("SELECT 1"))
 
-        books_total = int(await session.scalar(select(func.count()).select_from(Book)) or 0)
+        book_cond: list[Any] = []
+        if filters.grade is not None:
+            book_cond.append(Book.grade_id.in_(select(Grade.id).where(Grade.number == filters.grade)))
+        if filters.branch:
+            book_cond.append(
+                Book.id.in_(
+                    select(BookCurriculumLink.book_id)
+                    .join(EducationBranch, BookCurriculumLink.branch_id == EducationBranch.id)
+                    .where(EducationBranch.code == filters.branch)
+                )
+            )
+
+        books_total = int(await session.scalar(select(func.count()).select_from(Book).where(*book_cond)) or 0)
         book_status_rows = (
-            await session.execute(select(Book.status, func.count()).group_by(Book.status))
+            await session.execute(select(Book.status, func.count()).where(*book_cond).group_by(Book.status))
         ).all()
         book_by_status = {
             (st.value if hasattr(st, "value") else str(st)): int(cnt)
@@ -259,7 +323,12 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
         }
 
         page_status_rows = (
-            await session.execute(select(BookPage.status, func.count()).group_by(BookPage.status))
+            await session.execute(
+                select(BookPage.status, func.count())
+                .join(Book, BookPage.book_id == Book.id)
+                .where(*book_cond)
+                .group_by(BookPage.status)
+            )
         ).all()
         page_by_status = {
             (st.value if hasattr(st, "value") else str(st)): int(cnt)
@@ -267,29 +336,40 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
         }
         pages_total = sum(page_by_status.values())
 
-        users_total = int(await session.scalar(select(func.count()).select_from(User)) or 0)
+        role_clause: list[Any] = [User.role == filters.role] if filters.role else []
+        users_total = int(await session.scalar(select(func.count()).select_from(User).where(*role_clause)) or 0)
         users_active = int(
-            await session.scalar(select(func.count()).select_from(User).where(User.is_active.is_(True)))
+            await session.scalar(
+                select(func.count()).select_from(User).where(User.is_active.is_(True), *role_clause)
+            )
             or 0
         )
         from app.services.auth_billing_service import PAID_PLAN_CODES
 
         users_paid = int(
             await session.scalar(
-                select(func.count()).select_from(User).where(User.plan_code.in_(PAID_PLAN_CODES))
-            )
-            or 0
-        )
-        active_sessions = int(
-            await session.scalar(
                 select(func.count())
-                .select_from(UserSession)
-                .where(UserSession.revoked_at.is_(None), UserSession.expires_at > now)
+                .select_from(User)
+                .where(User.plan_code.in_(PAID_PLAN_CODES), *role_clause)
             )
             or 0
         )
-        chats_total = int(await session.scalar(select(func.count()).select_from(ChatSession)) or 0)
-        exams_total = int(await session.scalar(select(func.count()).select_from(ExamSession)) or 0)
+        sess_stmt = (
+            select(func.count())
+            .select_from(UserSession)
+            .where(UserSession.revoked_at.is_(None), UserSession.expires_at > now, *_win(UserSession.created_at))
+        )
+        if filters.role:
+            sess_stmt = sess_stmt.join(User, UserSession.user_id == User.id).where(User.role == filters.role)
+        active_sessions = int(await session.scalar(sess_stmt) or 0)
+        chats_stmt = select(func.count()).select_from(ChatSession).where(*_win(ChatSession.created_at))
+        if filters.role:
+            chats_stmt = chats_stmt.join(User, ChatSession.user_id == User.id).where(User.role == filters.role)
+        chats_total = int(await session.scalar(chats_stmt) or 0)
+        exams_stmt = select(func.count()).select_from(ExamSession).where(*_win(ExamSession.created_at))
+        if filters.role:
+            exams_stmt = exams_stmt.join(User, ExamSession.user_id == User.id).where(User.role == filters.role)
+        exams_total = int(await session.scalar(exams_stmt) or 0)
 
         files_agg = (
             await session.execute(
@@ -302,26 +382,66 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
         user_files_count = int((files_agg[0] if files_agg else 0) or 0)
         user_files_bytes = int((files_agg[1] if files_agg else 0) or 0)
 
-        tokens_used_total = int(
-            await session.scalar(select(func.coalesce(func.sum(User.tokens_used_total), 0))) or 0
-        )
-        tokens_used_today = int(
-            await session.scalar(
-                select(func.coalesce(func.sum(TokenUsageLog.total_tokens), 0)).where(
-                    TokenUsageLog.created_at >= start_of_day
+        if filters.is_active:
+            usage_cond = _win(TokenUsageLog.created_at)
+            if filters.capability:
+                usage_cond.append(TokenUsageLog.action == filters.capability)
+            if filters.grade is not None:
+                usage_cond.append(
+                    TokenUsageLog.book_id.in_(
+                        select(Book.id).join(Grade, Book.grade_id == Grade.id).where(Grade.number == filters.grade)
+                    )
                 )
-            )
-            or 0
-        )
-        revenue_toman = int(
-            await session.scalar(
-                select(func.coalesce(func.sum(PaymentTransaction.amount_toman), 0)).where(
-                    PaymentTransaction.status == "paid",
-                    PaymentTransaction.provider != "admin_grant",
+            if filters.branch:
+                usage_cond.append(
+                    TokenUsageLog.book_id.in_(
+                        select(BookCurriculumLink.book_id)
+                        .join(EducationBranch, BookCurriculumLink.branch_id == EducationBranch.id)
+                        .where(EducationBranch.code == filters.branch)
+                    )
                 )
+            usage_base = select(func.coalesce(func.sum(TokenUsageLog.total_tokens), 0)).where(*usage_cond)
+            if filters.role:
+                usage_base = usage_base.join(User, TokenUsageLog.user_id == User.id).where(User.role == filters.role)
+            tokens_used_total = int(await session.scalar(usage_base) or 0)
+            today_stmt = select(func.coalesce(func.sum(TokenUsageLog.total_tokens), 0)).where(
+                *usage_cond, TokenUsageLog.created_at >= start_of_day
             )
-            or 0
-        )
+            if filters.role:
+                today_stmt = today_stmt.join(User, TokenUsageLog.user_id == User.id).where(User.role == filters.role)
+            tokens_used_today = int(await session.scalar(today_stmt) or 0)
+            rev_cond = [
+                PaymentTransaction.status == "paid",
+                PaymentTransaction.provider != "admin_grant",
+                *_win(PaymentTransaction.created_at),
+            ]
+            if filters.provider:
+                rev_cond.append(PaymentTransaction.provider == filters.provider)
+            rev_stmt = select(func.coalesce(func.sum(PaymentTransaction.amount_toman), 0)).where(*rev_cond)
+            if filters.role:
+                rev_stmt = rev_stmt.join(User, PaymentTransaction.user_id == User.id).where(User.role == filters.role)
+            revenue_toman = int(await session.scalar(rev_stmt) or 0)
+        else:
+            tokens_used_total = int(
+                await session.scalar(select(func.coalesce(func.sum(User.tokens_used_total), 0))) or 0
+            )
+            tokens_used_today = int(
+                await session.scalar(
+                    select(func.coalesce(func.sum(TokenUsageLog.total_tokens), 0)).where(
+                        TokenUsageLog.created_at >= start_of_day
+                    )
+                )
+                or 0
+            )
+            revenue_toman = int(
+                await session.scalar(
+                    select(func.coalesce(func.sum(PaymentTransaction.amount_toman), 0)).where(
+                        PaymentTransaction.status == "paid",
+                        PaymentTransaction.provider != "admin_grant",
+                    )
+                )
+                or 0
+            )
 
         books_pending_qa = int(
             await session.scalar(
@@ -332,6 +452,7 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
                     Book.catalog_status.notin_(
                         tuple(sorted(PUBLISHED_CATALOG_STATUSES | {QA_STATUS_REJECTED}))
                     ),
+                    *book_cond,
                 )
             )
             or 0
@@ -341,7 +462,7 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
             await session.execute(
                 select(BookPage, Book.title)
                 .join(Book, BookPage.book_id == Book.id)
-                .where(BookPage.status.in_([PageStatus.needs_review, PageStatus.failed]))
+                .where(BookPage.status.in_([PageStatus.needs_review, PageStatus.failed]), *book_cond)
                 .order_by(BookPage.book_id.desc(), BookPage.pdf_page_index.asc())
                 .limit(15)
             )
@@ -364,6 +485,11 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
             await session.execute(
                 select(PaymentTransaction, User.phone_number, User.full_name)
                 .join(User, PaymentTransaction.user_id == User.id)
+                .where(
+                    *_win(PaymentTransaction.created_at),
+                    *([PaymentTransaction.provider == filters.provider] if filters.provider else []),
+                    *([User.role == filters.role] if filters.role else []),
+                )
                 .order_by(PaymentTransaction.created_at.desc())
                 .limit(15)
             )
@@ -393,6 +519,24 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
                 select(TokenUsageLog, User.phone_number, User.full_name, Book.title)
                 .join(User, TokenUsageLog.user_id == User.id)
                 .outerjoin(Book, TokenUsageLog.book_id == Book.id)
+                .outerjoin(Grade, Book.grade_id == Grade.id)
+                .where(
+                    *_win(TokenUsageLog.created_at),
+                    *([TokenUsageLog.action == filters.capability] if filters.capability else []),
+                    *([User.role == filters.role] if filters.role else []),
+                    *([Grade.number == filters.grade] if filters.grade is not None else []),
+                    *(
+                        [
+                            TokenUsageLog.book_id.in_(
+                                select(BookCurriculumLink.book_id)
+                                .join(EducationBranch, BookCurriculumLink.branch_id == EducationBranch.id)
+                                .where(EducationBranch.code == filters.branch)
+                            )
+                        ]
+                        if filters.branch
+                        else []
+                    ),
+                )
                 .order_by(TokenUsageLog.created_at.desc())
                 .limit(20)
             )
@@ -458,5 +602,63 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
         "needs_review_pages": needs_review_pages,
         "recent_transactions": recent_transactions,
         "recent_usage_logs": recent_usage_logs,
+        "filters": {
+            "active": filters.is_active,
+            **filters.echo(),
+            "options": await filter_options(session),
+        },
+        "report": await build_overview_report(session, filters),
     }
+
+
+@router.get("/overview/export")
+async def export_admin_overview(
+    report: Literal["financial", "education"] = Query(default="education"),
+    format: Literal["csv", "pdf"] = Query(default="csv"),
+    date_from: str | None = Query(default=None, max_length=40),
+    date_to: str | None = Query(default=None, max_length=40),
+    role: str | None = Query(default=None, max_length=32),
+    grade: int | None = Query(default=None, ge=1, le=12),
+    branch: str | None = Query(default=None, max_length=64),
+    provider: str | None = Query(default=None, max_length=32),
+    capability: str | None = Query(default=None, max_length=64),
+) -> Response:
+    """CSV / PDF export of the filtered financial & education reports (Phase 14 — T14.1).
+
+    ``format=csv`` returns an Excel-friendly UTF-8-BOM CSV. ``format=pdf`` returns a
+    standalone print-optimized RTL HTML document that the browser print pipeline
+    saves as PDF (no binary PDF dependency; Persian shaping via the browser fonts).
+    """
+    try:
+        filters = parse_overview_filters(
+            date_from=date_from,
+            date_to=date_to,
+            role=role,
+            grade=grade,
+            branch=branch,
+            provider=provider,
+            capability=capability,
+        )
+    except OverviewFilterError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    async with _admin.async_session_factory() as session:
+        payload = await build_overview_report(session, filters)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    if format == "csv":
+        return Response(
+            content=build_csv_bytes(report, payload),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="darsyar-{report}-{stamp}.csv"',
+                "Cache-Control": "no-store",
+            },
+        )
+    return Response(
+        content=build_print_html(report, payload),
+        media_type="text/html; charset=utf-8",
+        headers={
+            "Content-Disposition": f'inline; filename="darsyar-{report}-{stamp}.html"',
+            "Cache-Control": "no-store",
+        },
+    )
 

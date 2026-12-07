@@ -2,7 +2,7 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request, Response
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -128,6 +128,38 @@ async def add_security_headers(request, call_next):  # type: ignore[no-untyped-d
     for name, value in _SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)
     return response
+
+
+# Phase 14 (T14.4): request-latency metrics for GET /metrics (Prometheus text format).
+@app.middleware("http")
+async def record_request_metrics(request, call_next):  # type: ignore[no-untyped-def]
+    from app.core.observability import metrics_middleware
+
+    return await metrics_middleware(request, call_next)
+
+
+@app.get("/metrics")
+async def prometheus_metrics(request: Request) -> Response:  # type: ignore[no-untyped-def]
+    """Prometheus text exposition of the in-process metrics (Phase 14 — T14.4).
+
+    Guarded by ``METRICS_TOKEN`` (``X-Metrics-Token`` header). Without a configured
+    token the endpoint is open outside production and returns 404 in production.
+    """
+    from app.core.config import get_settings
+    from app.core.observability import metrics, metrics_access_allowed
+    from app.core.production_guard import is_production
+
+    settings = get_settings()
+    provided = request.headers.get("x-metrics-token")
+    if not metrics_access_allowed(
+        getattr(settings, "metrics_token", None),
+        provided,
+        is_production=is_production(settings),
+    ):
+        if is_production(settings) and not (getattr(settings, "metrics_token", None) or "").strip():
+            return Response(status_code=404, content="Not Found")
+        return Response(status_code=401, content='{"detail":"invalid metrics token"}', media_type="application/json")
+    return Response(content=metrics.format_prometheus(), media_type="text/plain; version=0.0.4; charset=utf-8")
 
 
 @app.middleware("http")

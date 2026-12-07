@@ -55,8 +55,16 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
   `plans` via migration `f8a9b0c1d2e3`, and Phase 12 Parent School tables `parent_school_courses`,
   `parent_school_lessons`, and `parent_school_progress` via migration `f9a0b1c2d3e4`, plus Phase 13
   `program_availability.source_url` and partial unique index `uq_catalog_textbook_year_national_code`
-  on `(academic_year_id, national_code)` via migration `a0b1c2d3e4f5`), 95 service modules
-  (`96` `.py` incl. `__init__.py`, adding Phase 13 `services/catalog_verification_service.py` +
+  on `(academic_year_id, national_code)` via migration `a0b1c2d3e4f5`, and Phase 14
+  `ix_learning_events_created_at` on `learning_events` via migration `0a1b2c3d4e5f`), 99 service
+  modules (`100` `.py` incl. `__init__.py`, adding Phase 14 `services/overview_report_service.py`
+  (filterable financial/education ERP reports + CSV-with-BOM / RTL print-HTML PDF export),
+  `services/alerting.py` (5-rule ops alerting with webhook), `services/backup_service.py`
+  (SQLite/PostgreSQL backup-restore with SHA-256 manifest + CLI + `ops-backup-drill.yml` CI drill),
+  `services/prompt_injection_guard.py` (EN/FA input injection corpus → `risk_flags` on `/tutor/ask`),
+  `core/observability.py` (token-gated Prometheus `/metrics` with route-template cardinality),
+  plus Locust load-test suite `backend/loadtests/` with real benchmark in `docs/LOAD_TESTING.md`,
+  and Phase 13 `services/catalog_verification_service.py` +
   `db/catalog_data_official.py` + CLI `db/catalog_official_import.py` for official `chap.sch.ir`
   URL validation, per-year `national_code` uniqueness, JSON/CSV template export, transactional
   `catalog/import` with `dry_run` & `catalog_import_runs` audit trail, bulk verify, and student
@@ -103,7 +111,9 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
   `MessageActions.tsx`, live common+specialist textbook preview in `AcademicProfilePicker.tsx`, and
   22 admin routes under `/admin/*` (including `/admin/education/verification`
   (`AdminCatalogVerificationPanel.tsx`), safe clickable official URL links in `AdminCatalogManager.tsx`,
-  `/admin/users/[id]`, `/admin/parent-school`, 26 admin sidebar tabs incl. Widget Manager `/admin?tab=widgets`, Agent Studio
+  `/admin/users/[id]`, `/admin/parent-school`, Phase 14 filterable ERP reports block
+  `AdminOverviewReports.tsx` (`lib/adminOverviewReports.ts`) with CSV/PDF export inside
+  `/admin` overview tab, 26 admin sidebar tabs incl. Widget Manager `/admin?tab=widgets`, Agent Studio
   `/admin?tab=agents`, Phase 6 RAG Control Center `/admin?tab=rag`, Phase 7 AI Credit Financial
   Console `/admin?tab=credits` in `AdminCreditsPanel.tsx`, Phase 8 Answer Verification Center
   `/admin?tab=verification` in `AdminVerificationPanel.tsx`, Phase 9 Exams, Question Bank &

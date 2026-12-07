@@ -37,6 +37,7 @@ import AdminIntegrationsPanel, { type AdminSystemSettingsPayload } from "@/compo
 import AdminObservabilityPanel from "@/components/AdminObservabilityPanel";
 import AdminFeedbackPanel from "@/components/AdminFeedbackPanel";
 import AdminOverviewPanel, { type AdminOverviewData } from "@/components/AdminOverviewPanel";
+import AdminOverviewReports from "@/components/AdminOverviewReports";
 import AdminProvidersPanel from "@/components/AdminProvidersPanel";
 import AdminRolesQuotasPanel from "@/components/AdminRolesQuotasPanel";
 import AdminKbPanel from "@/components/AdminKbPanel";
@@ -601,19 +602,22 @@ function AdminPageBody() {
           </div>
 
           {adminTab === "overview" && (
-            <AdminOverviewPanel
-              overview={overviewData}
-              loading={overviewLoading}
-              error={overviewError}
-              onRefresh={() => void fetchOverviewData()}
-              onJumpToTab={(tab) => {
-                setAdminTab(tab);
-                if (tab === "plans") setPlansRefreshSignal((n) => n + 1);
-                if (tab === "users") setUsersRefreshSignal((n) => n + 1);
-              }}
-              onJumpToBookPage={handleAdminJumpBook}
-              onJumpToUser={handleAdminJumpUser}
-            />
+            <>
+              <AdminOverviewPanel
+                overview={overviewData}
+                loading={overviewLoading}
+                error={overviewError}
+                onRefresh={() => void fetchOverviewData()}
+                onJumpToTab={(tab) => {
+                  setAdminTab(tab);
+                  if (tab === "plans") setPlansRefreshSignal((n) => n + 1);
+                  if (tab === "users") setUsersRefreshSignal((n) => n + 1);
+                }}
+                onJumpToBookPage={handleAdminJumpBook}
+                onJumpToUser={handleAdminJumpUser}
+              />
+              <AdminOverviewReports authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+            </>
           )}
 
           {adminTab === "integrations" && (

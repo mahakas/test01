@@ -113,6 +113,18 @@ def production_warnings(settings: Any) -> list[str]:
         warnings.append(
             "CLAMAV_MODE is 'off'; set CLAMAV_MODE=strict with a reachable clamd daemon to scan uploads"
         )
+    if is_production(settings):
+        # Phase 14 (T14.4) — observability / alerting / backup readiness.
+        if not str(getattr(settings, "metrics_token", "") or "").strip():
+            warnings.append(
+                "METRICS_TOKEN is unset; /metrics is disabled in production until a scrape token is configured"
+            )
+        if not str(getattr(settings, "alert_webhook_url", "") or "").strip():
+            warnings.append(
+                "ALERT_WEBHOOK_URL is unset; threshold alerts are evaluated but not delivered anywhere"
+            )
+        if not str(getattr(settings, "backup_dir", "") or "").strip():
+            warnings.append("BACKUP_DIR is unset; scheduled backups have nowhere to write")
     return warnings
 
 

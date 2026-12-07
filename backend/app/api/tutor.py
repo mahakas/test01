@@ -15,6 +15,8 @@ from dataclasses import dataclass
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
+
+from app.services import prompt_injection_guard
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
@@ -553,6 +555,11 @@ async def ask_tutor(
     result["mode"] = mode
     if decision is not None:
         result["router"] = decision.to_payload()
+    # Phase 14 (T14.3): input-side prompt-injection flags — additive, non-blocking.
+    injection_scan = prompt_injection_guard.scan_text(body.query)
+    result["risk_flags"] = [prompt_injection_guard.FLAG] if injection_scan["flagged"] else []
+    if injection_scan["flagged"]:
+        result["risk_matches"] = injection_scan["matches"]
     await finish_turn_success(
         session,
         user_id=current_user.id,

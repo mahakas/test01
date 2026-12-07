@@ -786,6 +786,26 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 .admin-warning b { margin-left: 5px; }
 .admin-grid { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr); gap: 16px; align-items: stretch; }
 .admin-card { padding: 20px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow); }
+
+/* ---- Phase 14 (T14.1): admin overview reports & exports ---- */
+.ovr-filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0 14px; }
+.ovr-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted, #5b6b7d); }
+.ovr-field select, .ovr-field input { min-width: 128px; padding: 7px 9px; border: 1px solid var(--line, #d7dee8); border-radius: 8px; background: var(--card, #fff); color: var(--ink, #16202c); font-size: 13px; }
+.ovr-chip { display: inline-block; background: #eef3f9; border: 1px solid #d7dee8; border-radius: 999px; padding: 1px 10px; margin: 0 4px; font-size: 11px; }
+.ovr-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 12px 0; }
+.ovr-stamp { font-size: 12px; }
+.ovr-chart-block h3 { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 14px 0 8px; }
+.ovr-bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 130px; border-bottom: 1px solid var(--line, #d7dee8); padding: 0 2px; }
+.ovr-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.ovr-bar { width: 100%; background: #2f6fed; border-radius: 2px 2px 0 0; min-height: 3px; }
+.ovr-bar-col small { font-size: 9px; color: var(--muted, #5b6b7d); }
+.ovr-table h3, .user-report-split h3, .admin-card > section > h3 { font-size: 14px; margin: 14px 0 8px; }
+.ovr-export-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 8px; }
+.ovr-hint { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted, #5b6b7d); }
+@media print {
+  .admin-side-nav, .admin-heading-mark, .ovr-filter-bar, .ovr-export-row, .report-head-actions { display: none !important; }
+  .admin-card { box-shadow: none; border: none; }
+}
 .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
 .card-heading h2 { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--ink); }
 .card-heading p { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
