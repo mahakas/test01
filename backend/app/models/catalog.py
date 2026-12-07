@@ -30,12 +30,14 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     JSON,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -73,6 +75,14 @@ class CatalogTextbook(Base):
     __tablename__ = "catalog_textbooks"
     __table_args__ = (
         UniqueConstraint("slug", name="uq_catalog_textbook_slug"),
+        Index(
+            "uq_catalog_textbook_year_national_code",
+            "academic_year_id",
+            "national_code",
+            unique=True,
+            sqlite_where=text("national_code IS NOT NULL AND academic_year_id IS NOT NULL"),
+            postgresql_where=text("national_code IS NOT NULL AND academic_year_id IS NOT NULL"),
+        ),
         CheckConstraint(
             "textbook_kind IN ('student_book','workbook','supplementary','periodical','teacher_guide')",
             name="ck_catalog_textbook_kind",
@@ -208,6 +218,7 @@ class ProgramAvailability(Base):
     valid_from_year: Mapped[str | None] = mapped_column(String(24), nullable=True)
     valid_to_year: Mapped[str | None] = mapped_column(String(24), nullable=True)
     evidence_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     catalog_source_id: Mapped[int | None] = mapped_column(
         ForeignKey("catalog_sources.id"), nullable=True, index=True
     )

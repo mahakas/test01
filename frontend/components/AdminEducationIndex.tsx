@@ -2,9 +2,21 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, ChevronLeft, RefreshCw } from "lucide-react";
+import { BookOpen, ChevronLeft, RefreshCw, ShieldCheck } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
 import { ADMIN_CATALOG_MODULES } from "@/lib/adminCatalog";
+
+type VerificationQuickStats = {
+  textbooks_total: number;
+  missing_national_code: number;
+  missing_source_url: number;
+  needs_verification_textbooks: number;
+  needs_verification_programs: number;
+  program_availability_total: number;
+  needs_verification_textbooks_pct: number;
+  needs_verification_programs_pct: number;
+  import_runs: number;
+};
 
 type BodyProps = {
   authHeaders: Record<string, string>;
@@ -13,6 +25,7 @@ type BodyProps = {
 
 function AdminEducationIndexBody({ authHeaders, onUnauthorized }: BodyProps) {
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  const [verification, setVerification] = useState<VerificationQuickStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -29,8 +42,14 @@ function AdminEducationIndexBody({ authHeaders, onUnauthorized }: BodyProps) {
     if (!res.ok) {
       throw new Error("overview load failed");
     }
-    const payload = (await res.json()) as { counts?: Record<string, number> };
-    return payload.counts ?? {};
+    const payload = (await res.json()) as {
+      counts?: Record<string, number>;
+      verification?: VerificationQuickStats;
+    };
+    return {
+      counts: payload.counts ?? {},
+      verification: payload.verification ?? null,
+    };
   }, [authHeaders, onUnauthorized]);
 
   const loadCounts = useCallback(async () => {
@@ -38,7 +57,10 @@ function AdminEducationIndexBody({ authHeaders, onUnauthorized }: BodyProps) {
     setError("");
     try {
       const next = await fetchCounts();
-      if (next !== null) setCounts(next);
+      if (next !== null) {
+        setCounts(next.counts);
+        setVerification(next.verification);
+      }
     } catch {
       setError("دریافت شمارندهٔ ماژول‌های کاتالوگ ناموفق بود؛ همچنان می‌توانید وارد هر بخش شوید.");
     } finally {
@@ -52,7 +74,8 @@ function AdminEducationIndexBody({ authHeaders, onUnauthorized }: BodyProps) {
       try {
         const next = await fetchCounts();
         if (!cancelled && next !== null) {
-          setCounts(next);
+          setCounts(next.counts);
+          setVerification(next.verification);
           setError("");
         }
       } catch {
@@ -94,6 +117,32 @@ function AdminEducationIndexBody({ authHeaders, onUnauthorized }: BodyProps) {
             {error}
           </p>
         )}
+        <Link
+          href="/admin/education/verification"
+          className="admin-education-card"
+          style={{
+            marginBottom: "14px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 600 }}>
+            <ShieldCheck size={17} /> راستی‌آزمایی رسمی و پایپ‌لاین ورود کاتالوگ ۱۴۰۵–۱۴۰۶ (chap.sch.ir)
+          </span>
+          {verification ? (
+            <small className="admin-muted">
+              کتاب‌های بدون کد رسمی: {verification.missing_national_code} از {verification.textbooks_total} ·
+              رشته‌های در انتظار بررسی: {verification.needs_verification_programs} از{" "}
+              {verification.program_availability_total} · اجراهای ورود: {verification.import_runs}
+            </small>
+          ) : (
+            <small className="admin-muted">ممیزی کد رسمی، لینک مصوبات، ورود JSON/CSV و گزارش اجراها</small>
+          )}
+          <ChevronLeft size={16} />
+        </Link>
         <div className="admin-education-grid">
           {ADMIN_CATALOG_MODULES.map((module) => (
             <Link key={module.href} href={module.href} className="admin-education-card">

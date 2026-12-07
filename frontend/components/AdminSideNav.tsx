@@ -13,6 +13,7 @@ import {
   Crown,
   Database,
   Eye,
+  HeartHandshake,
   KeyRound,
   Layers,
   LayoutGrid,
@@ -52,6 +53,7 @@ export type AdminNavKey =
   | "podcasts"
   | "users"
   | "classrooms"
+  | "parent_school"
   | "plans"
   | "credits"
   | "sms"
@@ -86,6 +88,7 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "podcasts",
   "users",
   "classrooms",
+  "parent_school",
   "plans",
   "credits",
   "sms",
@@ -131,6 +134,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     items: [
       { key: "users", label: "کاربران و سهمیه‌ها", icon: Users },
       { key: "classrooms", label: "کلاس‌ها، والدین و اعلان‌ها", icon: GraduationCap },
+      { key: "parent_school", label: "مدرسه والدین (CMS)", icon: HeartHandshake },
       { key: "roles", label: "نقش‌ها و دسترسی", icon: ShieldCheck },
     ],
   },

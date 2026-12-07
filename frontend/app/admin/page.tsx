@@ -54,6 +54,7 @@ import AdminVerificationPanel from "@/components/AdminVerificationPanel";
 import AdminExamsPanel from "@/components/AdminExamsPanel";
 import AdminClassroomsPanel from "@/components/AdminClassroomsPanel";
 import AdminSmsWalletPanel from "@/components/AdminSmsWalletPanel";
+import AdminParentSchoolPanel from "@/components/AdminParentSchoolPanel";
 import GlobalSearch, { type SearchItem } from "@/components/GlobalSearch";
 import {
   applyPreferencesToDocument,
@@ -671,6 +672,13 @@ function AdminPageBody() {
 
           {adminTab === "sms" && (
             <AdminSmsWalletPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "parent_school" && (
+            <AdminParentSchoolPanel
+              authHeaders={authHeadersMemo}
+              onUnauthorized={lockAdminPanel}
+            />
           )}
 
           {adminTab === "verification" && (

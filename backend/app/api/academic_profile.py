@@ -64,6 +64,7 @@ async def _picker_options(session: AsyncSession) -> dict[str, object]:
         select(AcademicYear).where(AcademicYear.is_active.is_(True)).order_by(AcademicYear.id.desc())
     )
     validity_by_program: dict[int, str] = {}
+    url_by_program: dict[int, str | None] = {}
     if active_year is not None:
         rows = (
             await session.scalars(
@@ -71,6 +72,7 @@ async def _picker_options(session: AsyncSession) -> dict[str, object]:
             )
         ).all()
         validity_by_program = {row.field_of_study_id: row.validity_status for row in rows}
+        url_by_program = {row.field_of_study_id: row.source_url for row in rows}
     return {
         "grades": [
             {"number": grade.number, "title": grade.title, "requires_track": grade.number >= 10}
@@ -109,6 +111,8 @@ async def _picker_options(session: AsyncSession) -> dict[str, object]:
                 "is_theoretical": program.ground_id is None
                 and any(b.id == program.branch_id and b.code == "theoretical" for b in branches),
                 "validity_status": validity_by_program.get(program.id, "unknown"),
+                "source_url": url_by_program.get(program.id),
+                "official_url": url_by_program.get(program.id),
             }
             for program in programs
         ],

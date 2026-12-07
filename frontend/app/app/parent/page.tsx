@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Bell,
   Coins,
+  HeartHandshake,
   Link2,
   LogIn,
   ShieldCheck,
@@ -253,7 +254,12 @@ export default function ParentPortalPage() {
           </p>
         </div>
         {user ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            {isGuardianAllowed ? (
+              <Link href="/app/parent/school" className="outline-button">
+                <HeartHandshake size={15} /> مدرسه والدین و مشاور
+              </Link>
+            ) : null}
             <NotificationBell />
           </div>
         ) : null}
