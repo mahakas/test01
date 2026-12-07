@@ -149,12 +149,20 @@ async function captureRoutes(
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await page.waitForLoadState("networkidle").catch(() => undefined);
       await page.waitForTimeout(500);
+      let themeReapplied = false;
       if (first) {
         first = false;
-        // Real-user theme switch on the first page; persists via the app's own
-        // preference cache + server save for the rest of the route sweep.
         await setThemeViaUi(page, theme, role);
         await page.waitForTimeout(350);
+      } else {
+        const mode = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+        if (mode !== theme) {
+          // Known app bug (visual QA finding): the theme does not persist across
+          // in-app navigation. Re-apply through the real UI toggle and flag it.
+          themeReapplied = true;
+          await setThemeViaUi(page, theme, role);
+          await page.waitForTimeout(350);
+        }
       }
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -171,16 +179,25 @@ async function captureRoutes(
             const cls = typeof el.className === "string" ? el.className : "";
             return `${el.tagName.toLowerCase()}.${cls.split(" ").filter(Boolean).slice(0, 2).join(".")}`;
           });
+        const cacheRaw = window.localStorage.getItem("darsyar_admin_preferences_cache_v1")
+          ?? window.localStorage.getItem("darsyar_preferences_cache_v1");
+        let cacheTheme = null;
+        try {
+          cacheTheme = JSON.parse(cacheRaw ?? "null")?.appearance?.color_mode ?? null;
+        } catch {
+          cacheTheme = null;
+        }
         return {
           dataTheme: document.documentElement.getAttribute("data-theme"),
           bodyBg: getComputedStyle(document.body).backgroundColor,
           bodyColor: getComputedStyle(document.body).color,
+          cacheTheme,
           wide,
         };
       });
       await fsp.appendFile(
         `${SHOTS}/diagnostics.jsonl`,
-        JSON.stringify({ shot: `${tag}__${name}`, overflow, bodyHeight, ...diag }) + "\n",
+        JSON.stringify({ shot: `${tag}__${name}`, overflow, bodyHeight, themeReapplied, ...diag }) + "\n",
         "utf8"
       );
       await page.screenshot({ path: `${SHOTS}/${tag}__${name}.png`, fullPage: true });

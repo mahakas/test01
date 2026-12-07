@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import AdminThemeBoot from "@/components/admin/AdminThemeBoot";
 import { AdminRolesBody } from "@/components/AdminPhase1Panels";
 
 export const metadata: Metadata = {
@@ -7,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRolesPage() {
-  return <AdminRolesBody />;
+  return (
+    <AdminThemeBoot>
+      <AdminRolesBody />
+    </AdminThemeBoot>
+  );
 }

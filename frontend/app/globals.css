@@ -4605,19 +4605,17 @@ img, svg, video, canvas { max-width: 100%; }
   .admin-catalog-toolbar { flex-direction: column; align-items: stretch; }
 }
 
-/* Phase F (visual QA findings): wide admin data tables must scroll inside their
-   wrap on small screens instead of overflowing the document (mobile overflow of
-   57px/280px measured on /admin and /admin?tab=users at 390px). Scoped to the
-   admin table families; desktop rendering is untouched. */
-@media (max-width: 640px) {
-  .admin-users-table-wrap,
-  .admin-table-wrap {
-    min-width: 0;
-    max-width: 100%;
+/* Phase F (visual QA findings): the closed mobile admin nav drawer
+   (position: fixed + translateX) extended the document by 57px/280px at 390px
+   on /admin and /admin?tab=users. Hide it from visual overflow while closed and
+   clip the shell horizontally on small screens; desktop is untouched (the
+   drawer only exists below 1024px). */
+@media (max-width: 1023px) {
+  .admin-side-nav:not(.open) {
+    visibility: hidden;
   }
 
-  .admin-users-table,
-  .admin-table {
-    min-width: 560px;
+  .admin-shell {
+    overflow-x: clip;
   }
 }
