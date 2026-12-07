@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ClipboardList, RotateCcw, XCircle } from "lucide-react";
+import { Calendar, ClipboardList, RotateCcw, Target, XCircle } from "lucide-react";
 import { formatNumber } from "@/lib/i18n";
 
 type Props = {
@@ -15,6 +15,10 @@ type Props = {
   firstActiveExamId: string | null;
   flashcardsEnabled: boolean;
   mistakeBankEnabled: boolean;
+  plannedTasksTotal?: number;
+  plannedTasksDone?: number;
+  plannedMinutesToday?: number;
+  nextExam?: { title: string; exam_date: string; days_left: number } | null;
   errors?: { due?: boolean; mistakes?: boolean };
   onContinueExam: (examId: string) => void;
 };
@@ -29,6 +33,10 @@ export default function TodayWidget({
   firstActiveExamId,
   flashcardsEnabled,
   mistakeBankEnabled,
+  plannedTasksTotal = 0,
+  plannedTasksDone = 0,
+  plannedMinutesToday = 0,
+  nextExam = null,
   errors,
   onContinueExam,
 }: Props) {
@@ -76,6 +84,26 @@ export default function TodayWidget({
           ? `${formatNumber(activeExamsCount, lang)} exam in progress`
           : `${formatNumber(activeExamsCount, lang)} آزمون در جریان`}
       </button>
+    );
+  }
+  if (plannedTasksTotal > 0) {
+    items.push(
+      <Link key="plan-tasks" href="/app/planner" className="home-plan-chip">
+        <Calendar size={14} />
+        {en
+          ? `Study plan: ${formatNumber(plannedTasksDone, lang)}/${formatNumber(plannedTasksTotal, lang)} done (${formatNumber(plannedMinutesToday, lang)}m)`
+          : `برنامهٔ امروز: ${formatNumber(plannedTasksDone, lang)} از ${formatNumber(plannedTasksTotal, lang)} (${formatNumber(plannedMinutesToday, lang)} دقیقه)`}
+      </Link>
+    );
+  }
+  if (nextExam) {
+    items.push(
+      <Link key="plan-next-exam" href="/app/planner" className="home-plan-chip">
+        <Target size={14} />
+        {en
+          ? `${nextExam.title}: ${formatNumber(nextExam.days_left, lang)}d left`
+          : `${nextExam.title}: ${formatNumber(nextExam.days_left, lang)} روز مانده`}
+      </Link>
     );
   }
 

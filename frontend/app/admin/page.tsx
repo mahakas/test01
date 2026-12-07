@@ -48,6 +48,12 @@ import AdminSkillsPanel from "@/components/AdminSkillsPanel";
 import AdminCapabilitiesPanel from "@/components/AdminCapabilitiesPanel";
 import AdminWidgetsPanel from "@/components/AdminWidgetsPanel";
 import AdminAgentStudioPanel from "@/components/AdminAgentStudioPanel";
+import AdminRagControlPanel from "@/components/AdminRagControlPanel";
+import AdminCreditsPanel from "@/components/AdminCreditsPanel";
+import AdminVerificationPanel from "@/components/AdminVerificationPanel";
+import AdminExamsPanel from "@/components/AdminExamsPanel";
+import AdminClassroomsPanel from "@/components/AdminClassroomsPanel";
+import AdminSmsWalletPanel from "@/components/AdminSmsWalletPanel";
 import GlobalSearch, { type SearchItem } from "@/components/GlobalSearch";
 import {
   applyPreferencesToDocument,
@@ -655,8 +661,35 @@ function AdminPageBody() {
             <AdminAgentStudioPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
           )}
 
+          {adminTab === "rag" && (
+            <AdminRagControlPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "credits" && (
+            <AdminCreditsPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "sms" && (
+            <AdminSmsWalletPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "verification" && (
+            <AdminVerificationPanel
+              authHeaders={authHeadersMemo}
+              onUnauthorized={lockAdminPanel}
+            />
+          )}
+
           {adminTab === "flashcards" && (
             <AdminFlashcardsPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "exams" && (
+            <AdminExamsPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
+          )}
+
+          {adminTab === "classrooms" && (
+            <AdminClassroomsPanel authHeaders={authHeadersMemo} onUnauthorized={lockAdminPanel} />
           )}
 
           {adminTab === "deep_learning" && (

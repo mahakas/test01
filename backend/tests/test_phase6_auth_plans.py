@@ -432,7 +432,7 @@ async def test_admin_billing_and_user_management(tmp_path, monkeypatch):
             billing = await client.get("/api/v1/admin/billing", headers=admin_headers)
             assert billing.status_code == 200
             assert billing.json()["settings"]["token_price_per_1k_toman"] == 1000
-            assert len(billing.json()["plans"]) == 3
+            assert len(billing.json()["plans"]) == 7  # Phase 11: 4 official tiers + 3 legacy aliases
 
             # Edit token price & starter gift settings
             upd_settings = await client.put(

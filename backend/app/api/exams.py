@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -19,7 +19,14 @@ from app.models.exam import ExamSession
 from app.services.auth_billing_service import record_and_deduct_usage
 from app.services.capability_service import check_capability_access
 from app.services.quota_service import enforce_ai_quota
-from app.services.exam_service import create_exam, exam_summary, public_exam, submit_exam
+from app.services.exam_service import (
+    ExamType,
+    QuestionType,
+    create_exam,
+    exam_summary,
+    public_exam,
+    submit_exam_async,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/exams", tags=["exams"])
@@ -33,11 +40,15 @@ class CreateExamRequest(BaseModel):
     chapter_title: str | None = Field(default=None, max_length=255)
     question_count: int = Field(default=5, ge=3, le=20)
     time_limit_minutes: int = Field(default=15, ge=5, le=120)
-    exam_type: Literal["konkoor", "final"] = "konkoor"
+    exam_type: ExamType = "konkoor"
+    question_types: list[QuestionType] | None = Field(default=None, max_length=5)
+    difficulty: Literal["easy", "medium", "hard", "mixed"] | None = None
+    source_mode: Literal["auto", "ai", "bank"] = "auto"
+    include_bank_questions: bool = True
 
 
 class SubmitExamRequest(BaseModel):
-    answers: dict[str, str | None] = Field(default_factory=dict, max_length=20)
+    answers: dict[str, Any] = Field(default_factory=dict, max_length=50)
 
 
 @router.post("")
@@ -69,6 +80,10 @@ async def start_exam(
                 exam_type=body.exam_type,
                 chapter_title=body.chapter_title,
                 user_id=current_user.id,
+                question_types=body.question_types,
+                difficulty=body.difficulty,
+                source_mode=body.source_mode,
+                include_bank_questions=body.include_bank_questions,
             )
     except LookupError as error:
         raise HTTPException(status_code=409, detail="no approved pages found for this exam scope") from error
@@ -145,7 +160,9 @@ async def finish_exam(
     if exam is None:
         raise HTTPException(status_code=404, detail="exam not found")
     try:
-        report = submit_exam(exam, body.answers)
+        report = await submit_exam_async(
+            session, exam, body.answers, user_id=current_user.id
+        )
     except TimeoutError as error:
         await session.commit()
         raise HTTPException(status_code=410, detail="exam time has expired") from error

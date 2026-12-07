@@ -236,8 +236,11 @@ def is_capability_allowed(
     if roles and role not in roles:
         return False
     plans = list(capability.allowed_plans_json or [])
-    if plans and plan_code not in plans:
-        return False
+    if plans:
+        from app.services.auth_billing_service import plan_matches_allowed_list
+
+        if not plan_matches_allowed_list(plan_code, plans):
+            return False
     return True
 
 

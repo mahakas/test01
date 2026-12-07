@@ -84,6 +84,10 @@ def _format_context(pages: list[dict[str, Any]], max_chars: int = 24_000) -> str
         publisher = page.get("publisher")
         if publisher:
             scope_labels.append("ناشر: " + str(publisher))
+        if page.get("source_type") == "supplement":
+            scope_labels.append("نوع منبع: کمک‌درسی")
+        elif page.get("source_type") == "official":
+            scope_labels.append("نوع منبع: رسمی درسی")
         edition_context = " | " + " | ".join(scope_labels) if scope_labels else ""
         block = (
             f"[کتاب: {page.get('book_title', 'نامشخص')} | پایه: {page.get('grade_number', '?')} | "
@@ -151,6 +155,8 @@ def _source_label(page: dict[str, Any]) -> str:
     title = page.get("book_title") or "کتاب درسی"
     if page.get("grade_number"):
         title = f"{title} (پایه {page['grade_number']})"
+    if page.get("source_type") == "supplement":
+        title = f"{title} [منبع کمک‌درسی]"
     labels = []
     if page.get("branch_titles"):
         labels.append("شاخه " + "، ".join(page["branch_titles"]))
@@ -215,6 +221,7 @@ async def _enrich_page_citation_metadata(
                 Book.edition_label,
                 Book.print_year,
                 Book.publisher,
+                Book.source_type,
             )
             .join(Grade, Book.grade_id == Grade.id)
             .outerjoin(AcademicYear, Book.academic_year_id == AcademicYear.id)
@@ -228,6 +235,10 @@ async def _enrich_page_citation_metadata(
             "edition_label": row[3],
             "print_year": row[4],
             "publisher": row[5],
+            "source_type": row[6] or "official",
+            "source_label_fa": (
+                "منبع کمک‌درسی" if (row[6] or "official") == "supplement" else "منبع رسمی درسی"
+            ),
             "branch_titles": [],
             "field_titles": [],
             "subject_titles": [],
@@ -542,6 +553,11 @@ async def answer_grounded(
                 "pdf_page_index": page.get("pdf_page_index"),
                 "printed_page_number": page.get("printed_page_number"),
                 "score": page.get("score"),
+                "source_type": page.get("source_type") or "official",
+                "source_label_fa": (
+                    page.get("source_label_fa")
+                    or ("منبع کمک‌درسی" if page.get("source_type") == "supplement" else "منبع رسمی درسی")
+                ),
                 "via_concept_link": bool(page.get("via_concept_link")),
                 "citation": _source_reference(page),
             }
@@ -550,19 +566,95 @@ async def answer_grounded(
         f"- {label}" for label in source_labels
     )
 
-    from app.services.grounding_guard import STRICT_REFUSAL_DETAIL, validate_answer_citations_strict
+    from app.services.answer_verifier import verify_answer_pipeline
+    from app.services.grounding_guard import STRICT_REFUSAL_DETAIL
 
-    # Phase 09 strict delivery gate: any page number the model wrote into the
-    # answer must be supported by a delivered citation (printed or PDF index).
-    integrity = validate_answer_citations_strict(answer, sources)
-    if not integrity["ok"]:
-        await _flag_invalid_citation_delivery(
-            feature_key=feature_key,
-            user_id=user_id,
-            session_id=session_id,
-            invalid_refs=integrity["invalid_page_refs"],
+    source_texts = [
+        str(
+            page.get("parent_content")
+            or page.get("content")
+            or page.get("markdown_content")
+            or page.get("text")
+            or ""
         )
-        answer = STRICT_REFUSAL_DETAIL
+        for page in pages
+        if isinstance(page, dict)
+    ]
+    first_src = sources[0] if sources else {}
+    subject_titles = first_src.get("subject_titles") or []
+    subject_key = (
+        str(subject_titles[0])
+        if subject_titles
+        else (str(first_src.get("book_title") or "") or None)
+    )
+    effective_grade = (
+        grade_number
+        if grade_number is not None
+        else (first_src.get("grade_number") if isinstance(first_src.get("grade_number"), int) else None)
+    )
+
+    async def _repair_answer(bad_answer: str, critical_issues: list[dict[str, Any]]) -> str:
+        issue_summary = "; ".join(
+            f"{i.get('code')}: {i.get('reason') or i.get('invalid_page_refs') or i.get('quote') or i.get('advanced_terms') or ''}"
+            for i in critical_issues[:5]
+        )
+        repair_messages = [
+            *messages,
+            {"role": "assistant", "content": bad_answer},
+            {
+                "role": "user",
+                "content": (
+                    "پاسخ قبلی توسط سامانهٔ راستی‌آزمایی به دلیل این خطاها رد شد: "
+                    f"[{issue_summary}]. "
+                    "لطفاً فقط با تکیه بر همان منابع داده‌شده، با محاسبات دقیق و بدون ارجاع به صفحات ناموجود، "
+                    "پاسخ را یک بار بازنویسی کن."
+                ),
+            },
+        ]
+        repaired_res = await complete_text_via_gateway(
+            ctx=CallContext(
+                feature_key=feature_key,
+                user_id=user_id,
+                session_id=session_id,
+            ),
+            messages=repair_messages,
+            model=settings.tutor_model,
+            session=db_session,
+        )
+        return repaired_res.content
+
+    # Phase 8 5-layer Answer Verification pipeline (preserves Phase 09 strict citation gate).
+    verification = await verify_answer_pipeline(
+        question=query,
+        answer=answer,
+        citations=sources,
+        source_texts=source_texts,
+        grade_number=effective_grade,
+        subject_key=subject_key,
+        session=db_session,
+        audit_id=gateway_result.audit_id,
+        user_id=user_id,
+        book_id=book_id if book_id is not None else first_src.get("book_id"),
+        session_id=session_id,
+        feature_key=feature_key,
+        repair_fn=_repair_answer,
+        persist=(db_session is not None),
+    )
+
+    if verification.verdict == "refused":
+        if verification.refusal_reason == "invalid_citation":
+            invalid_refs = (
+                verification.layer_results.get("citation", {}).get("invalid_page_refs") or []
+            )
+            await _flag_invalid_citation_delivery(
+                feature_key=feature_key,
+                user_id=user_id,
+                session_id=session_id,
+                invalid_refs=invalid_refs,
+            )
+            answer = STRICT_REFUSAL_DETAIL
+        else:
+            answer = verification.final_answer
         if on_chunk is not None:
             # buffered_chunks are deliberately discarded: the unvalidated text is
             # never published; the honest refusal replaces it on the same stream.
@@ -579,12 +671,17 @@ async def answer_grounded(
             "blocks": blocks_to_payload(blocks_from_answer(answer, [])),
             "memory_used": bool(memory_context),
             "no_answer": True,
-            "no_answer_reason": "invalid_citation",
+            "no_answer_reason": verification.refusal_reason or "verification_failed",
+            "verification": verification.to_student_summary(),
         }
 
+    answer = verification.final_answer
     if on_chunk is not None:
-        for chunk in buffered_chunks:
-            await on_chunk(chunk)
+        if verification.repair_succeeded:
+            await on_chunk(answer)
+        else:
+            for chunk in buffered_chunks:
+                await on_chunk(chunk)
         await on_chunk(source_section)
     answer += source_section
     from app.services.learning_blocks import blocks_from_answer, blocks_to_payload
@@ -600,6 +697,7 @@ async def answer_grounded(
         "blocks": blocks_to_payload(blocks_from_answer(answer, sources)),
         "memory_used": bool(memory_context),
         "no_answer": False,
+        "verification": verification.to_student_summary(),
     }
 
 

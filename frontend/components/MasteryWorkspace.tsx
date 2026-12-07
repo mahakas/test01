@@ -171,10 +171,28 @@ export default function MasteryWorkspace() {
                     style={{ height: 8, borderRadius: 6, background: "rgba(0,0,0,0.08)", marginTop: 8, overflow: "hidden" }}>
                     <div style={{ width: `${percent ?? 0}%`, height: "100%", background: "#16a34a" }} />
                   </div>
-                  <div style={{ fontSize: 13, marginTop: 6 }}>
-                    {percent === null ? "هنوز داده‌ای ثبت نشده" : `تسلط: ${toPersianDigits(percent)}٪`}
-                    {chapter.locked_reason === "previous_chapter_not_mastered" ? " · قفل تا تسلط فصل قبل" : ""}
-                    {chapter.locked_reason === "admin_locked" ? " · قفل توسط مدیر" : ""}
+                  <div style={{ fontSize: 13, marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    <span>
+                      {percent === null ? "هنوز داده‌ای ثبت نشده" : `تسلط: ${toPersianDigits(percent)}٪`}
+                      {chapter.locked_reason === "previous_chapter_not_mastered" ? " · قفل تا تسلط فصل قبل" : ""}
+                      {chapter.locked_reason === "admin_locked" ? " · قفل توسط مدیر" : ""}
+                    </span>
+                    {chapter.bkt_p_know !== null && chapter.bkt_p_know !== undefined ? (
+                      <span
+                        title="تخمین احتمال یادگیری واقعی با مدل بیزی BKT (Corbett-Anderson)"
+                        style={{
+                          fontSize: 11,
+                          padding: "2px 8px",
+                          borderRadius: 999,
+                          background: "rgba(37, 99, 235, 0.10)",
+                          color: "#1d4ed8",
+                          fontWeight: 600,
+                        }}
+                      >
+                        BKT: {toPersianDigits(Math.round(chapter.bkt_p_know * 100))}٪
+                        {chapter.bkt_observations ? ` (${toPersianDigits(chapter.bkt_observations)} مشاهده)` : ""}
+                      </span>
+                    ) : null}
                   </div>
                   {(() => {
                     const next = nextChapterStep(chapter);

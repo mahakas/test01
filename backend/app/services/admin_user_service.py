@@ -213,12 +213,14 @@ async def list_users(session: AsyncSession, query: UserListQuery) -> dict[str, o
         )
         or 0
     )
+    from app.services.auth_billing_service import PAID_PLAN_CODES
+
     paid_users = int(
         await session.scalar(
             select(func.count())
             .select_from(User)
             .where(
-                User.plan_code.in_(["normal", "pro", "vip"]),
+                User.plan_code.in_(PAID_PLAN_CODES),
                 User.deleted_at.is_(None),
             )
         )

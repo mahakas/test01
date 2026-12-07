@@ -194,6 +194,27 @@ class Settings(BaseSettings):
     url_ingest_timeout_seconds: float = Field(default=15.0, gt=1.0, le=120)
     url_ingest_max_bytes: int = Field(default=20_971_520, ge=1024, le=104_857_600)
 
+    # Phase 6 (T6.1–T6.4): Sub-page Parent-Child RAG chunking, optional reranker,
+    # and official vs supplementary textbook source weighting.
+    rag_chunk_max_chars: int = Field(default=900, ge=200, le=4000)
+    rag_chunk_overlap_chars: int = Field(default=120, ge=0, le=800)
+    rag_reranker_mode: Literal["off", "lexical_cross", "llm", "http"] = "lexical_cross"
+    rag_reranker_url: str | None = None
+    rag_reranker_api_key: str | None = None
+    rag_reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    rag_reranker_timeout_seconds: float = Field(default=8.0, gt=0.5, le=120)
+    rag_official_weight: float = Field(default=1.0, gt=0.0, le=5.0)
+    rag_supplement_weight: float = Field(default=0.72, gt=0.0, le=5.0)
+
+    # Phase 9 (T9.1–T9.3): Learning sciences — FSRS spaced repetition, BKT mastery,
+    # and multi-type descriptive exam AI grading.
+    flashcard_scheduler: Literal["sm2", "fsrs"] = "sm2"
+    fsrs_desired_retention: float = Field(default=0.9, gt=0.5, lt=0.99)
+    fsrs_maximum_interval_days: int = Field(default=36500, ge=30, le=36500)
+    bkt_mastery_mode: Literal["off", "shadow", "blend", "bkt_only"] = "shadow"
+    bkt_blend_weight: float = Field(default=0.5, ge=0.0, le=1.0)
+    exam_enable_llm_grader: bool = False
+
 
 @lru_cache
 def _get_base_settings() -> Settings:

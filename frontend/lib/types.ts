@@ -95,6 +95,8 @@ export type Source = {
   printed_page_number?: number | null;
   citation?: string;
   score?: number;
+  source_type?: "official" | "supplement" | string;
+  source_label_fa?: string;
 };
 
 export type UsageInfo = {
@@ -136,19 +138,29 @@ export type StudentUser = {
 export type PlanItem = {
   id: number;
   code: string;
+  canonical_code?: string;
+  tier?: string;
   name: string;
   description: string;
   price_toman: number;
   token_quota: number;
+  monthly_ai_credits?: number;
+  monthly_sms_quota?: number;
   duration_days: number;
   storage_quota_bytes: number;
   effective_toman_per_1k: number;
+  is_legacy?: boolean;
+  legacy_alias_of?: string | null;
+  badge_fa?: string | null;
+  features?: string[];
   is_active: boolean;
   sort_order: number;
 };
 
 export type PublicPlansPayload = {
   plans: PlanItem[];
+  official_plans?: PlanItem[];
+  legacy_mapping?: Record<string, string>;
   token_price_per_1k_toman: number;
   starter_tokens: number;
   starter_duration_days: number;
@@ -257,10 +269,42 @@ export type TutorResponse = {
   saved_file?: UserFileItem;
 };
 
+export type ExamQuestionType =
+  | "mcq"
+  | "short_answer"
+  | "essay"
+  | "fill_blank"
+  | "matching";
+
+export type ExamType = "konkoor" | "final" | "descriptive" | "mixed";
+
+export type ExamAnswerValue = string | string[] | Record<string, string> | null;
+
+export type ExamRubricCriterionPublic = {
+  criterion: string;
+  max_points: number;
+  description_fa?: string;
+};
+
+export type ExamMatchingItem = {
+  id: string;
+  text: string;
+};
+
 export type ExamQuestion = {
   id: string;
+  question_type?: ExamQuestionType;
   prompt: string;
-  choices: Record<"A" | "B" | "C" | "D", string>;
+  choices?: Record<"A" | "B" | "C" | "D", string>;
+  blanks_count?: number;
+  left_items?: ExamMatchingItem[];
+  right_items?: ExamMatchingItem[];
+  rubric_criteria?: ExamRubricCriterionPublic[];
+  min_words?: number;
+  max_words?: number;
+  input_hint_fa?: string;
+  difficulty?: string;
+  bloom_level?: string;
   points: number;
   source: Source;
 };
@@ -272,13 +316,14 @@ export type Exam = {
   grade_number: number;
   major_code: string;
   branch_code?: string | null;
-  exam_type: "konkoor" | "final";
+  exam_type: ExamType;
+  question_types?: ExamQuestionType[];
   time_limit_seconds: number;
   expires_at: string;
   status?: "active" | "submitted" | "expired";
   questions: ExamQuestion[];
   report_card?: ExamReport;
-  submitted_answers?: Record<string, string | null>;
+  submitted_answers?: Record<string, ExamAnswerValue>;
   usage?: UsageInfo;
 };
 
@@ -290,7 +335,7 @@ export type ExamSummary = {
   grade_number: number;
   major_code: string;
   branch_code?: string | null;
-  exam_type: "konkoor" | "final";
+  exam_type: ExamType;
   status: "active" | "submitted" | "expired";
   question_count: number;
   time_limit_seconds: number;
@@ -303,8 +348,28 @@ export type ExamSummary = {
     correct: number;
     wrong: number;
     unanswered: number;
+    partial_count?: number;
+    earned_points?: number;
+    total_points?: number;
+    injection_flagged_count?: number;
     total_questions: number;
   } | null;
+};
+
+export type AnswerVerificationSummary = {
+  log_id?: string | null;
+  verdict: "pass" | "repaired" | "refused" | "flagged" | string;
+  confidence_score: number;
+  confidence_label: "high" | "medium" | "low" | "refused" | string;
+  citation_ok: boolean;
+  quote_ok: boolean;
+  math_ok: boolean;
+  llm_ok?: boolean | null;
+  math_claims_checked?: number;
+  quote_claims_checked?: number;
+  repaired?: boolean;
+  issues_count?: number;
+  badge_fa?: string;
 };
 
 export type ChatMessage = {
@@ -327,6 +392,8 @@ export type ChatMessage = {
   noAnswerReason?: string;
   /** Glass-box audit row for this answer; the feedback vote is keyed on it. */
   auditId?: string | null;
+  /** Phase 8: 5-layer answer verification confidence & layer status. */
+  verification?: AnswerVerificationSummary | null;
 };
 
 export type ChatSessionSummary = {
@@ -349,11 +416,33 @@ export type ChatSessionDetail = ChatSessionSummary & {
   messages: ChatMessage[];
 };
 
+export type ExamCriterionScore = {
+  criterion: string;
+  awarded: number;
+  max_points: number;
+  note_fa?: string;
+};
+
 export type ExamQuestionResult = {
   id: string;
-  answer: string | null;
+  question_type?: ExamQuestionType;
+  answer: ExamAnswerValue;
   correct: boolean;
+  partial?: boolean;
+  earned_points?: number;
+  max_points?: number;
   correct_option: string;
+  expected_display?: string;
+  model_answer?: string | null;
+  accepted_answers?: string[];
+  blanks?: string[][];
+  pairs?: Record<string, string>;
+  feedback_fa?: string;
+  criterion_scores?: ExamCriterionScore[];
+  grading_source?: string;
+  injection_flagged?: boolean;
+  injection_reasons?: string[];
+  guard_overrode_llm?: boolean;
   explanation: string;
   source: Source;
 };
@@ -364,6 +453,12 @@ export type ExamReport = {
   correct: number;
   wrong: number;
   unanswered: number;
+  partial_count?: number;
+  earned_points?: number;
+  total_points?: number;
+  negative_penalty_points?: number;
+  injection_flagged_count?: number;
+  question_type_counts?: Record<string, number>;
   total_questions: number;
   by_question: ExamQuestionResult[];
 };

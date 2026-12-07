@@ -10,6 +10,16 @@ from app.models.extraction import (  # noqa: F401
     ExtractedFormula,
     ExtractedTable,
 )
+from app.models.rag import (  # noqa: F401
+    DocumentChunk,
+    RagBenchmarkCase,
+)
+from app.models.credits import (  # noqa: F401
+    AiCreditLedger,
+    AiCreditWallet,
+    CreditConversionRule,
+    ModelPricingCatalog,
+)
 from app.models.auth import (  # noqa: F401
     BillingSettings,
     LegacyAdminSession,
@@ -105,6 +115,33 @@ from app.models.widgets import (  # noqa: F401
     UserDashboardLayout,
     WidgetDefinition,
 )
+from app.models.verification import (  # noqa: F401
+    AnswerVerificationLog,
+    AnswerVerificationPolicy,
+)
+from app.models.learning_sciences import (  # noqa: F401
+    BktSkillState,
+    ExamRubric,
+    QuestionBankItem,
+)
+from app.models.roles_hub import (  # noqa: F401
+    Assignment,
+    AssignmentSubmission,
+    Classroom,
+    ClassroomMember,
+    Notification,
+    NotificationDelivery,
+    ParentStudentLink,
+    StudyExamTarget,
+    StudyPlan,
+    StudyPlanTask,
+)
+from app.models.sms_wallet import (  # noqa: F401
+    SmsDeliveryLog,
+    SmsLedger,
+    SmsTariffRule,
+    SmsWallet,
+)
 
 __all__ = [
     "Grade",
@@ -161,4 +198,29 @@ __all__ = [
     "ExtractedFormula",
     "ExtractedTable",
     "ExtractedChart",
+    "DocumentChunk",
+    "RagBenchmarkCase",
+    "ModelPricingCatalog",
+    "CreditConversionRule",
+    "AiCreditWallet",
+    "AiCreditLedger",
+    "AnswerVerificationPolicy",
+    "AnswerVerificationLog",
+    "BktSkillState",
+    "ExamRubric",
+    "QuestionBankItem",
+    "Classroom",
+    "ClassroomMember",
+    "Assignment",
+    "AssignmentSubmission",
+    "ParentStudentLink",
+    "StudyPlan",
+    "StudyPlanTask",
+    "StudyExamTarget",
+    "Notification",
+    "NotificationDelivery",
+    "SmsWallet",
+    "SmsLedger",
+    "SmsDeliveryLog",
+    "SmsTariffRule",
 ]

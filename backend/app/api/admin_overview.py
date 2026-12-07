@@ -272,9 +272,11 @@ async def get_admin_overview(response: Response) -> dict[str, object]:
             await session.scalar(select(func.count()).select_from(User).where(User.is_active.is_(True)))
             or 0
         )
+        from app.services.auth_billing_service import PAID_PLAN_CODES
+
         users_paid = int(
             await session.scalar(
-                select(func.count()).select_from(User).where(User.plan_code.in_(["normal", "pro", "vip"]))
+                select(func.count()).select_from(User).where(User.plan_code.in_(PAID_PLAN_CODES))
             )
             or 0
         )

@@ -1,35 +1,49 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import {
-  HelpCircle,
-  LoaderCircle,
-  Lock,
+  AlertTriangle,
+  ArrowRight,
+  Bell,
+  Coins,
+  Link2,
   LogIn,
-  LogOut,
-  RefreshCw,
-  Settings,
   ShieldCheck,
+  TrendingUp,
+  Unlink,
   UserCheck,
-  Users,
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
+import NotificationBell from "@/components/NotificationBell";
 
-type ParentMePayload = {
+type LinkedStudentSummary = {
+  link_id: string;
+  student_id: string | null;
+  status: string;
+  relationship_label: string;
+  student_name: string | null;
+  masked_phone: string | null;
+  grade_level: number | null;
+  daily_credit_limit: number | null;
+  monthly_credit_limit: number | null;
+  alert_on_low_score: number | null;
+  alert_on_credit_pct: number | null;
+  verified_at: string | null;
+  expires_at?: string | null;
+};
+
+type ParentMeResponse = {
   user: {
     id: string;
-    full_name: string | null;
-    first_name: string | null;
-    last_name: string | null;
-    phone_number: string | null;
+    full_name: string;
+    phone_number: string;
     email: string | null;
     role: string;
-    is_active: boolean;
-    created_at: string | null;
   };
   permissions: string[];
-  linked_students: Array<{ id: string; full_name: string | null }>;
+  linked_students: LinkedStudentSummary[];
+  pending_links?: LinkedStudentSummary[];
   linking: {
     enabled: boolean;
     status: string;
@@ -37,308 +51,556 @@ type ParentMePayload = {
   };
 };
 
-const PERMISSION_LABELS: Record<string, string> = {
-  "parent.portal": "دسترسی به پنل والدین",
-  "account.self": "مدیریت حساب و تنظیمات شخصی",
+type ChildWeeklyReport = {
+  window_days: number;
+  student: { id: string; full_name: string; grade_level: number | null; masked_phone: string | null };
+  kpis: {
+    exams_completed: number;
+    avg_exam_score_out_of_20: number | null;
+    flashcards_reviewed: number;
+    unresolved_mistakes: number;
+    planner_tasks_total: number;
+    planner_tasks_done: number;
+    planner_completion_pct: number;
+    avg_bkt_p_know: number | null;
+  };
+  credits: {
+    balance_credits: number;
+    reserved_credits: number;
+    daily_spent_credits: number;
+    monthly_spent_credits: number;
+    daily_credit_limit: number | null;
+    monthly_credit_limit: number | null;
+  };
+  recent_exams: Array<{ id: string; title: string; score: number | null; scale: string }>;
+  weak_areas: Array<{ book_title: string; skill_key: string; p_know: number }>;
+  strong_areas: Array<{ book_title: string; skill_key: string; p_know: number }>;
+  alerts: Array<{ code: string; severity: string; title: string; detail: string }>;
 };
 
 export default function ParentPortalPage() {
-  const { user, authReady, authFetch, openLoginModal, requestLogout } = useAppContext();
-  const [data, setData] = useState<ParentMePayload | null>(null);
+  const { user, authReady, authFetch, openLoginModal } = useAppContext();
+  const [data, setData] = useState<ParentMeResponse | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [banner, setBanner] = useState<string | null>(null);
+
+  // Two-way link request form
+  const [studentPhone, setStudentPhone] = useState("");
+  const [relLabel, setRelLabel] = useState("مادر");
+  const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
+  const [report, setReport] = useState<ChildWeeklyReport | null>(null);
+
+  // Spending cap form
+  const [dailyCap, setDailyCap] = useState("");
+  const [monthlyCap, setMonthlyCap] = useState("");
+  const [lowScoreAlert, setLowScoreAlert] = useState("12");
+  const [creditPctAlert, setCreditPctAlert] = useState("80");
 
   const isGuardianAllowed =
     user?.role === "guardian" || user?.role === "admin" || user?.role === "super_admin";
 
   const loadParentMe = useCallback(async () => {
+    if (!authReady || !isGuardianAllowed) return;
     setLoading(true);
-    setError("");
+    setError(null);
     try {
       const res = await authFetch("/api/v1/parent/me", { method: "GET" });
       if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { detail?: string };
-        throw new Error(body.detail ?? "بارگذاری اطلاعات پنل والدین انجام نشد.");
+        const errPayload = (await res.json().catch(() => ({}))) as { detail?: string };
+        setError(errPayload.detail ?? "خطا در دریافت اطلاعات پنل والدین.");
+        return;
       }
-      const payload = (await res.json()) as ParentMePayload;
+      const payload = (await res.json()) as ParentMeResponse;
       setData(payload);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "بارگذاری اطلاعات پنل والدین انجام نشد.");
+      const activeIds = (payload.linked_students ?? [])
+        .map((c) => c.student_id)
+        .filter((id): id is string => Boolean(id));
+      setSelectedChildId((prev) => (prev && activeIds.includes(prev) ? prev : activeIds[0] ?? null));
+    } catch {
+      setError("ارتباط با سرور برقرار نشد.");
     } finally {
       setLoading(false);
     }
-  }, [authFetch]);
+  }, [authFetch, authReady, isGuardianAllowed]);
+
+  const loadChildReport = useCallback(
+    async (studentId: string) => {
+      const res = await authFetch(
+        `/api/v1/parent/children/${encodeURIComponent(studentId)}/report?days=7`,
+        { method: "GET" },
+      );
+      if (res.ok) {
+        const rep = (await res.json()) as ChildWeeklyReport;
+        setReport(rep);
+        setDailyCap(rep.credits.daily_credit_limit !== null ? String(rep.credits.daily_credit_limit) : "");
+        setMonthlyCap(rep.credits.monthly_credit_limit !== null ? String(rep.credits.monthly_credit_limit) : "");
+      }
+    },
+    [authFetch],
+  );
 
   useEffect(() => {
-    if (!authReady || !user || !isGuardianAllowed) return;
+    if (!authReady || !isGuardianAllowed) return;
     let cancelled = false;
-    const timer = window.setTimeout(() => {
+    void Promise.resolve().then(() => {
       if (!cancelled) void loadParentMe();
-    }, 0);
+    });
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
     };
-  }, [authReady, isGuardianAllowed, loadParentMe, user]);
+  }, [authReady, isGuardianAllowed, loadParentMe]);
 
-  const visibleData = authReady && user && isGuardianAllowed ? data : null;
+  useEffect(() => {
+    if (!selectedChildId || !data?.linking.enabled) return;
+    const activeLink = data.linked_students.find((c) => c.student_id === selectedChildId);
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      if (activeLink) {
+        setLowScoreAlert(activeLink.alert_on_low_score !== null ? String(activeLink.alert_on_low_score) : "12");
+        setCreditPctAlert(activeLink.alert_on_credit_pct !== null ? String(activeLink.alert_on_credit_pct) : "80");
+      }
+      void loadChildReport(selectedChildId);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [data, loadChildReport, selectedChildId]);
+
+  const handleRequestLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!studentPhone.trim()) return;
+    setBanner(null);
+    const res = await authFetch("/api/v1/parent/links", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ student_phone: studentPhone.trim(), relationship_label: relLabel }),
+    });
+    const payload = (await res.json().catch(() => ({}))) as { detail?: string; message_fa?: string };
+    if (!res.ok) {
+      setBanner(payload.detail ?? "خطا در ثبت درخواست اتصال.");
+      return;
+    }
+    setStudentPhone("");
+    setBanner(payload.message_fa ?? "درخواست اتصال و کد تأیید ۶ رقمی به دانش‌آموز ارسال شد.");
+    void loadParentMe();
+  };
+
+  const handleSaveLimits = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedChildId) return;
+    setBanner(null);
+    const res = await authFetch(
+      `/api/v1/parent/children/${encodeURIComponent(selectedChildId)}/limits`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          daily_credit_limit: dailyCap.trim() === "" ? null : Number(dailyCap),
+          monthly_credit_limit: monthlyCap.trim() === "" ? null : Number(monthlyCap),
+          alert_on_low_score: lowScoreAlert.trim() === "" ? null : Number(lowScoreAlert),
+          alert_on_credit_pct: creditPctAlert.trim() === "" ? null : Number(creditPctAlert),
+        }),
+      },
+    );
+    const payload = (await res.json().catch(() => ({}))) as { detail?: string };
+    if (!res.ok) {
+      setBanner(payload.detail ?? "خطا در ذخیرهٔ سقف مصرف.");
+      return;
+    }
+    setBanner("سقف مصرف AI Credit و تنظیمات هشدار با موفقیت ذخیره و فعال شد.");
+    void loadParentMe();
+    void loadChildReport(selectedChildId);
+  };
+
+  const handleRevoke = async (linkId: string) => {
+    const res = await authFetch(`/api/v1/parent/links/${encodeURIComponent(linkId)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setBanner("اتصال لغو شد و دسترسی به داده‌های دانش‌آموز بلافاصله بسته شد.");
+      setReport(null);
+      void loadParentMe();
+    }
+  };
 
   return (
     <main
       dir="rtl"
+      className="parent-portal-shell"
       style={{
-        minHeight: "100vh",
-        padding: "2rem 1rem",
-        maxWidth: 920,
+        maxWidth: 980,
         margin: "0 auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: "1.25rem",
+        padding: "20px 16px 48px",
+        display: "grid",
+        gap: 16,
       }}
     >
       <header
-        className="account-card"
         style={{
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: "1rem",
-          padding: "1.25rem 1.5rem",
-          borderRadius: "var(--radius-lg, 16px)",
-          border: "1px solid var(--border-subtle, #e2e8f0)",
-          background: "var(--surface-card, #ffffff)",
+          gap: 12,
         }}
       >
         <div>
-          <h1 style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: "1.35rem" }}>
-            <Users size={22} /> پنل والدین و اولیای گرامی (درسیار)
-          </h1>
-          <p style={{ margin: "0.35rem 0 0", opacity: 0.78, fontSize: "0.92rem" }}>
-            فضای اختصاصی و جداشده برای مدیریت حساب ولی و پیگیری وضعیت اتصال فرزند
+          <h1 style={{ margin: 0, fontSize: 22 }}>پنل والد / ولی</h1>
+          <p style={{ margin: "4px 0 0", fontSize: 13, opacity: 0.78 }}>
+            اتصال امن دوطرفه به حساب فرزند، گزارش پیشرفت هفتگی، کنترل سقف مصرف AI Credit و هشدارهای هوشمند.
           </p>
         </div>
-        {user && (
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <Link href="/app/account/profile" className="outline-button">
-              <Settings size={15} /> پروفایل و حساب
-            </Link>
-            <button type="button" className="outline-button" onClick={requestLogout}>
-              <LogOut size={15} /> خروج
-            </button>
+        {user ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <NotificationBell />
           </div>
-        )}
+        ) : null}
       </header>
-
-      {!authReady && (
-        <section
-          aria-busy="true"
-          style={{
-            padding: "2rem",
-            textAlign: "center",
-            borderRadius: "var(--radius-lg, 16px)",
-            border: "1px solid var(--border-subtle, #e2e8f0)",
-            background: "var(--surface-card, #ffffff)",
-          }}
-        >
-          <LoaderCircle size={22} className="spin" />
-          <p style={{ marginTop: "0.75rem" }}>در حال بررسی نشست کاربری…</p>
-        </section>
-      )}
-
-      {authReady && !user && (
-        <section
-          style={{
-            padding: "2rem",
-            borderRadius: "var(--radius-lg, 16px)",
-            border: "1px solid var(--border-subtle, #e2e8f0)",
-            background: "var(--surface-card, #ffffff)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-start",
-            gap: "0.9rem",
-          }}
-        >
-          <h2 style={{ margin: 0, fontSize: "1.1rem" }}>ورود به حساب والد / ولی</h2>
-          <p style={{ margin: 0, opacity: 0.85, lineHeight: 1.7 }}>
-            برای مشاهدهٔ وضعیت حساب ولی و دسترسی به تنظیمات شخصی، با شماره موبایل ثبت‌شده وارد شوید.
+      {!authReady ? (
+        <div className="account-card">در حال بررسی نشست…</div>
+      ) : !user ? (
+        <div className="account-card" style={{ textAlign: "center", padding: 32 }}>
+          <ShieldCheck size={32} style={{ margin: "0 auto 12px" }} />
+          <h2>ورود به پنل والدین</h2>
+          <p style={{ opacity: 0.78, marginBottom: 16 }}>
+            برای مشاهدهٔ وضعیت پیشرفت فرزند و مدیریت سقف مصرف، با حساب والد خود وارد شوید.
           </p>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={() => openLoginModal("برای ورود به پنل والدین، با حساب کاربری ولی وارد شوید.")}
-          >
-            <LogIn size={16} /> ورود به پنل والدین
+          <button type="button" className="primary-button" onClick={() => openLoginModal()}>
+            <LogIn size={15} /> ورود به پنل والدین
           </button>
-        </section>
-      )}
-
-      {authReady && user && !isGuardianAllowed && (
-        <section
-          role="alert"
-          style={{
-            padding: "1.75rem",
-            borderRadius: "var(--radius-lg, 16px)",
-            border: "1px solid var(--border-subtle, #e2e8f0)",
-            background: "var(--surface-card, #ffffff)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "0.75rem",
-          }}
-        >
-          <h2 style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: "1.1rem" }}>
-            <Lock size={18} /> این صفحه ویژهٔ نقش «والد / ولی» است
-          </h2>
-          <p style={{ margin: 0, opacity: 0.85 }}>
-            نقش فعلی حساب شما با پنل والدین مطابقت ندارد. می‌توانید به فضای یادگیری بازگردید.
+        </div>
+      ) : !isGuardianAllowed ? (
+        <div className="account-card" role="alert" style={{ display: "grid", gap: 12 }}>
+          <h2>دسترسی ویژهٔ حساب والد / ولی</h2>
+          <p style={{ margin: 0 }}>
+            این بخش تنها برای حساب‌های با نقش <strong>والد / ولی</strong> در دسترس است. برای
+            تأیید درخواست اتصال والدین خود می‌توانید به مرکز اعلان‌ها مراجعه کنید.
           </p>
-          <div>
-            <Link href="/app" className="outline-button">
-              بازگشت به فضای مطالعه
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <Link href="/app" className="primary-button">
+              <ArrowRight size={15} /> بازگشت به فضای مطالعه
+            </Link>
+            <Link href="/app/notifications" className="outline-button">
+              <Bell size={15} /> مرکز اعلان‌ها
             </Link>
           </div>
-        </section>
-      )}
-
-      {authReady && user && isGuardianAllowed && (
-        <>
-          {error && (
-            <section
-              role="alert"
-              style={{
-                padding: "1rem 1.25rem",
-                borderRadius: "var(--radius-md, 12px)",
-                border: "1px solid #fecaca",
-                background: "#fef2f2",
-                color: "#991b1b",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "1rem",
-              }}
-            >
-              <span>{error}</span>
-              <button type="button" className="outline-button" onClick={() => void loadParentMe()}>
-                <RefreshCw size={14} /> تلاش مجدد
-              </button>
-            </section>
-          )}
-
-          {loading && !visibleData && (
-            <section
-              aria-busy="true"
-              style={{
-                padding: "2rem",
-                textAlign: "center",
-                borderRadius: "var(--radius-lg, 16px)",
-                border: "1px solid var(--border-subtle, #e2e8f0)",
-                background: "var(--surface-card, #ffffff)",
-              }}
-            >
-              <LoaderCircle size={20} className="spin" />
-              <p>در حال دریافت اطلاعات پنل والدین…</p>
-            </section>
-          )}
-
-          {visibleData && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem" }}>
-              <section
-                style={{
-                  padding: "1.35rem",
-                  borderRadius: "var(--radius-lg, 16px)",
-                  border: "1px solid var(--border-subtle, #e2e8f0)",
-                  background: "var(--surface-card, #ffffff)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.65rem",
-                }}
-              >
-                <h2 style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: "1.05rem" }}>
-                  <UserCheck size={18} /> وضعیت حساب ولی
-                </h2>
-                <p style={{ margin: 0 }}>
-                  <b>نام:</b> {visibleData.user.full_name || "ثبت‌نشده"}
-                </p>
-                <p style={{ margin: 0 }}>
-                  <b>شماره موبایل:</b>{" "}
-                  <span dir="ltr">{visibleData.user.phone_number || "—"}</span>
-                </p>
-                {visibleData.user.email && (
-                  <p style={{ margin: 0 }}>
-                    <b>ایمیل:</b> <span dir="ltr">{visibleData.user.email}</span>
-                  </p>
-                )}
-                <p style={{ margin: 0 }}>
-                  <b>وضعیت:</b> {visibleData.user.is_active ? "فعال" : "غیرفعال"}
-                </p>
-                <div style={{ marginTop: "0.35rem" }}>
-                  <b style={{ display: "block", marginBottom: "0.35rem" }}>مجوزهای فعال نقش:</b>
-                  <ul style={{ margin: 0, paddingRight: "1.2rem", lineHeight: 1.8 }}>
-                    {visibleData.permissions.map((perm) => (
-                      <li key={perm}>{PERMISSION_LABELS[perm] ?? perm}</li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
-
-              <section
-                style={{
-                  padding: "1.35rem",
-                  borderRadius: "var(--radius-lg, 16px)",
-                  border: "1px solid var(--border-subtle, #e2e8f0)",
-                  background: "var(--surface-card, #ffffff)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.7rem",
-                }}
-              >
-                <h2 style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: "1.05rem" }}>
-                  <ShieldCheck size={18} /> اتصال فرزند و حریم خصوصی
-                </h2>
-                <p style={{ margin: 0, lineHeight: 1.75 }}>{visibleData.linking.message_fa}</p>
-                <p style={{ margin: 0, opacity: 0.78, fontSize: "0.9rem" }}>
-                  فرزندان متصل فعلی: <b>{visibleData.linked_students.length}</b>
-                </p>
-                <p style={{ margin: 0, opacity: 0.78, fontSize: "0.86rem" }}>
-                  جداسازی امنیتی: مسیرهای اختصاصی یادگیری دانش‌آموزان و پنل مدیریت از این حساب جدا
-                  هستند.
-                </p>
-              </section>
-            </div>
-          )}
-
-          <nav
-            aria-label="دسترسی سریع حساب کاربری"
+        </div>
+      ) : loading && !data ? (
+        <div className="account-card">در حال بارگذاری پنل والدین…</div>
+      ) : error ? (
+        <div className="account-card" role="alert">
+          {error}
+        </div>
+      ) : data ? (
+        <div dir="rtl" style={{ display: "grid", gap: 16 }}>
+          <section
+            className="account-card"
             style={{
-              padding: "1.15rem 1.35rem",
-              borderRadius: "var(--radius-lg, 16px)",
-              border: "1px solid var(--border-subtle, #e2e8f0)",
-              background: "var(--surface-card, #ffffff)",
               display: "flex",
               flexWrap: "wrap",
-              gap: "0.65rem",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 12,
             }}
           >
-            <Link href="/app/account/profile" className="outline-button">
-              ویرایش پروفایل و رمز عبور
-            </Link>
-            <Link href="/app/account/settings" className="outline-button">
-              تنظیمات عمومی و ظاهر
-            </Link>
-            <Link href="/app/account/settings/privacy" className="outline-button">
-              نشست‌های فعال و امنیت
-            </Link>
-            <Link href="/app/account/help" className="outline-button">
-              <HelpCircle size={15} /> راهنما
-            </Link>
-            {(user.role === "admin" || user.role === "super_admin") && (
-              <Link href="/admin" className="outline-button">
-                بازگشت به پنل مدیریت
+            <div>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, opacity: 0.75 }}>
+                <UserCheck size={14} /> حساب والد تأییدشده
+              </div>
+              <h2 style={{ margin: "4px 0 0", fontSize: 19 }}>{data.user.full_name}</h2>
+              <p style={{ margin: "6px 0 0", fontSize: 13, opacity: 0.82, lineHeight: 1.7 }}>
+                {data.linking.message_fa}
+              </p>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <Link href="/app/notifications" className="outline-button">
+                <Bell size={14} /> اعلان‌ها
               </Link>
-            )}
-          </nav>
-        </>
-      )}
+              <Link href="/app/account/profile" className="outline-button">
+                ویرایش پروفایل و رمز عبور
+              </Link>
+            </div>
+          </section>
+
+          {banner ? (
+            <div
+              role="status"
+              style={{
+                padding: "10px 14px",
+                borderRadius: 10,
+                background: "rgba(37,99,235,0.1)",
+                border: "1px solid rgba(37,99,235,0.28)",
+                fontSize: 13,
+              }}
+            >
+              {banner}
+            </div>
+          ) : null}
+
+          {data.linking.enabled ? (
+            <>
+              <section className="account-card" style={{ display: "grid", gap: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <Link2 size={17} />
+                  <h3 style={{ margin: 0, fontSize: 15.5 }}>اتصال دوطرفه به حساب دانش‌آموز</h3>
+                </div>
+                <form
+                  onSubmit={(e) => void handleRequestLink(e)}
+                  style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}
+                >
+                  <input
+                    type="tel"
+                    dir="ltr"
+                    required
+                    value={studentPhone}
+                    onChange={(e) => setStudentPhone(e.target.value)}
+                    placeholder="09123456789"
+                    aria-label="شماره موبایل دانش‌آموز"
+                    style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                  />
+                  <select
+                    aria-label="نسبت با دانش‌آموز"
+                    value={relLabel}
+                    onChange={(e) => setRelLabel(e.target.value)}
+                    style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                  >
+                    <option value="مادر">مادر</option>
+                    <option value="پدر">پدر</option>
+                    <option value="ولی قانونی">ولی قانونی</option>
+                  </select>
+                  <button type="submit" className="primary-button">
+                    ارسال کد تأیید ۶ رقمی
+                  </button>
+                </form>
+
+                {data.pending_links && data.pending_links.length > 0 ? (
+                  <div style={{ display: "grid", gap: 6, marginTop: 4 }}>
+                    {data.pending_links.map((p) => (
+                      <div
+                        key={p.link_id}
+                        style={{
+                          padding: "8px 12px",
+                          borderRadius: 8,
+                          background: "rgba(234,179,8,0.1)",
+                          display: "flex",
+                          flexWrap: "wrap",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: 8,
+                          fontSize: 12.5,
+                        }}
+                      >
+                        <span>
+                          در انتظار تأیید دانش‌آموز (<span dir="ltr">{p.masked_phone}</span>) — نسبت:{" "}
+                          {p.relationship_label}
+                        </span>
+                        <button
+                          type="button"
+                          className="outline-button"
+                          onClick={() => void handleRevoke(p.link_id)}
+                        >
+                          لغو درخواست
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </section>
+
+              {data.linked_students.length > 0 ? (
+                <>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {data.linked_students.map((child) => (
+                      <button
+                        key={child.link_id}
+                        type="button"
+                        className={
+                          child.student_id === selectedChildId ? "primary-button" : "outline-button"
+                        }
+                        onClick={() => child.student_id && setSelectedChildId(child.student_id)}
+                      >
+                        {child.student_name ?? "دانش‌آموز"}
+                        {child.grade_level ? ` (پایه ${child.grade_level})` : ""}
+                      </button>
+                    ))}
+                  </div>
+
+                  {report ? (
+                    <div style={{ display: "grid", gap: 14 }}>
+                      {report.alerts.length > 0 ? (
+                        <section
+                          className="account-card"
+                          style={{
+                            borderInlineStart: "4px solid #f59e0b",
+                            display: "grid",
+                            gap: 8,
+                          }}
+                        >
+                          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                            <AlertTriangle size={17} color="#d97706" />
+                            <h3 style={{ margin: 0, fontSize: 15 }}>هشدارهای هوشمند ({report.alerts.length})</h3>
+                          </div>
+                          {report.alerts.map((al, i) => (
+                            <div key={`${al.code}-${i}`} style={{ fontSize: 13 }}>
+                              <strong>{al.title}:</strong> {al.detail}
+                            </div>
+                          ))}
+                        </section>
+                      ) : null}
+
+                      <section
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))",
+                          gap: 10,
+                        }}
+                      >
+                        <div className="account-card">
+                          <div style={{ fontSize: 12, opacity: 0.7 }}>آزمون‌های ۷ روز اخیر</div>
+                          <strong style={{ fontSize: 22 }}>{report.kpis.exams_completed}</strong>
+                        </div>
+                        <div className="account-card">
+                          <div style={{ fontSize: 12, opacity: 0.7 }}>میانگین نمره (از ۲۰)</div>
+                          <strong style={{ fontSize: 22 }}>
+                            {report.kpis.avg_exam_score_out_of_20 ?? "—"}
+                          </strong>
+                        </div>
+                        <div className="account-card">
+                          <div style={{ fontSize: 12, opacity: 0.7 }}>مرور فلش‌کارت (FSRS)</div>
+                          <strong style={{ fontSize: 22 }}>{report.kpis.flashcards_reviewed}</strong>
+                        </div>
+                        <div className="account-card">
+                          <div style={{ fontSize: 12, opacity: 0.7 }}>انجام برنامهٔ هفتگی</div>
+                          <strong style={{ fontSize: 22 }}>{report.kpis.planner_completion_pct}٪</strong>
+                        </div>
+                        <div className="account-card">
+                          <div style={{ fontSize: 12, opacity: 0.7 }}>اشتباهات باز</div>
+                          <strong style={{ fontSize: 22 }}>{report.kpis.unresolved_mistakes}</strong>
+                        </div>
+                      </section>
+
+                      <section className="account-card" style={{ display: "grid", gap: 10 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <TrendingUp size={17} />
+                          <h3 style={{ margin: 0, fontSize: 15 }}>نقاط ضعف و قوت (BKT)</h3>
+                        </div>
+                        {report.weak_areas.length === 0 ? (
+                          <p style={{ margin: 0, fontSize: 13, opacity: 0.7 }}>
+                            هنوز شواهد BKT کافی ثبت نشده است.
+                          </p>
+                        ) : (
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                            {report.weak_areas.map((w, idx) => (
+                              <span
+                                key={`${w.skill_key}-${idx}`}
+                                style={{
+                                  padding: "4px 10px",
+                                  borderRadius: 999,
+                                  fontSize: 12,
+                                  background:
+                                    w.p_know < 0.5 ? "rgba(220,38,38,0.12)" : "rgba(234,179,8,0.14)",
+                                }}
+                              >
+                                {w.book_title} · {w.skill_key}: {Math.round(w.p_know * 100)}٪
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+
+                      <section className="account-card" style={{ display: "grid", gap: 12 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <Coins size={17} />
+                          <h3 style={{ margin: 0, fontSize: 15 }}>محدودیت مصرف AI Credit و هشدارها</h3>
+                        </div>
+                        <div style={{ fontSize: 13, opacity: 0.85 }}>
+                          موجودی فعلی: <strong>{report.credits.balance_credits}</strong> کردیت · مصرف
+                          امروز: <strong>{report.credits.daily_spent_credits}</strong> · مصرف این ماه:{" "}
+                          <strong>{report.credits.monthly_spent_credits}</strong>
+                        </div>
+                        <form
+                          onSubmit={(e) => void handleSaveLimits(e)}
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+                            gap: 10,
+                          }}
+                        >
+                          <label style={{ display: "grid", gap: 4, fontSize: 12.5 }}>
+                            سقف روزانه (خالی = نامحدود)
+                            <input
+                              type="number"
+                              min={0}
+                              value={dailyCap}
+                              onChange={(e) => setDailyCap(e.target.value)}
+                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                            />
+                          </label>
+                          <label style={{ display: "grid", gap: 4, fontSize: 12.5 }}>
+                            سقف ماهانه (خالی = نامحدود)
+                            <input
+                              type="number"
+                              min={0}
+                              value={monthlyCap}
+                              onChange={(e) => setMonthlyCap(e.target.value)}
+                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                            />
+                          </label>
+                          <label style={{ display: "grid", gap: 4, fontSize: 12.5 }}>
+                            هشدار نمره زیر (از ۲۰)
+                            <input
+                              type="number"
+                              step="0.5"
+                              min={0}
+                              max={20}
+                              value={lowScoreAlert}
+                              onChange={(e) => setLowScoreAlert(e.target.value)}
+                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                            />
+                          </label>
+                          <label style={{ display: "grid", gap: 4, fontSize: 12.5 }}>
+                            هشدار مصرف (٪ از سقف)
+                            <input
+                              type="number"
+                              min={10}
+                              max={100}
+                              value={creditPctAlert}
+                              onChange={(e) => setCreditPctAlert(e.target.value)}
+                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                            />
+                          </label>
+                          <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
+                            <button type="submit" className="primary-button">
+                              ذخیرهٔ سقف‌ها
+                            </button>
+                          </div>
+                        </form>
+                        <div>
+                          {data.linked_students
+                            .filter((c) => c.student_id === selectedChildId)
+                            .map((c) => (
+                              <button
+                                key={c.link_id}
+                                type="button"
+                                className="outline-button"
+                                onClick={() => void handleRevoke(c.link_id)}
+                                style={{ fontSize: 12 }}
+                              >
+                                <Unlink size={13} /> قطع اتصال این دانش‌آموز
+                              </button>
+                            ))}
+                        </div>
+                      </section>
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      ) : null}
     </main>
   );
 }

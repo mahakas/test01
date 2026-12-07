@@ -18,6 +18,11 @@ export const ACCOUNT_ROOT = "/app/account";
 
 export const LEGACY_USER_ROUTE_REDIRECTS: LegacyRouteRedirect[] = [
   { source: "/flashcards", destination: "/app/flashcards", permanent: false },
+  { source: "/exams", destination: "/app/exams", permanent: false },
+  { source: "/teacher", destination: "/app/teacher", permanent: false },
+  { source: "/classes", destination: "/app/classes", permanent: false },
+  { source: "/planner", destination: "/app/planner", permanent: false },
+  { source: "/notifications", destination: "/app/notifications", permanent: false },
   { source: "/study/:bookId", destination: "/app/study/:bookId", permanent: false },
   { source: "/mastery", destination: "/app/mastery", permanent: false },
   { source: "/podcast", destination: "/app/podcast", permanent: false },

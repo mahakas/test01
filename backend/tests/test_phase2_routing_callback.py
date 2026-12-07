@@ -26,7 +26,7 @@ async def test_checkout_callback_url_uses_app_account_upgrade(tmp_path, monkeypa
 
     async with factory() as seed_sess:
         plans = await get_or_init_plans(seed_sess)
-        active_plan = next(p for p in plans if p.is_active)
+        active_plan = next(p for p in plans if p.is_active and p.price_toman > 0)
         student = User(
             phone_number="09120001122",
             full_name="دانش‌آموز تست",

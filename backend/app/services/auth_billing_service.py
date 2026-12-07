@@ -21,6 +21,61 @@ from app.core.signing import derive_session_key
 
 USER_COOKIE_NAME = "iran_tutor_user"
 
+# Phase 11 (T11.1): 4 official Blueprint subscription tiers + backward-compatible legacy mapping.
+OFFICIAL_PLAN_CODES: tuple[str, ...] = ("gift", "basic", "professional", "premium")
+LEGACY_TO_CANONICAL_PLAN: dict[str, str] = {
+    "trial": "gift",
+    "normal": "basic",
+    "pro": "professional",
+    "vip": "premium",
+}
+CANONICAL_TO_LEGACY_PLAN: dict[str, str] = {
+    "gift": "trial",
+    "basic": "normal",
+    "professional": "pro",
+    "premium": "vip",
+}
+PAID_PLAN_CODES: tuple[str, ...] = (
+    "basic",
+    "professional",
+    "premium",
+    "normal",
+    "pro",
+    "vip",
+)
+
+
+def resolve_canonical_plan_code(plan_code: str | None) -> str | None:
+    """Map legacy plan codes (``trial/normal/pro/vip``) onto the 4 official Blueprint tiers."""
+    if not plan_code:
+        return None
+    normalized = str(plan_code).strip().lower()
+    if not normalized:
+        return None
+    return LEGACY_TO_CANONICAL_PLAN.get(normalized, normalized)
+
+
+def plan_matches_allowed_list(plan_code: str | None, allowed_plans: list[str] | tuple[str, ...]) -> bool:
+    """Return True when ``plan_code`` matches ``allowed_plans`` directly or via legacy/canonical alias."""
+    if not allowed_plans:
+        return True
+    if not plan_code:
+        return False
+    norm = str(plan_code).strip().lower()
+    canonical = resolve_canonical_plan_code(norm)
+    candidates = {norm}
+    if canonical:
+        candidates.add(canonical)
+        legacy = CANONICAL_TO_LEGACY_PLAN.get(canonical)
+        if legacy:
+            candidates.add(legacy)
+    allowed_norm = {str(p).strip().lower() for p in allowed_plans if str(p).strip()}
+    for item in list(allowed_norm):
+        c = resolve_canonical_plan_code(item)
+        if c:
+            allowed_norm.add(c)
+    return bool(candidates & allowed_norm)
+
 _PERSIAN_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 _PHONE_CLEAN_RE = re.compile(r"[\s\-\(\)]+")
 _IRAN_MOBILE_RE = re.compile(r"^09\d{9}$")
@@ -141,7 +196,8 @@ async def get_or_init_billing_settings(session: AsyncSession) -> BillingSettings
 
 async def get_or_init_plans(session: AsyncSession) -> list[Plan]:
     plans = list((await session.scalars(select(Plan).order_by(Plan.sort_order, Plan.id))).all())
-    if not plans:
+    existing_codes = {p.code for p in plans}
+    if not plans or any(code not in existing_codes for code in OFFICIAL_PLAN_CODES):
         await seed_plans(session)
         await session.flush()
         plans = list((await session.scalars(select(Plan).order_by(Plan.sort_order, Plan.id))).all())
@@ -163,16 +219,36 @@ def serialize_plan(plan: Plan) -> dict[str, object]:
     effective_per_1k = (
         round(plan.price_toman * 1000 / plan.token_quota) if plan.token_quota > 0 else 0
     )
+    monthly_ai_credits = int(getattr(plan, "monthly_ai_credits", 0) or 0) or max(
+        0, int(plan.token_quota or 0) // 10
+    )
+    monthly_sms_quota = int(getattr(plan, "monthly_sms_quota", 0) or 0)
+    raw_tier = str(getattr(plan, "tier", "") or "").strip()
+    canonical = resolve_canonical_plan_code(plan.code) or plan.code
+    tier = raw_tier if raw_tier and raw_tier != "legacy" else canonical
+    is_legacy = bool(getattr(plan, "is_legacy", False)) or (plan.code in LEGACY_TO_CANONICAL_PLAN)
+    legacy_alias_of = getattr(plan, "legacy_alias_of", None) or (
+        LEGACY_TO_CANONICAL_PLAN.get(plan.code) if is_legacy else None
+    )
+    features = list(getattr(plan, "features_json", None) or [])
     return {
         "id": plan.id,
         "code": plan.code,
+        "canonical_code": canonical,
+        "tier": tier,
         "name": plan.name,
         "description": plan.description,
         "price_toman": plan.price_toman,
         "token_quota": plan.token_quota,
+        "monthly_ai_credits": monthly_ai_credits,
+        "monthly_sms_quota": monthly_sms_quota,
         "storage_quota_bytes": int(getattr(plan, "storage_quota_bytes", 104_857_600) or 104_857_600),
         "duration_days": plan.duration_days,
         "effective_toman_per_1k": effective_per_1k,
+        "is_legacy": is_legacy,
+        "legacy_alias_of": legacy_alias_of,
+        "badge_fa": getattr(plan, "badge_fa", None),
+        "features": features,
         "is_active": bool(plan.is_active),
         "sort_order": plan.sort_order,
     }
@@ -215,6 +291,7 @@ def serialize_user(
         "preferences": normalize_preferences(getattr(user, "preferences", None)),
         "storage_quota_bytes": storage_quota_bytes,
         "plan_code": user.plan_code,
+        "canonical_plan_code": resolve_canonical_plan_code(user.plan_code),
         "plan_title": user.plan_title,
         "tokens_total": user.tokens_total,
         "tokens_remaining": user.tokens_remaining,

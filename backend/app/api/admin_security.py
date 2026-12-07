@@ -334,7 +334,18 @@ async def test_sms_gateway(body: TestSmsBody) -> dict[str, object]:
             }
         )
         try:
-            delivery = await get_sms_provider(probe_settings).send_otp(phone_number=phone, code="123456")
+            from app.services.sms_wallet_service import send_tracked_otp
+
+            async with _admin.async_session_factory() as sms_session:
+                delivery, _ = await send_tracked_otp(
+                    sms_session,
+                    phone_number=phone,
+                    code="123456",
+                    purpose="admin_probe",
+                    settings=probe_settings,
+                    provider=get_sms_provider(probe_settings),
+                    commit=True,
+                )
             return {
                 "ok": True,
                 "provider": delivery.provider,

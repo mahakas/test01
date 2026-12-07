@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import uuid4
 
+import sqlalchemy as sa
 from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -23,6 +24,24 @@ class Plan(Base):
     token_quota: Mapped[int] = mapped_column(Integer, nullable=False)
     storage_quota_bytes: Mapped[int] = mapped_column(
         BigInteger, default=104_857_600, server_default="104857600", nullable=False
+    )
+    tier: Mapped[str] = mapped_column(
+        String(24), default="legacy", server_default="legacy", nullable=False
+    )
+    monthly_ai_credits: Mapped[int] = mapped_column(
+        BigInteger, default=0, server_default="0", nullable=False
+    )
+    monthly_sms_quota: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0", nullable=False
+    )
+    legacy_alias_of: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    is_legacy: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=sa.false(), nullable=False
+    )
+    badge_fa: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    _plan_json_type = JSON().with_variant(JSONB, "postgresql")
+    features_json: Mapped[list] = mapped_column(
+        _plan_json_type, default=list, server_default="[]", nullable=False
     )
     duration_days: Mapped[int] = mapped_column(Integer, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)

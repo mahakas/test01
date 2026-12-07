@@ -33,6 +33,14 @@ from app.models.flashcards import (
 )
 from app.services import capability_runtime
 from app.services.flashcard_sources import ResolvedSources
+from app.services.fsrs import (
+    FsrsState,
+    estimate_fsrs_from_sm2,
+    forgetting_curve,
+    preview_fsrs_intervals,
+    schedule_fsrs_review,
+)
+from app.services.learning_config_service import get_learning_science_config
 from app.services.sm2 import SchedulerState, schedule_review
 
 logger = logging.getLogger(__name__)
@@ -137,6 +145,12 @@ def serialize_card(card: Flashcard, *, review: FlashcardReview | None = None) ->
 
 
 def serialize_review(review: FlashcardReview) -> dict[str, Any]:
+    stability = getattr(review, "fsrs_stability", None)
+    reviewed_at = getattr(review, "reviewed_at", None)
+    current_ret: float | None = getattr(review, "fsrs_retrievability", None)
+    if stability is not None and stability > 0 and reviewed_at is not None:
+        elapsed = max(0.0, (datetime.now(timezone.utc) - _utc(reviewed_at)).total_seconds() / 86400.0)
+        current_ret = round(forgetting_curve(elapsed, float(stability)), 4)
     return {
         "ease_factor": review.ease_factor,
         "interval_days": review.interval_days,
@@ -144,6 +158,15 @@ def serialize_review(review: FlashcardReview) -> dict[str, Any]:
         "next_review_at": _utc(review.next_review_at).isoformat(),
         "last_rating": review.last_rating,
         "review_count": review.review_count,
+        "scheduler_algo": getattr(review, "scheduler_algo", "sm2") or "sm2",
+        "fsrs_stability": stability,
+        "fsrs_difficulty": getattr(review, "fsrs_difficulty", None),
+        "fsrs_elapsed_days": int(getattr(review, "fsrs_elapsed_days", 0) or 0),
+        "fsrs_scheduled_days": int(getattr(review, "fsrs_scheduled_days", 0) or 0),
+        "fsrs_lapses": int(getattr(review, "fsrs_lapses", 0) or 0),
+        "fsrs_state": getattr(review, "fsrs_state", "new") or "new",
+        "fsrs_retrievability": getattr(review, "fsrs_retrievability", None),
+        "fsrs_current_retrievability": current_ret,
     }
 
 
@@ -423,33 +446,203 @@ async def review_with_idempotency(
     return serialize_review(review)
 
 
+def _fsrs_state_from_row(
+    review: FlashcardReview | None,
+    *,
+    desired_retention: float,
+) -> FsrsState:
+    if review is None:
+        return FsrsState()
+    if review.fsrs_stability is not None and review.fsrs_difficulty is not None:
+        return FsrsState(
+            stability=float(review.fsrs_stability),
+            difficulty=float(review.fsrs_difficulty),
+            elapsed_days=int(review.fsrs_elapsed_days or 0),
+            scheduled_days=int(review.fsrs_scheduled_days or review.interval_days or 0),
+            repetitions=int(review.repetitions or 0),
+            lapses=int(review.fsrs_lapses or 0),
+            state=review.fsrs_state or "review",
+            last_reviewed_at=review.reviewed_at,
+        )
+    # Soft-migrate an existing SM-2 row on the fly.
+    return estimate_fsrs_from_sm2(
+        ease_factor=float(review.ease_factor or 2.5),
+        interval_days=int(review.interval_days or 0),
+        repetitions=int(review.repetitions or 0),
+        last_rating=review.last_rating,
+        last_reviewed_at=review.reviewed_at,
+        desired_retention=desired_retention,
+    )
+
+
 async def apply_review(
-    session: AsyncSession, user: User, card: Flashcard, rating: int, now: datetime | None = None
+    session: AsyncSession,
+    user: User,
+    card: Flashcard,
+    rating: int,
+    now: datetime | None = None,
+    *,
+    scheduler_override: str | None = None,
 ) -> FlashcardReview:
     now = now or datetime.now(timezone.utc)
+    cfg = await get_learning_science_config(session)
+    active_algo = (
+        scheduler_override
+        if scheduler_override in ("sm2", "fsrs")
+        else cfg.flashcard_scheduler
+    )
     review = await session.scalar(
         select(FlashcardReview).where(
             FlashcardReview.card_id == card.id, FlashcardReview.user_id == user.id
         )
     )
-    state = (
+    sm2_state = (
         SchedulerState(review.ease_factor, review.interval_days, review.repetitions)
         if review is not None
         else SchedulerState()
     )
-    result = schedule_review(state, rating, now)
+    sm2_result = schedule_review(sm2_state, rating, now)
+
+    fsrs_state = _fsrs_state_from_row(review, desired_retention=cfg.fsrs_desired_retention)
+    fsrs_result = schedule_fsrs_review(
+        fsrs_state,
+        rating,
+        now,
+        desired_retention=cfg.fsrs_desired_retention,
+        maximum_interval=cfg.fsrs_maximum_interval_days,
+    )
+
     if review is None:
         review = FlashcardReview(card_id=card.id, user_id=user.id, review_count=0)
         session.add(review)
-    review.ease_factor = result.ease_factor
-    review.interval_days = result.interval_days
-    review.repetitions = result.repetitions
-    review.next_review_at = result.next_review_at
-    review.last_rating = result.last_rating
+
+    # Always keep FSRS memory state synced (shadow in SM-2 mode, authoritative in FSRS mode).
+    review.scheduler_algo = active_algo
+    review.fsrs_stability = fsrs_result.stability
+    review.fsrs_difficulty = fsrs_result.difficulty
+    review.fsrs_elapsed_days = fsrs_result.elapsed_days
+    review.fsrs_scheduled_days = fsrs_result.scheduled_days
+    review.fsrs_lapses = fsrs_result.lapses
+    review.fsrs_state = fsrs_result.state
+    review.fsrs_retrievability = fsrs_result.retrievability
+
+    if active_algo == "fsrs":
+        review.ease_factor = sm2_result.ease_factor
+        review.interval_days = fsrs_result.scheduled_days
+        review.repetitions = fsrs_result.repetitions
+        review.next_review_at = fsrs_result.next_review_at
+        review.last_rating = fsrs_result.last_rating
+    else:
+        review.ease_factor = sm2_result.ease_factor
+        review.interval_days = sm2_result.interval_days
+        review.repetitions = sm2_result.repetitions
+        review.next_review_at = sm2_result.next_review_at
+        review.last_rating = sm2_result.last_rating
+
     review.review_count = (review.review_count or 0) + 1
     review.reviewed_at = now
     await session.flush()
     return review
+
+
+async def preview_card_intervals(
+    session: AsyncSession,
+    user: User,
+    card: Flashcard,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Return interval previews (in days) for ratings 1..4 under SM-2 and FSRS."""
+    current = now or datetime.now(timezone.utc)
+    cfg = await get_learning_science_config(session)
+    review = await session.scalar(
+        select(FlashcardReview).where(
+            FlashcardReview.card_id == card.id, FlashcardReview.user_id == user.id
+        )
+    )
+    sm2_state = (
+        SchedulerState(review.ease_factor, review.interval_days, review.repetitions)
+        if review is not None
+        else SchedulerState()
+    )
+    sm2_preview = {
+        str(r): schedule_review(sm2_state, r, current).interval_days for r in (1, 2, 3, 4)
+    }
+    fsrs_state = _fsrs_state_from_row(review, desired_retention=cfg.fsrs_desired_retention)
+    fsrs_raw = preview_fsrs_intervals(
+        fsrs_state,
+        current,
+        desired_retention=cfg.fsrs_desired_retention,
+        maximum_interval=cfg.fsrs_maximum_interval_days,
+    )
+    fsrs_preview = {str(r): days for r, days in fsrs_raw.items()}
+    retrievability: float | None = None
+    if fsrs_state.stability is not None:
+        elapsed = 0.0
+        if fsrs_state.last_reviewed_at is not None:
+            elapsed = max(0.0, (_utc(current) - _utc(fsrs_state.last_reviewed_at)).total_seconds() / 86400.0)
+        retrievability = forgetting_curve(elapsed, fsrs_state.stability)
+    return {
+        "card_id": card.id,
+        "active_scheduler": cfg.flashcard_scheduler,
+        "desired_retention": cfg.fsrs_desired_retention,
+        "intervals_days": fsrs_preview if cfg.flashcard_scheduler == "fsrs" else sm2_preview,
+        "sm2_intervals_days": sm2_preview,
+        "fsrs_intervals_days": fsrs_preview,
+        "current_retrievability": retrievability,
+    }
+
+
+async def migrate_sm2_reviews_to_fsrs(
+    session: AsyncSession,
+    *,
+    dry_run: bool = False,
+    switch_algo_label: bool = True,
+) -> dict[str, int]:
+    """Soft-migrate legacy SM-2 ``flashcard_reviews`` rows into FSRS parameters."""
+    cfg = await get_learning_science_config(session)
+    rows = list((await session.scalars(select(FlashcardReview))).all())
+    scanned = 0
+    migrated = 0
+    already_initialized = 0
+    now = datetime.now(timezone.utc)
+    for row in rows:
+        scanned += 1
+        if row.fsrs_stability is not None and row.fsrs_difficulty is not None:
+            already_initialized += 1
+            if switch_algo_label and row.scheduler_algo != "fsrs" and not dry_run:
+                row.scheduler_algo = "fsrs"
+            continue
+        migrated += 1
+        if dry_run:
+            continue
+        est = estimate_fsrs_from_sm2(
+            ease_factor=float(row.ease_factor or 2.5),
+            interval_days=int(row.interval_days or 0),
+            repetitions=int(row.repetitions or 0),
+            last_rating=row.last_rating,
+            last_reviewed_at=row.reviewed_at,
+            desired_retention=cfg.fsrs_desired_retention,
+        )
+        row.fsrs_stability = est.stability
+        row.fsrs_difficulty = est.difficulty
+        row.fsrs_scheduled_days = est.scheduled_days
+        row.fsrs_elapsed_days = est.elapsed_days
+        row.fsrs_lapses = est.lapses
+        row.fsrs_state = est.state
+        if est.stability is not None and row.reviewed_at is not None:
+            elapsed = max(0.0, (_utc(now) - _utc(row.reviewed_at)).total_seconds() / 86400.0)
+            row.fsrs_retrievability = forgetting_curve(elapsed, est.stability)
+        if switch_algo_label:
+            row.scheduler_algo = "fsrs"
+    if not dry_run:
+        await session.flush()
+    return {
+        "scanned": scanned,
+        "migrated": migrated,
+        "already_initialized": already_initialized,
+        "dry_run": int(dry_run),
+    }
 
 
 async def due_cards(session: AsyncSession, user: User, *, limit: int = 50, now: datetime | None = None) -> dict[str, Any]:

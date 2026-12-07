@@ -192,6 +192,17 @@ async def submit_answer_feedback(
         )[:255]
         audit_row.flagged_by = user.id
 
+    await session.flush()
+    if audit_id:
+        from app.services.answer_verifier import link_feedback_to_verification
+
+        await link_feedback_to_verification(
+            session,
+            feedback_id=row.id,
+            audit_id=audit_id,
+            verdict=body.verdict,
+        )
+
     await session.commit()
     await session.refresh(row)
 

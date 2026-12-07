@@ -1,6 +1,7 @@
 # Darsyar (Iran AI Tutor): Architecture Rules
 
-> Updated: 2026-12-06 (Phase 5 complete — see `docs/audit/PHASE_5_REPORT.md`, `PHASE_4_REPORT.md`,
+> Updated: 2026-12-06 (Phase 11 complete — see `docs/audit/PHASE_11_REPORT.md`, `PHASE_10_REPORT.md`, `PHASE_9_REPORT.md`,
+> `PHASE_8_REPORT.md`, `PHASE_7_REPORT.md`, `PHASE_6_REPORT.md`, `PHASE_5_REPORT.md`, `PHASE_4_REPORT.md`,
 > `PHASE_3_REPORT.md`, `PHASE_2_REPORT.md`, `PHASE_1_REPORT.md`, `PHASE_0_REPORT.md`). See
 > `docs/audit/PROJECT_AUDIT.md` and `docs/audit/IMPLEMENTATION_ROADMAP.md` for the full inventory
 > and Phase 0–14 plan.
@@ -24,44 +25,86 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
 
 ## Current Architecture Snapshot
 
-- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (42 migrations, single head
-  `f5a6b7c8d9e0`), 39 modules in `app/api/` (including `admin.py` facade + 8 self-guarded domain
-  sub-routers, `admin_roles.py`, `admin_agents.py`, `parent.py`, `widgets.py`, and 2 dependency
-  modules; 325 OpenAPI operations, 159 `app/**/*.py` files), 83 ORM tables (including dynamic RBAC
-  `roles`/`permissions`/`role_permissions`, nullable `storage_backend`/`storage_key` columns on 5
-  binary-owning tables via migration `f7a8b9c0d1e2`, Phase 3 widget registry tables
-  `widget_definitions`, `role_default_widget_configs`, `user_dashboard_layouts` via migration
-  `a8b9c0d1e2f3`, the human QA publishing gate table `ingestion_review_decisions` plus
-  `books.qa_reviewed_by`/`qa_note` via migration `b9c0d1e2f3a4`, Phase 4 Agent Studio tables
-  `agent_definitions`, `agent_tool_bindings`, `agent_execution_traces` via migration
-  `c0d1e2f3a4b5`, and Phase 5 structured extraction tables `extracted_formulas`,
-  `extracted_tables`, `extracted_charts` via migration `f5a6b7c8d9e0`), 78 service modules (`79`
-  `.py` incl. `__init__.py`, including zero-dep async `services/storage_backend.py`, ClamAV +
-  anti-zip-bomb `services/upload_guard.py`, SSRF-hardened `services/url_ingest_guard.py`, isolated
-  PDF decode supervisor `services/pdf_isolated.py` + `scripts/pdf_decode_worker.py`, zero-dep
-  OOXML/ZIP parsers in `services/document_parser.py` via `defusedxml`, deterministic
-  `services/structured_extraction_service.py` with PDF `bbox_json` matching, N+1-free batched
-  `services/widget_service.py` with 11 real DB-backed widgets, fail-closed
-  `services/book_qa_service.py` / `services/curriculum_access.py`, Redis-backed/in-process-fallback
-  `services/circuit_breaker.py` integrated into `services/ai_gateway.py`, and
-  `services/agent_runtime.py` with 8 seeded Blueprint agents), standalone workers
-  (`scripts/ingestion_worker.py`, `scripts/podcast_worker.py`), S3 migrator
+- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (48 migrations, single head
+  `f8a9b0c1d2e3`), 47 modules in `app/api/` (`48` `.py` incl. `__init__.py`, including `admin.py` facade +
+  self-guarded domain sub-routers, `admin_roles.py`, `admin_agents.py`, `admin_rag.py`,
+  `admin_verification.py`, `admin_exams.py`, `admin_classrooms.py`, `admin_sms.py`, `credits.py`, `parent.py`,
+  `teacher.py`, `planner.py`, `notifications.py`, `widgets.py`, and 2 dependency
+  modules; 427 OpenAPI operations, 189 `app/**/*.py` files), 108 ORM tables (including dynamic RBAC
+  `roles`/`permissions`/`role_permissions`,
+  nullable `storage_backend`/`storage_key` columns on 5 binary-owning tables via migration
+  `f7a8b9c0d1e2`, Phase 3 widget registry tables `widget_definitions`, `role_default_widget_configs`,
+  `user_dashboard_layouts` via migration `a8b9c0d1e2f3`, the human QA publishing gate table
+  `ingestion_review_decisions` plus `books.qa_reviewed_by`/`qa_note` via migration `b9c0d1e2f3a4`,
+  Phase 4 Agent Studio tables `agent_definitions`, `agent_tool_bindings`, `agent_execution_traces`
+  via migration `c0d1e2f3a4b5`, Phase 5 structured extraction tables `extracted_formulas`,
+  `extracted_tables`, `extracted_charts` via migration `f5a6b7c8d9e0`, Phase 6 RAG tables
+  `document_chunks` (Parent-Child) & `rag_benchmark_cases` plus `books.source_type` via migration
+  `a9b0c1d2e3f4`, Phase 7 AI Credit tables `model_pricing_catalog`, `credit_conversion_rules`,
+  `ai_credit_wallets`, and append-only `ai_credit_ledger` with SQLite/PG triggers via migration
+  `b0c1d2e3f4a5`, Phase 8 Answer Verification tables `answer_verification_policies` &
+  `answer_verification_logs` via migration `c1d2e3f4a5b6`, and Phase 9 Learning Sciences tables
+  `bkt_skill_states`, `exam_rubrics`, `question_bank_items` plus 8 FSRS columns on
+  `flashcard_reviews` via migration `e3f4a5b6c7d8`, and Phase 10 Roles/Planner/Notifications tables
+  `classrooms`, `classroom_members`, `assignments`, `assignment_submissions`,
+  `parent_student_links`, `study_plans`, `study_plan_tasks`, `study_exam_targets`,
+  `notifications`, and `notification_deliveries` via migration `f4a5b6c7d8e9`, and Phase 11
+  independent SMS Wallet tables `sms_wallets`, append-only `sms_ledger` (SQLite/PG triggers + ORM
+  listeners), `sms_delivery_logs`, and `sms_tariff_rules` plus 7 additive tier/quota columns on
+  `plans` via migration `f8a9b0c1d2e3`), 93 service modules
+  (`94` `.py` incl. `__init__.py`, adding Phase 11 `services/sms_wallet_service.py` with isolated
+  `system_otp` vs `system_general` pools, atomic reserve/auto-refund & legacy plan migration, plus
+  4 official Blueprint tiers `gift`/`basic`/`professional`/`premium` with backward-compatible
+  `normal`/`pro`/`vip`/`trial` alias matching; Phase 10 `services/teacher_service.py`,
+  `services/parent_service.py` with real `ParentCreditLimitError` enforcement inside
+  `credit_ledger_service.reserve_credits`, `services/planner_service.py` wired into batched
+  `widget_service.py:today_plan`, and `services/notification_service.py` honoring user
+  `preferences["notifications"]`; Phase 9 `services/fsrs.py`, `services/bkt.py`, `services/exam_grader.py`,
+  `services/learning_config_service.py`, `exam_grader` as the 22nd entry in `ROUTABLE_FEATURE_KEYS`,
+  and 3 localized BloomTutor pedagogy skills `pedagogy_feynman`/`pedagogy_bloom`/`pedagogy_occam`
+  for `15` total `SEED_SKILLS`, alongside Phase 8 `services/math_verifier.py` & `services/answer_verifier.py`,
+  Phase 7 `services/credit_ledger_service.py`, and Phase 6 `services/rag_chunking_service.py`,
+  `services/rag_reranker_service.py`, `services/rag_control_service.py`, alongside Phase 0–5 services: zero-dep async
+  `services/storage_backend.py`, ClamAV + anti-zip-bomb `services/upload_guard.py`, SSRF-hardened
+  `services/url_ingest_guard.py`, isolated PDF decode supervisor `services/pdf_isolated.py` +
+  `scripts/pdf_decode_worker.py`, zero-dep OOXML/ZIP parsers in `services/document_parser.py` via
+  `defusedxml`, deterministic `services/structured_extraction_service.py` with PDF `bbox_json`
+  matching, N+1-free batched `services/widget_service.py` with 11 real DB-backed widgets,
+  fail-closed `services/book_qa_service.py` / `services/curriculum_access.py`,
+  Redis-backed/in-process-fallback `services/circuit_breaker.py` integrated into
+  `services/ai_gateway.py`, and `services/agent_runtime.py` with 8 seeded Blueprint agents),
+  standalone workers (`scripts/ingestion_worker.py`, `scripts/podcast_worker.py`), S3 migrator
   (`scripts/migrate_storage_to_s3.py`, dry-run default), and orphan-ref auditor
   (`scripts/check_orphan_refs.py`).
 - **Frontend (`frontend/`):** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, RTL
-  Persian + LTR KaTeX, 43 `page.tsx` routes (`43/43` static generation workers in `next build`):
-  public RTL landing page at `/` (live `GET /api/v1/plans`), 22 user/account/guardian routes under
-  `/app/*` (including `/app/study/[bookId]`, with 14 non-permanent legacy redirects in
-  `lib/appRoutes.ts` / `next.config.ts`), modular 11-widget 3-column RTL student dashboard in
-  `components/widgets/*` + `StudentHomeDashboard.tsx` (customizable layout via
-  `PUT /api/v1/dashboard/layout` and `POST /api/v1/dashboard/layout/reset`, respecting `is_pinned`
-  and live capability auto-hide), and 20 admin routes under `/admin/*` (including `/admin/users/[id]`
-  and the Widget Manager tab `/admin?tab=widgets` in `AdminWidgetsPanel.tsx`). Modularized
+  Persian + LTR KaTeX, 50 `page.tsx` routes (`50/50` static generation workers in `next build`):
+  public RTL landing page at `/` (live `GET /api/v1/plans`), 29 user/account/role routes under
+  `/app/*` (including `/app/teacher`, `/app/classes`, `/app/parent`, `/app/planner`,
+  `/app/notifications`, `/app/exams`, `/app/study/[bookId]` with split-screen
+  `InteractiveWhiteboard.tsx` & `sessionStorage` `tutorStream.ts` checkpoint recovery,
+  `/app/account/billing`, and `/app/account/usage`, with 19 non-permanent legacy redirects in
+  `lib/appRoutes.ts` / `next.config.ts`), header `NotificationBell.tsx`, modular 11-widget 3-column RTL student dashboard in `components/widgets/*` +
+  `StudentHomeDashboard.tsx` (customizable layout via `PUT /api/v1/dashboard/layout` and
+  `POST /api/v1/dashboard/layout/reset`, respecting `is_pinned` and live capability auto-hide),
+  5-type `ExamRunner.tsx` + `ExamsWorkspace.tsx`, BKT badge in `MasteryWorkspace.tsx`, FSRS memory
+  badge in `FlashcardsWorkspace.tsx`, T9.5 quick actions + BloomTutor pedagogy chips in
+  `MessageActions.tsx`, and 20 admin routes under `/admin/*` (including
+  `/admin/users/[id]`, 25 admin sidebar tabs incl. Widget Manager `/admin?tab=widgets`, Agent Studio
+  `/admin?tab=agents`, Phase 6 RAG Control Center `/admin?tab=rag`, Phase 7 AI Credit Financial
+  Console `/admin?tab=credits` in `AdminCreditsPanel.tsx`, Phase 8 Answer Verification Center
+  `/admin?tab=verification` in `AdminVerificationPanel.tsx`, Phase 9 Exams, Question Bank &
+  Learning Sciences Center `/admin?tab=exams` in `AdminExamsPanel.tsx`, Phase 10 Classrooms,
+  Parent Links & Notification Supervision `/admin?tab=classrooms` in `AdminClassroomsPanel.tsx`,
+  and Phase 11 SMS Wallet & 4-Tier Plan Console `/admin?tab=sms` in `AdminSmsWalletPanel.tsx`, plus student
+  `VerificationBadge.tsx`).
+  Modularized
   `app/admin/page.tsx` (`components/admin/*`) and
   `StudentApp.tsx` (`components/student/*`).
 - **AI Gateway (`services/ai_gateway.py`):** Single boundary for all LLM/vision/STT/TTS/embedding
   calls (`core/llm_client.py` holds the SDK import). All keys are Fernet-encrypted (`core/crypto.py`)
-  and never returned in plaintext (`api_key: null`). Every call logs to `ai_audit_logs`.
+  and never returned in plaintext (`api_key: null`). Every call logs real per-model cost from
+  `model_pricing_catalog` (`_PRICE_PER_MTOK` removed in Phase 7) to `ai_audit_logs`, and supports
+  atomic `reserve → settle / refund` AI Credit accounting via `execute_with_credit_reservation`.
 - **Auth & Security:** Argon2id passwords (`core/passwords.py`), SMS OTP (`demo`/`kavenegar`/
   `sms_ir`/`webhook`), HMAC-signed revocable `user_sessions`, CSRF double-submit (`core/csrf.py`),
   RBAC roles (`student`, `guardian`, `teacher`, `moderator`, `admin`, `super_admin`), magic-byte +

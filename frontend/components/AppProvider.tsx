@@ -210,6 +210,8 @@ export default function AppProvider({ children }: { children: React.ReactNode })
       pathname.startsWith("/app/parent/") ||
       pathname === "/app/account" ||
       pathname.startsWith("/app/account/") ||
+      pathname === "/app/notifications" ||
+      pathname.startsWith("/app/notifications/") ||
       pathname.startsWith("/admin");
     if (!allowed) {
       router.replace("/app/parent");

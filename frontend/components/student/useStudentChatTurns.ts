@@ -236,6 +236,7 @@ export function useStudentChatTurns({
         noAnswer: final.no_answer === true,
         noAnswerReason: final.no_answer_reason,
         auditId: final.audit_id ?? null,
+        verification: final.verification ?? null,
       };
       const fullThread = [...threadBase, assistantMessage];
       setMessages(fullThread);
@@ -546,6 +547,32 @@ export function useStudentChatTurns({
   ]);
 
 
+  const sendQuickFollowUp = useCallback(
+    async (promptText: string) => {
+      const query = promptText.trim();
+      if (!query || !bookId || gradeNumber === null || busy) return;
+      const token = getActiveToken();
+      if (!currentUser || !token) {
+        openLoginModal(
+          lang === "en"
+            ? "Sign in with your mobile number to ask the tutor."
+            : "برای پرسش از معلم، ابتدا با شماره موبایل خود وارد شوید."
+        );
+        return;
+      }
+      setHasSentMessageInConversation(true);
+      const questionMessage: ChatMessage = { id: crypto.randomUUID(), role: "user", content: query };
+      await runTextTurn({
+        query,
+        snapshot: messages,
+        threadBase: [...messages, questionMessage],
+        regenerateOf: null,
+        restoreDraft: false,
+      });
+    },
+    [bookId, busy, currentUser, getActiveToken, gradeNumber, lang, messages, openLoginModal, runTextTurn, setHasSentMessageInConversation]
+  );
+
   return {
     persistConversation,
     runTextTurn,
@@ -554,5 +581,6 @@ export function useStudentChatTurns({
     cancelEditing,
     regenerateLastAnswer,
     sendMessage,
+    sendQuickFollowUp,
   };
 }

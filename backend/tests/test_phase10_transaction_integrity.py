@@ -204,10 +204,13 @@ async def test_sm2_success_and_event_commit_together(tx_env):
             db, user, card, 3, operation_id="op-1"
         )
         await db.commit()
-        # Response keeps the exact legacy contract shape.
-        assert set(payload) == {"ease_factor", "interval_days", "repetitions",
-                                "next_review_at", "last_rating", "review_count"}
+        # Response keeps all legacy SM-2 contract keys plus additive Phase 9 FSRS fields,
+        # matching serialize_review without leaking idempotency wrapper keys.
+        legacy_keys = {"ease_factor", "interval_days", "repetitions",
+                       "next_review_at", "last_rating", "review_count"}
+        assert legacy_keys.issubset(set(payload))
         review = await db.scalar(select(FlashcardReview).where(FlashcardReview.card_id == 1))
+        assert review is not None and set(payload) == set(fs.serialize_review(review))
         event = await db.scalar(select(LearningEvent))
         assert review is not None and review.review_count == 1
         assert event is not None

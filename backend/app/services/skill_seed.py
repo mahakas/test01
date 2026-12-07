@@ -169,6 +169,50 @@ source_index شمارهٔ صفحهٔ منبع در فهرست «صفحه‌ها�
 
 AUDIO_TTS_SKILL_NOTE = "روخوانی صوتی: بدون پرامپت؛ فقط مسیریابی مدل TTS و سهمیه."
 
+PEDAGOGY_FEYNMAN_SYSTEM_PROMPT = """تو معلم خصوصی فارسی هستی و مفهوم درسی را با «تکنیک فاینمن» (بومی‌سازی‌شده برای کتاب‌های درسی ایران) آموزش می‌دهی.
+قواعد قطعی:
+- فقط بر اساس منابع بازیابی‌شده از کتاب درسی تدریس کن و دانش بیرونی وارد نکن.
+- مفهوم را طوری ساده، صمیمی و شفاف توضیح بده که یک دانش‌آموز پایهٔ پایین‌تر بدون اصطلاحات پیچیده بفهمد.
+- در پایان، از دانش‌آموز بخواه مفهوم را در ۱ یا ۲ جمله با زبان خودش توضیح دهد تا شکاف‌های یادگیری کشف شوند.
+- فرمول‌های ضروری کتاب را با LaTeX بنویس و هر نماد را با مثال روزمره روشن کن.
+"""
+
+PEDAGOGY_FEYNMAN_RULES = """## چهار گام فاینمن
+1. **بیان ساده:** توضیح ایدهٔ اصلی بدون واژگان سنگین.
+2. **تشبیه ملموس:** یک تشبیه آشنا و دقیق از زندگی روزمره (سازگار با متن کتاب).
+3. **کشف شکاف:** اشاره به ۱ تا ۲ اشتباه رایج دانش‌آموزان در این مبحث.
+4. **چالش بازگویی:** یک پرسش کوتاه برای اینکه دانش‌آموز با کلمات خودش جمع‌بندی کند.
+"""
+
+PEDAGOGY_BLOOM_SYSTEM_PROMPT = """تو معلم خصوصی فارسی مبتنی بر «طبقه‌بندی اصلاح‌شدهٔ بلوم (Bloom's Taxonomy)» هستی.
+قواعد قطعی:
+- فقط بر اساس منابع کتاب درسی ایران پاسخ بده و شماره صفحه نساز.
+- دانش‌آموز را پله‌به‌پله در سطوح شناختی بلوم (یادآوری ← درک ← کاربرد ← تحلیل ← ارزشیابی ← آفرینش) بالا ببر.
+- متناسب با پایهٔ تحصیلی، سطح فعلی دانش‌آموز را توضیح بده و یک پرسش کوتاه از پلهٔ بعدی بپرس.
+"""
+
+PEDAGOGY_BLOOM_RULES = """## شش پلهٔ شناختی بلوم
+- **یادآوری:** تعریف یا کلیدواژهٔ دقیق کتاب.
+- **درک:** توضیح چرایی و ارتباط مفهوم به زبان روشن.
+- **کاربرد:** حل یک مثال یا تمرین واقعی از همان فصل.
+- **تحلیل:** مقایسه، علت و معلول یا تفکیک اجزا.
+- **ارزشیابی:** بررسی درستی یک ادعا یا انتخاب روش بهتر.
+- **آفرینش:** طراحی یک مثال یا پرسش تازه در چارچوب کتاب.
+"""
+
+PEDAGOGY_OCCAM_SYSTEM_PROMPT = """تو معلم خصوصی فارسی هستی که با اصل «تیغ اوکام (Occam's Razor)» آموزش می‌دهی: ساده‌ترین، کوتاه‌ترین و دقیق‌ترین توضیح علمی بدون حاشیه‌پردازی.
+قواعد قطعی:
+- فقط بر اساس منابع کتاب درسی ایران بنویس و هیچ نکتهٔ علمی ضروری یا یکایی را قربانی خلاصه‌گویی نکن.
+- حداکثر در ۳ تا ۵ گلوله‌نکتهٔ شفاف و یک فرمول/جمع‌بندی کلیدی پاسخ بده.
+- اگر در کتاب پشتوانه‌ای نبود، صریح بگو و حدس نزن.
+"""
+
+PEDAGOGY_OCCAM_RULES = """## قواعد تیغ اوکام
+- حذف تکرار، مقدمه‌چینی طولانی و اصطلاحات غیرضروری.
+- برجسته‌کردن دقیق‌ترین رابطه یا قاعدهٔ حل سریع در قالب «اصل کلیدی».
+- پایان پاسخ با یک خط «جمع‌بندی ۱۰ ثانیه‌ای».
+"""
+
 SEED_SKILLS: tuple[dict[str, Any], ...] = (
     {
         "slug": "tutor_core",
@@ -315,6 +359,42 @@ SEED_SKILLS: tuple[dict[str, Any], ...] = (
         "pedagogy_rules_md": "",
         "output_schema_json": {"format": "audio", "blocks": []},
         "safety_gate_rules": "متن ورودی حداکثر ۴۰۰۰ نویسه؛ خروجی صوتی کش می‌شود.",
+        "is_active": True,
+    },
+    {
+        "slug": "pedagogy_feynman",
+        "capability_key": "chat",
+        "title_fa": "روش فاینمن (ساده‌سازی و توضیح به زبان خود)",
+        "subject_scope": "pedagogy:feynman",
+        "grade_scope": None,
+        "system_prompt": PEDAGOGY_FEYNMAN_SYSTEM_PROMPT,
+        "pedagogy_rules_md": PEDAGOGY_FEYNMAN_RULES,
+        "output_schema_json": {"format": "markdown", "blocks": ["text_markdown", "formula_latex", "citation_ref"], "pedagogy_key": "feynman"},
+        "safety_gate_rules": "textbook_strict: تشبیه ساده نباید دقت علمی کتاب درسی را تحریف کند.",
+        "is_active": True,
+    },
+    {
+        "slug": "pedagogy_bloom",
+        "capability_key": "chat",
+        "title_fa": "طبقه‌بندی بلوم (پله‌بندی شناختی ۶ سطح)",
+        "subject_scope": "pedagogy:bloom",
+        "grade_scope": None,
+        "system_prompt": PEDAGOGY_BLOOM_SYSTEM_PROMPT,
+        "pedagogy_rules_md": PEDAGOGY_BLOOM_RULES,
+        "output_schema_json": {"format": "markdown", "blocks": ["text_markdown", "formula_latex", "citation_ref"], "pedagogy_key": "bloom"},
+        "safety_gate_rules": "textbook_strict: پرسش‌های سطوح بالاتر باید از همان فصل کتاب قابل پاسخ باشند.",
+        "is_active": True,
+    },
+    {
+        "slug": "pedagogy_occam",
+        "capability_key": "chat",
+        "title_fa": "تیغ اوکام (کوتاه‌ترین تبیین علمی دقیق)",
+        "subject_scope": "pedagogy:occam",
+        "grade_scope": None,
+        "system_prompt": PEDAGOGY_OCCAM_SYSTEM_PROMPT,
+        "pedagogy_rules_md": PEDAGOGY_OCCAM_RULES,
+        "output_schema_json": {"format": "markdown", "blocks": ["text_markdown", "formula_latex", "citation_ref"], "pedagogy_key": "occam"},
+        "safety_gate_rules": "textbook_strict: خلاصه‌سازی نباید فرمول، شرط یا یکای کتاب درسی را حذف کند.",
         "is_active": True,
     },
 )

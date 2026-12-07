@@ -5,8 +5,10 @@ import { useRef, useState } from "react";
 import {
   Activity,
   Bot,
+  ClipboardCheck,
   GraduationCap,
   BookOpen,
+  Coins,
   Cpu,
   Crown,
   Database,
@@ -15,9 +17,11 @@ import {
   Layers,
   LayoutGrid,
   Menu,
+  MessageSquare,
   MessageSquareWarning,
   Mic,
   Palette,
+  SearchCheck,
   ShieldCheck,
   Sparkles,
   ToggleRight,
@@ -38,13 +42,19 @@ export type AdminNavKey =
   | "agents"
   | "skills"
   | "flashcards"
+  | "exams"
   | "deep_learning"
   | "rich_study"
   | "books"
   | "kb"
+  | "rag"
+  | "verification"
   | "podcasts"
   | "users"
+  | "classrooms"
   | "plans"
+  | "credits"
+  | "sms"
   | "roles"
   | "feedback";
 
@@ -66,13 +76,19 @@ export const ADMIN_TAB_KEYS: AdminNavKey[] = [
   "agents",
   "skills",
   "flashcards",
+  "exams",
   "deep_learning",
   "rich_study",
   "books",
   "kb",
+  "rag",
+  "verification",
   "podcasts",
   "users",
+  "classrooms",
   "plans",
+  "credits",
+  "sms",
   "roles",
   "feedback",
 ];
@@ -101,7 +117,10 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     title: "پردازش دانش",
     items: [
       { key: "kb", label: "پایگاه دانش و مدل‌ها", icon: Database },
+      { key: "rag", label: "مرکز کنترل RAG", icon: SearchCheck },
+      { key: "verification", label: "راستی‌آزمایی پاسخ (QA)", icon: ShieldCheck },
       { key: "flashcards", label: "فلش‌کارت‌ها", icon: Layers },
+      { key: "exams", label: "آزمون و بانک سؤال", icon: ClipboardCheck },
       { key: "podcasts", label: "پادکست‌های آموزشی", icon: Mic },
       { key: "deep_learning", label: "یادگیری عمیق", icon: Layers },
       { key: "rich_study", label: "مطالعهٔ غنی", icon: Layers },
@@ -111,6 +130,7 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
     title: "کاربران و دسترسی",
     items: [
       { key: "users", label: "کاربران و سهمیه‌ها", icon: Users },
+      { key: "classrooms", label: "کلاس‌ها، والدین و اعلان‌ها", icon: GraduationCap },
       { key: "roles", label: "نقش‌ها و دسترسی", icon: ShieldCheck },
     ],
   },
@@ -132,7 +152,11 @@ export const ADMIN_NAV_CATEGORIES: NavCategory[] = [
   },
   {
     title: "مصرف و مالی",
-    items: [{ key: "plans", label: "پلن‌ها و قیمت توکن", icon: Crown }],
+    items: [
+      { key: "plans", label: "پلن‌ها و قیمت توکن", icon: Crown },
+      { key: "credits", label: "دفترکل AI Credit و سود/زیان", icon: Coins },
+      { key: "sms", label: "کیف‌پول پیامک و پلن‌ها", icon: MessageSquare },
+    ],
   },
   {
     title: "کیفیت و ممیزی",
