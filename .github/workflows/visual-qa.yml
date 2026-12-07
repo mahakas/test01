@@ -3,7 +3,11 @@ name: visual-qa
 # Phase F — real-browser visual QA (Playwright screenshots: light/dark × desktop/mobile).
 # The "before" job screenshots the default branch (pre-design-system baseline) for
 # before/after comparison; the "after" job screenshots this branch.
-# Artifacts are uploaded as visual-qa-before / visual-qa-after.
+#
+# Delivery (two channels):
+#   1. GitHub artifacts: visual-qa-before / visual-qa-after (for the Actions UI)
+#   2. Branch `qa-artifacts/<run>-<shot>` with the PNGs + server logs
+#      (downloadable via plain git — works from restricted networks)
 
 on:
   workflow_dispatch:
@@ -12,6 +16,9 @@ on:
         description: "Also capture the 'before' baseline from the default branch"
         type: boolean
         default: true
+
+permissions:
+  contents: write
 
 jobs:
   screenshots:
@@ -44,11 +51,14 @@ jobs:
           ref: ${{ matrix.shot == 'before' && github.event.repository.default_branch || github.ref }}
           fetch-depth: 1
 
-      - name: Overlay QA tooling (e2e spec + seed script) from the branch
+      - name: Overlay QA tooling (e2e spec, config, seed script, playwright dep) from the branch
         if: matrix.shot == 'before'
         run: |
-          git fetch --depth=1 origin "${GITHUB_REF_NAME}"
-          git checkout "${GITHUB_REF_NAME}" -- frontend/e2e frontend/playwright.config.ts backend/scripts/seed_preview_db.py
+          git fetch --depth=1 origin "+refs/heads/${GITHUB_REF_NAME}:refs/remotes/origin/${GITHUB_REF_NAME}"
+          git checkout "origin/${GITHUB_REF_NAME}" -- \
+            frontend/e2e frontend/playwright.config.ts \
+            frontend/package.json frontend/package-lock.json \
+            backend/scripts/seed_preview_db.py
 
       - uses: actions/setup-python@v5
         with:
@@ -62,7 +72,8 @@ jobs:
 
       - name: Seed QA database (real seed paths + QA fixtures)
         working-directory: backend
-        run: python scripts/seed_preview_db.py
+        shell: bash
+        run: python scripts/seed_preview_db.py 2>&1 | tee /tmp/seed.log
 
       - name: Start backend (uvicorn :8090)
         working-directory: backend
@@ -111,7 +122,7 @@ jobs:
         working-directory: frontend
         run: npx playwright test --config playwright.config.ts
 
-      - name: Upload screenshots
+      - name: Upload screenshots (Actions artifact)
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -120,8 +131,27 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Server logs on failure
+      - name: Publish screenshots to qa-artifacts branch (git-downloadable)
+        if: always()
+        run: |
+          set -x
+          BR="qa-artifacts/${GITHUB_RUN_ID}-${{ matrix.shot }}"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git fetch --depth=1 origin "+refs/heads/${GITHUB_REF_NAME}:refs/remotes/origin/${GITHUB_REF_NAME}"
+          git checkout -B "$BR" "origin/${GITHUB_REF_NAME}"
+          mkdir -p "qa-out/screenshots-${{ matrix.shot }}"
+          cp -r frontend/screenshots/. "qa-out/screenshots-${{ matrix.shot }}/" 2>/dev/null || true
+          cp /tmp/seed.log /tmp/uvicorn.log /tmp/next.log "qa-out/" 2>/dev/null || true
+          git add -A
+          git commit -m "qa: visual screenshots (${{ matrix.shot }}) run ${GITHUB_RUN_ID}" || echo "nothing to commit"
+          git push origin "$BR" --force
+
+      - name: Failure diagnostics as annotations
         if: failure()
         run: |
-          tail -50 /tmp/uvicorn.log || true
-          tail -50 /tmp/next.log || true
+          echo "::error::seed log tail: $(tail -3 /tmp/seed.log 2>/dev/null | tr '\n' ' | ')"
+          echo "::error::uvicorn log tail: $(tail -3 /tmp/uvicorn.log 2>/dev/null | tr '\n' ' | ')"
+          echo "::error::next log tail: $(tail -3 /tmp/next.log 2>/dev/null | tr '\n' ' | ')"
+          tail -30 /tmp/uvicorn.log 2>/dev/null || true
+          tail -30 /tmp/next.log 2>/dev/null || true

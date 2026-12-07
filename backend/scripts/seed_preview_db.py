@@ -21,7 +21,12 @@ Usage:
 from __future__ import annotations
 
 import asyncio
+import os
+import sys
 from datetime import datetime, timedelta, timezone
+
+# Allow `python scripts/seed_preview_db.py` from any cwd (sys.path bootstrap).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 async def main() -> None:
