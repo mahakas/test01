@@ -234,7 +234,8 @@ describe("Phase 11 — SMS Wallet & 4-tier Subscription Plans", () => {
   it("registers sms as the 25th admin tab synced 1:1 across nav and metadata", () => {
     const navKeys = ADMIN_NAV_CATEGORIES.flatMap((c) => c.items.map((i) => i.key));
     expect(ADMIN_TAB_KEYS).toContain("sms");
-    expect(ADMIN_TAB_KEYS).toHaveLength(25);
+    expect(ADMIN_TAB_KEYS).toContain("parent_school");
+    expect(ADMIN_TAB_KEYS).toHaveLength(26);
     expect(new Set(navKeys)).toEqual(new Set(ADMIN_TAB_KEYS));
     expect(new Set(Object.keys(ADMIN_TAB_METADATA))).toEqual(new Set(ADMIN_TAB_KEYS));
   });

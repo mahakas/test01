@@ -142,6 +142,11 @@ from app.models.sms_wallet import (  # noqa: F401
     SmsTariffRule,
     SmsWallet,
 )
+from app.models.parent_school import (  # noqa: F401
+    ParentSchoolCourse,
+    ParentSchoolLesson,
+    ParentSchoolProgress,
+)
 
 __all__ = [
     "Grade",
@@ -223,4 +228,7 @@ __all__ = [
     "SmsLedger",
     "SmsDeliveryLog",
     "SmsTariffRule",
+    "ParentSchoolCourse",
+    "ParentSchoolLesson",
+    "ParentSchoolProgress",
 ]
