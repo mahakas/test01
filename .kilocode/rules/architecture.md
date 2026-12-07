@@ -25,13 +25,13 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
 
 ## Current Architecture Snapshot
 
-- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (49 migrations, single head
-  `f9a0b1c2d3e4`), 49 modules in `app/api/` (`50` `.py` incl. `__init__.py`, including `admin.py` facade +
+- **Backend (`backend/app/`):** FastAPI async, SQLAlchemy 2 async, Alembic (50 migrations, single head
+  `a0b1c2d3e4f5`), 49 modules in `app/api/` (`50` `.py` incl. `__init__.py`, including `admin.py` facade +
   self-guarded domain sub-routers, `admin_roles.py`, `admin_agents.py`, `admin_rag.py`,
   `admin_verification.py`, `admin_exams.py`, `admin_classrooms.py`, `admin_sms.py`,
   `admin_parent_school.py`, `credits.py`, `parent.py`, `parent_school.py`,
   `teacher.py`, `planner.py`, `notifications.py`, `widgets.py`, and 2 dependency
-  modules; 445 OpenAPI operations, 193 `app/**/*.py` files), 111 ORM tables (including dynamic RBAC
+  modules; 452 OpenAPI operations, 196 `app/**/*.py` files), 111 ORM tables (including dynamic RBAC
   `roles`/`permissions`/`role_permissions`,
   nullable `storage_backend`/`storage_key` columns on 5 binary-owning tables via migration
   `f7a8b9c0d1e2`, Phase 3 widget registry tables `widget_definitions`, `role_default_widget_configs`,
@@ -53,8 +53,14 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
   independent SMS Wallet tables `sms_wallets`, append-only `sms_ledger` (SQLite/PG triggers + ORM
   listeners), `sms_delivery_logs`, and `sms_tariff_rules` plus 7 additive tier/quota columns on
   `plans` via migration `f8a9b0c1d2e3`, and Phase 12 Parent School tables `parent_school_courses`,
-  `parent_school_lessons`, and `parent_school_progress` via migration `f9a0b1c2d3e4`), 94 service modules
-  (`95` `.py` incl. `__init__.py`, adding Phase 12 `services/parent_school_service.py` with CMS
+  `parent_school_lessons`, and `parent_school_progress` via migration `f9a0b1c2d3e4`, plus Phase 13
+  `program_availability.source_url` and partial unique index `uq_catalog_textbook_year_national_code`
+  on `(academic_year_id, national_code)` via migration `a0b1c2d3e4f5`), 95 service modules
+  (`96` `.py` incl. `__init__.py`, adding Phase 13 `services/catalog_verification_service.py` +
+  `db/catalog_data_official.py` + CLI `db/catalog_official_import.py` for official `chap.sch.ir`
+  URL validation, per-year `national_code` uniqueness, JSON/CSV template export, transactional
+  `catalog/import` with `dry_run` & `catalog_import_runs` audit trail, bulk verify, and student
+  common+specialist textbook selector `GET /api/v1/curriculum/catalog-textbooks`; Phase 12 `services/parent_school_service.py` with CMS
   validators, alias-aware plan access gating, interactive quiz/checklist progress serializers,
   idempotent sample course seeding, and `parent_advisor` psychological/educational safety guard
   with Iran emergency hotlines `123`/`1480`/`115`/`110` + `AgentExecutionTrace`; Phase 11 `services/sms_wallet_service.py` with isolated
@@ -82,7 +88,7 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
   (`scripts/migrate_storage_to_s3.py`, dry-run default), and orphan-ref auditor
   (`scripts/check_orphan_refs.py`).
 - **Frontend (`frontend/`):** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, RTL
-  Persian + LTR KaTeX, 52 `page.tsx` routes (`52/52` static generation workers in `next build`):
+  Persian + LTR KaTeX, 53 `page.tsx` routes (`53/53` static generation workers in `next build`):
   public RTL landing page at `/` (live `GET /api/v1/plans`), 30 user/account/role routes under
   `/app/*` (including `/app/teacher`, `/app/classes`, `/app/parent`, `/app/parent/school`
   (`ParentSchoolWorkspace.tsx` + `Parent Advisor` safety guard UI), `/app/planner`,
@@ -94,7 +100,9 @@ Build strictly phase by phase in small, tested tasks; never break existing healt
   `POST /api/v1/dashboard/layout/reset`, respecting `is_pinned` and live capability auto-hide),
   5-type `ExamRunner.tsx` + `ExamsWorkspace.tsx`, BKT badge in `MasteryWorkspace.tsx`, FSRS memory
   badge in `FlashcardsWorkspace.tsx`, T9.5 quick actions + BloomTutor pedagogy chips in
-  `MessageActions.tsx`, and 21 admin routes under `/admin/*` (including
+  `MessageActions.tsx`, live common+specialist textbook preview in `AcademicProfilePicker.tsx`, and
+  22 admin routes under `/admin/*` (including `/admin/education/verification`
+  (`AdminCatalogVerificationPanel.tsx`), safe clickable official URL links in `AdminCatalogManager.tsx`,
   `/admin/users/[id]`, `/admin/parent-school`, 26 admin sidebar tabs incl. Widget Manager `/admin?tab=widgets`, Agent Studio
   `/admin?tab=agents`, Phase 6 RAG Control Center `/admin?tab=rag`, Phase 7 AI Credit Financial
   Console `/admin?tab=credits` in `AdminCreditsPanel.tsx`, Phase 8 Answer Verification Center

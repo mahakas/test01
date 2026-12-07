@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, GraduationCap, LoaderCircle, Save, TriangleAlert } from "lucide-react";
+import { BookOpen, Check, ExternalLink, GraduationCap, LoaderCircle, Save, TriangleAlert } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
+import { isSafeHttpUrl } from "@/lib/adminCatalog";
 import {
   academicProfileErrorMessage,
   type AcademicProfileInfo,
@@ -37,6 +38,20 @@ export default function AcademicProfilePicker({ onSaved, compact }: AcademicProf
   const [loadError, setLoadError] = useState<string | null>(null);
   const [options, setOptions] = useState<PickerOptions | null>(null);
   const [current, setCurrent] = useState<AcademicProfileInfo | null>(null);
+  const [catalogBooks, setCatalogBooks] = useState<
+    {
+      id: number;
+      slug: string;
+      title_fa: string;
+      national_code: string | null;
+      source_url: string | null;
+      scope_level: string;
+      validity_status: string;
+      is_mandatory: boolean;
+      has_ready_edition: boolean;
+    }[]
+  >([]);
+  const [catalogCounts, setCatalogCounts] = useState<{ specialist: number; common: number } | null>(null);
 
   const [gradeNumber, setGradeNumber] = useState<number | null>(null);
   const [branchCode, setBranchCode] = useState<string>("");
@@ -152,6 +167,69 @@ export default function AcademicProfilePicker({ onSaved, compact }: AcademicProf
       setSaving(false);
     }
   };
+
+  const canPreviewCatalog =
+    gradeNumber !== null &&
+    (!needsTrack ||
+      (selectedBranch?.uses_grounds
+        ? Boolean(branchCode) && Boolean(groundCode) && Boolean(fieldCode)
+        : Boolean(branchCode) && Boolean(fieldCode)));
+
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.resolve().then(async () => {
+      if (!canPreviewCatalog || gradeNumber === null) {
+        if (!cancelled) {
+          setCatalogBooks([]);
+          setCatalogCounts(null);
+        }
+        return;
+      }
+      const params = new URLSearchParams({ grade_number: String(gradeNumber) });
+      if (needsTrack && branchCode) params.set("branch_code", branchCode);
+      if (needsTrack && fieldCode) params.set("field_code", fieldCode);
+      try {
+        const res = await authFetch(`/api/v1/curriculum/catalog-textbooks?${params.toString()}`);
+        if (!res || !res.ok) {
+          if (!cancelled) {
+            setCatalogBooks([]);
+            setCatalogCounts(null);
+          }
+          return;
+        }
+        const body = (await res.json().catch(() => null)) as {
+          items?: {
+            id: number;
+            slug: string;
+            title_fa: string;
+            national_code: string | null;
+            source_url: string | null;
+            scope_level: string;
+            validity_status: string;
+            is_mandatory: boolean;
+            has_ready_edition: boolean;
+          }[];
+          specialist_count?: number;
+          common_count?: number;
+        } | null;
+        if (!cancelled && body && Array.isArray(body.items)) {
+          setCatalogBooks(body.items);
+          setCatalogCounts({
+            specialist: body.specialist_count ?? 0,
+            common: body.common_count ?? 0,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setCatalogBooks([]);
+          setCatalogCounts(null);
+        }
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [authFetch, branchCode, canPreviewCatalog, fieldCode, gradeNumber, needsTrack]);
 
   if (loading) {
     return (
@@ -308,6 +386,111 @@ export default function AcademicProfilePicker({ onSaved, compact }: AcademicProf
             ? "Grades 1–9 have no track or program."
             : "پایه‌های ۱ تا ۹ شاخه و رشته ندارند؛ انتخاب پایه کافی است."}
         </p>
+      )}
+
+      {catalogBooks.length > 0 && (
+        <div
+          className="academic-picker-note"
+          data-testid="academic-picker-textbooks"
+          style={{ display: "grid", gap: "8px", padding: "10px 12px" }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.86rem" }}>
+              <BookOpen size={14} />
+              {en
+                ? `Official catalog textbooks (${catalogBooks.length})`
+                : `کتاب‌های رسمی کاتالوگ (${catalogBooks.length} عنوان)`}
+            </strong>
+            {catalogCounts && needsTrack && (
+              <small style={{ opacity: 0.8 }}>
+                {en
+                  ? `${catalogCounts.specialist} specialist · ${catalogCounts.common} common`
+                  : `${catalogCounts.specialist} تخصصی · ${catalogCounts.common} مشترک شاخه`}
+              </small>
+            )}
+          </div>
+          <ul
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              display: "grid",
+              gap: "4px",
+              maxHeight: compact ? "140px" : "210px",
+              overflowY: "auto",
+            }}
+          >
+            {catalogBooks.map((book) => (
+              <li
+                key={book.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                  fontSize: "0.82rem",
+                  flexWrap: "wrap",
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                  <span>{book.title_fa}</span>
+                  {book.scope_level === "program_specialist" && (
+                    <span
+                      style={{
+                        fontSize: "0.7rem",
+                        padding: "1px 6px",
+                        borderRadius: "999px",
+                        background: "rgba(37, 99, 235, 0.12)",
+                        color: "#1d4ed8",
+                      }}
+                    >
+                      {en ? "Specialist" : "تخصصی"}
+                    </span>
+                  )}
+                  {book.scope_level === "branch_common" && (
+                    <span
+                      style={{
+                        fontSize: "0.7rem",
+                        padding: "1px 6px",
+                        borderRadius: "999px",
+                        background: "rgba(100, 116, 139, 0.14)",
+                      }}
+                    >
+                      {en ? "Common" : "مشترک"}
+                    </span>
+                  )}
+                  {book.has_ready_edition && (
+                    <span
+                      style={{
+                        fontSize: "0.7rem",
+                        padding: "1px 6px",
+                        borderRadius: "999px",
+                        background: "rgba(16, 185, 129, 0.14)",
+                        color: "#047857",
+                      }}
+                    >
+                      {en ? "Ready" : "آمادهٔ مطالعه"}
+                    </span>
+                  )}
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.76rem", opacity: 0.85 }}>
+                  {book.national_code && <code dir="ltr">{book.national_code}</code>}
+                  {isSafeHttpUrl(book.source_url) && (
+                    <a
+                      href={book.source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: "inline-flex", alignItems: "center", gap: "3px", textDecoration: "underline" }}
+                    >
+                      {en ? "Source" : "منبع رسمی"}
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {feedback && (

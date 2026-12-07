@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Archive,
   ArchiveRestore,
+  ExternalLink,
   FileUp,
   LoaderCircle,
   Pencil,
   Plus,
   RefreshCw,
   Search,
+  ShieldCheck,
   Trash2,
   TriangleAlert,
   X,
@@ -17,6 +20,8 @@ import {
 import {
   ADMIN_CATALOG_ENTITIES,
   ADMIN_CATALOG_VIEWS,
+  formatUrlHost,
+  isSafeHttpUrl,
   type AdminCatalogEntityConfig,
   type AdminCatalogField,
 } from "@/lib/adminCatalog";
@@ -68,9 +73,57 @@ const ENUM_COLUMNS = new Set([
   "validity_status",
 ]);
 
-function cell(row: Row, col: { name: string; kind?: string }): string {
-  const value = row[col.name];
+const VERIFICATION_TOOLBAR_ENTITIES = new Set([
+  "textbooks",
+  "editions",
+  "program-availability",
+  "audiences",
+  "special",
+]);
+
+function cell(row: Row, col: { name: string; kind?: string }): ReactNode {
+  const value = row[col.name] ?? (col.name === "source_url" ? row.official_url : undefined);
   if (value === null || value === undefined || value === "") return "—";
+  if (col.kind === "url") {
+    if (!isSafeHttpUrl(value)) return "لینک نامعتبر";
+    const host = formatUrlHost(value);
+    const official = row.is_official_domain === true;
+    return (
+      <a
+        href={value}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="admin-catalog-url-link"
+        title={value}
+        dir="ltr"
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "4px",
+          fontSize: "0.82rem",
+          textDecoration: "underline",
+        }}
+      >
+        <span>{host}</span>
+        <ExternalLink size={12} aria-hidden="true" />
+        {official && (
+          <span
+            dir="rtl"
+            style={{
+              fontSize: "0.7rem",
+              padding: "1px 5px",
+              borderRadius: "999px",
+              background: "rgba(16, 185, 129, 0.14)",
+              color: "#047857",
+              textDecoration: "none",
+            }}
+          >
+            رسمی
+          </span>
+        )}
+      </a>
+    );
+  }
   if (col.kind === "bool") return value ? "✔" : "—";
   if (ENUM_COLUMNS.has(col.name) && typeof value === "string" && STATUS_LABELS[value]) return STATUS_LABELS[value];
   return String(value);
@@ -382,6 +435,11 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
           <p className="admin-muted">{config.description}</p>
         </div>
         <div className="report-head-actions">
+          {VERIFICATION_TOOLBAR_ENTITIES.has(config.entity) && (
+            <Link href="/admin/education/verification" className="outline-button">
+              <ShieldCheck size={14} /> راستی‌آزمایی و ورود رسمی
+            </Link>
+          )}
           <button type="button" className="outline-button" onClick={() => void load()} disabled={loading}>
             <RefreshCw size={14} /> بروزرسانی
           </button>
@@ -561,7 +619,9 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
                     />
                   ) : (
                     <input
-                      type={field.type === "number" ? "number" : "text"}
+                      type={field.type === "number" ? "number" : field.type === "url" ? "url" : "text"}
+                      dir={field.type === "url" ? "ltr" : undefined}
+                      placeholder={field.placeholder}
                       min={field.min}
                       max={field.max}
                       value={String(draft[field.name] ?? "")}

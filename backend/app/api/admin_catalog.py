@@ -25,11 +25,13 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_session
 from app.db.session import get_session as _get_session  # noqa: F401 (parity with other admin routers)
 from app.services import admin_catalog_service as service
+from app.services import catalog_verification_service as verification_service
 from app.services import permissions
 from app.services.admin_user_service import actor_for_request
 
@@ -74,7 +76,11 @@ async def overview(
     request: Request, session: AsyncSession = Depends(get_session)
 ) -> dict[str, object]:
     await _admin(request, session)
-    return {"counts": await service.catalog_overview(session), "entities": list(ENTITIES)}
+    return {
+        "counts": await service.catalog_overview(session),
+        "entities": list(ENTITIES),
+        "verification": await verification_service.quick_verification_counts(session),
+    }
 
 
 @router.get("/archive")
@@ -86,6 +92,127 @@ async def archive(
 ) -> dict[str, object]:
     await _admin(request, session)
     return await service.list_archived(session, page=page, page_size=page_size)
+
+
+@router.get("/verification/summary")
+async def verification_summary(
+    request: Request,
+    academic_year_code: str | None = None,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Readiness audit: national_code/source_url coverage, grade/branch/ground matrix & import runs."""
+    await _admin(request, session)
+    return await verification_service.get_verification_summary(
+        session, academic_year_code=academic_year_code
+    )
+
+
+@router.get("/verification/template", response_model=None)
+async def verification_template(
+    request: Request,
+    academic_year_code: str | None = None,
+    format: str = "json",
+    scope: str = "all",
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object] | PlainTextResponse:
+    """Export an official JSON or Excel-safe UTF-8-SIG CSV verification template."""
+    await _admin(request, session)
+    result = await verification_service.export_verification_template(
+        session, academic_year_code=academic_year_code, fmt=format, scope=scope
+    )
+    if isinstance(result, str):
+        year_label = (academic_year_code or verification_service.DEFAULT_ACADEMIC_YEAR_CODE).replace("/", "-")
+        filename = f"darsyar-catalog-{year_label}-{scope}.csv"
+        return PlainTextResponse(
+            content=result,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    return result
+
+
+@router.post("/verification/bulk-verify")
+async def verification_bulk_verify(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Bulk-update validity_status and official reference URL on textbooks or programs."""
+    actor = await _admin(request, session)
+    payload = await request.json()
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=422, detail="بدنهٔ درخواست باید شیء JSON باشد.")
+    url_provided = "source_url" in payload or "official_url" in payload
+    raw_url = payload.get("source_url") if "source_url" in payload else payload.get("official_url")
+    ids = payload.get("ids")
+    if not isinstance(ids, list):
+        raise HTTPException(status_code=422, detail="فیلد ids باید آرایه‌ای از شناسه‌ها باشد.")
+    return await verification_service.bulk_verify_items(
+        session,
+        actor=actor,
+        entity=str(payload.get("entity") or ""),
+        ids=ids,
+        validity_status=str(payload.get("validity_status") or ""),
+        source_url=raw_url,
+        source_url_provided=url_provided,
+        note=payload.get("note"),
+        strict_official_domain=bool(payload.get("strict_official_domain", False)),
+    )
+
+
+@router.post("/import")
+async def import_official_catalog_json(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Validate (dry_run) or atomically import verified official textbooks & vocational programs."""
+    actor = await _admin(request, session)
+    payload = await request.json()
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=422, detail="بدنهٔ درخواست باید شیء JSON باشد.")
+    return await verification_service.import_official_catalog(
+        session, actor=actor, payload=payload, source_format="json"
+    )
+
+
+@router.post("/import-csv")
+async def import_official_catalog_csv(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Parse UTF-8/Excel CSV and run the transactional official catalog importer."""
+    actor = await _admin(request, session)
+    payload = await request.json()
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=422, detail="بدنهٔ درخواست باید شیء JSON باشد.")
+    parsed = verification_service.parse_official_csv(
+        str(payload.get("csv_text") or ""),
+        dataset=str(payload.get("dataset") or ""),
+        academic_year_code=str(
+            payload.get("academic_year_code") or verification_service.DEFAULT_ACADEMIC_YEAR_CODE
+        ),
+        dry_run=bool(payload.get("dry_run", True)),
+        strict_official_domain=bool(payload.get("strict_official_domain", False)),
+        source=payload.get("source") if isinstance(payload.get("source"), dict) else None,
+        notes=payload.get("notes"),
+    )
+    return await verification_service.import_official_catalog(
+        session, actor=actor, payload=parsed, source_format="csv"
+    )
+
+
+@router.get("/import-runs")
+async def list_catalog_import_runs(
+    request: Request,
+    academic_year_code: str | None = None,
+    page: int = 1,
+    page_size: int = 20,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Paginated audit log of `catalog_import_runs` with stats & source provenance."""
+    await _admin(request, session)
+    return await verification_service.list_import_runs(
+        session, academic_year_code=academic_year_code, page=page, page_size=page_size
+    )
 
 
 @router.get("/{entity}")

@@ -2,13 +2,14 @@
 // Every admin catalog page is a thin wrapper around AdminCatalogManager driven
 // by one of these configs; modules stay small, typed and independently linked.
 
-export type AdminCatalogFieldType = "text" | "number" | "bool" | "select" | "textarea";
+export type AdminCatalogFieldType = "text" | "number" | "bool" | "select" | "textarea" | "url";
 
 export type AdminCatalogField = {
   name: string;
   label: string;
   type: AdminCatalogFieldType;
   required?: boolean;
+  placeholder?: string;
   options?: { value: string; label: string }[];
   min?: number;
   max?: number;
@@ -22,8 +23,29 @@ export type AdminCatalogField = {
 export type AdminCatalogColumn = {
   name: string;
   label: string;
-  kind?: "bool" | "badge" | "date" | "title";
+  kind?: "bool" | "badge" | "date" | "title" | "url";
 };
+
+/** Safe http(s) URL check preventing javascript:/data: href injection in tables. */
+export function isSafeHttpUrl(raw: unknown): raw is string {
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function formatUrlHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
 
 export type AdminCatalogFilter = {
   name: string;
@@ -241,6 +263,7 @@ export const ADMIN_CATALOG_ENTITIES: Record<string, AdminCatalogEntityConfig> = 
       { name: "validity_status", label: "اعتبار" },
       { name: "edition_count", label: "نسخه‌ها" },
       { name: "national_code", label: "کد رسمی" },
+      { name: "source_url", label: "لینک رسمی", kind: "url" },
     ],
     fields: [
       { name: "title_fa", label: "عنوان فارسی", type: "text", required: true },
@@ -264,7 +287,12 @@ export const ADMIN_CATALOG_ENTITIES: Record<string, AdminCatalogEntityConfig> = 
       ] },
       { name: "validity_status", label: "اعتبار", type: "select", options: VALIDITY_OPTIONS },
       { name: "alternative_group", label: "گروه جایگزین", type: "text" },
-      { name: "source_url", label: "لینک منبع رسمی", type: "text" },
+      {
+        name: "source_url",
+        label: "لینک منبع رسمی (chap.sch.ir / مصوبه)",
+        type: "url",
+        placeholder: "https://chap.sch.ir/books/...",
+      },
       { name: "verification_note", label: "یادداشت راستی‌آزمایی", type: "textarea", hideInTable: true },
     ],
     filters: [
@@ -279,8 +307,24 @@ export const ADMIN_CATALOG_ENTITIES: Record<string, AdminCatalogEntityConfig> = 
         { value: "needs_verification", label: "نیازمند بررسی" },
       ] },
       { name: "validity_status", label: "اعتبار", options: VALIDITY_OPTIONS },
+      {
+        name: "has_national_code",
+        label: "وضعیت کد رسمی",
+        options: [
+          { value: "true", label: "دارای کد رسمی" },
+          { value: "false", label: "فاقد کد رسمی (NULL)" },
+        ],
+      },
+      {
+        name: "has_source_url",
+        label: "وضعیت لینک رسمی",
+        options: [
+          { value: "true", label: "دارای لینک رسمی" },
+          { value: "false", label: "فاقد لینک رسمی" },
+        ],
+      },
     ],
-    sortable: ["id", "title_fa", "grade_id"],
+    sortable: ["id", "title_fa", "grade_id", "national_code", "validity_status"],
     canArchive: true,
   },
   links: {
@@ -344,6 +388,7 @@ export const ADMIN_CATALOG_ENTITIES: Record<string, AdminCatalogEntityConfig> = 
       { name: "edition_label", label: "ویرایش" },
       { name: "status", label: "وضعیت" },
       { name: "has_pdf", label: "PDF", kind: "bool" },
+      { name: "official_source_url", label: "لینک رسمی", kind: "url" },
     ],
     fields: [
       { name: "title", label: "عنوان نسخه", type: "text", required: true },
@@ -353,7 +398,12 @@ export const ADMIN_CATALOG_ENTITIES: Record<string, AdminCatalogEntityConfig> = 
       { name: "edition_label", label: "شمارهٔ ویرایش", type: "text" },
       { name: "print_year", label: "سال چاپ", type: "number" },
       { name: "publisher", label: "ناشر", type: "text" },
-      { name: "official_source_url", label: "منبع رسمی", type: "text" },
+      {
+        name: "official_source_url",
+        label: "لینک منبع رسمی (chap.sch.ir)",
+        type: "url",
+        placeholder: "https://chap.sch.ir/books/...",
+      },
     ],
     filters: [
       { name: "grade_id", label: "پایه", from: "grades" },
@@ -369,10 +419,12 @@ export const ADMIN_CATALOG_ENTITIES: Record<string, AdminCatalogEntityConfig> = 
     description: "وضعیت رسمی هر رشته به‌ازای سال تحصیلی — مستقل از انتخاب دانش‌آموز.",
     columns: [
       { name: "field_title", label: "رشته", kind: "title" },
+      { name: "branch_title", label: "شاخه" },
       { name: "academic_year_code", label: "سال" },
       { name: "validity_status", label: "وضعیت اعتبار" },
       { name: "valid_from_year", label: "از سال" },
       { name: "valid_to_year", label: "تا سال" },
+      { name: "source_url", label: "لینک مصوبه/منبع", kind: "url" },
     ],
     fields: [
       { name: "field_of_study_id", label: "رشته", type: "select", from: "fields", required: true },
@@ -380,14 +432,29 @@ export const ADMIN_CATALOG_ENTITIES: Record<string, AdminCatalogEntityConfig> = 
       { name: "validity_status", label: "وضعیت اعتبار", type: "select", options: VALIDITY_OPTIONS, required: true },
       { name: "valid_from_year", label: "شروع اعتبار (کد سال)", type: "text" },
       { name: "valid_to_year", label: "پایان اعتبار (کد سال)", type: "text" },
+      {
+        name: "source_url",
+        label: "لینک رسمی مصوبه / بخشنامه (official_url)",
+        type: "url",
+        placeholder: "https://oerp.ir/... یا https://chap.sch.ir/...",
+      },
       { name: "evidence_note", label: "سند/بخشنامه و توضیح", type: "textarea" },
     ],
     filters: [
       { name: "academic_year_id", label: "سال تحصیلی", from: "academic-years" },
+      { name: "branch_id", label: "شاخه", from: "branches" },
       { name: "field_of_study_id", label: "رشته", from: "fields" },
       ...VALIDITY_FILTERS,
+      {
+        name: "has_source_url",
+        label: "لینک مصوبه",
+        options: [
+          { value: "true", label: "دارای لینک رسمی" },
+          { value: "false", label: "فاقد لینک رسمی" },
+        ],
+      },
     ],
-    sortable: ["id", "field_of_study_id"],
+    sortable: ["id", "field_of_study_id", "validity_status"],
     canArchive: false,
   },
 };

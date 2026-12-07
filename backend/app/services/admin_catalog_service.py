@@ -27,6 +27,11 @@ from fastapi import HTTPException
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db.catalog_data_official import (
+    is_official_education_url,
+    normalize_national_code,
+    validate_and_normalize_official_url,
+)
 from app.models.auth import User
 from app.models.catalog import (
     CatalogCourseTextbook,
@@ -129,16 +134,35 @@ def _slugify(text: str) -> str:
 
 
 # field name → validator/normalizer applied on create/update
+def _normalize_payload_aliases(entity: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """Accept `official_url` as an explicit alias for `source_url` / `official_source_url`."""
+    if "official_url" not in payload:
+        return payload
+    merged = dict(payload)
+    if entity in {"textbooks", "program-availability"} and "source_url" not in merged:
+        merged["source_url"] = merged["official_url"]
+    elif entity == "editions" and "official_source_url" not in merged:
+        merged["official_source_url"] = merged["official_url"]
+    return merged
+
+
 def _clean(entity: str, field: str, value: Any) -> Any:
     if value is None:
         return None
     if field in {"title", "title_fa", "full_name"} and isinstance(value, str):
         return value.strip()[:255]
     if field in {"code", "slug"} and isinstance(value, str):
-        return value.strip()[:80]
-    if field in {"national_code"} and isinstance(value, str):
-        value = value.strip()
-        return value or None  # never fabricate
+        return value.strip()[:160 if field == "slug" else 80]
+    if field == "national_code":
+        try:
+            return normalize_national_code(value)  # never fabricate; Persian digits -> ASCII
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if field in {"source_url", "official_source_url"}:
+        try:
+            return validate_and_normalize_official_url(value)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
     return value
 
 
@@ -200,6 +224,33 @@ async def _validate_row(session: AsyncSession, entity: str, data: dict[str, Any]
 
 async def _check_unique(session: AsyncSession, entity: str, data: dict[str, Any], *, obj_id: int | None = None) -> None:
     model = _model_for(entity)
+    if entity == "textbooks":
+        slug = data.get("slug")
+        if slug:
+            dup_slug = await session.scalar(select(CatalogTextbook).where(CatalogTextbook.slug == slug))
+            if dup_slug is not None and (obj_id is None or dup_slug.id != obj_id):
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"شناسهٔ یکتا (slug) «{slug}» قبلاً برای کتاب دیگری ثبت شده است.",
+                )
+        nat_code = data.get("national_code")
+        year_id = data.get("academic_year_id")
+        if nat_code is not None and year_id is not None:
+            dup_code = await session.scalar(
+                select(CatalogTextbook).where(
+                    CatalogTextbook.academic_year_id == year_id,
+                    CatalogTextbook.national_code == nat_code,
+                )
+            )
+            if dup_code is not None and (obj_id is None or dup_code.id != obj_id):
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        f"کد رسمی «{nat_code}» در این سال تحصیلی قبلاً برای کتاب «{dup_code.title_fa}» "
+                        "ثبت شده است."
+                    ),
+                )
+        return
     unique_cols: dict[str, tuple[str, ...]] = {
         "cycles": ("code",),
         "grades": ("number",),
@@ -255,7 +306,7 @@ _TEXT_COLUMNS: dict[str, tuple[str, ...]] = {
                  "edition_label", "print_year", "publisher", "official_source_url",
                  "pdf_file_path", "total_pdf_pages", "status", "created_at", "catalog_status"),
     "program-availability": ("id", "field_of_study_id", "academic_year_id", "validity_status",
-                             "valid_from_year", "valid_to_year", "evidence_note", "verified_at"),
+                             "valid_from_year", "valid_to_year", "evidence_note", "source_url", "verified_at"),
 }
 
 
@@ -294,6 +345,8 @@ async def serialize_row(session: AsyncSession, entity: str, obj: Any) -> dict[st
         cycle = await session.get(EducationCycle, obj.cycle_id)
         names["cycle_title"] = cycle.title if cycle else None
     if entity == "textbooks":
+        row["official_url"] = row.get("source_url")
+        row["is_official_domain"] = is_official_education_url(row.get("source_url"))
         row["edition_count"] = int(
             await session.scalar(
                 select(func.count(Book.id)).where(Book.catalog_textbook_id == obj.id)
@@ -308,10 +361,22 @@ async def serialize_row(session: AsyncSession, entity: str, obj: Any) -> dict[st
             )
             or 0
         )
+    if entity == "program-availability":
+        row["official_url"] = row.get("source_url")
+        row["is_official_domain"] = is_official_education_url(row.get("source_url"))
+        if getattr(obj, "field_of_study_id", None):
+            prog = await session.get(FieldOfStudy, obj.field_of_study_id)
+            if prog is not None:
+                names["field_code"] = prog.code
+                branch = await session.get(EducationBranch, prog.branch_id)
+                names["branch_title"] = branch.title if branch else None
+                names["branch_code"] = branch.code if branch else None
     if entity == "links":
         textbook = await session.get(CatalogTextbook, obj.textbook_id)
         names["textbook_title"] = textbook.title_fa if textbook else None
     if entity == "editions":
+        row["official_url"] = row.get("official_source_url")
+        row["is_official_domain"] = is_official_education_url(row.get("official_source_url"))
         names["is_student_visible"] = obj.status.value == "ready"
         names["has_pdf"] = bool(obj.pdf_file_path)
     row.update(names)
@@ -469,6 +534,7 @@ async def copy_year_structure(
                 valid_from_year=row.valid_from_year,
                 valid_to_year=row.valid_to_year,
                 evidence_note=row.evidence_note,
+                source_url=row.source_url,
                 catalog_source_id=row.catalog_source_id,
             )
         )
@@ -581,7 +647,7 @@ CREATE_FIELDS: dict[str, tuple[str, ...]] = {
                  "edition_label", "print_year", "publisher", "official_source_url",
                  "pdf_file_path", "total_pdf_pages"),
     "program-availability": ("field_of_study_id", "academic_year_id", "validity_status",
-                             "valid_from_year", "valid_to_year", "evidence_note", "verified_at"),
+                             "valid_from_year", "valid_to_year", "evidence_note", "source_url", "verified_at"),
 }
 
 REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
@@ -612,6 +678,7 @@ def _require_fields(entity: str, payload: dict[str, Any], *, partial: bool) -> N
 
 async def create_entity(session: AsyncSession, *, actor: permissions.AdminActor, entity: str, payload: dict[str, Any]) -> dict[str, Any]:
     model = _model_for(entity)
+    payload = _normalize_payload_aliases(entity, payload)
     _require_fields(entity, payload, partial=False)
     data = {f: _clean(entity, f, payload[f]) for f in CREATE_FIELDS[entity] if f in payload}
     data = await _validate_row(session, entity, data)
@@ -630,6 +697,8 @@ async def create_entity(session: AsyncSession, *, actor: permissions.AdminActor,
         data.setdefault("audience_variant", "general")
         data.setdefault("textbook_kind", "student_book")
         data.setdefault("implementation_status", "confirmed")
+    if entity in {"textbooks", "program-availability"} and data.get("validity_status") == "active" and "verified_at" not in data:
+        data["verified_at"] = _now()
     if entity == "links":
         year = await session.get(AcademicYear, data["academic_year_id"])
         data["scope_code"] = _scope_code(data, year.code)
@@ -650,6 +719,7 @@ async def create_entity(session: AsyncSession, *, actor: permissions.AdminActor,
 
 async def update_entity(session: AsyncSession, *, actor: permissions.AdminActor, entity: str, obj_id: int, payload: dict[str, Any]) -> dict[str, Any]:
     model = _model_for(entity)
+    payload = _normalize_payload_aliases(entity, payload)
     obj = await session.get(model, obj_id)
     if obj is None:
         raise HTTPException(status_code=404, detail="رکورد یافت نشد.")
@@ -658,6 +728,11 @@ async def update_entity(session: AsyncSession, *, actor: permissions.AdminActor,
     before = _snapshot(entity, obj)
     data = {f: _clean(entity, f, payload[f]) for f in UPDATE_FIELDS[entity] if f in payload}
     data = await _validate_row(session, entity, data, obj_id=obj_id)
+    if entity in {"textbooks", "program-availability"} and "validity_status" in data and "verified_at" not in data:
+        if data["validity_status"] == "active" and getattr(obj, "verified_at", None) is None:
+            data["verified_at"] = _now()
+        elif data["validity_status"] != "active":
+            data["verified_at"] = None
     if entity == "links" and (("grade_id" in data) or ("branch_id" in data) or ("field_of_study_id" in data)):
         year = await session.get(AcademicYear, data.get("academic_year_id") or obj.academic_year_id)
         merged = {**{k: getattr(obj, k) for k in ("grade_id", "branch_id", "field_of_study_id")}, **{k: v for k, v in data.items() if k in ("grade_id", "branch_id", "field_of_study_id")}}
@@ -682,11 +757,11 @@ SEARCH_FIELDS: dict[str, tuple[str, ...]] = {
     "grounds": ("code", "title"),
     "fields": ("code", "title"),
     "subjects": ("code", "title"),
-    "textbooks": ("title_fa", "title_en", "slug"),
+    "textbooks": ("title_fa", "title_en", "slug", "national_code", "source_url"),
     "links": ("scope_code", "note"),
     "academic-years": ("code", "title"),
-    "editions": ("title",),
-    "program-availability": ("evidence_note",),
+    "editions": ("title", "official_source_url"),
+    "program-availability": ("evidence_note", "source_url"),
 }
 
 FILTER_FIELDS: dict[str, tuple[str, ...]] = {
@@ -711,11 +786,11 @@ SORTABLE: dict[str, tuple[str, ...]] = {
     "grounds": ("id", "sort_order", "title"),
     "fields": ("id", "sort_order", "title", "code"),
     "subjects": ("id", "code", "title"),
-    "textbooks": ("id", "title_fa", "grade_id"),
+    "textbooks": ("id", "title_fa", "grade_id", "national_code", "validity_status"),
     "links": ("id", "textbook_id"),
     "academic-years": ("id", "code"),
     "editions": ("id", "title", "grade_id"),
-    "program-availability": ("id", "field_of_study_id"),
+    "program-availability": ("id", "field_of_study_id", "validity_status"),
 }
 
 
@@ -745,6 +820,33 @@ async def list_entity(
                 ("experimental", "regional_pilot", "needs_verification")
             )
         )
+    if entity == "textbooks":
+        has_code = filters.get("has_national_code")
+        if has_code == "true":
+            stmt = stmt.where(CatalogTextbook.national_code.is_not(None))
+        elif has_code == "false":
+            stmt = stmt.where(CatalogTextbook.national_code.is_(None))
+        has_url = filters.get("has_source_url")
+        if has_url == "true":
+            stmt = stmt.where(CatalogTextbook.source_url.is_not(None))
+        elif has_url == "false":
+            stmt = stmt.where(CatalogTextbook.source_url.is_(None))
+    if entity == "program-availability":
+        has_url = filters.get("has_source_url")
+        if has_url == "true":
+            stmt = stmt.where(ProgramAvailability.source_url.is_not(None))
+        elif has_url == "false":
+            stmt = stmt.where(ProgramAvailability.source_url.is_(None))
+        branch_filter = filters.get("branch_id")
+        if branch_filter not in (None, "", "all"):
+            try:
+                b_id = int(branch_filter)
+            except (TypeError, ValueError):
+                b_id = None
+            if b_id is not None:
+                stmt = stmt.join(
+                    FieldOfStudy, FieldOfStudy.id == ProgramAvailability.field_of_study_id
+                ).where(FieldOfStudy.branch_id == b_id)
     for key, value in filters.items():
         if key not in FILTER_FIELDS[entity] or value in (None, "", "all"):
             continue

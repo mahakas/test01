@@ -507,3 +507,27 @@ async def student_figure_image(
         media_type="image/png",
         headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
     )
+
+
+@router.get("/catalog-textbooks")
+async def list_catalog_textbooks_for_selector(
+    grade_number: int = Query(..., ge=1, le=12),
+    branch_code: str | None = Query(default=None),
+    field_code: str | None = Query(default=None),
+    academic_year_code: str | None = Query(default=None),
+    include_optional: bool = Query(default=True),
+    audience_variant: str | None = Query(default=None),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Read-only selector returning active official catalog textbooks (common + specialist)."""
+    from app.services.catalog_verification_service import list_student_catalog_textbooks
+
+    return await list_student_catalog_textbooks(
+        session,
+        grade_number=grade_number,
+        branch_code=branch_code,
+        field_code=field_code,
+        academic_year_code=academic_year_code,
+        include_optional=include_optional,
+        audience_variant=audience_variant,
+    )
