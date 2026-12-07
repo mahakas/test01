@@ -1,0 +1,1315 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.23.5/x64/bin/node",
+      "/home/runner/work/test01/test01/frontend/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.config.ts"
+    ],
+    "configFile": "/home/runner/work/test01/test01/frontend/playwright.config.ts",
+    "rootDir": "/home/runner/work/test01/test01/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/mahakas/test01/commit/5636fdead4f57c3cfb01650b25faa4425360cf88",
+        "commitHash": "5636fdead4f57c3cfb01650b25faa4425360cf88",
+        "buildHref": "https://github.com/mahakas/test01/actions/runs/47927491841"
+      },
+      "gitCommit": {
+        "shortHash": "5636fde",
+        "hash": "5636fdead4f57c3cfb01650b25faa4425360cf88",
+        "subject": "fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep",
+        "body": "fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+        "author": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796680254000
+        },
+        "committer": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796680254000
+        },
+        "branch": "arena/40e89e32-test01"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/5636fdead4f57c3cfb01650b25faa4425360cf88",
+            "commitHash": "5636fdead4f57c3cfb01650b25faa4425360cf88",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/47927491841"
+          },
+          "gitCommit": {
+            "shortHash": "5636fde",
+            "hash": "5636fdead4f57c3cfb01650b25faa4425360cf88",
+            "subject": "fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep",
+            "body": "fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796680254000
+            },
+            "committer": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796680254000
+            },
+            "branch": "arena/40e89e32-test01"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/5636fdead4f57c3cfb01650b25faa4425360cf88",
+            "commitHash": "5636fdead4f57c3cfb01650b25faa4425360cf88",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/47927491841"
+          },
+          "gitCommit": {
+            "shortHash": "5636fde",
+            "hash": "5636fdead4f57c3cfb01650b25faa4425360cf88",
+            "subject": "fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep",
+            "body": "fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796680254000
+            },
+            "committer": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796680254000
+            },
+            "branch": "arena/40e89e32-test01"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "snapshotDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "fa-IR",
+          "timezoneId": "Asia/Tehran",
+          "screenshot": "off",
+          "video": "off",
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "visual-qa.spec.ts",
+      "file": "visual-qa.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "landing",
+          "file": "visual-qa.spec.ts",
+          "line": 214,
+          "column": 6,
+          "specs": [
+            {
+              "title": "public landing desktop",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1716,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T21:52:28.148Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-554ddb28b4e393cfaf0a",
+              "file": "visual-qa.spec.ts",
+              "line": 216,
+              "column": 5
+            },
+            {
+              "title": "public landing mobile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1496,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-07T21:52:30.151Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d3f0041ed76de5f5e90e",
+              "file": "visual-qa.spec.ts",
+              "line": 216,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "student light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 228,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 28984,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__app-dashboard",
+                          "duration": 2225
+                        },
+                        {
+                          "title": "shot light__desktop__app-teacher",
+                          "duration": 1341
+                        },
+                        {
+                          "title": "shot light__desktop__app-study",
+                          "duration": 1477
+                        },
+                        {
+                          "title": "shot light__desktop__app-flashcards",
+                          "duration": 1323
+                        },
+                        {
+                          "title": "shot light__desktop__app-exams",
+                          "duration": 1274
+                        },
+                        {
+                          "title": "shot light__desktop__app-deep-solve",
+                          "duration": 1218
+                        },
+                        {
+                          "title": "shot light__desktop__app-mistakes",
+                          "duration": 1232
+                        },
+                        {
+                          "title": "shot light__desktop__app-mastery",
+                          "duration": 1187
+                        },
+                        {
+                          "title": "shot light__desktop__app-notebook",
+                          "duration": 1204
+                        },
+                        {
+                          "title": "shot light__desktop__app-living-book",
+                          "duration": 1230
+                        },
+                        {
+                          "title": "shot light__desktop__app-podcast",
+                          "duration": 1217
+                        },
+                        {
+                          "title": "shot light__desktop__app-progress",
+                          "duration": 1215
+                        },
+                        {
+                          "title": "shot light__desktop__app-analytics",
+                          "duration": 1219
+                        },
+                        {
+                          "title": "shot light__desktop__app-planner",
+                          "duration": 1243
+                        },
+                        {
+                          "title": "shot light__desktop__app-classes",
+                          "duration": 1201
+                        },
+                        {
+                          "title": "shot light__desktop__app-notifications",
+                          "duration": 1234
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent-school",
+                          "duration": 1182
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-profile",
+                          "duration": 1384
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-appearance",
+                          "duration": 1401
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-billing",
+                          "duration": 1450
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-usage",
+                          "duration": 1214
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:52:31.660Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-87f689acc636949c4278",
+              "file": "visual-qa.spec.ts",
+              "line": 229,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 237,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 21142,
+                      "error": {
+                        "message": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m",
+                        "stack": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 67,
+                          "line": 142
+                        },
+                        "snippet": "  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes("
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 67,
+                            "line": 142
+                          },
+                          "message": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n\n  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes(\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__admin-overview",
+                          "duration": 2173
+                        },
+                        {
+                          "title": "shot light__desktop__admin-users",
+                          "duration": 1412
+                        },
+                        {
+                          "title": "shot light__desktop__admin-credits",
+                          "duration": 1301
+                        },
+                        {
+                          "title": "shot light__desktop__admin-sms",
+                          "duration": 1399
+                        },
+                        {
+                          "title": "shot light__desktop__admin-exams",
+                          "duration": 4582,
+                          "error": {
+                            "message": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m",
+                            "stack": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 67,
+                              "line": 142
+                            },
+                            "snippet": "  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes("
+                          }
+                        },
+                        {
+                          "title": "shot light__desktop__admin-rag",
+                          "duration": 1287
+                        },
+                        {
+                          "title": "shot light__desktop__admin-agents",
+                          "duration": 1363
+                        },
+                        {
+                          "title": "shot light__desktop__admin-widgets",
+                          "duration": 1863
+                        },
+                        {
+                          "title": "shot light__desktop__admin-education",
+                          "duration": 1516
+                        },
+                        {
+                          "title": "shot light__desktop__admin-roles",
+                          "duration": 1359
+                        },
+                        {
+                          "title": "shot light__desktop__admin-providers",
+                          "duration": 1458
+                        },
+                        {
+                          "title": "shot light__desktop__admin-observability",
+                          "duration": 1332
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:53:00.653Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-light-desktop-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 67,
+                        "line": 142
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-993f4ec47bab7326de5c",
+              "file": "visual-qa.spec.ts",
+              "line": 238,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 228,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26763,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__app-dashboard",
+                          "duration": 1937
+                        },
+                        {
+                          "title": "shot light__mobile__app-teacher",
+                          "duration": 1200
+                        },
+                        {
+                          "title": "shot light__mobile__app-study",
+                          "duration": 1234
+                        },
+                        {
+                          "title": "shot light__mobile__app-flashcards",
+                          "duration": 1167
+                        },
+                        {
+                          "title": "shot light__mobile__app-exams",
+                          "duration": 1236
+                        },
+                        {
+                          "title": "shot light__mobile__app-deep-solve",
+                          "duration": 1178
+                        },
+                        {
+                          "title": "shot light__mobile__app-mistakes",
+                          "duration": 1165
+                        },
+                        {
+                          "title": "shot light__mobile__app-mastery",
+                          "duration": 1150
+                        },
+                        {
+                          "title": "shot light__mobile__app-notebook",
+                          "duration": 1164
+                        },
+                        {
+                          "title": "shot light__mobile__app-living-book",
+                          "duration": 1175
+                        },
+                        {
+                          "title": "shot light__mobile__app-podcast",
+                          "duration": 1160
+                        },
+                        {
+                          "title": "shot light__mobile__app-progress",
+                          "duration": 1134
+                        },
+                        {
+                          "title": "shot light__mobile__app-analytics",
+                          "duration": 1134
+                        },
+                        {
+                          "title": "shot light__mobile__app-planner",
+                          "duration": 1169
+                        },
+                        {
+                          "title": "shot light__mobile__app-classes",
+                          "duration": 1162
+                        },
+                        {
+                          "title": "shot light__mobile__app-notifications",
+                          "duration": 1174
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent",
+                          "duration": 1125
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent-school",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-profile",
+                          "duration": 1213
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-appearance",
+                          "duration": 1249
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-billing",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-usage",
+                          "duration": 1136
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:53:22.141Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-4cae94cc7091365474dd",
+              "file": "visual-qa.spec.ts",
+              "line": 229,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 237,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 19019,
+                      "error": {
+                        "message": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m",
+                        "stack": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 67,
+                          "line": 142
+                        },
+                        "snippet": "  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes("
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 67,
+                            "line": 142
+                          },
+                          "message": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n\n  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes(\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__admin-overview",
+                          "duration": 1925
+                        },
+                        {
+                          "title": "shot light__mobile__admin-users",
+                          "duration": 1275
+                        },
+                        {
+                          "title": "shot light__mobile__admin-credits",
+                          "duration": 1218
+                        },
+                        {
+                          "title": "shot light__mobile__admin-sms",
+                          "duration": 1296
+                        },
+                        {
+                          "title": "shot light__mobile__admin-exams",
+                          "duration": 4523,
+                          "error": {
+                            "message": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m",
+                            "stack": "Error: theme applied via UI (admin/light)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"light\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 67,
+                              "line": 142
+                            },
+                            "snippet": "  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes("
+                          }
+                        },
+                        {
+                          "title": "shot light__mobile__admin-rag",
+                          "duration": 1223
+                        },
+                        {
+                          "title": "shot light__mobile__admin-agents",
+                          "duration": 1277
+                        },
+                        {
+                          "title": "shot light__mobile__admin-widgets",
+                          "duration": 1367
+                        },
+                        {
+                          "title": "shot light__mobile__admin-education",
+                          "duration": 1229
+                        },
+                        {
+                          "title": "shot light__mobile__admin-roles",
+                          "duration": 1223
+                        },
+                        {
+                          "title": "shot light__mobile__admin-providers",
+                          "duration": 1203
+                        },
+                        {
+                          "title": "shot light__mobile__admin-observability",
+                          "duration": 1186
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:53:49.001Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-light-mobile-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 67,
+                        "line": 142
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-9a253cd40589119d80cf",
+              "file": "visual-qa.spec.ts",
+              "line": 238,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 228,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27697,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__app-dashboard",
+                          "duration": 2507
+                        },
+                        {
+                          "title": "shot dark__desktop__app-teacher",
+                          "duration": 1231
+                        },
+                        {
+                          "title": "shot dark__desktop__app-study",
+                          "duration": 1276
+                        },
+                        {
+                          "title": "shot dark__desktop__app-flashcards",
+                          "duration": 1192
+                        },
+                        {
+                          "title": "shot dark__desktop__app-exams",
+                          "duration": 1203
+                        },
+                        {
+                          "title": "shot dark__desktop__app-deep-solve",
+                          "duration": 1178
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mistakes",
+                          "duration": 1199
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mastery",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notebook",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot dark__desktop__app-living-book",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot dark__desktop__app-podcast",
+                          "duration": 1181
+                        },
+                        {
+                          "title": "shot dark__desktop__app-progress",
+                          "duration": 1166
+                        },
+                        {
+                          "title": "shot dark__desktop__app-analytics",
+                          "duration": 1167
+                        },
+                        {
+                          "title": "shot dark__desktop__app-planner",
+                          "duration": 1169
+                        },
+                        {
+                          "title": "shot dark__desktop__app-classes",
+                          "duration": 1179
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notifications",
+                          "duration": 1202
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent",
+                          "duration": 1125
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent-school",
+                          "duration": 1134
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-profile",
+                          "duration": 1220
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-appearance",
+                          "duration": 1277
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-billing",
+                          "duration": 1213
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-usage",
+                          "duration": 1159
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:54:08.363Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d15fc0bfd27b6018a3c3",
+              "file": "visual-qa.spec.ts",
+              "line": 229,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 237,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 24992,
+                      "error": {
+                        "message": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m",
+                        "stack": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 67,
+                          "line": 142
+                        },
+                        "snippet": "  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes("
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 67,
+                            "line": 142
+                          },
+                          "message": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n\n  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes(\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__admin-overview",
+                          "duration": 2531
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-users",
+                          "duration": 2128
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-credits",
+                          "duration": 2098
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-sms",
+                          "duration": 2105
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-exams",
+                          "duration": 4543,
+                          "error": {
+                            "message": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m",
+                            "stack": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 67,
+                              "line": 142
+                            },
+                            "snippet": "  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes("
+                          }
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-rag",
+                          "duration": 2069
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-agents",
+                          "duration": 2121
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-widgets",
+                          "duration": 2332
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-education",
+                          "duration": 1276
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-roles",
+                          "duration": 1252
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-providers",
+                          "duration": 1232
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-observability",
+                          "duration": 1226
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:54:36.151Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-dark-desktop-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 67,
+                        "line": 142
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-e145b1ea78002c31b290",
+              "file": "visual-qa.spec.ts",
+              "line": 238,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 228,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26351,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__app-dashboard",
+                          "duration": 1901
+                        },
+                        {
+                          "title": "shot dark__mobile__app-teacher",
+                          "duration": 1175
+                        },
+                        {
+                          "title": "shot dark__mobile__app-study",
+                          "duration": 1217
+                        },
+                        {
+                          "title": "shot dark__mobile__app-flashcards",
+                          "duration": 1149
+                        },
+                        {
+                          "title": "shot dark__mobile__app-exams",
+                          "duration": 1208
+                        },
+                        {
+                          "title": "shot dark__mobile__app-deep-solve",
+                          "duration": 1144
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mistakes",
+                          "duration": 1181
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mastery",
+                          "duration": 1132
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notebook",
+                          "duration": 1151
+                        },
+                        {
+                          "title": "shot dark__mobile__app-living-book",
+                          "duration": 1167
+                        },
+                        {
+                          "title": "shot dark__mobile__app-podcast",
+                          "duration": 1148
+                        },
+                        {
+                          "title": "shot dark__mobile__app-progress",
+                          "duration": 1132
+                        },
+                        {
+                          "title": "shot dark__mobile__app-analytics",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot dark__mobile__app-planner",
+                          "duration": 1154
+                        },
+                        {
+                          "title": "shot dark__mobile__app-classes",
+                          "duration": 1145
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notifications",
+                          "duration": 1135
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent",
+                          "duration": 1111
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent-school",
+                          "duration": 1117
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-profile",
+                          "duration": 1184
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-appearance",
+                          "duration": 1222
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-billing",
+                          "duration": 1156
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-usage",
+                          "duration": 1123
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:55:01.500Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-2df87da8f74bd418d5fa",
+              "file": "visual-qa.spec.ts",
+              "line": 229,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 237,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 24364,
+                      "error": {
+                        "message": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m",
+                        "stack": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9",
+                        "location": {
+                          "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                          "column": 67,
+                          "line": 142
+                        },
+                        "snippet": "  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes("
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                            "column": 67,
+                            "line": 142
+                          },
+                          "message": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n\n  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes(\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__admin-overview",
+                          "duration": 2456
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-users",
+                          "duration": 2073
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-credits",
+                          "duration": 2052
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-sms",
+                          "duration": 2093
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-exams",
+                          "duration": 4537,
+                          "error": {
+                            "message": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m",
+                            "stack": "Error: theme applied via UI (admin/dark)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"dark\"\u001b[39m\nReceived: \u001b[31mnull\u001b[39m\n    at setThemeViaUi (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:142:67)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:169:11\n    at captureRoutes (/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:154:5)\n    at /home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts:242:9",
+                            "location": {
+                              "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                              "column": 67,
+                              "line": 142
+                            },
+                            "snippet": "  140 |   }\n  141 |   const applied = await page.evaluate(() => document.documentElement.getAttribute(\"data-theme\"));\n> 142 |   expect.soft(applied, `theme applied via UI (${role}/${theme})`).toBe(theme);\n      |                                                                   ^\n  143 | }\n  144 |\n  145 | async function captureRoutes("
+                          }
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-rag",
+                          "duration": 2052
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-agents",
+                          "duration": 2072
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-widgets",
+                          "duration": 2232
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-education",
+                          "duration": 1198
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-roles",
+                          "duration": 1190
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-providers",
+                          "duration": 1176
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-observability",
+                          "duration": 1158
+                        }
+                      ],
+                      "startTime": "2026-12-07T21:55:27.950Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/test01/test01/frontend/e2e-results/visual-qa-admin-dark-mobile-capture-admin-routes/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/test01/test01/frontend/e2e/visual-qa.spec.ts",
+                        "column": 67,
+                        "line": 142
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-478be2042df2d420bfca",
+              "file": "visual-qa.spec.ts",
+              "line": 238,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T21:52:27.713Z",
+    "duration": 204648.885,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 4,
+    "flaky": 0
+  }
+}
