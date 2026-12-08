@@ -294,6 +294,9 @@ describe("Cross-surface theme consistency", () => {
     expect(landing).toContain("var(--ink)");
     expect(landing).toContain("var(--teal)");
     expect(landing).toContain("var(--card)");
+    const appearance = fs.readFileSync(path.join(process.cwd(), "app/app/account/settings/appearance/page.tsx"), "utf8");
+    expect(appearance).toContain('normalizeHex(activePalette.accent, "#4f46e5")');
+    expect(appearance).not.toContain("#177e77");
   });
 });
 
