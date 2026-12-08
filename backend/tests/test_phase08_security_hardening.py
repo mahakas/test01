@@ -294,6 +294,14 @@ async def test_redis_outage_fail_open_escape_hatch(tmp_path, monkeypatch):
         await env.close()
 
 
+def test_unknown_rate_limit_failure_mode_does_not_fail_open(monkeypatch):
+    cfg = _settings(rate_limit_failure_mode="fail_clsoed_typo")
+    monkeypatch.setattr("app.services.rate_limiter.get_settings", lambda: cfg)
+
+    assert rate_limiter._failure_is_closed(True) is True
+    assert rate_limiter._failure_is_closed(False) is False
+
+
 @pytest.mark.asyncio
 async def test_limiter_recovers_after_cooldown(monkeypatch):
     cfg = _settings(rate_limit_enabled=True, redis_url="redis://unit-test/0")
