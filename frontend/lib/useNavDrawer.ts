@@ -30,7 +30,10 @@ export function useNavDrawer({
 }: NavDrawerOptions) {
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,8 +58,7 @@ export function useNavDrawer({
         ),
       ).filter((element) =>
         !element.hidden &&
-        element.getAttribute("aria-hidden") !== "true" &&
-        !element.closest("[hidden]") &&
+        !element.closest('[hidden], [aria-hidden="true"]') &&
         element.getAttribute("tabindex") !== "-1",
       );
 
