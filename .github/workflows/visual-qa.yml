@@ -10,6 +10,13 @@ name: visual-qa
 #      (downloadable via plain git — works from restricted networks)
 
 on:
+  push:
+    branches:
+      - gpt
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/visual-qa.yml"
   workflow_dispatch:
     inputs:
       capture_base:
