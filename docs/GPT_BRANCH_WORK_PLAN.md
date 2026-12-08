@@ -109,36 +109,62 @@
 
 **وضعیت نهایی در زمان ایجاد سند:** هیچ ادعایی مبنی بر تکمیل پروژه یا آمادگی Production وجود ندارد.
 
-## 8. وضعیت راستی‌آزمایی به‌روزشده — 2026-12-08
+## 8. وضعیت به‌روزشده — 2026-12-08
 
-### CI روی آخرین تغییرات
+### تغییرات کد و امنیت
 
-- آخرین SHA بررسی‌شده پیش از فعال‌سازی Visual QA: `9cd9bbd9b6bf022be3d0febce66d288da9ac9bdd`.
-- اجرای CI: [48077545235](https://github.com/mahakas/test01/actions/runs/48077545235) — **success**.
+- تمام تغییرات این مرحله فقط روی شاخه `gpt` ثبت شده‌اند؛ `main` دست‌نخورده است.
+- مهاجرت API در ۷ گام، در مجموع ۱۲۹ فراخوانی خام در ۲۱ پنل/ناحیه را به `apiClient` منتقل کرده است.
+- فایل `frontend/components/admin/useAdminBooksState.ts` نیز با نسخهٔ مهاجرت‌یافتهٔ `main` همگام شد؛ SHA فایل در دو شاخه اکنون یکسان است.
+- RAG: در مسیر strict کتاب‌محور، شکست/عدم دسترسی به اعتبارسنجی دیگر پاسخ را عبور نمی‌دهد؛ در دسترس نبودن بررسی با 503 متوقف می‌شود و شماره صفحهٔ صریح پاسخ با citationهای تحویلی تطبیق داده می‌شود.
+- Rate limiting: پیاده‌سازی Redis از `INCR + EXPIRE` به Lua sorted-set sliding window اتمیک با زمان Redis تغییر کرد؛ درخواست ردشده وارد پنجره نمی‌شود.
+- Production guard اکنون `RATE_LIMIT_FAILURE_MODE=fail_closed` را الزامی می‌کند؛ مقدار نامعتبر هم fail-open نمی‌شود.
+- تست‌های رگرسیون برای RAG، مرز پنجرهٔ rate limit، fail-open در Production و mode نامعتبر اضافه شده‌اند.
+- راهنمای OpenRouter و الزامات secrets در `docs/OPENROUTER_SETUP.md` ثبت شده‌اند. هیچ API Key واقعی هنوز به محیط داده نشده و درخواست واقعی OpenRouter اجرا نشده است.
+- پیامک واقعی فعال نشده؛ حالت Demo/Mock مطابق تصمیم پروژه باقی مانده است.
+
+### CI و QA
+
+- آخرین CI: [run 48096945808](https://github.com/mahakas/test01/actions/runs/48096945808) روی commit `6e10e4f6ec4d6027eb180217c99e8c99336e7a92`.
   - Frontend lint: موفق
-  - Frontend Vitest: موفق
-  - Next.js production build: موفق
-  - Backend test suite: موفق
-  - اجرای Migration روی PostgreSQL آزمایشی: موفق
-  - بررسی تطابق schema با ORM: موفق
-- Backup/Restore drill: [48077545265](https://github.com/mahakas/test01/actions/runs/48077545265) — **success**؛ job مربوط به PostgreSQL 16 و round-trip بکاپ موفق.
-- Commitهای میانی با CI ناموفق در تاریخچه باقی مانده‌اند؛ ملاک فعلی، اجرای موفق روی SHA نهایی بالا است، نه پنهان‌کردن شکست‌های قبلی.
+  - Frontend unit tests: موفق
+  - Frontend production build: موفق
+  - Migration از revision فعلی Supabase تا head شاخه: موفق
+  - `alembic check`: موفق
+  - Backend test suite: هنگام آخرین بررسی در حال اجرا؛ نتیجه نهایی هنوز ثبت نشده است.
+- آخرین Visual QA: [run 48096945834](https://github.com/mahakas/test01/actions/runs/48096945834)، در حال اجرا.
+- اجرای Visual QA قبلی [run 48091831132](https://github.com/mahakas/test01/actions/runs/48091831132) موفق بود و artifact تصویری حدود 25.5 MB تولید کرد.
+- Backup/Restore drill: [run 48095851590](https://github.com/mahakas/test01/actions/runs/48095851590) موفق بود.
+- Workflowها به concurrency و path filters مجهز شده‌اند تا اجرای تکراری بی‌دلیل کمتر شود.
 
-### اصلاح جدید در چرخه QA
+### ممیزی Supabase
 
-- Commit: `fa6dbd9766c135c5c211d51cd437d02006ff7469`
-- فایل: `.github/workflows/visual-qa.yml`
-- تغییر: اجرای Visual QA علاوه بر `workflow_dispatch`، با تغییرات `backend/**` و `frontend/**` و خود workflow روی شاخه `gpt` نیز trigger می‌شود.
-- هدف: اجرای Playwright Chromium و ثبت artifactهای تصویری/diagnostic در CI.
-- وضعیت اجرا: پس از ثبت Commit باید از GitHub Actions تأیید شود؛ تا قبل از نتیجه، Visual QA را پاس‌شده تلقی نمی‌کنیم.
+- پروژه `jmqgzaqydvkjysqlaloe` از حالت توقف خارج و `ACTIVE_HEALTHY` شد؛ PostgreSQL 17.11، پلن Free، region `us-west-2`.
+- ممیزی دیتابیس فقط‌خواندنی بود؛ هیچ schema، policy، grant یا row تغییر داده نشده است.
+- ۴۱ جدول public وجود دارد؛ RLS روی همه فعال است، اما فقط دو Policy برای خواندن `grades` و `majors` تعریف شده‌اند. ۳۹ جدول بدون Policy به‌صورت fail-closed از Data API قابل دسترسی نیستند.
+- revision فعلی Alembic در دیتابیس `b3c4d5e6f7a8` است و schema از کد فعلی عقب است؛ جداولی مانند `ai_providers`, `feature_model_routes`, `ai_audit_logs`, `user_quotas`, `ai_credit_ledger`, `answer_verification_policies`, `agent_definitions`, `classrooms` و `parent_school_courses` موجود نیستند.
+- `vector` (pgvector) نصب است. هیچ Supabase Edge Function مستقر نیست.
+- ۰ کاربر Auth، ۰ کاربر public، ۰ کتاب، ۰ صفحه کتاب، ۰ embedding، ۰ session، ۰ تراکنش پرداخت و ۰ Storage object مشاهده شد؛ داده‌های seed و تنظیمات آموزشی/پلن/صورتحساب وجود دارند و باید حفظ شوند.
+- هیچ Critical security issue گزارش نشد. هشدارهای باقی‌مانده: event-trigger تابع `public.rls_auto_enable()` با SECURITY DEFINER، دو duplicate index، چهار FK بدون index و ۵۱ unused-index notice. تابع event-trigger دستکاری نشده؛ unused-indexها به‌دلیل فعالیت کم دیتابیس مبنای حذف قرار نگرفته‌اند.
+- پلن Free بکاپ روزانه خودکار ندارد و ممکن است پس از بی‌فعالیتی پروژه را pause کند؛ برای Production باید محدودیت‌های پلن بازبینی شود.
 
-### Supabase
+### Workflowهای آمادهٔ دیتابیس
 
-- پروژه آزمایشی `jmqgzaqydvkjysqlaloe` از حالت `INACTIVE` برای Restore فرستاده شد.
-- آخرین وضعیت قابل مشاهده هنگام این به‌روزرسانی: `COMING_UP`؛ هنوز `ACTIVE_HEALTHY` نشده است.
-- تا آماده‌شدن پروژه هیچ SQL، Migration یا تغییر داده‌ای اجرا نشده است.
-- گام بعد: ممیزی read-only جداول، ستون‌ها، روابط، Migrationها، extensionها، RLS/policies، viewها، functionها، مجوزها و security/performance issues. هیچ تغییر ساختاری بدون ثبت یافته و بررسی اثر آن انجام نمی‌شود.
+- `.github/workflows/supabase-pre-migration-backup.yml`: تهیه dump با PostgreSQL 17، اعتبارسنجی archive، رمزگذاری AES-256 و بارگذاری Artifact رمز‌شده.
+- `.github/workflows/supabase-apply-alembic-migrations.yml`: اجرای دستی Migration فقط روی `gpt`، با ورودی اجباری `backup_confirmed=true`، کنترل revision شروع و اجرای `alembic upgrade head` و `alembic check`.
+- هر دو Workflow به secretهای GitHub نیاز دارند:
+  - `SUPABASE_DB_URL`: connection URI دیتابیس؛ ترجیحاً Session Pooler با SSL.
+  - `BACKUP_PASSPHRASE`: رمز قوی حداقل ۲۴ کاراکتری برای رمزگذاری فایل بکاپ.
+- این secrets هنوز تنظیم نشده‌اند؛ به همین دلیل بکاپ و Migration واقعی Supabase هنوز اجرا نشده‌اند.
 
-### وضعیت کلی
+## 9. کارهای باز و ترتیب ادامه
 
-CI و Backup/Restore روی آخرین SHA پیش از تغییر workflow سبز هستند. پروژه هنوز **آماده انتشار Production اعلام نمی‌شود**؛ اجرای Visual QA جدید، ممیزی Supabase، آزمون اتصال واقعی OpenRouter و بازبینی باقیمانده‌های API/UI و عملیات باید تکمیل و مستند شوند.
+1. **تکمیل CI جاری:** منتظر نتیجه Backend suite و Visual QA بمان؛ هر failure را اصلاح و دوباره تست کن.
+2. **بکاپ Supabase:** کاربر باید `SUPABASE_DB_URL` و `BACKUP_PASSPHRASE` را در GitHub → Settings → Secrets and variables → Actions تنظیم کند. هیچ‌کدام نباید در چت ارسال شوند.
+3. **اجرای بکاپ:** Workflow `supabase-pre-migration-backup` را روی شاخه `gpt` اجرا کن؛ Artifact رمز‌شده را دانلود و خارج از GitHub نگهداری کن.
+4. **ارتقای دیتابیس:** پس از تأیید بکاپ، Workflow `supabase-apply-alembic-migrations` را با `backup_confirmed=true` اجرا کن؛ سپس جداول، revision، schema parity و Supabase advisors را دوباره بررسی کن.
+5. **OpenRouter:** پس از آماده‌شدن schema، secrets محیط اجرا را تنظیم کن: `LLM_BASE_URL`, `LLM_API_KEY`, `VISION_MODEL_A`, `VISION_MODEL_B`, `VISION_MODEL_PRIMARY` و `SECRET_KEY` پایدار و قوی. کلید فقط در Secret Manager یا Provider Vault وارد شود؛ سپس Probe واقعی و تست کیفیت فارسی/تصویر/JSON/fallback اجرا شود.
+6. **تکمیل API audit:** raw fetchهای باقی‌مانده را دوباره بشمار؛ موارد ضروری مانند upload/download/blob و احراز هویت را از مواردی که باید به `apiClient` منتقل شوند تفکیک کن.
+7. **QA نهایی:** artifactهای تصویری را بررسی کن، مشکلات UI/UX و دسترس‌پذیری را اصلاح کن و CI/Visual QA/Backup drill را روی آخرین commit سبز نگه دار.
+8. **انتشار:** هیچ merge به `main` و هیچ Production deploy بدون تأیید جداگانه انجام نشود.
+
