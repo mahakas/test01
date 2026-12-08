@@ -8,7 +8,7 @@ on:
       - "frontend/**"
       - ".github/workflows/ci.yml"
   push:
-    branches: [main, gpt, "hotfix/**"]
+    branches: [main, gpt, gpt-overhaul, "hotfix/**"]
     paths:
       - "backend/**"
       - "frontend/**"
