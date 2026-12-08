@@ -181,8 +181,8 @@ describe("Control height & typography scale (BUG-UI-04 / BUG-UI-05 guards)", () 
   });
 
   it("shared action buttons use the standard control height and base text", () => {
-    expect(globals).toMatch(/\.primary-button, \.outline-button, \.quiet-button \{[^}]*min-height: var\(--control-h\)/);
-    expect(globals).toMatch(/\.primary-button, \.outline-button, \.quiet-button \{[^}]*font-size: var\(--text-base\)/);
+    expect(globals).toMatch(/\.primary-button, \.outline-button, \.quiet-button, \.btn-primary, \.btn-ghost \{[^}]*min-height: var\(--control-h\)/);
+    expect(globals).toMatch(/\.primary-button, \.outline-button, \.quiet-button, \.btn-primary, \.btn-ghost \{[^}]*font-size: var\(--text-base\)/);
   });
 
   it("admin data tables use the standard type scale", () => {
@@ -413,3 +413,40 @@ describe("Darsyar Indigo theme contract", () => {
   });
 });
 
+
+describe("OVERHAUL-01 guard — legacy button affordance contract", () => {
+  const globals = readCss("app/globals.css");
+
+  it("btn-primary / btn-ghost are wired to the shared button family (styled, not bare HTML)", () => {
+    // base contract shared with primary-button/outline-button/quiet-button
+    expect(globals).toMatch(/\.primary-button, \.outline-button, \.quiet-button, \.btn-primary, \.btn-ghost \{ display: inline-flex;/);
+    // primary look
+    expect(globals).toMatch(/\.primary-button, \.btn-primary \{ color: var\(--accent-ink\); background: var\(--teal\);/);
+    // ghost look: bordered secondary with hover affordance
+    expect(globals).toMatch(/\.outline-button, \.btn-ghost \{ color: var\(--ink-secondary\); background: var\(--card\); border: 1px solid var\(--line-strong\)/);
+    expect(globals).toMatch(/\.outline-button:hover, \.btn-ghost:hover \{ color: var\(--teal\);/);
+    // disabled state
+    expect(globals).toContain(".btn-primary:disabled, .btn-ghost:disabled");
+  });
+
+  it("text-button reads as a clickable control (link color + hover underline)", () => {
+    expect(globals).toMatch(/\.text-button \{[^}]*color: var\(--teal\)[^}]*font-weight: 700/);
+    expect(globals).toContain(".text-button:hover { text-decoration: underline; }");
+  });
+
+  it("every raw btn-primary/btn-ghost/text-button usage is a <button> or <Link> (no clickable divs)", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = `${dir}/${e.name}`;
+        if (e.isDirectory()) { walk(p); continue; }
+        if (!e.name.endsWith(".tsx")) continue;
+        const src = fs.readFileSync(p, "utf8");
+        const re = /<(div|span|li)\b[^>]*className="(?:[^"]*\b(?:btn-primary|btn-ghost|text-button)\b[^"]*)"/g;
+        if (re.test(src)) offenders.push(p);
+      }
+    };
+    for (const r of ["components", "app"]) walk(r);
+    expect(offenders).toEqual([]);
+  });
+});
