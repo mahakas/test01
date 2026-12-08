@@ -1,6 +1,7 @@
 "use client";
 
 import { cardClass, tableClass } from "@/components/ui";
+import { api, ApiError } from "@/lib/apiClient";
 import { Fragment, useCallback, useEffect, useState } from "react";
 
 type CapabilityRow = {
@@ -81,18 +82,6 @@ function mergePlans(selected: string[], extraRaw: string): string[] {
   return out;
 }
 
-async function readErrorDetail(response: Response, fallback: string): Promise<string> {
-  try {
-    const payload = (await response.json()) as { detail?: unknown };
-    if (typeof payload.detail === "string" && payload.detail.trim()) {
-      return payload.detail;
-    }
-  } catch {
-    // ignore invalid json
-  }
-  return fallback;
-}
-
 /** Feature flags and role/plan allow-lists for the Capability Registry (admin only). */
 export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: Props) {
   const [items, setItems] = useState<CapabilityRow[]>([]);
@@ -127,20 +116,16 @@ export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: 
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch("/api/v1/admin/capabilities", {
-        cache: "no-store",
-        credentials: "same-origin",
+      const payload = await api.get<{ capabilities: CapabilityRow[] }>("/api/v1/admin/capabilities", {
         headers: authHeaders,
       });
-      if (response.status === 401 || response.status === 403) {
+      setError("");
+      setItems(payload.capabilities);
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
         onUnauthorized();
         return;
       }
-      if (!response.ok) throw new Error("load failed");
-      const payload = (await response.json()) as { capabilities: CapabilityRow[] };
-      setError("");
-      setItems(payload.capabilities);
-    } catch {
       setError("بارگذاری قابلیت‌ها ناموفق بود.");
     } finally {
       setLoading(false);
@@ -177,22 +162,17 @@ export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: 
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/v1/admin/capabilities/${encodeURIComponent(item.key)}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ is_enabled: !item.is_enabled }),
+      await api.put(`/api/v1/admin/capabilities/${encodeURIComponent(item.key)}`, { is_enabled: !item.is_enabled }, {
+        headers: authHeaders,
+        fallbackMessage: "به‌روزرسانی قابلیت ناموفق بود.",
       });
-      if (response.status === 401 || response.status === 403) {
-        onUnauthorized();
-        return;
-      }
-      if (!response.ok) {
-        throw new Error(await readErrorDetail(response, "به‌روزرسانی قابلیت ناموفق بود."));
-      }
       setNotice(`وضعیت «${item.title_fa}» به‌روزرسانی شد. منوی دانش‌آموز در بارگذاری بعدی تغییر می‌کند.`);
       await load();
     } catch (cause) {
+      if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+        onUnauthorized();
+        return;
+      }
       setError(cause instanceof Error ? cause.message : "به‌روزرسانی قابلیت ناموفق بود.");
     } finally {
       setBusyKey(null);
@@ -208,29 +188,24 @@ export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: 
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/v1/admin/capabilities/${encodeURIComponent(key)}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({
-          title_fa: editTitle.trim(),
-          description_fa: editDescription.trim(),
-          default_route_key: editRouteKey.trim() || null,
-          allowed_roles: editRoles,
-          allowed_plans: mergePlans(editPlans, editExtraPlans),
-        }),
+      await api.put(`/api/v1/admin/capabilities/${encodeURIComponent(key)}`, {
+        title_fa: editTitle.trim(),
+        description_fa: editDescription.trim(),
+        default_route_key: editRouteKey.trim() || null,
+        allowed_roles: editRoles,
+        allowed_plans: mergePlans(editPlans, editExtraPlans),
+      }, {
+        headers: authHeaders,
+        fallbackMessage: "ذخیرهٔ تنظیمات قابلیت ناموفق بود.",
       });
-      if (response.status === 401 || response.status === 403) {
-        onUnauthorized();
-        return;
-      }
-      if (!response.ok) {
-        throw new Error(await readErrorDetail(response, "ذخیرهٔ تنظیمات قابلیت ناموفق بود."));
-      }
       setEditingKey(null);
       setNotice(`تنظیمات دسترسی و مشخصات «${editTitle.trim()}» ذخیره و در لاگ ممیزی ثبت شد.`);
       await load();
     } catch (cause) {
+      if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+        onUnauthorized();
+        return;
+      }
       setError(cause instanceof Error ? cause.message : "ذخیرهٔ تنظیمات قابلیت ناموفق بود.");
     } finally {
       setBusyKey(null);
@@ -249,28 +224,19 @@ export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: 
     setError("");
     setNotice("");
     try {
-      const response = await fetch("/api/v1/admin/capabilities", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({
-          key,
-          title_fa: title,
-          description_fa: createDescription.trim(),
-          default_route_key: createRouteKey.trim() || null,
-          is_enabled: createEnabled,
-          allowed_roles: createRoles,
-          allowed_plans: mergePlans(createPlans, createExtraPlans),
-          sort_order: items.length + 1,
-        }),
+      await api.post("/api/v1/admin/capabilities", {
+        key,
+        title_fa: title,
+        description_fa: createDescription.trim(),
+        default_route_key: createRouteKey.trim() || null,
+        is_enabled: createEnabled,
+        allowed_roles: createRoles,
+        allowed_plans: mergePlans(createPlans, createExtraPlans),
+        sort_order: items.length + 1,
+      }, {
+        headers: authHeaders,
+        fallbackMessage: "ایجاد قابلیت جدید ناموفق بود.",
       });
-      if (response.status === 401 || response.status === 403) {
-        onUnauthorized();
-        return;
-      }
-      if (!response.ok) {
-        throw new Error(await readErrorDetail(response, "ایجاد قابلیت جدید ناموفق بود."));
-      }
       setCreateKey("");
       setCreateTitle("");
       setCreateDescription("");
@@ -283,6 +249,10 @@ export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: 
       setNotice(`قابلیت «${title}» (${key}) ایجاد و در لاگ ممیزی ثبت شد.`);
       await load();
     } catch (cause) {
+      if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+        onUnauthorized();
+        return;
+      }
       setError(cause instanceof Error ? cause.message : "ایجاد قابلیت جدید ناموفق بود.");
     } finally {
       setCreating(false);
@@ -294,23 +264,19 @@ export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: 
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/v1/admin/capabilities/${encodeURIComponent(item.key)}`, {
-        method: "DELETE",
-        credentials: "same-origin",
+      await api.delete(`/api/v1/admin/capabilities/${encodeURIComponent(item.key)}`, undefined, {
         headers: authHeaders,
+        fallbackMessage: "حذف قابلیت ناموفق بود.",
       });
-      if (response.status === 401 || response.status === 403) {
-        onUnauthorized();
-        return;
-      }
-      if (!response.ok) {
-        throw new Error(await readErrorDetail(response, "حذف قابلیت ناموفق بود."));
-      }
       setConfirmDeleteKey(null);
       if (editingKey === item.key) setEditingKey(null);
       setNotice(`قابلیت سفارشی «${item.title_fa}» حذف شد.`);
       await load();
     } catch (cause) {
+      if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+        onUnauthorized();
+        return;
+      }
       setError(cause instanceof Error ? cause.message : "حذف قابلیت ناموفق بود.");
     } finally {
       setBusyKey(null);
