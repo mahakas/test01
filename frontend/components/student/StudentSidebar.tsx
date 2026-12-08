@@ -24,7 +24,8 @@ export type StudentSidebarProps = {
   tz: string;
   sidebarOpen: boolean;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  sidebarCloseRef: React.RefObject<HTMLButtonElement | null>;\n  sidebarRef: React.RefObject<HTMLElement | null>;
+  sidebarCloseRef: React.RefObject<HTMLButtonElement | null>;
+  sidebarRef: React.RefObject<HTMLElement | null>;
   closeSidebar: () => void;
   resetChat: () => void;
   capabilityMenuEnabled: (key: string) => boolean;
