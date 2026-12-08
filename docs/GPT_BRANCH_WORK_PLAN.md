@@ -201,3 +201,22 @@
 3. بازبینی دقیق Migration جدید و اجرای آن فقط پس از بکاپ قابل بازیابی.
 4. پس از Migration، بررسی مجدد grants، function ACL، RLS policies، Alembic head، جدول‌ها و Supabase advisors.
 5. ادامه ممیزی API/auth/CSRF/RBAC، مسیرهای upload، دسترسی فایل‌ها، RAG citations و UX؛ بدون تغییر Production و بدون merge به main.
+
+
+## 11. اصلاح شکست CI و هم‌ترازی تست Redis — 2026-12-08
+
+### یافته از اجرای CI شماره 48099117401
+- Frontend lint، unit tests و production build موفق بودند.
+- Migration روی PostgreSQL تازه، ارتقا از revision دیتابیس Supabase، آزمون privilege boundary و schema/ORM check موفق بودند.
+- Backend suite با ۱۱ شکست، ۸۸۸ موفق و ۴ تست Skip پایان یافت.
+- ۱۰ شکست ناشی از اجرای Migration مخصوص PostgreSQL روی SQLite در تست‌های زنجیره Migration بود؛ خطای ثبت‌شده `sqlite3.OperationalError: near "DO": syntax error`.
+- یک شکست مستقل در تست Redis رخ داد: تست از `GET` برای خواندن کلید محدودکننده استفاده می‌کرد، درحالی‌که پیاده‌سازی جدید rate limiter کلیدها را به‌صورت Redis Sorted Set ذخیره می‌کند؛ Redis پاسخ WRONGTYPE می‌داد.
+
+### اصلاحات ثبت‌شده
+- Commit `bfa6ffda0bfee36b16fd5515df85067e35401914`: Migration سخت‌سازی ACL اکنون فقط در PostgreSQL اجرا می‌شود؛ SQLite به‌عنوان محیط تست schema-only بدون تغییر باقی می‌ماند.
+- Commit `b7cd3a919e46ecde9fce42e96010cce23d8814b2`: تست Redis با `ZCARD` شمارنده Sorted Set را بررسی می‌کند و انتظار آن با sliding-window اتمیک هم‌راستا شده است.
+- این تغییرات منطق محدودیت درخواست یا مرز امنیتی Data API را تضعیف نمی‌کنند.
+
+### اعتبارسنجی پس از اصلاح
+- CI و Visual QA جدید پس از Commit اول شروع شدند؛ اجرای کامل روی آخرین SHA باید پس از Commit دوم نیز تأیید شود.
+- تا ثبت نتیجه اجرای جدید، وضعیت Backend suite و CI نهایی «در انتظار» است.
