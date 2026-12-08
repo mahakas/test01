@@ -101,6 +101,27 @@ describe("UI primitives", () => {
     expect(link.className).toContain("primary-button");
   });
 
+  it("ButtonLink blocks navigation and click handlers while loading", () => {
+    const onClick = vi.fn();
+    render(<ButtonLink href="/app" loading onClick={onClick}>در حال ذخیره</ButtonLink>);
+    const link = screen.getByRole("link", { name: /در حال ذخیره/ });
+    expect(link.getAttribute("aria-busy")).toBe("true");
+    expect(link.getAttribute("aria-disabled")).toBe("true");
+    expect(link.getAttribute("tabindex")).toBe("-1");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("ButtonLink blocks navigation and click handlers while disabled", () => {
+    const onClick = vi.fn();
+    render(<ButtonLink href="/app" disabled onClick={onClick}>غیرفعال</ButtonLink>);
+    const link = screen.getByRole("link", { name: /غیرفعال/ });
+    expect(link.getAttribute("aria-disabled")).toBe("true");
+    expect(link.getAttribute("tabindex")).toBe("-1");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it("Badge renders tone classes", () => {
     const { container } = render(<Badge tone="success">فعال</Badge>);
     expect(container.querySelector(".ds-badge--success")).not.toBeNull();
