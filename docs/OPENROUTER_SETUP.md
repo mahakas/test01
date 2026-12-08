@@ -4,6 +4,9 @@
 
 ## 1. مقادیر اتصال
 
+**پیش‌نیاز راه‌اندازی backend:** تنظیمات Pydantic فعلی همچنان این متغیرهای محیطی را اجباری می‌داند: `DATABASE_URL`، `LLM_BASE_URL`، `LLM_API_KEY`، `VISION_MODEL_A`، `VISION_MODEL_B` و `VISION_MODEL_PRIMARY`. بنابراین صرفاً ساخت Provider در پنل مدیریت برای شروع backend کافی نیست. مقادیر fallback را در Secret Manager محیط استقرار قرار بده؛ کلید واقعی فقط در Secret Manager یا Provider Vault امن نگهداری شود، نه در فایل tracked یا Git.
+
+
 - نوع Provider در پنل مدیریت: `openai_compatible`
 - نام پیشنهادی: `OpenRouter`
 - Base URL: `https://openrouter.ai/api/v1`
