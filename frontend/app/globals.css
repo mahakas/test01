@@ -71,7 +71,7 @@ body.nav-drawer-open { overflow: hidden; }
 .sidebar-brand strong, .admin-brand b { display: block; font-size: 15px; letter-spacing: -.2px; color: var(--ink); }
 .sidebar-brand span, .admin-brand span { display: block; margin-top: 4px; color: var(--muted); font-size: var(--text-xs); }
 .new-chat-button { display: flex; align-items: center; gap: 10px; padding: 11px 12px; color: var(--accent-ink); background: var(--teal); border: 0; border-radius: var(--radius-control); font-size: 13px; font-weight: 700; box-shadow: 0 7px 18px rgba(79,70,229,.14); }
-.new-chat-button:hover, .primary-button:hover, .send-button:hover { background: var(--teal-dark); }
+.new-chat-button:hover, .primary-button:hover, .btn-primary:hover, .send-button:hover { background: var(--teal-dark); }
 .new-chat-button span { margin-inline-start: auto; opacity: .82; font-size: var(--text-2xs); font-weight: 500; }
 .sidebar-section-label { margin: 28px 9px 9px; color: var(--muted); font-size: var(--text-2xs); font-weight: 700; letter-spacing: .2px; }
 .sidebar-item { width: 100%; display: flex; align-items: center; gap: 11px; padding: 10px 11px; color: var(--ink-secondary); text-align: start; text-decoration: none; background: transparent; border: 0; border-radius: var(--radius-control); font-size: 12px; }
@@ -662,7 +662,9 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 .exam-instructions { margin-top: 3px; padding: 11px; background: var(--elevated); border-radius: 9px; }
 .exam-instructions b { color: var(--ink-secondary); font-size: var(--text-2xs); }
 .exam-instructions p { margin: 6px 0 0; color: var(--muted); font-size: 9px; line-height: 1.8; }
-.text-button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; color: var(--muted); background: transparent; border: 0; font-size: var(--text-2xs); }
+.text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 7px 2px; color: var(--teal); background: transparent; border: 0; border-radius: var(--radius-control); font-size: var(--text-2xs); font-weight: 700; }
+.text-button:hover { text-decoration: underline; }
+.text-button:disabled, .btn-primary:disabled, .btn-ghost:disabled { opacity: .55; cursor: not-allowed; }
 .danger-text { margin-top: 11px; color: #c54b3e; }
 .exam-question { position: relative; min-height: 450px; padding: 28px 32px 22px; overflow: hidden; }
 .exam-progress { position: absolute; top: 0; right: 0; left: 0; height: 3px; background: var(--surface-muted); }
@@ -677,9 +679,9 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 .choice-card.selected .choice-letter { color: var(--accent-ink); background: var(--teal); }
 .choice-check { margin-inline-start: auto; color: var(--teal); }
 .exam-bottom-actions { display: flex; justify-content: space-between; margin-top: 24px; }
-.primary-button, .outline-button, .quiet-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 var(--space-4); border-radius: var(--radius-control); font-size: var(--text-base); font-weight: 700; cursor: pointer; transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+.primary-button, .outline-button, .quiet-button, .btn-primary, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 var(--space-4); border-radius: var(--radius-control); font-size: var(--text-base); font-weight: 700; cursor: pointer; transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
 
-.outline-button:hover { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); }
+.outline-button:hover, .btn-ghost:hover { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); }
 .quiet-button { color: var(--ink-secondary); background: var(--surface-muted); border: 1px solid var(--line); }
 
 .report-wrap { width: min(820px, calc(100% - 36px)); margin: 34px auto 70px; }
@@ -1048,9 +1050,9 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 }
 
 .token-status-pill, .topbar-login-btn { text-decoration: none; }
-.primary-button { color: var(--accent-ink); background: var(--teal); border: 1px solid var(--teal); text-decoration: none; }
-.outline-button { color: var(--ink-secondary); background: var(--card); border: 1px solid var(--line-strong); text-decoration: none; }
-.outline-button:hover { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); }
+.primary-button, .btn-primary { color: var(--accent-ink); background: var(--teal); border: 1px solid var(--teal); text-decoration: none; }
+.outline-button, .btn-ghost { color: var(--ink-secondary); background: var(--card); border: 1px solid var(--line-strong); text-decoration: none; }
+.outline-button:hover, .btn-ghost:hover { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); }
 .danger-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 var(--space-4); color: var(--accent-ink); background: var(--danger); border: 1px solid var(--danger); border-radius: var(--radius-control); font-size: var(--text-base); font-weight: 700; cursor: pointer; transition: background-color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast); }
 .danger-button:hover { background: color-mix(in srgb, var(--danger) 84%, black); border-color: color-mix(in srgb, var(--danger) 84%, black); }
 .danger-icon { color: #c54b3e !important; background: rgba(197, 75, 62, .12) !important; }
