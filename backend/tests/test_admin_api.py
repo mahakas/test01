@@ -661,3 +661,85 @@ async def test_upload_structured_markdown_json_and_html_books(monkeypatch, tmp_p
         assert html_resp.json()["format"] == "html"
         assert html_resp.json()["status"] == "created"
         assert html_resp.json()["catalog_status"] == "pending_review"
+
+
+async def test_pages_serializer_advertises_image_url_only_when_file_exists(monkeypatch, tmp_path):
+    """A stale page_image_path (seed without extracted files) must not produce an
+    image_url that 404s in the admin UI — the serializer checks disk reality."""
+    from app.api import admin as admin_api
+
+    real_file = tmp_path / "page-1.png"
+    real_file.write_bytes(b"png-bytes")
+
+    rows = [
+        SimpleNamespace(
+            pdf_page_index=1,
+            printed_page_number=1,
+            chapter_number=1,
+            chapter_title="فصل یکم",
+            status="extracted",
+            warnings=[],
+            markdown_content="",
+            original_markdown_content=None,
+            visual_elements=[],
+            extraction_model=None,
+            edited_by_human=False,
+            error_message=None,
+            page_image_path=str(real_file),
+        ),
+        SimpleNamespace(
+            pdf_page_index=2,
+            printed_page_number=2,
+            chapter_number=1,
+            chapter_title="فصل یکم",
+            status="extracted",
+            warnings=[],
+            markdown_content="",
+            original_markdown_content=None,
+            visual_elements=[],
+            extraction_model=None,
+            edited_by_human=False,
+            error_message=None,
+            page_image_path=str(tmp_path / "missing.png"),
+        ),
+        SimpleNamespace(
+            pdf_page_index=3,
+            printed_page_number=3,
+            chapter_number=1,
+            chapter_title="فصل یکم",
+            status="pending",
+            warnings=[],
+            markdown_content="",
+            original_markdown_content=None,
+            visual_elements=[],
+            extraction_model=None,
+            edited_by_human=False,
+            error_message=None,
+            page_image_path=None,
+        ),
+    ]
+
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def get(self, model, key):
+            return SimpleNamespace(id=key, title="کتاب آزمایشی")
+
+        async def scalars(self, stmt):
+            return SimpleNamespace(all=lambda: rows)
+
+    monkeypatch.setattr(admin_api, "async_session_factory", lambda: FakeSession())
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.get("/api/v1/admin/books/5/pages", headers=ADMIN_HEADERS)
+
+    assert resp.status_code == 200
+    items = resp.json()
+    assert items[0]["image_url"] == "/api/v1/admin/books/5/pages/1/image"
+    assert items[1]["image_url"] is None
+    assert items[2]["image_url"] is None
