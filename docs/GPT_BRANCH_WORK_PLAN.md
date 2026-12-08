@@ -253,7 +253,7 @@
 | کامپوننت‌های مشترک | primitives موجودند؛ میزان adoption و رفتار همهٔ صفحات هنوز ممیزی نشده | باز |
 | پنل دانش‌آموز و معلم | shell و فایل CSS اختصاصی شناسایی شدند؛ بررسی صفحه‌به‌صفحه ادامه دارد | باز |
 | پنل مدیریت | ۲۲ مسیر/صفحه و AdminSideNav شناسایی شدند | باز |
-| حساب، والدین و تنظیمات | shellهای مشترک شناسایی شدند | باز |
+| حساب، والدین و تنظیمات | shell حساب برای پروفایل/تنظیمات مشترک است؛ پنل والد و مدرسه والدین نیز به آن متصل شدند | پیاده‌سازی اولیه؛ QA در انتظار |
 | موبایل، تبلت، RTL و دسترس‌پذیری | ریشهٔ برنامه `lang=fa` و `dir=rtl` دارد؛ CSS breakpoint و focus-visible موجود است | آزمون جامع باز |
 | Visual QA | اجرای تصویری برای commit نهایی تغییرات باید تکمیل و artifact بازبینی شود | در انتظار |
 
@@ -265,11 +265,14 @@
 - `frontend/components/AdminAppearancePanel.tsx` و `frontend/app/app/account/settings/appearance/page.tsx`: fallbackها و کنترل اصلاح خودکار کنتراست با پالت جدید هم‌تراز شدند.
 - `frontend/components/PublicLandingPage.tsx`: صفحهٔ عمومی از توکن‌های مشترک canvas، ink، card، line و accent استفاده می‌کند و fallback آبی مستقل ندارد.
 - `frontend/app/ds-components.css`: primitive مشترک دکمه با ارتفاع، فاصله، focus-visible و رفتار hover/active استاندارد شد.
+- `frontend/app/app/parent/page.tsx` و `frontend/components/ParentSchoolWorkspace.tsx`: پنل والد و مدرسه والدین به پوستهٔ مشترک AccountShell منتقل شدند؛ ناوبری، جست‌وجو، اعلان‌ها و هدر حساب با سایر صفحات حساب هم‌راستا شد.
+- `frontend/app/interface-redesign.css`: کنترل‌ها و layout دو بخش والدین با توکن‌های مشترک سطح، کادر، فاصله و focus تعریف شدند.
+- `frontend/components/ParentSchoolWorkspace.tsx`: fallbackهای قدیمی آبی/خاکستری و رنگ‌های hardcoded برای حالت‌های هشدار/موفقیت به توکن‌های معنایی تبدیل شدند.
 - `frontend/lib/preferences.ts`: focus ring به‌صورت پویا از رنگ accent انتخاب‌شدهٔ کاربر ساخته می‌شود؛ fallbackهای runtime نیز با Indigo هماهنگ شدند.
 - `frontend/tests/DesignSystem.test.tsx`: تست‌های قرارداد پالت، نسبت کنتراست و مهاجرت تنظیمات قدیمی/حفظ رنگ سفارشی اضافه شدند.
 
 ### وضعیت اعتبارسنجی
-- آخرین commit کد UI در زمان ثبت این بخش: `08bf2dc88fac35d78230ab7d2fbdeed192df0f33`.
-- اجرای CI: [run 48105726580](https://github.com/mahakas/test01/actions/runs/48105726580) و Visual QA: [run 48105726424](https://github.com/mahakas/test01/actions/runs/48105726424) روی SHA نهایی کد `08bf2dc88fac35d78230ab7d2fbdeed192df0f33` ایجاد شده‌اند؛ در زمان این ثبت هنوز pending بودند و هیچ نتیجه‌ای Pass اعلام نمی‌شود.
+- آخرین commit کد UI در زمان ثبت این بخش: `e3dce5a1d0386df62efff058f710918b3f446e97`.
+- اجرای CI: [run 48106560478](https://github.com/mahakas/test01/actions/runs/48106560478) و Visual QA: [run 48106560601](https://github.com/mahakas/test01/actions/runs/48106560601) روی SHA نهایی کد `e3dce5a1d0386df62efff058f710918b3f446e97` ایجاد شده‌اند؛ CI در صف اجرا و Visual QA در انتظار بود. هیچ نتیجه‌ای Pass اعلام نمی‌شود.
 - اجرای قبلی Visual QA روی commit `b7cd3a919e46ecde9fce42e96010cce23d8814b2` موفق بود، اما جایگزین QA تغییرات جدید نیست.
 - هیچ ادعایی مبنی بر تکمیل بازطراحی همهٔ ۵۲ صفحه یا تأیید کامل دسترس‌پذیری مطرح نیست؛ مرحلهٔ بعدی مهاجرت تدریجی صفحات به primitives مشترک و تست صفحه‌به‌صفحه است.
