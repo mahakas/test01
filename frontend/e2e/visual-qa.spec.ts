@@ -274,11 +274,24 @@ async function captureRoutes(
       expect.soft(bodyHeight, `${tag}__${name} body height`).toBeGreaterThan(120);
       const diag = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
+        // RTL-aware overflow detection: any ancestor with overflow-x auto/scroll/hidden
+        // intentionally clips/scrolls its children (class lists are too brittle here).
+        const inHClip = (el: Element): boolean => {
+          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            const ox = getComputedStyle(p).overflowX;
+            if (ox === "auto" || ox === "scroll" || ox === "hidden") return true;
+          }
+          return false;
+        };
         const wide = Array.from(document.querySelectorAll("body *"))
           .filter((el) => {
             if (el.closest(".account-top-nav, .admin-side-nav, .sidebar, .admin-tabs")) return false;
+<<<<<<< HEAD
+            if (inHClip(el)) return false;
+=======
             // intentional horizontal scroll containers clip their own children
             if (el.closest(".admin-table-wrap, .table-scroll, .lb-table-wrap, .fc-admin-table-wrap")) return false;
+>>>>>>> origin/main
             return el.getBoundingClientRect().right > vw + 2 || el.getBoundingClientRect().left < -2;
           })
           .slice(0, 3)
