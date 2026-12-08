@@ -149,6 +149,54 @@ jobs:
           alembic upgrade head
           alembic current
           alembic check
+      - name: Verify Supabase Data API privilege boundary
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          import asyncio
+          import os
+          import asyncpg
+
+          async def main():
+              dsn = os.environ["DATABASE_URL"].replace(
+                  "postgresql+asyncpg://", "postgresql://", 1
+              )
+              connection = await asyncpg.connect(dsn)
+              try:
+                  checks = {
+                      "anon cannot read private application tables": await connection.fetchval(
+                          "SELECT NOT has_table_privilege('anon', 'public.books', 'SELECT')"
+                      ),
+                      "authenticated cannot read private application tables": await connection.fetchval(
+                          "SELECT NOT has_table_privilege('authenticated', 'public.books', 'SELECT')"
+                      ),
+                      "anon can read public grade catalog": await connection.fetchval(
+                          "SELECT has_table_privilege('anon', 'public.grades', 'SELECT')"
+                      ),
+                      "authenticated can read public major catalog": await connection.fetchval(
+                          "SELECT has_table_privilege('authenticated', 'public.majors', 'SELECT')"
+                      ),
+                  }
+                  await connection.execute("BEGIN")
+                  await connection.execute(
+                      "CREATE TABLE public.__darsyar_privilege_probe (id integer)"
+                  )
+                  checks["future tables are not exposed to anon"] = not await connection.fetchval(
+                      "SELECT has_table_privilege('anon', 'public.__darsyar_privilege_probe', 'SELECT')"
+                  )
+                  checks["future tables are not exposed to authenticated"] = not await connection.fetchval(
+                      "SELECT has_table_privilege('authenticated', 'public.__darsyar_privilege_probe', 'SELECT')"
+                  )
+                  await connection.execute("ROLLBACK")
+                  for label, passed in checks.items():
+                      print(f"{'PASS' if passed else 'FAIL'}: {label}")
+                  if not all(checks.values()):
+                      raise SystemExit("Supabase Data API privilege boundary check failed")
+              finally:
+                  await connection.close()
+
+          asyncio.run(main())
+          PY
       - name: Check PostgreSQL schema matches ORM models
         working-directory: backend
         run: alembic check
