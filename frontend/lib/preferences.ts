@@ -19,20 +19,20 @@ export type ThemePreset = {
 export const THEME_PRESETS: ThemePreset[] = [
   {
     id: "darsyar",
-    nameFa: "درسیار نعنایی",
-    nameEn: "Darsyar Mint",
+    nameFa: "درسیار نیلی",
+    nameEn: "Darsyar Indigo",
     light: {
       theme: "darsyar",
-      accent: "#16865f",
-      background: "#f9fbfa",
-      foreground: "#1d2925",
+      accent: "#4f46e5",
+      background: "#f5f6fc",
+      foreground: "#182033",
       font_family: "vazir",
     },
     dark: {
       theme: "darsyar",
-      accent: "#2dd4bf",
-      background: "#0f171a",
-      foreground: "#e8f1ef",
+      accent: "#a5b4fc",
+      background: "#11152a",
+      foreground: "#eef0ff",
       font_family: "vazir",
     },
   },
@@ -172,10 +172,10 @@ export const THEME_PRESETS: ThemePreset[] = [
 ];
 
 export const ACCENT_SWATCHES = [
-  { labelFa: "سبز آبی", labelEn: "Teal", hex: "#177e77" },
+  { labelFa: "نیلی درسیار", labelEn: "Darsyar Indigo", hex: "#4f46e5" },
   { labelFa: "زمردی", labelEn: "Emerald", hex: "#059669" },
   { labelFa: "آبی اقیانوسی", labelEn: "Ocean", hex: "#0284c7" },
-  { labelFa: "نیلی", labelEn: "Indigo", hex: "#4f46e5" },
+  { labelFa: "فیروزه‌ای", labelEn: "Turquoise", hex: "#0e7490" },
   { labelFa: "بنفش", labelEn: "Violet", hex: "#7c3aed" },
   { labelFa: "کهربایی", labelEn: "Amber", hex: "#b45309" },
   { labelFa: "مرجانی", labelEn: "Coral", hex: "#d74e42" },
@@ -353,9 +353,9 @@ export function applyContrastAdjustment(
   secondaryInk: string;
   ratio: number;
 } {
-  const baseBg = normalizeHex(palette.background, isDark ? "#0f171a" : "#f7f9f8");
-  const baseFg = normalizeHex(palette.foreground, isDark ? "#e8f1ef" : "#202b35");
-  const accentHex = normalizeHex(palette.accent, isDark ? "#2dd4bf" : "#177e77");
+  const baseBg = normalizeHex(palette.background, isDark ? "#11152a" : "#f5f6fc");
+  const baseFg = normalizeHex(palette.foreground, isDark ? "#eef0ff" : "#182033");
+  const accentHex = normalizeHex(palette.accent, isDark ? "#a5b4fc" : "#4f46e5");
   const delta = (Math.max(0, Math.min(100, contrast)) - 50) / 50; // -1 .. +1
 
   let bg = baseBg;
@@ -419,9 +419,9 @@ export function normalizePreferencesClient(raw?: Partial<UserPreferences> | null
   const savedLightPalette = input.appearance?.light;
   const hasUntouchedLegacyDarsyarPalette =
     savedLightPalette?.theme === "darsyar" &&
-    savedLightPalette.accent?.toLowerCase() === "#0f766e" &&
-    savedLightPalette.background?.toLowerCase() === "#f8f6f1" &&
-    savedLightPalette.foreground?.toLowerCase() === "#202b35" &&
+    ["#0f766e", "#16865f"].includes(savedLightPalette.accent?.toLowerCase() ?? "") &&
+    ["#f8f6f1", "#f9fbfa"].includes(savedLightPalette.background?.toLowerCase() ?? "") &&
+    ["#202b35", "#1d2925"].includes(savedLightPalette.foreground?.toLowerCase() ?? "") &&
     savedLightPalette.font_family === "vazir";
   return {
     general: {
@@ -549,7 +549,7 @@ export function applyPreferencesToDocument(
     "--shadow",
     isDark
       ? "0 14px 40px rgba(0, 0, 0, 0.42)"
-      : "0 12px 36px rgba(34, 58, 62, .07)"
+      : "0 12px 36px rgba(30, 41, 75, .07)"
   );
 }
 
