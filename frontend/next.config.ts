@@ -57,6 +57,9 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          // HSTS is only honored over HTTPS, so this is safe for local HTTP too.
+          // No preload: it is effectively irreversible and needs an ops decision.
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
       ...(previewCorsOrigin
