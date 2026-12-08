@@ -321,6 +321,7 @@ export default function StudentApp() {
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
         sidebarCloseRef={sidebarCloseRef}
+        sidebarRef={sidebarRef}
         closeSidebar={closeSidebar}
         resetChat={resetChat}
         capabilityMenuEnabled={capabilityMenuEnabled}
