@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   buildAuthHeaders,
@@ -141,15 +142,12 @@ export function useAdminBooksState({
     async (tokenOverride?: string | null): Promise<{ items: BookStatus[]; unauthorized: boolean }> => {
       const token = tokenOverride !== undefined ? tokenOverride : getActiveToken();
       try {
-        const response = await fetch("/api/v1/admin/books", {
-          cache: "no-store",
-          credentials: "same-origin",
+        const items = await api.get<BookStatus[]>("/api/v1/admin/books", {
           headers: buildAuthHeaders(token),
         });
-        if (response.status === 401) return { items: [], unauthorized: true };
-        if (!response.ok) return { items: [], unauthorized: false };
-        return { items: (await response.json()) as BookStatus[], unauthorized: false };
-      } catch {
+        return { items, unauthorized: false };
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return { items: [], unauthorized: true };
         return { items: [], unauthorized: false };
       }
     },
@@ -160,15 +158,12 @@ export function useAdminBooksState({
     async (bookId: number, tokenOverride?: string | null): Promise<{ items: AdminPageItem[]; unauthorized: boolean }> => {
       const token = tokenOverride !== undefined ? tokenOverride : getActiveToken();
       try {
-        const response = await fetch(`/api/v1/admin/books/${bookId}/pages`, {
-          cache: "no-store",
-          credentials: "same-origin",
+        const items = await api.get<AdminPageItem[]>(`/api/v1/admin/books/${bookId}/pages`, {
           headers: buildAuthHeaders(token),
         });
-        if (response.status === 401) return { items: [], unauthorized: true };
-        if (!response.ok) return { items: [], unauthorized: false };
-        return { items: (await response.json()) as AdminPageItem[], unauthorized: false };
-      } catch {
+        return { items, unauthorized: false };
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return { items: [], unauthorized: true };
         return { items: [], unauthorized: false };
       }
     },
@@ -237,22 +232,24 @@ export function useAdminBooksState({
     setBookActionError("");
     setBookActionMessage("");
     try {
-      const res = await fetch(`/api/v1/admin/books/${book.id}`, {
-        method: "PATCH",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...buildAuthHeaders(token) },
-        body: JSON.stringify({
+      let payload: { book?: BookStatus };
+      try {
+        payload = await api.patch(`/api/v1/admin/books/${book.id}`, {
           title: editBookTitle.trim(),
           grade_number: editBookGrade,
           major_code: editBookGrade >= 10 ? editBookMajor : null,
-        }),
-      });
-      if (res.status === 401) {
-        lockAdminPanel();
-        return;
+        }, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "ویرایش اطلاعات کتاب انجام نشد",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as { book?: BookStatus; detail?: string };
-      if (!res.ok || !payload.book) throw new Error(payload.detail ?? "ویرایش اطلاعات کتاب انجام نشد");
+      if (!payload.book) throw new Error("ویرایش اطلاعات کتاب انجام نشد");
       setBook(payload.book);
       setEditingBookMeta(false);
       setBookActionMessage("اطلاعات کتاب با موفقیت به‌روزرسانی شد.");
@@ -270,21 +267,19 @@ export function useAdminBooksState({
     setBookActionError("");
     setBookActionMessage("");
     try {
-      const res = await fetch(`/api/v1/admin/books/${targetBookId}/reindex`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: buildAuthHeaders(token),
-      });
-      if (res.status === 401) {
-        lockAdminPanel();
-        return;
+      let payload: { indexed_pages?: number; vector_backend?: string };
+      try {
+        payload = await api.post(`/api/v1/admin/books/${targetBookId}/reindex`, undefined, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "ایندکس مجدد کتاب ناموفق بود",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as {
-        indexed_pages?: number;
-        vector_backend?: string;
-        detail?: string;
-      };
-      if (!res.ok) throw new Error(payload.detail ?? "ایندکس مجدد کتاب ناموفق بود");
       setBookActionMessage(
         `${formatFaNumber(payload.indexed_pages ?? 0)} صفحه در موتور برداری (${payload.vector_backend ?? "vector"}) ایندکس شد.`
       );
@@ -301,17 +296,19 @@ export function useAdminBooksState({
     setBookActionError("");
     setBookActionMessage("");
     try {
-      const res = await fetch(`/api/v1/admin/books/${targetBookId}/reprocess`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: buildAuthHeaders(token),
-      });
-      if (res.status === 401) {
-        lockAdminPanel();
-        return;
+      let payload: { start_page?: number; end_page?: number };
+      try {
+        payload = await api.post(`/api/v1/admin/books/${targetBookId}/reprocess`, undefined, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "شروع پردازش مجدد ناموفق بود",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as { detail?: string; start_page?: number; end_page?: number };
-      if (!res.ok) throw new Error(payload.detail ?? "شروع پردازش مجدد ناموفق بود");
       setBook((prev) => (prev && prev.id === targetBookId ? { ...prev, status: "ingesting" } : prev));
       setBookActionMessage(
         `پردازش مجدد صفحه‌های ${payload.start_page ?? 1} تا ${payload.end_page ?? 1} آغاز شد.`
@@ -329,22 +326,24 @@ export function useAdminBooksState({
     setBookActionError("");
     setBookActionMessage("");
     try {
-      const res = await fetch(`/api/v1/admin/books/${targetBookId}?force=${forceDelete ? "true" : "false"}`, {
-        method: "DELETE",
-        credentials: "same-origin",
-        headers: buildAuthHeaders(token),
-      });
-      if (res.status === 401) {
-        lockAdminPanel();
-        return;
+      try {
+        await api.delete(`/api/v1/admin/books/${targetBookId}?force=${forceDelete ? "true" : "false"}`, undefined, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "حذف کتاب ناموفق بود",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        if (e instanceof ApiError && e.status === 409) {
+          const detail = (e.payload as { detail?: string } | null)?.detail;
+          setDeleteBookConfirm("force");
+          setDeleteConflictDetail(detail ?? "این کتاب دارای سوابق گفت‌وگو یا آزمون است.");
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as { detail?: string };
-      if (res.status === 409) {
-        setDeleteBookConfirm("force");
-        setDeleteConflictDetail(payload.detail ?? "این کتاب دارای سوابق گفت‌وگو یا آزمون است.");
-        return;
-      }
-      if (!res.ok) throw new Error(payload.detail ?? "حذف کتاب ناموفق بود");
       setDeleteBookConfirm("none");
       setDeleteConflictDetail("");
       setEditingBookMeta(false);
@@ -370,20 +369,18 @@ export function useAdminBooksState({
       const token = getActiveToken();
       setQaQueueLoading(true);
       try {
-        const res = await fetch(
-          `/api/v1/admin/books/qa-queue?scope=${encodeURIComponent(targetScope)}`,
-          {
-            cache: "no-store",
-            credentials: "same-origin",
+        let payload: BookQaQueuePayload;
+        try {
+          payload = await api.get(`/api/v1/admin/books/qa-queue?scope=${encodeURIComponent(targetScope)}`, {
             headers: buildAuthHeaders(token),
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
           }
-        );
-        if (res.status === 401) {
-          lockAdminPanel();
-          return;
+          return; // preserved: silent on non-ok
         }
-        if (!res.ok) return;
-        const payload = (await res.json()) as BookQaQueuePayload;
         setQaQueue(payload);
       } catch {
         // non-fatal network glitch; existing books card remains usable
@@ -399,17 +396,19 @@ export function useAdminBooksState({
       const token = getActiveToken();
       setQaHistoryLoading(true);
       try {
-        const res = await fetch(`/api/v1/admin/books/${targetBookId}/qa-history?limit=25`, {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: buildAuthHeaders(token),
-        });
-        if (res.status === 401) {
-          lockAdminPanel();
+        let payload: { decisions?: BookQaDecisionItem[] };
+        try {
+          payload = await api.get(`/api/v1/admin/books/${targetBookId}/qa-history?limit=25`, {
+            headers: buildAuthHeaders(token),
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
+          }
+          setQaHistory([]);
           return;
         }
-        if (!res.ok) return;
-        const payload = (await res.json()) as { decisions?: BookQaDecisionItem[] };
         setQaHistory(Array.isArray(payload.decisions) ? payload.decisions : []);
       } catch {
         setQaHistory([]);
@@ -430,30 +429,21 @@ export function useAdminBooksState({
     setBookActionError("");
     setBookActionMessage("");
     try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...buildAuthHeaders(token),
-      };
-      const csrf = await ensureCsrfToken().catch(() => null);
-      if (csrf) headers["X-CSRF-Token"] = csrf;
-
       const noteToSend = (noteOverride ?? qaNote).trim();
-      const res = await fetch(`/api/v1/admin/books/${targetBookId}/qa-decision`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers,
-        body: JSON.stringify({
+      try {
+        await api.post(`/api/v1/admin/books/${targetBookId}/qa-decision`, {
           decision,
           note: noteToSend || null,
-        }),
-      });
-      if (res.status === 401) {
-        lockAdminPanel();
-        return;
-      }
-      const payload = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(payload, "ثبت تصمیم QA ناموفق بود."));
+        }, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "ثبت تصمیم QA ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
       setQaNote("");
       setBookActionMessage(
@@ -482,29 +472,21 @@ export function useAdminBooksState({
     setSaveError("");
     setSaveMessage("");
     try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...buildAuthHeaders(token),
-      };
-      const csrf = await ensureCsrfToken().catch(() => null);
-      if (csrf) headers["X-CSRF-Token"] = csrf;
-
-      const res = await fetch(`/api/v1/admin/books/${targetBookId}/pages/${pageIdx}/flag`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers,
-        body: JSON.stringify({
+      let payload: { unpublished?: boolean };
+      try {
+        payload = await api.post(`/api/v1/admin/books/${targetBookId}/pages/${pageIdx}/flag`, {
           reason: pageFlagReason.trim() || null,
           unpublish_if_ready: pageFlagUnpublish,
-        }),
-      });
-      if (res.status === 401) {
-        lockAdminPanel();
-        return;
-      }
-      const payload = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(payload, "پرچم‌گذاری صفحه ناموفق بود."));
+        }, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "پرچم‌گذاری صفحه ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
       setPageFlagReason("");
       const unpublished = Boolean((payload as { unpublished?: boolean } | null)?.unpublished);
@@ -632,18 +614,19 @@ export function useAdminBooksState({
       const timer = window.setInterval(async () => {
         const token = getActiveToken();
         try {
-          const response = await fetch(`/api/v1/admin/books/${activeBookId}/status`, {
-            cache: "no-store",
-            credentials: "same-origin",
-            headers: buildAuthHeaders(token),
-          });
-          if (!active) return;
-          if (response.status === 401) {
-            lockAdminPanel();
-            return;
+          let payload: BookStatus;
+          try {
+            payload = await api.get(`/api/v1/admin/books/${activeBookId}/status`, {
+              headers: buildAuthHeaders(token),
+            });
+          } catch (e) {
+            if (!active) return;
+            if (e instanceof ApiError && e.status === 401) {
+              lockAdminPanel();
+            }
+            return; // preserved: silent on non-ok
           }
-          const payload = (await response.json()) as BookStatus;
-          if (!response.ok) return;
+          if (!active) return;
           setBook(payload);
           if (payload.status !== "ingesting") {
             const { items, unauthorized } = await fetchBooks();
@@ -728,6 +711,8 @@ export function useAdminBooksState({
     let active = true;
     let objectUrl: string | null = null;
     const token = getActiveToken();
+    // NOTE (BUG-API-01): page image returns a binary blob (response.blob() -> object URL)
+    // — stays on raw fetch.
     fetch(`${selectedImageUrl}?v=${previewVersion}`, {
       cache: "no-store",
       credentials: "same-origin",
@@ -769,6 +754,8 @@ export function useAdminBooksState({
     if (authState !== "authenticated" || !previewOpen || !activeBookId) return;
     let active = true;
     const token = getActiveToken();
+    // NOTE (BUG-API-01): preview returns printable HTML text (response.text()) — stays
+    // on raw fetch (apiRequest is JSON-only).
     fetch(`/api/v1/admin/books/${activeBookId}/preview?status=${previewStatus}&v=${previewVersion}`, {
       cache: "no-store",
       credentials: "same-origin",
@@ -796,26 +783,22 @@ export function useAdminBooksState({
     let active = true;
     const controller = new AbortController();
     Promise.all([
-      fetch(`/api/v1/curriculum/branches?grade_number=${grade}`, {
-        cache: "no-store",
+      api.get<CurriculumBranchOption[]>(`/api/v1/curriculum/branches?grade_number=${grade}`, {
         signal: controller.signal,
       }),
-      fetch("/api/v1/curriculum/fields", {
-        cache: "no-store",
+      api.get<CurriculumFieldOption[]>("/api/v1/curriculum/fields", {
         signal: controller.signal,
       }),
     ])
-      .then(async ([branchResponse, fieldResponse]) => {
-        if (!branchResponse.ok || !fieldResponse.ok) throw new Error("curriculum catalogue unavailable");
-        const branchData = (await branchResponse.json()) as CurriculumBranchOption[];
-        const fieldData = (await fieldResponse.json()) as CurriculumFieldOption[];
-        const subjectFetch = await fetch("/api/v1/curriculum/subjects", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        const subjectData = subjectFetch.ok
-          ? ((await subjectFetch.json()) as CurriculumSubjectOption[])
-          : [];
+      .then(async ([branchData, fieldData]) => {
+        let subjectData: CurriculumSubjectOption[] = [];
+        try {
+          subjectData = await api.get<CurriculumSubjectOption[]>("/api/v1/curriculum/subjects", {
+            signal: controller.signal,
+          });
+        } catch {
+          subjectData = []; // preserved: lenient optional GET
+        }
         if (!active) return;
         setBranchOptions(branchData);
         setFieldOptions(fieldData);
@@ -904,6 +887,7 @@ export function useAdminBooksState({
     if (publisher.trim()) form.set("publisher", publisher.trim());
     try {
       const token = getActiveToken();
+      // NOTE (BUG-API-01): FormData upload intentionally stays on raw fetch.
       const response = await fetch("/api/v1/admin/books/upload-and-ingest", {
         method: "POST",
         credentials: "same-origin",
@@ -973,16 +957,16 @@ export function useAdminBooksState({
     setUploadMessage("");
     try {
       const token = getActiveToken();
-      const csrf = await ensureCsrfToken();
-      const response = await fetch("/api/v1/admin/books/import-url", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          ...buildAuthHeaders(token),
-          ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-        },
-        body: JSON.stringify({
+      let payload: {
+        book_id: number;
+        status?: string;
+        catalog_status?: string | null;
+        total_pages?: number;
+        pages?: BookStatus["pages"];
+        artifacts?: { formulas?: number; tables?: number; charts?: number };
+      };
+      try {
+        payload = await api.post("/api/v1/admin/books/import-url", {
           url: trimmedUrl,
           book_title: title.trim(),
           grade_number: grade,
@@ -993,15 +977,16 @@ export function useAdminBooksState({
           edition_label: editionLabel.trim() || null,
           print_year: printYear.trim() ? Number(printYear) : null,
           publisher: publisher.trim() || null,
-        }),
-      });
-      if (response.status === 401) {
-        lockAdminPanel();
-        throw new Error("نشست مدیریت منقضی شده است؛ لطفاً دوباره وارد شوید.");
-      }
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(detailToMessage(payload.detail, "دریافت کتاب از URL ناموفق بود."));
+        }, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "دریافت کتاب از URL ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          throw new Error("نشست مدیریت منقضی شده است؛ لطفاً دوباره وارد شوید.");
+        }
+        throw e;
       }
       const totalPages = typeof payload.total_pages === "number" ? payload.total_pages : 0;
       const art = payload.artifacts as { formulas?: number; tables?: number; charts?: number } | undefined;
@@ -1042,21 +1027,21 @@ export function useAdminBooksState({
       try {
         const token = getActiveToken();
         const qs = pageIndex !== undefined && pageIndex !== null ? `?page_index=${pageIndex}` : "";
-        const response = await fetch(`/api/v1/admin/kb/books/${bookId}/artifacts${qs}`, {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: buildAuthHeaders(token),
-        });
-        if (response.status === 401) {
-          lockAdminPanel();
+        let payload: BookStructuredArtifactsPayload;
+        try {
+          payload = await api.get(`/api/v1/admin/kb/books/${bookId}/artifacts${qs}`, {
+            headers: buildAuthHeaders(token),
+            fallbackMessage: "دریافت ساختارهای استخراج‌شده ناموفق بود.",
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
+          }
+          setArtifactsError(e instanceof Error ? e.message : "دریافت ساختارهای استخراج‌شده ناموفق بود.");
           return;
         }
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          setArtifactsError(detailToMessage(payload.detail, "دریافت ساختارهای استخراج‌شده ناموفق بود."));
-          return;
-        }
-        setPageArtifacts(payload as BookStructuredArtifactsPayload);
+        setPageArtifacts(payload);
       } catch {
         setArtifactsError("دریافت ساختارهای استخراج‌شده ناموفق بود.");
       } finally {
@@ -1073,29 +1058,28 @@ export function useAdminBooksState({
       setArtifactsMessage("");
       try {
         const token = getActiveToken();
-        const csrf = await ensureCsrfToken();
-        const response = await fetch(`/api/v1/admin/kb/books/${bookId}/artifacts/extract`, {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            ...buildAuthHeaders(token),
-            ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-          },
-          body: JSON.stringify({
+        let payload: {
+          formulas_count?: number;
+          tables_count?: number;
+          charts_count?: number;
+          pdf_bbox_pages_matched?: number;
+        };
+        try {
+          payload = await api.post(`/api/v1/admin/kb/books/${bookId}/artifacts/extract`, {
             start_page: pageIndex ?? null,
             end_page: pageIndex ?? null,
             replace: true,
             attach_pdf_bboxes: true,
-          }),
-        });
-        if (response.status === 401) {
-          lockAdminPanel();
-          return;
-        }
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          setArtifactsError(detailToMessage(payload.detail, "استخراج ساختارهای کتاب ناموفق بود."));
+          }, {
+            headers: buildAuthHeaders(token),
+            fallbackMessage: "استخراج ساختارهای کتاب ناموفق بود.",
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
+          }
+          setArtifactsError(e instanceof Error ? e.message : "استخراج ساختارهای کتاب ناموفق بود.");
           return;
         }
         setArtifactsMessage(
@@ -1127,23 +1111,23 @@ export function useAdminBooksState({
     setError("");
     try {
       const token = getActiveToken();
-      const response = await fetch("/api/v1/admin/curriculum/catalog/import", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          ...buildAuthHeaders(token),
-        },
-        body: JSON.stringify(body),
-      });
-      if (response.status === 401) {
-        lockAdminPanel();
-        throw new Error("نشست مدیریت منقضی شده است؛ دوباره وارد شوید.");
+      try {
+        await api.post("/api/v1/admin/curriculum/catalog/import", body, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "ورود کاتالوگ برنامهٔ درسی ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          throw new Error("نشست مدیریت منقضی شده است؛ دوباره وارد شوید.");
+        }
+        throw e;
       }
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.detail ?? "ورود کاتالوگ برنامهٔ درسی ناموفق بود.");
-      const fieldResponse = await fetch("/api/v1/curriculum/fields", { cache: "no-store" });
-      if (fieldResponse.ok) setFieldOptions((await fieldResponse.json()) as CurriculumFieldOption[]);
+      try {
+        setFieldOptions(await api.get<CurriculumFieldOption[]>("/api/v1/curriculum/fields"));
+      } catch {
+        // preserved: lenient optional refresh
+      }
       setUploadMessage("کاتالوگ برنامهٔ درسی با موفقیت به‌روزرسانی شد.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ورود کاتالوگ برنامهٔ درسی ناموفق بود.");
@@ -1174,26 +1158,23 @@ export function useAdminBooksState({
 
     try {
       const token = getActiveToken();
-      const response = await fetch(`/api/v1/admin/books/${book.id}/pages/${selectedPage.pdf_page_index}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...buildAuthHeaders(token),
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({
+      try {
+        await api.put(`/api/v1/admin/books/${book.id}/pages/${selectedPage.pdf_page_index}`, {
           printed_page_number: parsedPrinted,
           chapter_number: parsedChapter,
           chapter_title: editChapterTitle.trim() === "" ? null : editChapterTitle.trim(),
           markdown_content: editMarkdown,
-        }),
-      });
-      if (response.status === 401) {
-        lockAdminPanel();
-        throw new Error("نشست مدیریت منقضی شده است؛ لطفاً دوباره وارد شوید.");
+        }, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "ذخیرهٔ صفحه انجام نشد.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          throw new Error("نشست مدیریت منقضی شده است؛ لطفاً دوباره وارد شوید.");
+        }
+        throw e;
       }
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.detail ?? "ذخیرهٔ صفحه انجام نشد.");
       setSaveMessage(`صفحهٔ PDF ${selectedPage.pdf_page_index} ذخیره و به‌عنوان «تأییدشده» ثبت شد.`);
       setPreviewVersion((current) => current + 1);
       await Promise.all([
