@@ -24,7 +24,7 @@ export type StudentSidebarProps = {
   tz: string;
   sidebarOpen: boolean;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  sidebarCloseRef: React.RefObject<HTMLButtonElement | null>;
+  sidebarCloseRef: React.RefObject<HTMLButtonElement | null>;\n  sidebarRef: React.RefObject<HTMLElement | null>;
   closeSidebar: () => void;
   resetChat: () => void;
   capabilityMenuEnabled: (key: string) => boolean;
@@ -74,7 +74,7 @@ export default function StudentSidebar(props: StudentSidebarProps) {
 
   return (
     <>
-      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+      <aside ref={sidebarRef} className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`} tabIndex={-1}>
         <div className="sidebar-brand">
           <div className="brand-mark">{lang === "en" ? "D" : "د"}</div>
           <div>
