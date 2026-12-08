@@ -155,10 +155,11 @@ async def test_healthy_redis_wrong_password_still_401_and_limited(monkeypatch, d
     error = await _attempt_reauth(db_session, "WrongPassword1")
     assert error is not None and error.status_code == 429
     assert error.headers.get("Retry-After") is not None
-    # The counter lives in the REAL Redis with a TTL — not in a per-process window.
-    count = await asyncio.to_thread(client.get, key)
+    # The sliding-window budget lives in a Redis sorted set with a TTL.
+    # Inspect its cardinality rather than GET (which only works for string keys).
+    count = await asyncio.to_thread(client.zcard, key)
     ttl = await asyncio.to_thread(client.ttl, key)
-    assert int(count) == admin_user_service.SENSITIVE_ACTION_LIMIT + 1
+    assert count == admin_user_service.SENSITIVE_ACTION_LIMIT
     assert 0 < ttl <= admin_user_service.SENSITIVE_ACTION_WINDOW_SECONDS
     await asyncio.to_thread(client.delete, key)
 
