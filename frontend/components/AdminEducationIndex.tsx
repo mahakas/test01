@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, ChevronLeft, RefreshCw, ShieldCheck } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
@@ -31,22 +32,19 @@ function AdminEducationIndexBody({ authHeaders, onUnauthorized }: BodyProps) {
   const [error, setError] = useState("");
 
   const fetchCounts = useCallback(async () => {
-    const res = await fetch("/api/v1/admin/catalog/overview", {
-      cache: "no-store",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (res.status === 401 || res.status === 403) {
-      onUnauthorized();
-      return null;
-    }
-    if (!res.ok) {
-      throw new Error("overview load failed");
-    }
-    const payload = (await res.json()) as {
+    let payload: {
       counts?: Record<string, number>;
       verification?: VerificationQuickStats;
     };
+    try {
+      payload = await api.get("/api/v1/admin/catalog/overview", { headers: authHeaders });
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+        onUnauthorized();
+        return null;
+      }
+      throw e;
+    }
     return {
       counts: payload.counts ?? {},
       verification: payload.verification ?? null,

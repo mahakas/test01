@@ -299,6 +299,8 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
         const csrf = await ensureCsrfToken();
         if (csrf) extraHeaders["X-CSRF-Token"] = csrf;
       }
+      // NOTE (BUG-API-01): this Response-level panel wrapper intentionally stays on
+      // raw fetch (401/403 -> onUnauthorized, Response returned to callers; Fix E area).
       const res = await fetch(url, {
         credentials: "same-origin",
         ...init,

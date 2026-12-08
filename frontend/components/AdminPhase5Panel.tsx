@@ -37,6 +37,9 @@ export default function AdminPhase5Panel({ authHeaders, onUnauthorized }: Props)
   const [busy, setBusy] = useState(false);
 
   const call = async (url: string, init?: RequestInit): Promise<Json | null> => {
+    // NOTE (BUG-API-01): this JSON-level panel wrapper intentionally stays on raw
+    // fetch (401/403 -> onUnauthorized + null; !ok -> detail message) — the apiClient
+    // session-expired event and error surface differ from this contract.
     const res = await fetch(url, {
       cache: "no-store",
       credentials: "same-origin",

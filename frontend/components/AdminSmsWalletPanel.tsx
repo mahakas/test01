@@ -212,6 +212,8 @@ export default function AdminSmsWalletPanel({
 
   const apiFetch = useCallback(
     async (url: string, init?: RequestInit) => {
+      // NOTE (BUG-API-01): this Response-level panel wrapper intentionally stays on
+      // raw fetch (callers consume Response semantics incl. 401/403 -> onUnauthorized + throw).
       const res = await fetch(url, {
         ...init,
         headers: {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { api } from "@/lib/apiClient";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -161,18 +162,11 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`/api/v1/exams/${exam.id}/submit`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          ...(authHeaders ?? {}),
-        },
-        body: JSON.stringify({ answers }),
+      const payload = await api.post(`/api/v1/exams/${exam.id}/submit`, { answers }, {
+        headers: authHeaders ?? {},
+        fallbackMessage: "ثبت پاسخ‌ها انجام نشد.",
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.detail ?? "ثبت پاسخ‌ها انجام نشد.");
-      setReport(payload.report_card as ExamReport);
+      setReport((payload as { report_card?: ExamReport }).report_card as ExamReport);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "خطا در ارتباط با سرور");
       sent.current = false;
