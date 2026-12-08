@@ -401,6 +401,15 @@ async def _grounding_gate(
         user_id=user_id,
         session_id=session_id,
     )
+    # A strict textbook-bound answer must never be delivered when the source
+    # validation itself could not run. Treat a missing session or DB/guard
+    # failure as unavailable verification, not as evidence that the answer is safe.
+    if textbook_strict and book_id is not None and not guard.get("checked"):
+        raise HTTPException(
+            status_code=503,
+            detail="اعتبارسنجی منبع کتاب موقتاً در دسترس نیست؛ پاسخ بدون بررسی منبع ارائه نمی‌شود.",
+            headers={"Retry-After": "5"},
+        )
     real_issues = [issue for issue in (guard.get("issues") or []) if issue.get("code") != "duplicate_citation"]
     if textbook_strict and guard.get("checked") and real_issues:
         raise HTTPException(status_code=422, detail=STRICT_REFUSAL_DETAIL)
