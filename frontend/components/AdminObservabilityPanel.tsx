@@ -1,6 +1,7 @@
 "use client";
 
 import { cardClass, tableClass } from "@/components/ui";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AdminAuditDetail, AdminAuditSummary } from "@/lib/adminAuditTypes";
 import AdminAuditDetailDrawer from "@/components/AdminAuditDetailDrawer";
@@ -119,14 +120,6 @@ export default function AdminObservabilityPanel({
     }
   }, [featureFilter, statusFilter, flaggedOnly, userFilter, days, page]);
 
-  const handle = useCallback(
-    (status: number) => {
-      if (status === 401) onUnauthorized();
-      return status >= 200 && status < 300;
-    },
-    [onUnauthorized],
-  );
-
   const query = useMemo(() => {
     const params = new URLSearchParams();
     if (featureFilter) params.set("feature_key", featureFilter);
@@ -142,28 +135,20 @@ export default function AdminObservabilityPanel({
     setLoading(true);
     setError("");
     try {
-      const [listRes, summaryRes] = await Promise.all([
-        fetch(`/api/v1/admin/audit-logs?${query}`, {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
-        fetch(`/api/v1/admin/audit-logs/summary?days=${days}`, {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
+      const [list, summary] = await Promise.all([
+        api.get<AuditListPayload>(`/api/v1/admin/audit-logs?${query}`, { headers: authHeaders }),
+        api.get<SummaryPayload>(`/api/v1/admin/audit-logs/summary?days=${days}`, { headers: authHeaders }),
       ]);
-      if (!handle(listRes.status) || !handle(summaryRes.status)) {
-        setError("دسترسی مدیریت منقضی شده است.");
-        return;
-      }
-      setList((await listRes.json()) as AuditListPayload);
-      setSummary((await summaryRes.json()) as SummaryPayload);
-    } catch {
-      setError("بارگذاری گزارش‌ها ناموفق بود.");
+      setList(list);
+      setSummary(summary);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      if (e instanceof ApiError && e.kind !== "network") setError("دسترسی مدیریت منقضی شده است.");
+      else setError("بارگذاری گزارش‌ها ناموفق بود.");
     } finally {
       setLoading(false);
     }
-  }, [authHeaders, days, handle, query]);
+  }, [authHeaders, days, onUnauthorized, query]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -175,26 +160,29 @@ export default function AdminObservabilityPanel({
   async function openDetail(id: string) {
     setDetailLoading(true);
     try {
-      const response = await fetch(`/api/v1/admin/audit-logs/${id}`, {
-        credentials: "same-origin",
-        headers: authHeaders,
-      });
-      if (!handle(response.status)) return;
-      const payload = await response.json();
-      setDetail(payload.item as AdminAuditDetail);
+      try {
+        const payload = await api.get<{ item?: AdminAuditDetail }>(`/api/v1/admin/audit-logs/${id}`, {
+          headers: authHeaders,
+        });
+        setDetail(payload.item as AdminAuditDetail);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) onUnauthorized();
+        // preserved: silent on non-ok (old code returned early on !handle)
+      }
     } finally {
       setDetailLoading(false);
     }
   }
 
   async function flagRecord(id: string) {
-    const response = await fetch(`/api/v1/admin/audit-logs/${id}/flag`, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json", ...authHeaders },
-      body: JSON.stringify({ reason: "admin_review" }),
-    });
-    if (!handle(response.status)) return;
+    try {
+      await api.post(`/api/v1/admin/audit-logs/${id}/flag`, { reason: "admin_review" }, {
+        headers: authHeaders,
+      });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      return; // preserved: silent on non-ok
+    }
     setMessage("رکورد برای بازبینی علامت‌گذاری شد.");
     await load();
   }

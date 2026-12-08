@@ -1,6 +1,7 @@
 "use client";
 
 import { cardClass, tableClass } from "@/components/ui";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -126,14 +127,6 @@ export default function AdminFeedbackPanel({
     }
   }, [verdict, reviewStatus, page]);
 
-  const handle = useCallback(
-    (status: number) => {
-      if (status === 401) onUnauthorized();
-      return status >= 200 && status < 300;
-    },
-    [onUnauthorized]
-  );
-
   const feedbackQuery = useMemo(() => {
     const params = new URLSearchParams();
     if (verdict) params.set("verdict", verdict);
@@ -148,28 +141,20 @@ export default function AdminFeedbackPanel({
     setLoading(true);
     setError("");
     try {
-      const [listRes, summaryRes] = await Promise.all([
-        fetch(`/api/v1/admin/feedback?${feedbackQuery}`, {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
-        fetch(`/api/v1/admin/feedback/summary?days=${days}`, {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
+      const [list, summary] = await Promise.all([
+        api.get<FeedbackListPayload>(`/api/v1/admin/feedback?${feedbackQuery}`, { headers: authHeaders }),
+        api.get<FeedbackSummaryPayload>(`/api/v1/admin/feedback/summary?days=${days}`, { headers: authHeaders }),
       ]);
-      if (!handle(listRes.status) || !handle(summaryRes.status)) {
-        setError("دسترسی مدیریت منقضی شده است.");
-        return;
-      }
-      setFeedback((await listRes.json()) as FeedbackListPayload);
-      setFeedbackSummary((await summaryRes.json()) as FeedbackSummaryPayload);
-    } catch {
-      setError("بارگذاری بازخوردها ناموفق بود.");
+      setFeedback(list);
+      setFeedbackSummary(summary);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      if (e instanceof ApiError && e.kind !== "network") setError("دسترسی مدیریت منقضی شده است.");
+      else setError("بارگذاری بازخوردها ناموفق بود.");
     } finally {
       setLoading(false);
     }
-  }, [authHeaders, days, feedbackQuery, handle]);
+  }, [authHeaders, days, feedbackQuery, onUnauthorized]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -181,13 +166,14 @@ export default function AdminFeedbackPanel({
   async function reviewFeedback(id: string, next: AdminAnswerFeedback["review_status"]) {
     setBusyId(id);
     try {
-      const response = await fetch(`/api/v1/admin/feedback/${id}`, {
-        method: "PATCH",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ review_status: next }),
-      });
-      if (!handle(response.status)) return;
+      try {
+        await api.patch(`/api/v1/admin/feedback/${id}`, { review_status: next }, {
+          headers: authHeaders,
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) onUnauthorized();
+        return; // preserved: silent on non-ok
+      }
       setMessage(
         next === "closed"
           ? "بازخورد بررسی‌شده بسته شد."
@@ -204,13 +190,15 @@ export default function AdminFeedbackPanel({
   async function openDetail(id: string) {
     setDetailLoading(true);
     try {
-      const response = await fetch(`/api/v1/admin/audit-logs/${id}`, {
-        credentials: "same-origin",
-        headers: authHeaders,
-      });
-      if (!handle(response.status)) return;
-      const payload = await response.json();
-      setDetail(payload.item as AdminAuditDetail);
+      try {
+        const payload = await api.get<{ item?: AdminAuditDetail }>(`/api/v1/admin/audit-logs/${id}`, {
+          headers: authHeaders,
+        });
+        setDetail(payload.item as AdminAuditDetail);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) onUnauthorized();
+        // preserved: silent on non-ok
+      }
     } finally {
       setDetailLoading(false);
     }
