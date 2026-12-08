@@ -470,7 +470,7 @@ export function applyPreferencesToDocument(
   const computed = applyContrastAdjustment(palette, prefs.appearance.contrast, isDark);
 
   const bgIsDark = isDark || relativeLuminance(computed.bg) < 0.25;
-  const accent = normalizeHex(palette.accent, isDark ? "#2dd4bf" : "#177e77");
+  const accent = normalizeHex(palette.accent, isDark ? "#a5b4fc" : "#4f46e5");
   const accentHover = bgIsDark ? mixHex(accent, "#ffffff", 0.16) : mixHex(accent, "#000000", 0.18);
   const accentSoft = bgIsDark ? mixHex(computed.bg, accent, 0.22) : mixHex(computed.cardBg, accent, 0.12);
   const accentBorder = bgIsDark ? mixHex(computed.bg, accent, 0.42) : mixHex(computed.cardBg, accent, 0.3);
