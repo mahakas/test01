@@ -429,6 +429,15 @@ describe("OVERHAUL-01 guard — legacy button affordance contract", () => {
     expect(globals).toContain(".btn-primary:disabled, .btn-ghost:disabled");
   });
 
+  it("mobile grid breakpoints use minmax(0, 1fr) so long content cannot blow out columns", () => {
+    const student = readCss("app/student-redesign.css");
+    expect(student).toContain(".app-shell .widget-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }");
+    expect(student).toMatch(/\.app-shell \.widget-card-title \{[^}]*overflow-wrap: break-word/);
+    expect(globals).toContain(".usage-stats-row, .admin-kpi-grid { grid-template-columns: minmax(0, 1fr); }");
+    expect(globals).toContain(".admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }");
+    expect(globals).toMatch(/\.card-heading \{[^}]*flex-wrap: wrap/);
+  });
+
   it("global keyboard-focus baseline exists for interactive controls", () => {
     expect(globals).toMatch(/button:focus-visible, a:focus-visible, \[role="button"\]:focus-visible/);
   });

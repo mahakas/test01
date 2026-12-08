@@ -277,12 +277,15 @@ async function captureRoutes(
         const wide = Array.from(document.querySelectorAll("body *"))
           .filter((el) => {
             if (el.closest(".account-top-nav, .admin-side-nav, .sidebar, .admin-tabs")) return false;
+            // intentional horizontal scroll containers clip their own children
+            if (el.closest(".admin-table-wrap, .table-scroll, .lb-table-wrap, .fc-admin-table-wrap")) return false;
             return el.getBoundingClientRect().right > vw + 2 || el.getBoundingClientRect().left < -2;
           })
           .slice(0, 3)
           .map((el) => {
             const cls = typeof el.className === "string" ? el.className : "";
-            return `${el.tagName.toLowerCase()}.${cls.split(" ").filter(Boolean).slice(0, 2).join(".")}`;
+            const r = el.getBoundingClientRect();
+            return `${el.tagName.toLowerCase()}.${cls.split(" ").filter(Boolean).slice(0, 2).join(".")}[l=${Math.round(r.left)},r=${Math.round(r.right)},vw=${vw}]`;
           });
         const cacheRaw =
           window.localStorage.getItem("darsyar_admin_preferences_cache_v1") ??
