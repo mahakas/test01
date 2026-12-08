@@ -1243,7 +1243,7 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 .storage-segmented-bar { height: 12px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; display: flex; }
 .seg-image { background: #4f46e5; display: block; height: 100%; }
 .seg-audio { background: #d97706; display: block; height: 100%; }
-.seg-file { background: #2563eb; display: block; height: 100%; }
+.seg-file { background: var(--teal); display: block; height: 100%; }
 .seg-free { background: var(--line-strong); }
 .storage-breakdown-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .breakdown-item { display: flex; align-items: center; gap: 9px; padding: 9px 11px; background: var(--elevated); border: 1px solid var(--line); border-radius: 9px; }
@@ -2400,7 +2400,7 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 .learning-blocks .lb-formula { overflow-x: auto; direction: ltr; text-align: left; padding: 6px 0; }
 .learning-blocks .lb-callout { border-inline-start: 4px solid var(--teal); background: var(--teal-soft); padding: 10px 12px; border-radius: var(--radius-control); }
 .learning-blocks .lb-callout-warning { border-color: #d97706; background: rgba(217, 119, 6, 0.1); }
-.learning-blocks .lb-callout-note { border-color: #2563eb; background: rgba(37, 99, 235, 0.08); }
+.learning-blocks .lb-callout-note { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 8%, transparent); }
 .learning-blocks .lb-callout-title { display: block; margin-bottom: 4px; }
 .learning-blocks .lb-citation { align-self: flex-start; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); }
 .learning-blocks .lb-quiz { border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-control); padding: 10px 12px; }
