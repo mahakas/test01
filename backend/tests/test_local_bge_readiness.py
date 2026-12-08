@@ -110,3 +110,46 @@ def test_provider_embedding_mode_does_not_probe_local_runtime(tmp_path, monkeypa
     assert result["provider_calls_made"] is False
     assert result["network_used"] is False
     assert result["issues"]
+
+
+def test_local_bge_readiness_reports_invalid_dimension_without_raising(tmp_path, monkeypatch):
+    python = _make_python(tmp_path / "venv" / "bin" / "python")
+    model_dir = _make_model(tmp_path / "models" / "bge-m3")
+    monkeypatch.setattr(
+        local_bge_readiness.subprocess,
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            returncode=0,
+            stdout=json.dumps({"sentence_transformers": True}),
+        ),
+    )
+    settings = _settings(python, model_dir, embedding_dimension=None)
+
+    result = local_bge_readiness.inspect_local_bge_readiness(settings)
+
+    assert result["ready"] is False
+    assert result["dimension"] == -1
+    assert "The configured embedding dimension is invalid." in result["issues"]
+
+
+def test_local_bge_readiness_reports_cache_probe_oserror_without_raising(tmp_path, monkeypatch):
+    python = _make_python(tmp_path / "venv" / "bin" / "python")
+    monkeypatch.setattr(
+        local_bge_readiness.subprocess,
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            returncode=0,
+            stdout=json.dumps({"sentence_transformers": True}),
+        ),
+    )
+    monkeypatch.setattr(
+        local_bge_readiness,
+        "_cached_model_directory",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("cache unavailable")),
+    )
+
+    result = local_bge_readiness.inspect_local_bge_readiness(_settings(python, tmp_path / "models"))
+
+    assert result["ready"] is False
+    assert result["checks"]["cached_model"] is False
+    assert any("complete local" in issue for issue in result["issues"])
