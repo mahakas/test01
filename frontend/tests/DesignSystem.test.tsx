@@ -160,3 +160,43 @@ describe("UI primitives", () => {
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
   });
 });
+
+describe("Control height & typography scale (BUG-UI-04 / BUG-UI-05 guards)", () => {
+  const globals = readCss("app/globals.css");
+  const student = readCss("app/student-redesign.css");
+  const tokens = readCss("app/tokens.css");
+
+  it("control height scale is standardized on 36 / 44 / 52", () => {
+    expect(tokens).toContain("--control-h-sm: 36px");
+    expect(tokens).toContain("--control-h: 44px");
+    expect(tokens).toContain("--control-h-lg: 52px");
+    expect(tokens).toContain("--touch-min:");
+  });
+
+  it("form inputs use the 44px control height and the anti-auto-zoom text size", () => {
+    expect(globals).toMatch(/\.form-field input, \.form-field select \{[^}]*min-height: var\(--control-h\)/);
+    expect(globals).toMatch(/\.form-field input, \.form-field select \{[^}]*font-size: var\(--text-md\)/);
+    expect(globals).toMatch(/\.form-field > span \{[^}]*font-size: var\(--text-sm\)/);
+  });
+
+  it("shared action buttons use the standard control height and base text", () => {
+    expect(globals).toMatch(/\.primary-button, \.outline-button, \.quiet-button \{[^}]*min-height: var\(--control-h\)/);
+    expect(globals).toMatch(/\.primary-button, \.outline-button, \.quiet-button \{[^}]*font-size: var\(--text-base\)/);
+  });
+
+  it("admin data tables use the standard type scale", () => {
+    expect(globals).toMatch(/\.admin-table \{[^}]*font-size: var\(--text-base\)/);
+    expect(globals).toMatch(/\.admin-users-table \{[^}]*font-size: var\(--text-base\)/);
+  });
+
+  it("compact chat controls meet the 36px touch minimum", () => {
+    expect(student).toMatch(/\.app-shell \.tool-button \{[^}]*min-height: var\(--control-h-sm\)/);
+    expect(student).toMatch(/\.app-shell \.send-button \{[^}]*width: var\(--control-h-sm\)/);
+  });
+
+  it("no raw 10-11.5px font sizes remain in the migrated CSS layers", () => {
+    for (const [name, src] of [["globals", globals], ["student-redesign", student]] as const) {
+      expect(src, `${name} still has raw micro font sizes`).not.toMatch(/font-size:\s*1[01](\.5)?px/);
+    }
+  });
+});

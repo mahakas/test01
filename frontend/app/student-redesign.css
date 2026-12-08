@@ -51,7 +51,7 @@
   box-shadow: 0 10px 22px color-mix(in srgb, var(--teal) 22%, transparent);
 }
 .app-shell .sidebar-brand strong { font-size: 17px; letter-spacing: -.35px; }
-.app-shell .sidebar-brand span { font-size: 11px; line-height: 1.6; }
+.app-shell .sidebar-brand span { font-size: var(--text-xs); line-height: 1.6; }
 .app-shell .new-chat-button {
   min-height: 48px;
   padding: 0 14px;
@@ -62,7 +62,7 @@
 .app-shell .sidebar-section-label {
   margin: 27px 10px 9px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   letter-spacing: .35px;
   text-transform: uppercase;
 }
@@ -99,11 +99,11 @@
 }
 .app-shell .context-title { gap: 12px; min-width: 220px; }
 .app-shell .context-title b { font-size: 14px; }
-.app-shell .context-title span:not(.online-indicator) { margin-top: 5px; font-size: 11px; }
+.app-shell .context-title span:not(.online-indicator) { margin-top: 5px; font-size: var(--text-xs); }
 .app-shell .online-indicator { width: 9px; height: 9px; box-shadow: 0 0 0 5px var(--teal-soft); }
 .app-shell .topbar-actions { gap: 10px; }
 .app-shell .icon-button { width: 42px; height: 42px; border-radius: 12px; }
-.app-shell .private-badge { min-height: 34px; padding: 0 11px; font-size: 11px; }
+.app-shell .private-badge { min-height: 34px; padding: 0 11px; font-size: var(--text-xs); }
 .app-shell .topbar-login-btn { min-height: 40px; padding-inline: 14px; border-radius: 12px; font-size: 12px; }
 .app-shell .token-status-pill { min-height: 40px; border-radius: 12px; }
 
@@ -135,7 +135,7 @@
 .app-shell .home-plan-list { gap: 9px; }
 .app-shell .home-plan-chip { min-height: 40px; padding: 0 12px; border-radius: 11px; font-size: 12px; }
 .app-shell .home-saved-list a { min-height: 44px; padding: 8px 5px; font-size: 12px; }
-.app-shell .home-recent-meta { font-size: 11px; }
+.app-shell .home-recent-meta { font-size: var(--text-xs); }
 .app-shell .home-error { font-size: 12px; }
 
 /* Academic picker and mode controls. */
@@ -150,14 +150,14 @@
 .app-shell .strip-heading { min-width: 225px; gap: 12px; }
 .app-shell .strip-icon { width: 42px; height: 42px; border-radius: 13px; }
 .app-shell .strip-heading b { font-size: 14px; }
-.app-shell .strip-heading span:not(.strip-icon) { margin-top: 6px; font-size: 11px; line-height: 1.7; }
+.app-shell .strip-heading span:not(.strip-icon) { margin-top: 6px; font-size: var(--text-xs); line-height: 1.7; }
 .app-shell .selector-row { gap: 9px; width: min(720px, 100%); }
 .app-shell .select-wrap { min-height: 46px; height: 46px; padding-inline: 12px; border-radius: 11px; }
-.app-shell .select-wrap > span, .app-shell .themed-select-label { font-size: 11px; }
+.app-shell .select-wrap > span, .app-shell .themed-select-label { font-size: var(--text-xs); }
 .app-shell .select-wrap select, .app-shell .themed-select-trigger { font-size: 12px; }
 .app-shell .themed-select-option { min-height: 40px; padding: 9px 11px; font-size: 12px; }
 .app-shell .grade-filter { width: min(var(--student-content), calc(100% - (var(--student-gutter) * 2))); margin: 13px auto 0; gap: 8px; }
-.app-shell .grade-chip { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 11px; }
+.app-shell .grade-chip { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: var(--text-xs); }
 
 /* Conversation: comfortable reading width, wrapping and non-jumping composer. */
 .app-shell .conversation { min-height: 0; overscroll-behavior: contain; scrollbar-gutter: stable; }
@@ -167,7 +167,7 @@
 .app-shell .welcome-state > p { font-size: 14px; line-height: 2.05; }
 .app-shell .suggestion-grid { gap: 12px; margin-top: 34px; }
 .app-shell .suggestion-grid button { min-height: 86px; padding: 16px; border-radius: 14px; font-size: 12px; line-height: 1.9; }
-.app-shell .trust-note { margin-top: 27px; font-size: 11px; }
+.app-shell .trust-note { margin-top: 27px; font-size: var(--text-xs); }
 .app-shell .message-list { width: min(800px, calc(100% - 48px)); padding: 34px 0 42px; }
 .app-shell .message-row { gap: 13px; margin-bottom: 30px; }
 .app-shell .assistant-avatar, .app-shell .user-avatar { width: 36px; height: 36px; flex-basis: 36px; }
@@ -179,8 +179,8 @@
 .app-shell .markdown-body { line-height: 2.1; overflow-wrap: anywhere; word-break: break-word; }
 .app-shell .markdown-body h1, .app-shell .markdown-body h2, .app-shell .markdown-body h3 { margin-top: 19px; line-height: 1.6; }
 .app-shell .source-list { gap: 7px; margin-top: 15px; }
-.app-shell .source-pill { min-height: 30px; padding: 5px 9px; font-size: 10px; line-height: 1.55; }
-.app-shell .attachment-chip, .app-shell .routed-chip { min-height: 30px; font-size: 11px; }
+.app-shell .source-pill { min-height: 30px; padding: 5px 9px; font-size: var(--text-2xs); line-height: 1.55; }
+.app-shell .attachment-chip, .app-shell .routed-chip { min-height: 30px; font-size: var(--text-xs); }
 .app-shell .fc-convert-row { gap: 8px; flex-wrap: wrap; }
 .app-shell .fc-convert-btn, .app-shell .regenerate-btn { min-height: 36px; padding-inline: 10px; border-radius: 9px; }
 
@@ -197,8 +197,8 @@
 .app-shell .composer-box textarea { min-height: 26px; max-height: 120px; padding: 2px 3px; font-size: 14px; line-height: 1.7; }
 .app-shell .composer-tools { min-height: 32px; }
 .app-shell .tool-group { gap: 3px; }
-.app-shell .tool-button { min-height: 30px; padding: 0 7px; gap: 5px; border-radius: 8px; font-size: 10px; }
-.app-shell .send-button { width: 32px; height: 32px; border-radius: 9px; }
+.app-shell .tool-button { min-height: var(--control-h-sm); padding: 0 7px; gap: 5px; border-radius: 8px; font-size: var(--text-base); }
+.app-shell .send-button { width: var(--control-h-sm); height: var(--control-h-sm); border-radius: 9px; }
 .app-shell .composer-disclaimer { padding-top: 6px; font-size: 9.5px; line-height: 1.5; }
 .app-shell .inline-error { min-height: 42px; padding: 9px 12px; line-height: 1.7; }
 
@@ -378,14 +378,14 @@
 .app-shell .home-card-head { gap: 7px; margin-bottom: 6px; font-size: 12px; }
 .app-shell .home-card-head svg { width: 16px; height: 16px; }
 .app-shell .home-card-head b { font-size: 12px; }
-.app-shell .home-empty p, .app-shell .home-note { margin-bottom: 6px; font-size: 11px; line-height: 1.65; }
-.app-shell .home-cta { min-height: 32px; padding: 0 10px; border-radius: 9px; font-size: 11px; }
+.app-shell .home-empty p, .app-shell .home-note { margin-bottom: 6px; font-size: var(--text-xs); line-height: 1.65; }
+.app-shell .home-cta { min-height: 32px; padding: 0 10px; border-radius: 9px; font-size: var(--text-xs); }
 .app-shell .home-plan-list { gap: 6px; }
-.app-shell .home-plan-chip { min-height: 30px; padding: 0 9px; border-radius: 9px; font-size: 10px; }
-.app-shell .home-saved-list a { min-height: 30px; padding: 4px 2px; font-size: 10px; }
+.app-shell .home-plan-chip { min-height: 30px; padding: 0 9px; border-radius: 9px; font-size: var(--text-2xs); }
+.app-shell .home-saved-list a { min-height: 30px; padding: 4px 2px; font-size: var(--text-2xs); }
 .app-shell .home-recent-meta { font-size: 9px; }
 .app-shell .home-saved-list li:nth-child(n + 2) { display: none; }
-.app-shell .home-error { margin-top: 4px; font-size: 10px; }
+.app-shell .home-error { margin-top: 4px; font-size: var(--text-2xs); }
 
 .app-shell .curriculum-strip {
   width: min(var(--student-content), calc(100% - (var(--student-gutter) * 2)));
@@ -409,9 +409,9 @@
   width: 100%;
 }
 .app-shell .select-wrap { min-width: 0; height: 39px; min-height: 39px; padding-inline: 9px; border-radius: 9px; }
-.app-shell .select-wrap > span, .app-shell .themed-select-label { font-size: 10px; }
-.app-shell .select-wrap select, .app-shell .themed-select-trigger { font-size: 11px; }
-.app-shell .themed-select-option { min-height: 36px; padding: 7px 9px; font-size: 11px; }
+.app-shell .select-wrap > span, .app-shell .themed-select-label { font-size: var(--text-2xs); }
+.app-shell .select-wrap select, .app-shell .themed-select-trigger { font-size: var(--text-xs); }
+.app-shell .themed-select-option { min-height: 36px; padding: 7px 9px; font-size: var(--text-xs); }
 .app-shell .book-select { grid-column: auto; }
 
 .app-shell .grade-filter-details {
@@ -429,7 +429,7 @@
   color: var(--muted);
   cursor: pointer;
   list-style: none;
-  font-size: 10px;
+  font-size: var(--text-2xs);
 }
 .app-shell .grade-filter-summary::-webkit-details-marker { display: none; }
 .app-shell .grade-filter-summary svg { transition: transform .15s ease; }
@@ -452,8 +452,8 @@
   gap: 6px;
   padding: 0 0 5px;
 }
-.app-shell .grade-chip { min-height: 30px; padding: 0 9px; border-radius: 8px; font-size: 10px; }
-.app-shell .grade-filter-label, .app-shell .grade-filter-hint { font-size: 10px; }
+.app-shell .grade-chip { min-height: 30px; padding: 0 9px; border-radius: 8px; font-size: var(--text-2xs); }
+.app-shell .grade-filter-label, .app-shell .grade-filter-hint { font-size: var(--text-2xs); }
 
 
 .app-shell .conversation {
@@ -484,13 +484,13 @@
   padding: 8px 10px;
   border-radius: 10px;
   box-shadow: none;
-  font-size: 10px;
+  font-size: var(--text-2xs);
   line-height: 1.6;
 }
 .app-shell .suggestion-grid button:hover { transform: none; }
 .app-shell .auth-gate-banner { margin-top: 12px; padding: 10px 12px; border-radius: 11px; }
 .app-shell .auth-gate-banner b { font-size: 12px; }
-.app-shell .auth-gate-banner span { font-size: 10px; }
+.app-shell .auth-gate-banner span { font-size: var(--text-2xs); }
 .app-shell .composer-area {
   width: min(840px, calc(100% - (var(--student-gutter) * 2)));
   flex: 0 0 auto;
@@ -500,8 +500,8 @@
 .app-shell .composer-box { padding: 7px 10px 5px; border-radius: 12px; box-shadow: var(--student-shadow-soft); }
 .app-shell .composer-box textarea { min-height: 24px; max-height: 110px; padding: 2px 2px; font-size: 13px; line-height: 1.65; }
 .app-shell .composer-tools { min-height: 30px; }
-.app-shell .tool-button { min-height: 28px; font-size: 10px; }
-.app-shell .send-button { width: 30px; height: 30px; border-radius: 9px; }
+.app-shell .tool-button { min-height: var(--control-h-sm); font-size: var(--text-base); }
+.app-shell .send-button { width: var(--control-h-sm); height: var(--control-h-sm); border-radius: 9px; }
 .app-shell .composer-disclaimer { padding-top: 5px; font-size: 9px; }
 
 @media (max-width: 1100px) {
@@ -539,7 +539,7 @@
   .app-shell .conversation { flex: none; min-height: 190px; overflow: visible; }
   .app-shell .welcome-state { width: calc(100% - 28px); padding: 12px 0 10px; }
   .app-shell .welcome-state h1 { font-size: clamp(21px, 6.4vw, 28px); }
-  .app-shell .welcome-state > p { font-size: 11px; line-height: 1.7; }
+  .app-shell .welcome-state > p { font-size: var(--text-xs); line-height: 1.7; }
   .app-shell .suggestion-grid { display: flex; overflow-x: auto; gap: 7px; margin-top: 10px; padding-bottom: 2px; scrollbar-width: none; }
   .app-shell .suggestion-grid::-webkit-scrollbar { display: none; }
   .app-shell .suggestion-grid button { min-width: max-content; min-height: 38px; padding: 7px 9px; }
@@ -628,7 +628,7 @@
   cursor: pointer;
   text-align: start;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 650;
   transition: background-color .16s ease, color .16s ease;
 }
@@ -691,7 +691,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -716,7 +716,7 @@
   margin-inline-start: auto;
   padding-inline: 4px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   white-space: nowrap;
 }
 .app-shell .composer-grounding svg { color: var(--teal); }
@@ -726,7 +726,7 @@
 }
 @media (max-width: 760px) {
   .app-shell .composer-mode-list { gap: 4px; }
-  .app-shell .composer-mode-chip { min-height: 25px; padding: 0 8px; font-size: 10.5px; }
+  .app-shell .composer-mode-chip { min-height: 25px; padding: 0 8px; font-size: var(--text-2xs); }
   .app-shell .composer-mode-chip svg { width: 12px; height: 12px; }
 }
 
@@ -752,25 +752,25 @@
 @media (max-width: 760px) {
   .app-shell .composer-recording { min-height: 54px; padding: 7px 9px 7px 7px; gap: 8px; }
   .app-shell .recording-wave { height: 28px; }
-  .app-shell .recording-finish { padding-inline: 12px; font-size: 11.5px; }
+  .app-shell .recording-finish { padding-inline: 12px; font-size: var(--text-xs); }
   .app-shell .recording-finish span { display: none; }
 }
 
 /* Answer actions and compact citations inside the classroom shell. */
 .app-shell .source-list { gap: 6px; margin-top: 0; }
-.app-shell .source-list-label { font-size: 10px; }
-.app-shell .source-chip { min-height: 27px; display: inline-flex; align-items: center; padding: 3px 10px; font-size: 10px; }
-.app-shell .source-more { min-height: 27px; font-size: 10px; }
-.app-shell .source-detail-list { font-size: 11px; }
+.app-shell .source-list-label { font-size: var(--text-2xs); }
+.app-shell .source-chip { min-height: 27px; display: inline-flex; align-items: center; padding: 3px 10px; font-size: var(--text-2xs); }
+.app-shell .source-more { min-height: 27px; font-size: var(--text-2xs); }
+.app-shell .source-detail-list { font-size: var(--text-xs); }
 .app-shell .message-actions { margin-top: 6px; }
 .app-shell .message-actions-user { margin-top: 4px; }
-.app-shell .message-action { min-height: 32px; font-size: 11.5px; }
+.app-shell .message-action { min-height: 32px; font-size: var(--text-xs); }
 
 @media (max-width: 760px) {
   .app-shell .message-actions { gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .app-shell .message-actions::-webkit-scrollbar { display: none; }
   .app-shell .message-action { flex: 0 0 auto; min-height: 34px; }
-  .app-shell .composer-editing { font-size: 10.5px; }
+  .app-shell .composer-editing { font-size: var(--text-2xs); }
 }
 
 /* The citations sit on the same closing row as the convert actions. */
@@ -862,7 +862,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10.5px;
+  font-size: var(--text-2xs);
   padding: 2px 7px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--line, #e2e8f0) 60%, transparent);
@@ -885,7 +885,7 @@
   background: var(--card, #fff);
   color: inherit;
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .app-shell .widget-ctrl-btn:disabled {
   opacity: 0.4;
@@ -912,7 +912,7 @@
   background: var(--card, #fff);
   color: inherit;
   cursor: pointer;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
 }
 .app-shell .widget-kv-list {
   display: grid;
@@ -923,7 +923,7 @@
 }
 .app-shell .widget-kv-list dt {
   opacity: 0.65;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .app-shell .widget-kv-list dd {
   margin: 0;
@@ -947,7 +947,7 @@
   line-height: 1.1;
 }
 .app-shell .widget-kpi-sub {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   opacity: 0.78;
 }
 .app-shell .widget-bar-list {
@@ -1009,7 +1009,7 @@
   margin-bottom: 8px;
 }
 .app-shell .widget-plan-badge {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   font-weight: 700;
   padding: 2px 9px;
   border-radius: 999px;
@@ -1062,7 +1062,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
 }
 .app-shell .widget-skel-line {
   height: 11px;

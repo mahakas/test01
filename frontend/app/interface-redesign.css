@@ -74,7 +74,7 @@
 .account-page-shell .settings-stack { gap: 20px; }
 .account-page-shell .settings-row { min-height: 68px; padding: 16px 0; gap: 24px; }
 .account-page-shell .settings-row-label b { font-size: 13px; }
-.account-page-shell .settings-row-label small { max-width: 620px; font-size: 11px; line-height: 1.8; }
+.account-page-shell .settings-row-label small { max-width: 620px; font-size: var(--text-xs); line-height: 1.8; }
 .account-page-shell .settings-select,
 .account-page-shell .account-card :where(input:not([type="checkbox"]):not([type="color"]):not([type="radio"]):not([type="range"]), select, textarea) {
   min-height: var(--ui-control-height);

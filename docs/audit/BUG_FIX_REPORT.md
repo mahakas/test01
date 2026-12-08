@@ -53,8 +53,8 @@
 | فایل | `globals.css` (`.primary-button` 38px، `.form-field input` 40px)، `student-redesign.css` (`.send-button` 32px، `.tool-button` 30px) |
 | راه‌حل | مقیاس استاندارد `--control-h-sm: 36px` / `--control-h: 44px` / `--control-h-lg: 52px` + اعمال روی دکمه‌های مشترک و ورودی‌های فرم (44px) |
 | تست مرتبط | `DesignSystem.test.tsx` (توکن‌های کنترل) |
-| نتیجه تست | ✅ سبز |
-| وضعیت | 🟡 FIXED (بخشی) — کنترل‌های ریز داخل ابزارهای فشرده (`.tool-button`/`.send-button` در پوستهٔ چت) عمداً کوچک ماندند (تعادل تراکم)؛ در `DESIGN_SYSTEM.md` ثبت شد |
+| نتیجه تست | ✅ سبز (۶ guard جدید در `DesignSystem.test.tsx` + ۳۷۱/۳۷۱) |
+| وضعیت | ✅ FIXED (دور ۳ — run 9 `47949648435`) — ۲۱ ارتفاع پراکنده (۳۰/۳۲/۳۳/۳۴/۳۸px) به مقیاس منتقل شد (کنترل‌های فشردهٔ چت/نوار ابزار ۳۶px، دکمه‌های اصلی/ورودی‌ها ۴۴px)؛ تأیید بصری: ۰ سرریز افقی در ۱۶۰ صفحه شامل موبایل ۳۹۰px |
 
 ### `BUG-UI-05` — تایپوگرافی ریز و ناهماهنگ (۱۰–۱۱px برای label/ورودی/دکمه)
 | فیلد | مقدار |
@@ -63,8 +63,8 @@
 | فایل | `globals.css` (`.form-field > span` 10px، `.form-field input` 11px، دکمه‌ها 11px، جدول‌ها 10.5px) |
 | راه‌حل | مقیاس تایپوگرافی `--text-2xs..--text-3xl` + اعمال: label 13px، ورودی 15px (ضد zoom)، دکمه 14px، جدول 14px |
 | تست مرتبط | DesignSystem + تست‌های موجود |
-| نتیجه تست | ✅ سبز |
-| وضعیت | 🟡 FIXED (بخشی) — کلاس‌های مشترک همسان شدند؛ مقادیر متنی داخل پنل‌های انفرادی در مهاجرت‌های بعدی (backlog فاز D ادامه‌دار) |
+| نتیجه تست | ✅ سبز (guard «no raw 10-11.5px in migrated layers» + ۳۷۱/۳۷۱) |
+| وضعیت | ✅ FIXED (دور ۳ — run 9 `47949648435`) — ۲۷۴ مقدار خام ۱۰/۱۰.۵/۱۱/۱۱.۵px در `globals.css` (۲۳۱) + `student-redesign.css` (۴۳) + `interface-redesign.css` (۱) به توکن‌های `--text-2xs/--text-xs` تبدیل شد؛ دکمه‌ها ۱۴px، سلول جدول ۱۴px، سرستون ۱۳px |
 
 ### `BUG-UI-06` — رنگ Hardcode در `.danger-button` (`#c54b3e`)
 | فیلد | مقدار |
@@ -106,8 +106,8 @@
 | BUG-UI-01 | High | ✅ FIXED |
 | BUG-UI-02 (UX-DARK-01) | High | 🟡 FIXED (بخشی) — باقی‌مانده آگاهانه/ثبت‌شده |
 | BUG-UI-03 | Medium | ✅ FIXED |
-| BUG-UI-04 | Medium | 🟡 FIXED (بخشی) |
-| BUG-UI-05 | Medium | 🟡 FIXED (بخشی) |
+| BUG-UI-04 | Medium | ✅ FIXED (دور ۳ — run 9) |
+| BUG-UI-05 | Medium | ✅ FIXED (دور ۳ — run 9) |
 | BUG-UI-06 | Low | ✅ FIXED |
 | BUG-UI-07 | Medium | 🟡 FIXED (بخشی — primitiveها آماده؛ مهاجرت صفحات backlog) |
 | BUG-API-01 | Medium | 📋 BACKLOG |
