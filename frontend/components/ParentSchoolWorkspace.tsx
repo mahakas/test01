@@ -949,7 +949,7 @@ export default function ParentSchoolWorkspace() {
                     style={{
                       height: 8,
                       borderRadius: 999,
-                      background: "var(--surface-muted, #e2e8f0)",
+                      background: "var(--surface-muted)",
                       overflow: "hidden",
                     }}
                   >
@@ -1434,7 +1434,7 @@ export default function ParentSchoolWorkspace() {
                             style={{
                               padding: "2px 8px",
                               borderRadius: 999,
-                              background: "var(--surface-muted, #e2e8f0)",
+                              background: "var(--surface-muted)",
                               fontWeight: 600,
                             }}
                           >
@@ -1508,7 +1508,7 @@ export default function ParentSchoolWorkspace() {
                             style={{
                               height: 6,
                               borderRadius: 999,
-                              background: "var(--surface-muted, #e2e8f0)",
+                              background: "var(--surface-muted)",
                               overflow: "hidden",
                             }}
                           >
