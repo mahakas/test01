@@ -279,7 +279,7 @@ async function captureRoutes(
         const inHClip = (el: Element): boolean => {
           for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
             const ox = getComputedStyle(p).overflowX;
-            if (ox === "auto" || ox === "scroll" || ox === "hidden") return true;
+            if (ox === "auto" || ox === "scroll" || ox === "hidden" || ox === "clip") return true;
           }
           return false;
         };
