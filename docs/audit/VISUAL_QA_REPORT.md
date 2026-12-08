@@ -19,8 +19,8 @@ Playwright `results.json`, and uvicorn/next/seed logs.
 
 Evidence runs: 47927491841 (runs 1–6 fixes), 47943185809 (run 7,
 fix_quick), 47944770983 (run 8, persistence + exams crash), 47949648435
-(run 9, control/typography scale), 47956557607 (run 10, BUG-UI-07 step 1), **47961622494 (run 11,
-BUG-UI-07 step 2 — current final state)**.
+(run 9, control/typography scale), 47956557607 (run 10, step 1), 47961622494 (run 11, step 2),
+**47965383943 (run 12, BUG-UI-07 step 3 — current final state)**.
 
 ---
 
@@ -93,6 +93,27 @@ sides (the known `app-exams`/`admin-overview` 404s + one intermittent
 identical rendering. Repo gates: **374/374** tests (DesignSystem 25/25),
 tsc 0, eslint 0, build OK.
 
+## 3d. Round 6 (run 47965383943) — BUG-UI-07 step 3: table family + users-table CSS conflict
+
+- **CSS conflict resolved (honest correction):** `admin-users-table` had a
+  *second, competing* definition block whose raw `9.5px` fonts overrode the
+  token scale applied in round 3 (same specificity, later in `globals.css`).
+  The earlier "headers 13px" claim did not hold for this table until now.
+  Both blocks merged into **one definition**: effective paddings/alignment
+  preserved; th → `--text-sm` (13px), cells 14px, captions → `--text-2xs`.
+- The 9 remaining raw `9.5px` micro fonts swept to `--text-2xs`.
+- `admin-table`/`admin-users-table` share one core rule; scroll wrappers share
+  one core rule. **71** `className` sites across **21 files** migrate to
+  `tableClass("admin"|"users"|"-wrap")`. Three new DesignSystem guards
+  (single definition per sub-element, no raw 9.5px, no raw table classNames).
+
+Run 12 (`capture_base=true`): AFTER **160 pages — 0 overflow, 0 theme
+mismatches, 0 re-applies, 0 goto errors** (console resource errors 8 = the
+known benign set). Visual check `light__desktop__admin-users.png`: headers and
+cells now genuinely on the type scale, table fits its scroll wrapper with no
+overflow. Repo gates: **377/377** tests (DesignSystem 28/28), tsc 0, eslint 0,
+build OK.
+
 ## 3. Fixed in round 3 (run 47949648435) — BUG-UI-04 / BUG-UI-05
 
 **Control heights standardized (BUG-UI-04).** `--control-h-sm` (36px) /
@@ -124,9 +145,8 @@ scale renders correctly.
 1. **8 benign console 404s** (a missing side resource on `app-exams` and
    `admin-overview`, both themes/ports): pages render correctly; the failing
    request should be identified and removed or added.
-2. **BUG-UI-07** (backlog): table family + remaining pages migrate to
-   `components/ui` primitives (button family DONE round 4, card family DONE
-   round 5).
+2. **BUG-UI-07** (backlog): full `<Card>`/`<Table>` component adoption in the
+   53 pages (button/card/table class families DONE rounds 4–6).
 3. **BUG-API-01** (backlog): `authFetch` adoption across 44 files with raw
    `fetch` calls.
 4. **BUG-UI-02 residuals**: topbar/compact layout polish on some student pages
@@ -152,7 +172,7 @@ scale renders correctly.
 - Console errors: **8–9** benign side-resource load errors (section 4.1; the
   `admin-sms` one is intermittent and appears on both sides).
 - Repo gates on the branch: backend `881 passed, 17 skipped, 0 failed`;
-  frontend `374/374` tests (63 files, incl. 25 DesignSystem); `tsc` 0;
+  frontend `377/377` tests (63 files, incl. 28 DesignSystem); `tsc` 0;
   `eslint` 0; `next build` OK.
 
 ## 7. How to reproduce
