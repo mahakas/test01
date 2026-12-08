@@ -287,6 +287,16 @@ describe("BUG-UI-07 guard — table family is centralized (round 3)", () => {
   });
 });
 
+describe("Cross-surface theme consistency", () => {
+  it("public landing page consumes the shared semantic tokens", () => {
+    const landing = fs.readFileSync(path.join(process.cwd(), "components/PublicLandingPage.tsx"), "utf8");
+    expect(landing).toContain("var(--canvas)");
+    expect(landing).toContain("var(--ink)");
+    expect(landing).toContain("var(--teal)");
+    expect(landing).toContain("var(--card)");
+  });
+});
+
 describe("Darsyar Indigo theme contract", () => {
   it("uses the new light and dark brand palettes as the defaults", () => {
     expect(DEFAULT_PREFERENCES.appearance.light.accent).toBe("#4f46e5");
