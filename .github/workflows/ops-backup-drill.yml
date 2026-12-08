@@ -8,8 +8,24 @@ name: ops-backup-drill
 on:
   push:
     branches: [main, gpt, "arena/**"]
+    paths:
+      - "backend/app/services/backup_service.py"
+      - "backend/app/core/config.py"
+      - "backend/tests/test_phase14_ops_backup_alerting.py"
+      - "backend/tests/test_backup*.py"
+      - ".github/workflows/ops-backup-drill.yml"
   pull_request:
+    paths:
+      - "backend/app/services/backup_service.py"
+      - "backend/app/core/config.py"
+      - "backend/tests/test_phase14_ops_backup_alerting.py"
+      - "backend/tests/test_backup*.py"
+      - ".github/workflows/ops-backup-drill.yml"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backup-restore-drill:
