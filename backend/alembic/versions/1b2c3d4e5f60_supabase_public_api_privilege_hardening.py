@@ -16,6 +16,12 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # This migration changes PostgreSQL roles, ACLs, and default privileges.
+    # SQLite is used by a subset of the legacy migration-chain tests and has
+    # no equivalent privilege model; keep those schema-only tests portable.
+    if op.get_bind().dialect.name != "postgresql":
+        return
+
     # The application uses its authenticated backend and a server-side PostgreSQL
     # connection. Do not expose internal application tables to Supabase's browser
     # Data API roles. RLS remains enabled as defense in depth.
