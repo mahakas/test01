@@ -1,0 +1,1603 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.23.5/x64/bin/node",
+      "/home/runner/work/test01/test01/frontend/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.config.ts"
+    ],
+    "configFile": "/home/runner/work/test01/test01/frontend/playwright.config.ts",
+    "rootDir": "/home/runner/work/test01/test01/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/mahakas/test01/commit/95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+        "commitHash": "95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+        "buildHref": "https://github.com/mahakas/test01/actions/runs/48159435874"
+      },
+      "gitCommit": {
+        "shortHash": "95bf3e9",
+        "hash": "95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+        "subject": "fix(a11y): pass student drawer container ref",
+        "body": "fix(a11y): pass student drawer container ref",
+        "author": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796763373000
+        },
+        "committer": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796763373000
+        },
+        "branch": "gpt"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+            "commitHash": "95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/48159435874"
+          },
+          "gitCommit": {
+            "shortHash": "95bf3e9",
+            "hash": "95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+            "subject": "fix(a11y): pass student drawer container ref",
+            "body": "fix(a11y): pass student drawer container ref",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796763373000
+            },
+            "committer": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796763373000
+            },
+            "branch": "gpt"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+            "commitHash": "95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/48159435874"
+          },
+          "gitCommit": {
+            "shortHash": "95bf3e9",
+            "hash": "95bf3e9ff5c1ed5836f974eb1076012cd9a2bb19",
+            "subject": "fix(a11y): pass student drawer container ref",
+            "body": "fix(a11y): pass student drawer container ref",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796763373000
+            },
+            "committer": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796763373000
+            },
+            "branch": "gpt"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "snapshotDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "fa-IR",
+          "timezoneId": "Asia/Tehran",
+          "screenshot": "off",
+          "video": "off",
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "visual-qa.spec.ts",
+      "file": "visual-qa.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "landing",
+          "file": "visual-qa.spec.ts",
+          "line": 333,
+          "column": 6,
+          "specs": [
+            {
+              "title": "public landing desktop",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1703,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-08T20:57:49.280Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-554ddb28b4e393cfaf0a",
+              "file": "visual-qa.spec.ts",
+              "line": 335,
+              "column": 5
+            },
+            {
+              "title": "public landing mobile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1596,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-08T20:57:51.214Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d3f0041ed76de5f5e90e",
+              "file": "visual-qa.spec.ts",
+              "line": 335,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "student light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 347,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 28620,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__app-dashboard",
+                          "duration": 2032
+                        },
+                        {
+                          "title": "shot light__desktop__app-teacher",
+                          "duration": 1265
+                        },
+                        {
+                          "title": "shot light__desktop__app-study",
+                          "duration": 1405
+                        },
+                        {
+                          "title": "shot light__desktop__app-flashcards",
+                          "duration": 1216
+                        },
+                        {
+                          "title": "shot light__desktop__app-exams",
+                          "duration": 1224
+                        },
+                        {
+                          "title": "shot light__desktop__app-deep-solve",
+                          "duration": 1219
+                        },
+                        {
+                          "title": "shot light__desktop__app-mistakes",
+                          "duration": 1198
+                        },
+                        {
+                          "title": "shot light__desktop__app-mastery",
+                          "duration": 1187
+                        },
+                        {
+                          "title": "shot light__desktop__app-notebook",
+                          "duration": 1203
+                        },
+                        {
+                          "title": "shot light__desktop__app-living-book",
+                          "duration": 1216
+                        },
+                        {
+                          "title": "shot light__desktop__app-podcast",
+                          "duration": 1216
+                        },
+                        {
+                          "title": "shot light__desktop__app-progress",
+                          "duration": 1180
+                        },
+                        {
+                          "title": "shot light__desktop__app-analytics",
+                          "duration": 1184
+                        },
+                        {
+                          "title": "shot light__desktop__app-planner",
+                          "duration": 1197
+                        },
+                        {
+                          "title": "shot light__desktop__app-classes",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot light__desktop__app-notifications",
+                          "duration": 1200
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent",
+                          "duration": 1181
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent-school",
+                          "duration": 1202
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-profile",
+                          "duration": 1280
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-appearance",
+                          "duration": 1471
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-billing",
+                          "duration": 1831
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-usage",
+                          "duration": 1199
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:57:52.823Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-87f689acc636949c4278",
+              "file": "visual-qa.spec.ts",
+              "line": 348,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 356,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 17542,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__admin-overview",
+                          "duration": 2093
+                        },
+                        {
+                          "title": "shot light__desktop__admin-users",
+                          "duration": 1401
+                        },
+                        {
+                          "title": "shot light__desktop__admin-credits",
+                          "duration": 1295
+                        },
+                        {
+                          "title": "shot light__desktop__admin-sms",
+                          "duration": 1467
+                        },
+                        {
+                          "title": "shot light__desktop__admin-exams",
+                          "duration": 1302
+                        },
+                        {
+                          "title": "shot light__desktop__admin-rag",
+                          "duration": 1281
+                        },
+                        {
+                          "title": "shot light__desktop__admin-agents",
+                          "duration": 1326
+                        },
+                        {
+                          "title": "shot light__desktop__admin-widgets",
+                          "duration": 1673
+                        },
+                        {
+                          "title": "shot light__desktop__admin-education",
+                          "duration": 1459
+                        },
+                        {
+                          "title": "shot light__desktop__admin-roles",
+                          "duration": 1329
+                        },
+                        {
+                          "title": "shot light__desktop__admin-providers",
+                          "duration": 1343
+                        },
+                        {
+                          "title": "shot light__desktop__admin-observability",
+                          "duration": 1257
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:58:21.453Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-993f4ec47bab7326de5c",
+              "file": "visual-qa.spec.ts",
+              "line": 357,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "parent light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 365,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture parent routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4373,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__parent-home",
+                          "duration": 1722
+                        },
+                        {
+                          "title": "shot light__desktop__parent-school",
+                          "duration": 1309
+                        },
+                        {
+                          "title": "shot light__desktop__parent-notifications",
+                          "duration": 1189
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:58:39.003Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-90ea449c55440523f2a0",
+              "file": "visual-qa.spec.ts",
+              "line": 366,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "teacher light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 375,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture teacher routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4225,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__teacher-home",
+                          "duration": 1693
+                        },
+                        {
+                          "title": "shot light__desktop__teacher-classes",
+                          "duration": 1186
+                        },
+                        {
+                          "title": "shot light__desktop__teacher-notifications",
+                          "duration": 1213
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:58:43.382Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-8a716fa1c46b629f750a",
+              "file": "visual-qa.spec.ts",
+              "line": 376,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 347,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26172,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__app-dashboard",
+                          "duration": 1769
+                        },
+                        {
+                          "title": "shot light__mobile__app-teacher",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot light__mobile__app-study",
+                          "duration": 1231
+                        },
+                        {
+                          "title": "shot light__mobile__app-flashcards",
+                          "duration": 1151
+                        },
+                        {
+                          "title": "shot light__mobile__app-exams",
+                          "duration": 1160
+                        },
+                        {
+                          "title": "shot light__mobile__app-deep-solve",
+                          "duration": 1140
+                        },
+                        {
+                          "title": "shot light__mobile__app-mistakes",
+                          "duration": 1162
+                        },
+                        {
+                          "title": "shot light__mobile__app-mastery",
+                          "duration": 1137
+                        },
+                        {
+                          "title": "shot light__mobile__app-notebook",
+                          "duration": 1148
+                        },
+                        {
+                          "title": "shot light__mobile__app-living-book",
+                          "duration": 1135
+                        },
+                        {
+                          "title": "shot light__mobile__app-podcast",
+                          "duration": 1150
+                        },
+                        {
+                          "title": "shot light__mobile__app-progress",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot light__mobile__app-analytics",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot light__mobile__app-planner",
+                          "duration": 1153
+                        },
+                        {
+                          "title": "shot light__mobile__app-classes",
+                          "duration": 1164
+                        },
+                        {
+                          "title": "shot light__mobile__app-notifications",
+                          "duration": 1166
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent-school",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-profile",
+                          "duration": 1177
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-appearance",
+                          "duration": 1228
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-billing",
+                          "duration": 1155
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-usage",
+                          "duration": 1157
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:58:47.623Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-4cae94cc7091365474dd",
+              "file": "visual-qa.spec.ts",
+              "line": 348,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 356,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15654,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__admin-overview",
+                          "duration": 1893
+                        },
+                        {
+                          "title": "shot light__mobile__admin-users",
+                          "duration": 1236
+                        },
+                        {
+                          "title": "shot light__mobile__admin-credits",
+                          "duration": 1212
+                        },
+                        {
+                          "title": "shot light__mobile__admin-sms",
+                          "duration": 1272
+                        },
+                        {
+                          "title": "shot light__mobile__admin-exams",
+                          "duration": 1227
+                        },
+                        {
+                          "title": "shot light__mobile__admin-rag",
+                          "duration": 1196
+                        },
+                        {
+                          "title": "shot light__mobile__admin-agents",
+                          "duration": 1255
+                        },
+                        {
+                          "title": "shot light__mobile__admin-widgets",
+                          "duration": 1475
+                        },
+                        {
+                          "title": "shot light__mobile__admin-education",
+                          "duration": 1205
+                        },
+                        {
+                          "title": "shot light__mobile__admin-roles",
+                          "duration": 1196
+                        },
+                        {
+                          "title": "shot light__mobile__admin-providers",
+                          "duration": 1220
+                        },
+                        {
+                          "title": "shot light__mobile__admin-observability",
+                          "duration": 1191
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:59:13.811Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-9a253cd40589119d80cf",
+              "file": "visual-qa.spec.ts",
+              "line": 357,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "parent light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 365,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture parent routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4152,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__parent-home",
+                          "duration": 1658
+                        },
+                        {
+                          "title": "shot light__mobile__parent-school",
+                          "duration": 1198
+                        },
+                        {
+                          "title": "shot light__mobile__parent-notifications",
+                          "duration": 1152
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:59:29.475Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-a3b40d1d2f5bb625a75b",
+              "file": "visual-qa.spec.ts",
+              "line": 366,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "teacher light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 375,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture teacher routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4042,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__teacher-home",
+                          "duration": 1634
+                        },
+                        {
+                          "title": "shot light__mobile__teacher-classes",
+                          "duration": 1115
+                        },
+                        {
+                          "title": "shot light__mobile__teacher-notifications",
+                          "duration": 1165
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:59:33.634Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-62712ccb4bc5f6024dc1",
+              "file": "visual-qa.spec.ts",
+              "line": 376,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 347,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26645,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__app-dashboard",
+                          "duration": 2335
+                        },
+                        {
+                          "title": "shot dark__desktop__app-teacher",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot dark__desktop__app-study",
+                          "duration": 1206
+                        },
+                        {
+                          "title": "shot dark__desktop__app-flashcards",
+                          "duration": 1160
+                        },
+                        {
+                          "title": "shot dark__desktop__app-exams",
+                          "duration": 1155
+                        },
+                        {
+                          "title": "shot dark__desktop__app-deep-solve",
+                          "duration": 1145
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mistakes",
+                          "duration": 1148
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mastery",
+                          "duration": 1132
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notebook",
+                          "duration": 1136
+                        },
+                        {
+                          "title": "shot dark__desktop__app-living-book",
+                          "duration": 1132
+                        },
+                        {
+                          "title": "shot dark__desktop__app-podcast",
+                          "duration": 1131
+                        },
+                        {
+                          "title": "shot dark__desktop__app-progress",
+                          "duration": 1134
+                        },
+                        {
+                          "title": "shot dark__desktop__app-analytics",
+                          "duration": 1134
+                        },
+                        {
+                          "title": "shot dark__desktop__app-planner",
+                          "duration": 1153
+                        },
+                        {
+                          "title": "shot dark__desktop__app-classes",
+                          "duration": 1130
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notifications",
+                          "duration": 1151
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent-school",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-profile",
+                          "duration": 1178
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-appearance",
+                          "duration": 1225
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-billing",
+                          "duration": 1185
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-usage",
+                          "duration": 1126
+                        }
+                      ],
+                      "startTime": "2026-12-08T20:59:37.683Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d15fc0bfd27b6018a3c3",
+              "file": "visual-qa.spec.ts",
+              "line": 348,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 356,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15819,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__admin-overview",
+                          "duration": 2357
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-users",
+                          "duration": 1243
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-credits",
+                          "duration": 1204
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-sms",
+                          "duration": 1234
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-exams",
+                          "duration": 1177
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-rag",
+                          "duration": 1188
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-agents",
+                          "duration": 1203
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-widgets",
+                          "duration": 1346
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-education",
+                          "duration": 1231
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-roles",
+                          "duration": 1218
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-providers",
+                          "duration": 1198
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-observability",
+                          "duration": 1166
+                        }
+                      ],
+                      "startTime": "2026-12-08T21:00:04.335Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-e145b1ea78002c31b290",
+              "file": "visual-qa.spec.ts",
+              "line": 357,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "parent dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 365,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture parent routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4233,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__parent-home",
+                          "duration": 1623
+                        },
+                        {
+                          "title": "shot dark__desktop__parent-school",
+                          "duration": 1170
+                        },
+                        {
+                          "title": "shot dark__desktop__parent-notifications",
+                          "duration": 1126
+                        }
+                      ],
+                      "startTime": "2026-12-08T21:00:20.159Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-8053b5ab78a07cba6378",
+              "file": "visual-qa.spec.ts",
+              "line": 366,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "teacher dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 375,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture teacher routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4021,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__teacher-home",
+                          "duration": 1626
+                        },
+                        {
+                          "title": "shot dark__desktop__teacher-classes",
+                          "duration": 1130
+                        },
+                        {
+                          "title": "shot dark__desktop__teacher-notifications",
+                          "duration": 1135
+                        }
+                      ],
+                      "startTime": "2026-12-08T21:00:24.398Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-2bfe469cae3b628d8602",
+              "file": "visual-qa.spec.ts",
+              "line": 376,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 347,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 25496,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__app-dashboard",
+                          "duration": 1739
+                        },
+                        {
+                          "title": "shot dark__mobile__app-teacher",
+                          "duration": 1125
+                        },
+                        {
+                          "title": "shot dark__mobile__app-study",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot dark__mobile__app-flashcards",
+                          "duration": 1117
+                        },
+                        {
+                          "title": "shot dark__mobile__app-exams",
+                          "duration": 1156
+                        },
+                        {
+                          "title": "shot dark__mobile__app-deep-solve",
+                          "duration": 1109
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mistakes",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mastery",
+                          "duration": 1117
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notebook",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot dark__mobile__app-living-book",
+                          "duration": 1118
+                        },
+                        {
+                          "title": "shot dark__mobile__app-podcast",
+                          "duration": 1115
+                        },
+                        {
+                          "title": "shot dark__mobile__app-progress",
+                          "duration": 1099
+                        },
+                        {
+                          "title": "shot dark__mobile__app-analytics",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot dark__mobile__app-planner",
+                          "duration": 1154
+                        },
+                        {
+                          "title": "shot dark__mobile__app-classes",
+                          "duration": 1114
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notifications",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent",
+                          "duration": 1115
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent-school",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-profile",
+                          "duration": 1159
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-appearance",
+                          "duration": 1169
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-billing",
+                          "duration": 1129
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-usage",
+                          "duration": 1090
+                        }
+                      ],
+                      "startTime": "2026-12-08T21:00:28.434Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-2df87da8f74bd418d5fa",
+              "file": "visual-qa.spec.ts",
+              "line": 348,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 356,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14832,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__admin-overview",
+                          "duration": 1790
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-users",
+                          "duration": 1198
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-credits",
+                          "duration": 1165
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-sms",
+                          "duration": 1205
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-exams",
+                          "duration": 1155
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-rag",
+                          "duration": 1156
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-agents",
+                          "duration": 1187
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-widgets",
+                          "duration": 1300
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-education",
+                          "duration": 1164
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-roles",
+                          "duration": 1179
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-providers",
+                          "duration": 1152
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-observability",
+                          "duration": 1128
+                        }
+                      ],
+                      "startTime": "2026-12-08T21:00:53.939Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-478be2042df2d420bfca",
+              "file": "visual-qa.spec.ts",
+              "line": 357,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "parent dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 365,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture parent routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4035,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__parent-home",
+                          "duration": 1606
+                        },
+                        {
+                          "title": "shot dark__mobile__parent-school",
+                          "duration": 1159
+                        },
+                        {
+                          "title": "shot dark__mobile__parent-notifications",
+                          "duration": 1138
+                        }
+                      ],
+                      "startTime": "2026-12-08T21:01:08.779Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-ff1d09e9fff2b6056d27",
+              "file": "visual-qa.spec.ts",
+              "line": 366,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "teacher dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 375,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture teacher routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3977,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__teacher-home",
+                          "duration": 1603
+                        },
+                        {
+                          "title": "shot dark__mobile__teacher-classes",
+                          "duration": 1113
+                        },
+                        {
+                          "title": "shot dark__mobile__teacher-notifications",
+                          "duration": 1134
+                        }
+                      ],
+                      "startTime": "2026-12-08T21:01:12.821Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-a955ce6a8e7a9853df8d",
+              "file": "visual-qa.spec.ts",
+              "line": 376,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T20:57:48.888Z",
+    "duration": 207954.99800000002,
+    "expected": 18,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
