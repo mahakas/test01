@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { Archive, Bell, RefreshCw, ShieldAlert } from "lucide-react";
 import { buttonClass, cardClass } from "@/components/ui";
 
@@ -60,18 +61,24 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [oRes, rRes, lRes] = await Promise.all([
-        fetch("/api/v1/admin/classrooms/overview", { headers: authHeaders }),
-        fetch("/api/v1/admin/classrooms?limit=50", { headers: authHeaders }),
-        fetch("/api/v1/admin/classrooms/parent-links?limit=50", { headers: authHeaders }),
+      const [oRes, rRes, lRes] = await Promise.allSettled([
+        api.get("/api/v1/admin/classrooms/overview", { headers: authHeaders }),
+        api.get("/api/v1/admin/classrooms?limit=50", { headers: authHeaders }),
+        api.get("/api/v1/admin/classrooms/parent-links?limit=50", { headers: authHeaders }),
       ]);
-      if (oRes.status === 401 || rRes.status === 401 || lRes.status === 401) {
+      if (
+        (oRes.status === "rejected" && oRes.reason instanceof ApiError && oRes.reason.status === 401) ||
+        (rRes.status === "rejected" && rRes.reason instanceof ApiError && rRes.reason.status === 401) ||
+        (lRes.status === "rejected" && lRes.reason instanceof ApiError && lRes.reason.status === 401)
+      ) {
         onUnauthorized?.();
         return;
       }
-      if (oRes.ok) setOverview((await oRes.json()) as Overview);
-      if (rRes.ok) setRooms(((await rRes.json()) as { items?: AdminRoom[] }).items ?? []);
-      if (lRes.ok) setLinks(((await lRes.json()) as { items?: AdminLink[] }).items ?? []);
+      if (oRes.status === "fulfilled") setOverview(oRes.value as Overview);
+      if (rRes.status === "fulfilled")
+        setRooms(((rRes.value as { items?: AdminRoom[] }).items ?? []) as AdminRoom[]);
+      if (lRes.status === "fulfilled")
+        setLinks(((lRes.value as { items?: AdminLink[] }).items ?? []) as AdminLink[]);
     } finally {
       setLoading(false);
     }
@@ -88,50 +95,54 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
   }, [loadAll]);
 
   const toggleArchive = async (room: AdminRoom) => {
-    const res = await fetch(`/api/v1/admin/classrooms/${encodeURIComponent(room.id)}`, {
-      method: "PATCH",
-      headers: { ...authHeaders, "Content-Type": "application/json" },
-      body: JSON.stringify({ is_archived: !room.is_archived, is_active: room.is_archived }),
-    });
-    if (res.ok) {
+    try {
+      await api.patch(
+        `/api/v1/admin/classrooms/${encodeURIComponent(room.id)}`,
+        { is_archived: !room.is_archived, is_active: room.is_archived },
+        { headers: authHeaders },
+      );
       setBanner(`وضعیت کلاس «${room.title}» به‌روزرسانی شد.`);
       void loadAll();
+    } catch {
+      // preserved: silent on failure (old code only acted on res.ok)
     }
   };
 
   const revokeLink = async (linkId: string) => {
-    const res = await fetch(
-      `/api/v1/admin/classrooms/parent-links/${encodeURIComponent(linkId)}/revoke`,
-      { method: "POST", headers: authHeaders },
-    );
-    if (res.ok) {
+    try {
+      await api.post(`/api/v1/admin/classrooms/parent-links/${encodeURIComponent(linkId)}/revoke`, undefined, {
+        headers: authHeaders,
+      });
       setBanner("اتصال والد-فرزند با ثبت در Audit Log لغو شد.");
       void loadAll();
+    } catch {
+      // preserved: silent on failure
     }
   };
 
   const sendBroadcast = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!bcTitle.trim() || !bcBody.trim()) return;
-    const res = await fetch("/api/v1/admin/classrooms/notifications/broadcast", {
-      method: "POST",
-      headers: { ...authHeaders, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        target_role: bcRole,
-        category: bcCategory,
-        title: bcTitle.trim(),
-        body: bcBody.trim(),
-        channels: ["in_app"],
-      }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { recipients: number; sent: number; suppressed: number };
+    try {
+      const data = await api.post<{ recipients: number; sent: number; suppressed: number }>(
+        "/api/v1/admin/classrooms/notifications/broadcast",
+        {
+          target_role: bcRole,
+          category: bcCategory,
+          title: bcTitle.trim(),
+          body: bcBody.trim(),
+          channels: ["in_app"],
+        },
+        { headers: authHeaders },
+      );
       setBcTitle("");
       setBcBody("");
       setBanner(
         `اطلاعیه ارسال شد: ${data.sent} ارسال‌شده، ${data.suppressed} متوقف‌شده به‌دلیل خاموش بودن ترجیح کاربر (از ${data.recipients} مخاطب).`,
       );
       void loadAll();
+    } catch {
+      // preserved: silent on failure (old code only acted on res.ok)
     }
   };
 
