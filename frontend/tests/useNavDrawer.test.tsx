@@ -44,6 +44,11 @@ function renderDrawer(open: boolean, opts: { scrollLockQuery?: string } = {}) {
       { ref: container, "data-testid": "drawer-container", tabIndex: -1 },
       createElement("button", { ref: closeBtn, "data-testid": "drawer-close", type: "button" }),
       createElement("a", { href: "/inside", "data-testid": "drawer-last" }, "آخرین لینک"),
+      createElement(
+        "div",
+        { "aria-hidden": "true" },
+        createElement("button", { type: "button", "data-testid": "aria-hidden-control" }),
+      ),
     );
   };
   const view = render(createElement(Harness));
