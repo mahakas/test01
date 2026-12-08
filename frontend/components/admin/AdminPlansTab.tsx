@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Coins, Crown, LoaderCircle, RefreshCw, Save } from "lucide-react";
 import { buildAuthHeaders, formatFaNumber, type BillingSettingsData } from "@/components/admin/adminTypes";
@@ -42,21 +43,19 @@ export default function AdminPlansTab({
       setBillingLoading(true);
       setBillingError("");
       try {
-        const response = await fetch("/api/v1/admin/billing", {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: buildAuthHeaders(token),
-        });
-        if (response.status === 401) {
-          lockAdminPanel();
-          return;
+        let payload: { settings?: BillingSettingsData; plans?: PlanItem[] };
+        try {
+          payload = await api.get("/api/v1/admin/billing", {
+            headers: buildAuthHeaders(token),
+            fallbackMessage: "خطا در دریافت تنظیمات پلن‌ها",
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
+          }
+          throw e;
         }
-        const payload = (await response.json()) as {
-          settings?: BillingSettingsData;
-          plans?: PlanItem[];
-          detail?: string;
-        };
-        if (!response.ok) throw new Error(payload.detail ?? "خطا در دریافت تنظیمات پلن‌ها");
         if (payload.settings) setBillingSettings(payload.settings);
         if (payload.plans) setPlans(payload.plans);
       } catch (cause) {
@@ -88,18 +87,19 @@ export default function AdminPlansTab({
     setBillingError("");
     setBillingMessage("");
     try {
-      const response = await fetch("/api/v1/admin/billing/settings", {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...buildAuthHeaders(token) },
-        body: JSON.stringify(billingSettings),
-      });
-      if (response.status === 401) {
-        lockAdminPanel();
-        return;
+      let payload: { settings?: BillingSettingsData };
+      try {
+        payload = await api.put("/api/v1/admin/billing/settings", billingSettings, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "ذخیره تنظیمات توکن انجام نشد",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
-      const payload = (await response.json()) as { settings?: BillingSettingsData; detail?: string };
-      if (!response.ok) throw new Error(payload.detail ?? "ذخیره تنظیمات توکن انجام نشد");
       if (payload.settings) setBillingSettings(payload.settings);
       setBillingMessage("قیمت توکن و تنظیمات هدیه ثبت‌نام با موفقیت ذخیره شد.");
     } catch (cause) {
@@ -115,11 +115,9 @@ export default function AdminPlansTab({
     setBillingError("");
     setBillingMessage("");
     try {
-      const response = await fetch(`/api/v1/admin/billing/plans/${plan.code}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...buildAuthHeaders(token) },
-        body: JSON.stringify({
+      let payload: { plan?: PlanItem };
+      try {
+        payload = await api.put(`/api/v1/admin/billing/plans/${plan.code}`, {
           name: plan.name,
           description: plan.description,
           price_toman: Number(plan.price_toman),
@@ -127,14 +125,17 @@ export default function AdminPlansTab({
           duration_days: Number(plan.duration_days),
           storage_quota_bytes: Number(plan.storage_quota_bytes || 104_857_600),
           is_active: plan.is_active,
-        }),
-      });
-      if (response.status === 401) {
-        lockAdminPanel();
-        return;
+        }, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "ذخیره پلن انجام نشد",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
-      const payload = (await response.json()) as { plan?: PlanItem; detail?: string };
-      if (!response.ok) throw new Error(payload.detail ?? "ذخیره پلن انجام نشد");
       if (payload.plan) {
         setPlans((prev) => prev.map((item) => (item.code === plan.code ? payload.plan! : item)));
       }

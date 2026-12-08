@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { CheckCircle2, LoaderCircle, Lock, RefreshCw, Save, ShieldCheck } from "lucide-react";
 import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
@@ -74,19 +75,16 @@ export default function AdminRbacMatrixSection({
   const [notice, setNotice] = useState("");
 
   const fetchMatrix = useCallback(async () => {
-    const res = await fetch("/api/v1/admin/roles/matrix", {
-      cache: "no-store",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (res.status === 401 || res.status === 403) {
-      onUnauthorized();
-      return null;
+    let payload: unknown;
+    try {
+      payload = await api.get("/api/v1/admin/roles/matrix", { headers: authHeaders });
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+        onUnauthorized();
+        return null;
+      }
+      throw e;
     }
-    if (!res.ok) {
-      throw new Error("matrix load failed");
-    }
-    const payload = (await res.json()) as unknown;
     if (!isMatrixPayload(payload)) return null;
     return payload;
   }, [authHeaders, onUnauthorized]);
@@ -157,29 +155,24 @@ export default function AdminRbacMatrixSection({
     setError("");
     setNotice("");
     try {
-      const res = await fetch(`/api/v1/admin/roles/${encodeURIComponent(role.code)}/permissions`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Reauth-Password": reauthPassword,
-          ...authHeaders,
-        },
-        body: JSON.stringify({ permissions: draft[role.code] ?? [] }),
-      });
-      if (res.status === 401) {
-        const payload = (await res.json().catch(() => ({}))) as { detail?: string };
-        setError(payload.detail ?? "رمز تأیید هویت نامعتبر یا نشست منقضی است.");
-        return;
-      }
-      const payload = (await res.json().catch(() => ({}))) as {
-        permissions?: string[];
-        added?: string[];
-        removed?: string[];
-        detail?: string;
-      };
-      if (!res.ok) {
-        throw new Error(payload.detail ?? "ذخیرهٔ مجوزهای نقش انجام نشد.");
+      let payload: { permissions?: string[]; added?: string[]; removed?: string[] };
+      try {
+        payload = await api.put(`/api/v1/admin/roles/${encodeURIComponent(role.code)}/permissions`, {
+          permissions: draft[role.code] ?? [],
+        }, {
+          headers: authHeaders,
+          extraHeaders: { "X-Reauth-Password": reauthPassword },
+          fallbackMessage: "ذخیرهٔ مجوزهای نقش انجام نشد.",
+        });
+      } catch (e) {
+        // Preserved quirk: a 401 here means the reauth password was wrong or the
+        // session expired — show its detail, do NOT auto-lock the panel.
+        if (e instanceof ApiError && e.status === 401) {
+          const detail = (e.payload as { detail?: string } | null)?.detail;
+          setError(detail ?? "رمز تأیید هویت نامعتبر یا نشست منقضی است.");
+          return;
+        }
+        throw e;
       }
       const updated = payload.permissions ?? [];
       setData((prev) =>

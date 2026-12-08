@@ -88,6 +88,9 @@ export default function AdminGate({
           legacy_login_enabled?: boolean;
         };
         const readSession = async (sessionToken: string | null) => {
+          // NOTE (BUG-API-01): auth/session, auth/login and auth/logout intentionally stay
+          // on raw fetch — a 401 here means bad credentials/expired login, not an API session
+          // to auto-expire, so the apiClient session-expired event must not fire for them.
           const response = await fetch("/api/v1/admin/auth/session", {
             credentials: "same-origin",
             headers: sessionToken

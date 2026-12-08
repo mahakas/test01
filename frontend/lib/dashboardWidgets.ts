@@ -1,6 +1,6 @@
 /** Strict client types & helpers for the Phase 3 Dashboard Widget system (T3.1–T3.4). */
 
-import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
+import { api } from "@/lib/apiClient";
 
 export type WidgetKey =
   | "academic_identity"
@@ -284,48 +284,32 @@ export type AdminWidgetsPayload = {
 };
 
 export async function fetchDashboardWidgets(signal?: AbortSignal): Promise<DashboardWidgetsPayload> {
-  const res = await fetch("/api/v1/dashboard/widgets", {
-    credentials: "same-origin",
-    cache: "no-store",
+  const body = await api.get<DashboardWidgetsPayload>("/api/v1/dashboard/widgets", {
     signal,
+    fallbackMessage: "بارگذاری ویجت‌های داشبورد ناموفق بود.",
   });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body || !Array.isArray((body as DashboardWidgetsPayload).widgets)) {
-    throw new Error(detailToMessage(body, "بارگذاری ویجت‌های داشبورد ناموفق بود."));
+  if (!Array.isArray(body.widgets)) {
+    throw new Error("بارگذاری ویجت‌های داشبورد ناموفق بود.");
   }
-  return body as DashboardWidgetsPayload;
-}
-
-async function mutationHeaders(): Promise<Record<string, string>> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  const csrf = await ensureCsrfToken().catch(() => null);
-  if (csrf) headers["X-CSRF-Token"] = csrf;
-  return headers;
+  return body;
 }
 
 export async function saveDashboardLayout(items: LayoutSaveItem[]): Promise<DashboardWidgetsPayload> {
-  const res = await fetch("/api/v1/dashboard/layout", {
-    method: "PUT",
-    credentials: "same-origin",
-    headers: await mutationHeaders(),
-    body: JSON.stringify({ items }),
+  const body = await api.put<DashboardWidgetsPayload>("/api/v1/dashboard/layout", { items }, {
+    fallbackMessage: "ذخیرهٔ چیدمان داشبورد ناموفق بود.",
   });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body || !Array.isArray((body as DashboardWidgetsPayload).widgets)) {
-    throw new Error(detailToMessage(body, "ذخیرهٔ چیدمان داشبورد ناموفق بود."));
+  if (!Array.isArray(body.widgets)) {
+    throw new Error("ذخیرهٔ چیدمان داشبورد ناموفق بود.");
   }
-  return body as DashboardWidgetsPayload;
+  return body;
 }
 
 export async function resetDashboardLayout(): Promise<DashboardWidgetsPayload> {
-  const res = await fetch("/api/v1/dashboard/layout/reset", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: await mutationHeaders(),
+  const body = await api.post<DashboardWidgetsPayload>("/api/v1/dashboard/layout/reset", undefined, {
+    fallbackMessage: "بازنشانی چیدمان داشبورد ناموفق بود.",
   });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body || !Array.isArray((body as DashboardWidgetsPayload).widgets)) {
-    throw new Error(detailToMessage(body, "بازنشانی چیدمان داشبورد ناموفق بود."));
+  if (!Array.isArray(body.widgets)) {
+    throw new Error("بازنشانی چیدمان داشبورد ناموفق بود.");
   }
-  return body as DashboardWidgetsPayload;
+  return body;
 }
