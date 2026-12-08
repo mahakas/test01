@@ -23,6 +23,7 @@ import {
   type OverviewFilterOptions,
   type OverviewFiltersState,
 } from "@/lib/adminOverviewReports";
+import JalaliDateHint from "@/components/JalaliDateHint";
 import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
 type Props = {
@@ -212,12 +213,15 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
                 ))}
               </select>
             ) : (
-              <input
-                type="date"
-                value={draft[key]}
-                onChange={onField(key)}
-                data-testid={`ovr-${key}`}
-              />
+              <>
+                <input
+                  type="date"
+                  value={draft[key]}
+                  onChange={onField(key)}
+                  data-testid={`ovr-${key}`}
+                />
+                <JalaliDateHint value={String(draft[key] ?? "")} />
+              </>
             )}
           </label>
         ))}

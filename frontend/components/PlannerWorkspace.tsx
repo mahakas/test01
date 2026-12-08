@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Calendar, CheckCircle2, Circle, Plus, Sparkles, Target, Trash2 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
+import JalaliDateHint from "@/components/JalaliDateHint";
 import { buttonClass, cardClass } from "@/components/ui";
 
 type StudyTask = {
@@ -235,13 +236,16 @@ export default function PlannerWorkspace() {
             placeholder="عنوان امتحان هدف (اختیاری)"
             style={{ flex: "1 1 180px", padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
           />
-          <input
-            type="date"
-            aria-label="تاریخ امتحان"
-            value={examDate}
-            onChange={(e) => setExamDate(e.target.value)}
-            style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
-          />
+          <span className="jalali-date-field">
+            <input
+              type="date"
+              aria-label="تاریخ امتحان"
+              value={examDate}
+              onChange={(e) => setExamDate(e.target.value)}
+              style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+            />
+            <JalaliDateHint value={examDate} />
+          </span>
           <button type="button" className={buttonClass("primary")} onClick={() => void handleGenerate()}>
             <Sparkles size={15} /> ساخت برنامهٔ ۷روزه
           </button>
@@ -276,13 +280,16 @@ export default function PlannerWorkspace() {
             required
             style={{ flex: "2 1 200px", padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
           />
-          <input
-            type="date"
-            required
-            value={targetDate}
-            onChange={(e) => setTargetDate(e.target.value)}
-            style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
-          />
+          <span className="jalali-date-field">
+            <input
+              type="date"
+              required
+              value={targetDate}
+              onChange={(e) => setTargetDate(e.target.value)}
+              style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+            />
+            <JalaliDateHint value={targetDate} />
+          </span>
           <input
             type="number"
             step="0.25"
@@ -374,12 +381,15 @@ export default function PlannerWorkspace() {
                   required
                   style={{ flex: "2 1 200px", padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
                 />
-                <input
-                  type="date"
-                  value={newTaskDate}
-                  onChange={(e) => setNewTaskDate(e.target.value)}
-                  style={{ padding: "6px 8px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
-                />
+                <span className="jalali-date-field">
+                  <input
+                    type="date"
+                    value={newTaskDate}
+                    onChange={(e) => setNewTaskDate(e.target.value)}
+                    style={{ padding: "6px 8px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                  />
+                  <JalaliDateHint value={newTaskDate} />
+                </span>
                 <select
                   value={newTaskType}
                   onChange={(e) => setNewTaskType(e.target.value)}
