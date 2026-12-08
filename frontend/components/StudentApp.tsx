@@ -65,13 +65,13 @@ export default function StudentApp() {
   const [autoMode, setAutoMode] = useState(false);
   const [streamingId, setStreamingId] = useState<string | null>(null);
 
-  const sidebarCloseRef = useRef<HTMLButtonElement | null>(null);
+  const sidebarCloseRef = useRef<HTMLButtonElement | null>(null);\n  const sidebarRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const appliedDefaultModeRef = useRef(false);
 
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
-  useNavDrawer({ open: sidebarOpen, onClose: closeSidebar, focusRef: sidebarCloseRef });
+  useNavDrawer({ open: sidebarOpen, onClose: closeSidebar, focusRef: sidebarCloseRef, containerRef: sidebarRef });
 
   useEffect(() => {
     const markKeyboardNavigation = (event: KeyboardEvent) => {
