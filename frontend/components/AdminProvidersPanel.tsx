@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ensureCsrfToken } from "@/lib/apiClient";
+import { api, ApiError } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
 import {
   AlertTriangle,
@@ -197,52 +197,38 @@ export default function AdminProvidersPanel({
   const [editCaps, setEditCaps] = useState<string[]>([]);
   const [clearEditApiKey, setClearEditApiKey] = useState(false);
 
-  const handle = useCallback(
-    (status: number) => {
-      if (status === 401) onUnauthorized();
-      return status >= 200 && status < 300;
-    },
-    [onUnauthorized],
-  );
-
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [providersRes, routesRes, bgeRes] = await Promise.all([
-        fetch("/api/v1/admin/providers", {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
-        fetch("/api/v1/admin/routes", {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
-        fetch("/api/v1/admin/providers/local-bge-readiness", {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
+      const [providersRes, routesRes, bgeRes] = await Promise.allSettled([
+        api.get<ProviderListPayload>("/api/v1/admin/providers", { headers: authHeaders }),
+        api.get<RouteListPayload>("/api/v1/admin/routes", { headers: authHeaders }),
+        api.get<LocalBgeReadiness>("/api/v1/admin/providers/local-bge-readiness", { headers: authHeaders }),
       ]);
-      if (!handle(providersRes.status) || !handle(routesRes.status)) {
-        setError("دسترسی مدیریت منقضی شده است.");
-        return;
+      for (const r of [providersRes, routesRes]) {
+        if (r.status === "rejected") {
+          if (r.reason instanceof ApiError && r.reason.status === 401) onUnauthorized();
+          setError("دسترسی مدیریت منقضی شده است.");
+          return;
+        }
       }
-      const providerData = (await providersRes.json()) as ProviderListPayload;
+      const providerData = (providersRes as PromiseFulfilledResult<ProviderListPayload>).value;
       setProviders(providerData.providers);
       setProviderTypes(providerData.provider_types);
       setCapabilities(providerData.capabilities);
       setMediaReadiness(providerData.media_generation ?? null);
       setCircuitBreakers(providerData.circuit_breakers ?? null);
-      setRoutePayload((await routesRes.json()) as RouteListPayload);
+      setRoutePayload((routesRes as PromiseFulfilledResult<RouteListPayload>).value);
       setLocalBgeReadiness(
-        bgeRes.ok ? ((await bgeRes.json()) as LocalBgeReadiness) : null,
+        bgeRes.status === "fulfilled" ? bgeRes.value : null,
       );
     } catch {
       setError("بارگذاری تنظیمات ارائه‌دهنده‌ها ناموفق بود.");
     } finally {
       setLoading(false);
     }
-  }, [authHeaders, handle]);
+  }, [authHeaders, onUnauthorized]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -264,22 +250,22 @@ export default function AdminProvidersPanel({
       setError("نام ارائه‌دهنده را وارد کنید.");
       return;
     }
-    const response = await fetch("/api/v1/admin/providers", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json", ...authHeaders },
-      body: JSON.stringify({
-        name: formName.trim(),
-        provider_type: formType,
-        base_url: formBaseUrl.trim() || null,
-        api_key: formApiKey.trim() || null,
-        capabilities: formCaps,
-        is_active: true,
-      }),
-    });
-    if (!handle(response.status)) {
-      const detail = await response.json().catch(() => ({}));
-      setError(detail?.detail ?? "ثبت ارائه‌دهنده ناموفق بود.");
+    try {
+      await api.post(
+        "/api/v1/admin/providers",
+        {
+          name: formName.trim(),
+          provider_type: formType,
+          base_url: formBaseUrl.trim() || null,
+          api_key: formApiKey.trim() || null,
+          capabilities: formCaps,
+          is_active: true,
+        },
+        { headers: authHeaders, fallbackMessage: "ثبت ارائه‌دهنده ناموفق بود." },
+      );
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      setError(e instanceof Error ? e.message : "ثبت ارائه‌دهنده ناموفق بود.");
       return;
     }
     setMessage("ارائه‌دهنده ثبت شد. کلید API فقط رمزنگاری‌شده ذخیره می‌شود.");
@@ -313,20 +299,15 @@ export default function AdminProvidersPanel({
     setError("");
     setMessage("");
     try {
-      const headers: Record<string, string> = { ...authHeaders };
-      const csrf = await ensureCsrfToken().catch(() => null);
-      if (csrf) headers["X-CSRF-Token"] = csrf;
-      const response = await fetch(
-        `/api/v1/admin/providers/${provider.id}/circuit-breaker/reset`,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers,
-        },
-      );
-      if (!handle(response.status)) {
-        const detail = await response.json().catch(() => ({}));
-        setError(detail?.detail ?? "بازنشانی مدار ارائه‌دهنده ناموفق بود.");
+      try {
+        await api.post(
+          `/api/v1/admin/providers/${provider.id}/circuit-breaker/reset`,
+          undefined,
+          { headers: authHeaders, fallbackMessage: "بازنشانی مدار ارائه‌دهنده ناموفق بود." },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) onUnauthorized();
+        setError(e instanceof Error ? e.message : "بازنشانی مدار ارائه‌دهنده ناموفق بود.");
         return;
       }
       const msg = `مدار محافظ (Circuit Breaker) ارائه‌دهندهٔ «${provider.name}» بازنشانی و بسته شد.`;
@@ -353,29 +334,24 @@ export default function AdminProvidersPanel({
     setError("");
     setMessage("");
     try {
-      const response = await fetch(`/api/v1/admin/providers/${editingProviderId}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({
+      await api.put(
+        `/api/v1/admin/providers/${editingProviderId}`,
+        {
           name: editName.trim(),
           provider_type: editType,
           base_url: editBaseUrl.trim() || null,
           capabilities: editCaps,
           api_key: editApiKey.trim() || null,
           clear_api_key: clearEditApiKey,
-        }),
-      });
-      if (!handle(response.status)) {
-        const detail = await response.json().catch(() => ({}));
-        setError(detail?.detail ?? "ویرایش ارائه‌دهنده ناموفق بود.");
-        return;
-      }
+        },
+        { headers: authHeaders, fallbackMessage: "ویرایش ارائه‌دهنده ناموفق بود." },
+      );
       setMessage("تنظیمات ارائه‌دهنده به‌روزرسانی شد.");
       cancelProviderEdit();
       await load();
-    } catch {
-      setError("ذخیرهٔ تغییرات ارائه‌دهنده ناموفق بود.");
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      setError(e instanceof Error ? e.message : "ذخیرهٔ تغییرات ارائه‌دهنده ناموفق بود.");
     } finally {
       setBusyId(null);
     }
@@ -386,16 +362,11 @@ export default function AdminProvidersPanel({
     setError("");
     setMessage("");
     try {
-      const response = await fetch(`/api/v1/admin/providers/${id}/test`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: authHeaders,
-      });
-      if (!handle(response.status)) {
-        toast.error("تست اتصال ناموفق بود.");
-        return;
-      }
-      const payload = await response.json();
+      const payload = await api.post<{ ok: boolean; latency_ms: number; models_count?: number; error?: string }>(
+        `/api/v1/admin/providers/${id}/test`,
+        undefined,
+        { headers: authHeaders, fallbackMessage: "تست اتصال ناموفق بود." },
+      );
       if (payload.ok) {
         toast.success(
           `اتصال موفق (${payload.latency_ms} میلی‌ثانیه${payload.models_count ? ` · ${payload.models_count} مدل` : ""}).`,
@@ -404,6 +375,9 @@ export default function AdminProvidersPanel({
         toast.error(`اتصال برقرار نشد: ${payload.error ?? "خطای نامشخص"}`);
       }
       await load();
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      toast.error("تست اتصال ناموفق بود.");
     } finally {
       setBusyId(null);
     }
@@ -413,13 +387,11 @@ export default function AdminProvidersPanel({
     setModelsBusyId(id);
     setError("");
     try {
-      const response = await fetch(`/api/v1/admin/providers/${id}/models`, {
-        credentials: "same-origin",
+      const payload = await api.get<unknown>(`/api/v1/admin/providers/${id}/models`, {
         headers: authHeaders,
+        fallbackMessage: "بارگذاری فهرست مدل‌ها ناموفق بود.",
       });
-      if (!handle(response.status)) { setError("بارگذاری فهرست مدل‌ها ناموفق بود."); return; }
-      const payload = await response.json();
-      const models = Array.isArray(payload) ? payload : payload?.models;
+      const models = Array.isArray(payload) ? payload : (payload as { models?: unknown })?.models;
       if (!Array.isArray(models)) { setError("پاسخ فهرست مدل‌ها معتبر نیست."); return; }
       setProviderModels((previous) => ({
         ...previous,
@@ -427,8 +399,9 @@ export default function AdminProvidersPanel({
           model && typeof model === "object" && "id" in model ? String(model.id) : "")
           .filter((model: string) => model.length > 0),
       }));
-    } catch {
-      setError("بارگذاری فهرست مدل‌ها ناموفق بود.");
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      setError(e instanceof Error ? e.message : "بارگذاری فهرست مدل‌ها ناموفق بود.");
     } finally { setModelsBusyId(null); }
   }
 
@@ -441,24 +414,20 @@ export default function AdminProvidersPanel({
     setStageError("");
     setStageResult(null);
     try {
-      const response = await fetch(`/api/v1/admin/staging/physics3/${mode}`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ query: stageQuery.trim(), top_k: 3 }),
-      });
-      if (!handle(response.status)) {
-        const detail = await response.json().catch(() => ({}));
-        setStageError(
-          response.status === 403 || response.status === 401
-            ? "این آزمون فقط برای نشست RBAC با نقش super_admin فعال است."
-            : detail?.detail ?? "آزمون staging ناموفق بود.",
-        );
-        return;
+      setStageResult(
+        await api.post<Physics3StagePayload>(
+          `/api/v1/admin/staging/physics3/${mode}`,
+          { query: stageQuery.trim(), top_k: 3 },
+          { headers: authHeaders, fallbackMessage: "آزمون staging ناموفق بود." },
+        ),
+      );
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+        if (e.status === 401) onUnauthorized();
+        setStageError("این آزمون فقط برای نشست RBAC با نقش super_admin فعال است.");
+      } else {
+        setStageError(e instanceof Error ? e.message : "ارتباط با مسیر آزمون staging برقرار نشد.");
       }
-      setStageResult((await response.json()) as Physics3StagePayload);
-    } catch {
-      setStageError("ارتباط با مسیر آزمون staging برقرار نشد.");
     } finally {
       setStageBusyMode(null);
     }
@@ -467,13 +436,14 @@ export default function AdminProvidersPanel({
   async function toggleProvider(provider: AdminProvider) {
     setBusyId(provider.id);
     try {
-      const response = await fetch(`/api/v1/admin/providers/${provider.id}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ is_active: !provider.is_active }),
-      });
-      if (handle(response.status)) await load();
+      await api.put(
+        `/api/v1/admin/providers/${provider.id}`,
+        { is_active: !provider.is_active },
+        { headers: authHeaders },
+      );
+      await load();
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
     } finally {
       setBusyId(null);
     }
@@ -483,17 +453,14 @@ export default function AdminProvidersPanel({
     setBusyId(provider.id);
     setError("");
     try {
-      const response = await fetch(`/api/v1/admin/providers/${provider.id}`, {
-        method: "DELETE",
-        credentials: "same-origin",
+      await api.delete(`/api/v1/admin/providers/${provider.id}`, undefined, {
         headers: authHeaders,
+        fallbackMessage: "حذف ناموفق بود.",
       });
-      if (!handle(response.status)) {
-        const detail = await response.json().catch(() => ({}));
-        setError(detail?.detail ?? "حذف ناموفق بود.");
-        return;
-      }
       await load();
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      setError(e instanceof Error ? e.message : "حذف ناموفق بود.");
     } finally {
       setBusyId(null);
     }
@@ -508,22 +475,22 @@ export default function AdminProvidersPanel({
   ) {
     setError("");
     setMessage("");
-    const response = await fetch("/api/v1/admin/routes", {
-      method: "PUT",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json", ...authHeaders },
-      body: JSON.stringify({
-        feature_key: featureKey,
-        provider_id: providerId,
-        model_name: modelName,
-        temperature,
-        fallback_chain: fallbackChain,
-        is_active: true,
-      }),
-    });
-    if (!handle(response.status)) {
-      const detail = await response.json().catch(() => ({}));
-      setError(detail?.detail ?? "ذخیرهٔ مسیر مدل ناموفق بود.");
+    try {
+      await api.put(
+        "/api/v1/admin/routes",
+        {
+          feature_key: featureKey,
+          provider_id: providerId,
+          model_name: modelName,
+          temperature,
+          fallback_chain: fallbackChain,
+          is_active: true,
+        },
+        { headers: authHeaders, fallbackMessage: "ذخیرهٔ مسیر مدل ناموفق بود." },
+      );
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onUnauthorized();
+      setError(e instanceof Error ? e.message : "ذخیرهٔ مسیر مدل ناموفق بود.");
       return;
     }
     setMessage("مسیر اصلی و زنجیرهٔ جایگزین ذخیره شد.");
