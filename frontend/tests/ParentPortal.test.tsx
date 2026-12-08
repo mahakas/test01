@@ -1,11 +1,23 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import ParentPortalPage from "@/app/app/parent/page";
+import { DEFAULT_PREFERENCES } from "@/lib/preferences";
 
 const mockUseAppContext = vi.fn();
 
 vi.mock("@/components/AppProvider", () => ({
   useAppContext: () => mockUseAppContext(),
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/app/parent",
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    prefetch: vi.fn(),
+  }),
 }));
 
 afterEach(() => {
@@ -16,6 +28,8 @@ describe("ParentPortalPage (/parent)", () => {
   it("prompts logged-out visitors to sign in", () => {
     mockUseAppContext.mockReturnValue({
       user: null,
+      token: null,
+      preferences: DEFAULT_PREFERENCES,
       authReady: true,
       authFetch: vi.fn(),
       openLoginModal: vi.fn(),
@@ -28,6 +42,8 @@ describe("ParentPortalPage (/parent)", () => {
   it("blocks student role with an honest notice and link home", () => {
     mockUseAppContext.mockReturnValue({
       user: { id: "s1", role: "student", full_name: "علی" },
+      token: null,
+      preferences: DEFAULT_PREFERENCES,
       authReady: true,
       authFetch: vi.fn(),
       openLoginModal: vi.fn(),
@@ -66,6 +82,8 @@ describe("ParentPortalPage (/parent)", () => {
     );
     mockUseAppContext.mockReturnValue({
       user: { id: "g1", role: "guardian", full_name: "مریم احمدی" },
+      token: null,
+      preferences: DEFAULT_PREFERENCES,
       authReady: true,
       authFetch,
       openLoginModal: vi.fn(),

@@ -1,7 +1,7 @@
 /*
- * Darsyar Mint — shared visual system
+ * Darsyar Indigo — shared visual system
  * Based on the selected reference: airy pastel canvas, clean white panels,
- * mint-green emphasis, soft elevation and consistent rounded controls.
+ * indigo emphasis, soft elevation and consistent rounded controls.
  * User-selected palette variables remain authoritative; dark mode is preserved.
  * (Token definitions live in app/tokens.css — this file styles the theme only.)
  */
@@ -334,4 +334,116 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .admin-education-card { transition: none; }
   .admin-education-card:hover { transform: none; }
+}
+
+
+/* Darsyar Indigo visual refinement — palette-aware surfaces and restrained
+   elevation. This final layer intentionally replaces the legacy multi-hue
+   pastel wash while preserving each user's selected accent and dark mode. */
+[data-theme="light"] body {
+  background-image:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--teal) 7%, transparent), transparent 36%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--indigo) 5%, transparent), transparent 38%);
+  background-attachment: fixed;
+}
+
+.app-shell {
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--teal) 8%, transparent), transparent 34%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--indigo) 5%, transparent), transparent 36%),
+    var(--canvas);
+}
+
+.app-shell .sidebar {
+  background: color-mix(in srgb, var(--card) 97%, var(--teal-soft));
+  border-color: color-mix(in srgb, var(--line-strong) 72%, transparent);
+  box-shadow: 0 16px 42px rgba(30, 41, 75, .07);
+}
+
+.app-shell .brand-mark {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--teal) 78%, white), var(--teal-dark));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--teal) 22%, transparent);
+}
+
+.app-shell .new-chat-button,
+.app-shell .home-cta {
+  background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--teal) 18%, transparent);
+}
+
+.app-shell .sidebar-item.active {
+  color: var(--teal);
+  background: color-mix(in srgb, var(--teal-soft) 86%, var(--card));
+  box-shadow: inset -3px 0 0 var(--teal);
+}
+
+.app-shell .topbar {
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  border-bottom-color: var(--line);
+}
+
+.app-shell .home-card,
+.app-shell .curriculum-strip,
+.app-shell .composer-box,
+.app-shell .suggestion-grid button {
+  background: color-mix(in srgb, var(--card) 98%, var(--teal-soft));
+  border-color: var(--line);
+}
+
+.app-shell .home-card,
+.app-shell .curriculum-strip {
+  box-shadow: 0 6px 22px rgba(30, 41, 75, .045);
+}
+
+.account-page-shell,
+.admin-shell,
+.admin-login-shell,
+.exam-page {
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--teal) 6%, transparent), transparent 36%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--indigo) 4%, transparent), transparent 38%),
+    var(--canvas);
+}
+
+.account-topbar,
+.admin-topbar,
+.exam-topbar {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border-color: var(--line);
+  box-shadow: 0 4px 18px rgba(30, 41, 75, .035);
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] .app-shell,
+[data-theme="dark"] .account-page-shell,
+[data-theme="dark"] .admin-shell,
+[data-theme="dark"] .admin-login-shell,
+[data-theme="dark"] .exam-page {
+  background: var(--canvas);
+  background-image: none;
+}
+
+[data-theme="dark"] .app-shell .sidebar {
+  background: color-mix(in srgb, var(--card) 96%, var(--teal));
+  border-color: var(--line);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .28);
+}
+
+[data-theme="dark"] .app-shell .topbar,
+[data-theme="dark"] .account-topbar,
+[data-theme="dark"] .admin-topbar,
+[data-theme="dark"] .exam-topbar {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    background: var(--canvas);
+  }
+  .app-shell .sidebar {
+    border-radius: 0;
+    box-shadow: none;
+  }
 }

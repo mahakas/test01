@@ -98,12 +98,20 @@ production PostgreSQL (section 4, step 2). Do this before starting the API.
   - each citation has the same `book_id` (no cross-book references);
   - each `pdf_page_index` exists in that book;
   - each `printed_page_number` equals the stored value.
-- A suspicious result **never blocks** the answer. It is written to `ai_audit_logs` as a `flagged`
-  decision row with `flag_reason=grounding_mismatch` and the issue list.
-- Check failures are logged and never raise into the request path.
-- `record_decision_audit` accepts a `status` argument for this purpose.
-- Tests: correct citations pass, and wrong printed page, cross-book, missing page, and not-ready book
-  are each flagged. A runtime wiring test confirms `run_capability_text` calls the guard.
+- The guard itself is non-raising and writes suspicious results to `ai_audit_logs` as
+  `flagged` decisions with `flag_reason=grounding_mismatch`.
+- Enforcement is selected by the caller: strict textbook-bound calls in
+  `capability_runtime` refuse delivery (HTTP 422) for invalid citations, cross-book references,
+  missing/unapproved pages, and incorrect printed page numbers. Non-strict calls retain
+  flag-only compatibility.
+- **Latest hardening (2026-12-08):** if a strict call cannot run the grounding check because the
+  DB/session/guard is unavailable, it now fails closed with HTTP 503 rather than delivering an
+  unverified answer. Explicit page references in answer text are also checked against the
+  delivered citations; fabricated page numbers are refused.
+- Audit logging remains best-effort so an audit-write outage does not crash the request; this is
+  separate from the source-validation decision.
+- Regression tests: `backend/tests/test_grounding_guard_fail_closed.py` covers unavailable
+  validation, non-strict compatibility, fabricated page rejection, and valid page acceptance.
 
 ### 2.4 Feedback flag ownership
 

@@ -18,6 +18,9 @@ Covers the acceptance criteria of the identity/session security phase:
 
 from __future__ import annotations
 
+import asyncio
+import math
+import os
 import time as _time
 from types import SimpleNamespace
 
@@ -203,48 +206,26 @@ async def test_local_window_expires(monkeypatch):
 
 
 class _FakeRedis:
-    """Minimal async Redis stand-in: one shared store, exactly like one Redis
-    server backing several worker processes."""
+    """Small shared sorted-set fake for the atomic Redis sliding-window script."""
 
-    def __init__(self, store: dict[str, int] | None = None):
-        self.store = store if store is not None else {}
+    def __init__(self):
+        self.zsets: dict[str, dict[str, float]] = {}
+        self.now = 1000.0
 
-    class _Pipeline:
-        def __init__(self, store: dict[str, int]):
-            self.store = store
-            self.ops: list[tuple] = []
-
-        def incr(self, key: str):
-            self.ops.append(("incr", key))
-            return self
-
-        def expire(self, key: str, ttl: int, nx: bool = False):
-            self.ops.append(("expire", key, ttl, nx))
-            return self
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *exc):
-            return False
-
-        async def execute(self):
-            out: list[object] = []
-            for op in self.ops:
-                if op[0] == "incr":
-                    value = self.store.get(op[1], 0) + 1
-                    self.store[op[1]] = value
-                    out.append(value)
-                else:
-                    out.append(True)
-            self.ops = []
-            return out
-
-    def pipeline(self, transaction: bool = True):  # noqa: ARG002 - signature parity
-        return self._Pipeline(self.store)
-
-    async def ttl(self, key: str):
-        return 60
+    async def eval(self, script, numkeys, key, window, limit, member):  # noqa: ARG002
+        window = float(window)
+        limit = int(limit)
+        entries = self.zsets.setdefault(key, {})
+        cutoff = self.now - window
+        entries = {item: score for item, score in entries.items() if score > cutoff}
+        self.zsets[key] = entries
+        count = len(entries)
+        if count >= limit:
+            oldest = min(entries.values())
+            retry_after = max(1, math.ceil(window - (self.now - oldest)))
+            return [0, count, retry_after]
+        entries[member] = self.now
+        return [1, count + 1, 0]
 
     async def aclose(self):
         return None
@@ -311,6 +292,14 @@ async def test_redis_outage_fail_open_escape_hatch(tmp_path, monkeypatch):
         assert response.status_code == 401, response.text
     finally:
         await env.close()
+
+
+def test_unknown_rate_limit_failure_mode_does_not_fail_open(monkeypatch):
+    cfg = _settings(rate_limit_failure_mode="fail_clsoed_typo")
+    monkeypatch.setattr("app.services.rate_limiter.get_settings", lambda: cfg)
+
+    assert rate_limiter._failure_is_closed(True) is True
+    assert rate_limiter._failure_is_closed(False) is False
 
 
 @pytest.mark.asyncio
@@ -484,6 +473,14 @@ def test_production_guard_flags_new_insecure_settings():
         allowed_hosts="api.example.com",
     )
     assert any("RATE_LIMIT_ENABLED" in problem for problem in production_violations(no_rate_limit))
+
+    fail_open = _settings(
+        app_env="production",
+        rate_limit_failure_mode="fail_open",
+        redis_url="redis://prod/0",
+        allowed_hosts="api.example.com",
+    )
+    assert any("RATE_LIMIT_FAILURE_MODE" in problem for problem in production_violations(fail_open))
 
 
 # ---------------------------------------------------------------------------
@@ -675,32 +672,59 @@ async def test_demo_code_never_disclosed_in_production(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Redis protocol conformance (fakeredis implements the real wire semantics)
+# Redis protocol conformance (real Redis service in CI)
 # ---------------------------------------------------------------------------
 
 
-async def test_pipeline_counter_against_real_redis_semantics(monkeypatch):
-    fakeredis = pytest.importorskip("fakeredis.aioredis")
-    cfg = _settings(rate_limit_enabled=True, redis_url="redis://unit-test/0")
+@pytest.mark.asyncio
+async def test_redis_sliding_window_resists_fixed_window_boundary_burst(monkeypatch):
+    redis_url = os.getenv("REDIS_URL")
+    if not redis_url:
+        pytest.skip("REDIS_URL is not configured")
+    from redis.asyncio import Redis
+
+    cfg = _settings(rate_limit_enabled=True, redis_url=redis_url)
     monkeypatch.setattr("app.services.rate_limiter.get_settings", lambda: cfg)
-    real = fakeredis.FakeRedis(decode_responses=True)
+    real = Redis.from_url(redis_url, decode_responses=True)
+    await real.ping()
+    identity = f"sliding-window-{_time.time_ns()}"
+    bucket = "test_sliding_window"
+    key = rate_limiter._bucket_key(identity, bucket)
     monkeypatch.setattr(rate_limiter, "_redis_client", real)
     monkeypatch.setattr(rate_limiter, "_redis_retry_after", 0.0)
     try:
-        for _ in range(3):
-            decision = await rate_limiter.check_rate_limit(
-                identity="p", bucket="otp_request_phone", limit=3, window_seconds=60, fail_closed=True
-            )
-            assert decision.allowed
-        denied = await rate_limiter.check_rate_limit(
-            identity="p", bucket="otp_request_phone", limit=3, window_seconds=60, fail_closed=True
+        first = await rate_limiter.check_rate_limit(
+            identity=identity, bucket=bucket, limit=2, window_seconds=2, fail_closed=True
         )
-        assert not denied.allowed
-        # retry_after comes from the server-side TTL of the live key.
-        assert 1 <= denied.retry_after_seconds <= 60
-        ttl = await real.ttl("iran-tutor:rl:otp_request_phone:p")
-        assert ttl > 0, "the EXPIRE NX window must be armed on the shared key"
+        assert first.allowed
+
+        # Put the second hit near the end of the first hit's nominal fixed TTL.
+        await asyncio.sleep(1.5)
+        second = await rate_limiter.check_rate_limit(
+            identity=identity, bucket=bucket, limit=2, window_seconds=2, fail_closed=True
+        )
+        assert second.allowed
+
+        # A fixed-window INCR/EXPIRE counter would have reset at this point and
+        # allowed both requests. A true sliding window still counts the second hit.
+        await asyncio.sleep(0.6)
+        third = await rate_limiter.check_rate_limit(
+            identity=identity, bucket=bucket, limit=2, window_seconds=2, fail_closed=True
+        )
+        assert third.allowed
+        fourth = await rate_limiter.check_rate_limit(
+            identity=identity, bucket=bucket, limit=2, window_seconds=2, fail_closed=True
+        )
+        assert not fourth.allowed
+        assert 1 <= fourth.retry_after_seconds <= 2
+
+        await asyncio.sleep(1.5)
+        renewed = await rate_limiter.check_rate_limit(
+            identity=identity, bucket=bucket, limit=2, window_seconds=2, fail_closed=True
+        )
+        assert renewed.allowed
     finally:
+        await real.delete(key)
         await rate_limiter.close_rate_limiter()
 
 

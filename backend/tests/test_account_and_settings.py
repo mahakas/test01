@@ -562,3 +562,64 @@ async def test_storage_quotas_ownership_isolation_and_tutor_attachment_flag(tmp_
     finally:
         app.dependency_overrides.clear()
         await engine.dispose()
+
+
+def test_account_preferences_default_to_darsyar_indigo():
+    defaults = account_service.default_preferences()
+    light = defaults["appearance"]["light"]
+    dark = defaults["appearance"]["dark"]
+
+    assert (light["accent"], light["background"], light["foreground"]) == (
+        "#4f46e5",
+        "#f5f6fc",
+        "#182033",
+    )
+    assert (dark["accent"], dark["background"], dark["foreground"]) == (
+        "#a5b4fc",
+        "#11152a",
+        "#eef0ff",
+    )
+
+
+def test_account_preferences_migrate_only_untouched_legacy_darsyar_palettes():
+    legacy = {
+        "appearance": {
+            "light": {
+                "theme": "darsyar",
+                "accent": "#177e77",
+                "background": "#f7f9f8",
+                "foreground": "#202b35",
+                "font_family": "vazir",
+            },
+            "dark": {
+                "theme": "darsyar",
+                "accent": "#2dd4bf",
+                "background": "#0f171a",
+                "foreground": "#e8f1ef",
+                "font_family": "vazir",
+            },
+        }
+    }
+
+    migrated = account_service.normalize_preferences(legacy)
+    assert migrated["appearance"]["light"]["accent"] == "#4f46e5"
+    assert migrated["appearance"]["light"]["background"] == "#f5f6fc"
+    assert migrated["appearance"]["dark"]["accent"] == "#a5b4fc"
+    assert migrated["appearance"]["dark"]["background"] == "#11152a"
+
+    customized = {
+        "appearance": {
+            "light": {
+                "theme": "darsyar",
+                "accent": "#0b7285",
+                "background": "#f7f9f8",
+                "foreground": "#202b35",
+                "font_family": "vazir",
+            }
+        }
+    }
+    preserved = account_service.normalize_preferences(customized)
+    assert preserved["appearance"]["light"]["accent"] == "#0b7285"
+
+    explicitly_selected = account_service.normalize_preferences(legacy, strict=True)
+    assert explicitly_selected["appearance"]["light"]["accent"] == "#177e77"

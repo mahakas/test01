@@ -19,20 +19,20 @@ export type ThemePreset = {
 export const THEME_PRESETS: ThemePreset[] = [
   {
     id: "darsyar",
-    nameFa: "درسیار نعنایی",
-    nameEn: "Darsyar Mint",
+    nameFa: "درسیار نیلی",
+    nameEn: "Darsyar Indigo",
     light: {
       theme: "darsyar",
-      accent: "#16865f",
-      background: "#f9fbfa",
-      foreground: "#1d2925",
+      accent: "#4f46e5",
+      background: "#f5f6fc",
+      foreground: "#182033",
       font_family: "vazir",
     },
     dark: {
       theme: "darsyar",
-      accent: "#2dd4bf",
-      background: "#0f171a",
-      foreground: "#e8f1ef",
+      accent: "#a5b4fc",
+      background: "#11152a",
+      foreground: "#eef0ff",
       font_family: "vazir",
     },
   },
@@ -172,10 +172,10 @@ export const THEME_PRESETS: ThemePreset[] = [
 ];
 
 export const ACCENT_SWATCHES = [
-  { labelFa: "سبز آبی", labelEn: "Teal", hex: "#177e77" },
+  { labelFa: "نیلی درسیار", labelEn: "Darsyar Indigo", hex: "#4f46e5" },
   { labelFa: "زمردی", labelEn: "Emerald", hex: "#059669" },
   { labelFa: "آبی اقیانوسی", labelEn: "Ocean", hex: "#0284c7" },
-  { labelFa: "نیلی", labelEn: "Indigo", hex: "#4f46e5" },
+  { labelFa: "فیروزه‌ای", labelEn: "Turquoise", hex: "#0e7490" },
   { labelFa: "بنفش", labelEn: "Violet", hex: "#7c3aed" },
   { labelFa: "کهربایی", labelEn: "Amber", hex: "#b45309" },
   { labelFa: "مرجانی", labelEn: "Coral", hex: "#d74e42" },
@@ -353,9 +353,9 @@ export function applyContrastAdjustment(
   secondaryInk: string;
   ratio: number;
 } {
-  const baseBg = normalizeHex(palette.background, isDark ? "#0f171a" : "#f7f9f8");
-  const baseFg = normalizeHex(palette.foreground, isDark ? "#e8f1ef" : "#202b35");
-  const accentHex = normalizeHex(palette.accent, isDark ? "#2dd4bf" : "#177e77");
+  const baseBg = normalizeHex(palette.background, isDark ? "#11152a" : "#f5f6fc");
+  const baseFg = normalizeHex(palette.foreground, isDark ? "#eef0ff" : "#182033");
+  const accentHex = normalizeHex(palette.accent, isDark ? "#a5b4fc" : "#4f46e5");
   const delta = (Math.max(0, Math.min(100, contrast)) - 50) / 50; // -1 .. +1
 
   let bg = baseBg;
@@ -417,12 +417,21 @@ export function applyContrastAdjustment(
 export function normalizePreferencesClient(raw?: Partial<UserPreferences> | null): UserPreferences {
   const input = raw ?? {};
   const savedLightPalette = input.appearance?.light;
+  const savedDarkPalette = input.appearance?.dark;
   const hasUntouchedLegacyDarsyarPalette =
-    savedLightPalette?.theme === "darsyar" &&
-    savedLightPalette.accent?.toLowerCase() === "#0f766e" &&
-    savedLightPalette.background?.toLowerCase() === "#f8f6f1" &&
-    savedLightPalette.foreground?.toLowerCase() === "#202b35" &&
-    savedLightPalette.font_family === "vazir";
+    savedLightPalette != null &&
+    (savedLightPalette.theme === "darsyar" || !savedLightPalette.theme) &&
+    ["#0f766e", "#16865f", "#177e77"].includes(savedLightPalette.accent?.toLowerCase() ?? "") &&
+    ["#f8f6f1", "#f9fbfa", "#f7f9f8"].includes(savedLightPalette.background?.toLowerCase() ?? "") &&
+    ["#202b35", "#1d2925"].includes(savedLightPalette.foreground?.toLowerCase() ?? "") &&
+    (savedLightPalette.font_family === "vazir" || !savedLightPalette.font_family);
+  const hasUntouchedLegacyDarsyarDarkPalette =
+    savedDarkPalette != null &&
+    (savedDarkPalette.theme === "darsyar" || !savedDarkPalette.theme) &&
+    savedDarkPalette.accent?.toLowerCase() === "#2dd4bf" &&
+    savedDarkPalette.background?.toLowerCase() === "#0f171a" &&
+    savedDarkPalette.foreground?.toLowerCase() === "#e8f1ef" &&
+    (savedDarkPalette.font_family === "vazir" || !savedDarkPalette.font_family);
   return {
     general: {
       ...DEFAULT_PREFERENCES.general,
@@ -437,7 +446,7 @@ export function normalizePreferencesClient(raw?: Partial<UserPreferences> | null
       },
       dark: {
         ...DEFAULT_PREFERENCES.appearance.dark,
-        ...(input.appearance?.dark ?? {}),
+        ...(hasUntouchedLegacyDarsyarDarkPalette ? {} : (input.appearance?.dark ?? {})),
       },
     },
     notifications: {
@@ -463,11 +472,12 @@ export function applyPreferencesToDocument(
   const computed = applyContrastAdjustment(palette, prefs.appearance.contrast, isDark);
 
   const bgIsDark = isDark || relativeLuminance(computed.bg) < 0.25;
-  const accent = normalizeHex(palette.accent, isDark ? "#2dd4bf" : "#177e77");
+  const accent = normalizeHex(palette.accent, isDark ? "#a5b4fc" : "#4f46e5");
   const accentHover = bgIsDark ? mixHex(accent, "#ffffff", 0.16) : mixHex(accent, "#000000", 0.18);
   const accentSoft = bgIsDark ? mixHex(computed.bg, accent, 0.22) : mixHex(computed.cardBg, accent, 0.12);
   const accentBorder = bgIsDark ? mixHex(computed.bg, accent, 0.42) : mixHex(computed.cardBg, accent, 0.3);
   const accentInk = pickReadableInk(accent);
+  const accentRgb = hexToRgb(accent);
   const cardRgb = hexToRgb(computed.cardBg);
 
   const fontStack =
@@ -533,6 +543,10 @@ export function applyPreferencesToDocument(
   root.style.setProperty("--teal-soft", accentSoft);
   root.style.setProperty("--mint", accentBorder);
   root.style.setProperty("--accent-ink", accentInk);
+  root.style.setProperty(
+    "--focus-ring",
+    `0 0 0 3px rgba(${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}, .32)`
+  );
   root.style.setProperty("--diff-add-bg", diffAddBg);
   root.style.setProperty("--diff-add-border", diffAddBorder);
   root.style.setProperty("--diff-add-ink", diffAddInk);
@@ -549,7 +563,7 @@ export function applyPreferencesToDocument(
     "--shadow",
     isDark
       ? "0 14px 40px rgba(0, 0, 0, 0.42)"
-      : "0 12px 36px rgba(34, 58, 62, .07)"
+      : "0 12px 36px rgba(30, 41, 75, .07)"
   );
 }
 

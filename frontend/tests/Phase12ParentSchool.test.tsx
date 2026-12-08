@@ -4,6 +4,7 @@ import { ADMIN_NAV_CATEGORIES, ADMIN_TAB_KEYS } from "@/components/AdminSideNav"
 import { ADMIN_TAB_METADATA } from "@/components/adminTabMetadata";
 import AdminParentSchoolPanel from "@/components/AdminParentSchoolPanel";
 import ParentSchoolWorkspace from "@/components/ParentSchoolWorkspace";
+import { DEFAULT_PREFERENCES } from "@/lib/preferences";
 
 type MockUser = {
   id: string;
@@ -18,9 +19,23 @@ const mockAuthFetch = vi.fn();
 vi.mock("@/components/AppProvider", () => ({
   useAppContext: () => ({
     user: mockUser,
+    token: null,
+    preferences: DEFAULT_PREFERENCES,
     authReady: true,
     authFetch: mockAuthFetch,
     openLoginModal: vi.fn(),
+    requestLogout: vi.fn(),
+  }),
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/app/parent/school",
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    prefetch: vi.fn(),
   }),
 }));
 
@@ -359,6 +374,9 @@ describe("Phase 12 — Parent School CMS, Guardian Learning & Safety Guard", () 
       expect(screen.getByText("همراهی آرام در فصل امتحانات")).toBeInTheDocument();
       expect(screen.getByText("پیشنهادی برای فرزند شما")).toBeInTheDocument();
       expect(screen.getByText(/ویژه حرفه‌ای \/ ویژه/)).toBeInTheDocument();
+      const courseRatio = screen.getByText("0 / 2");
+      expect(courseRatio.tagName.toLowerCase()).toBe("bdi");
+      expect(courseRatio).toHaveAttribute("dir", "ltr");
     });
 
     // Open course and complete checklist lesson

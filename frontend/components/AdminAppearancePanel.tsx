@@ -88,7 +88,7 @@ export default function AdminAppearancePanel({
   const grade = contrastGrade(computedPreview.ratio);
 
   const accentContrastRatio = (() => {
-    const accentHex = normalizeHex(activePalette.accent, "#177e77");
+    const accentHex = normalizeHex(activePalette.accent, "#4f46e5");
     const inkHex = pickReadableInk(accentHex);
     return contrastRatio(inkHex, accentHex);
   })();
@@ -157,8 +157,8 @@ export default function AdminAppearancePanel({
   };
 
   const handleAutoFixContrast = () => {
-    const safeFg = editingMode === "dark" ? "#f1f6f5" : "#111b1e";
-    const safeBg = editingMode === "dark" ? "#0c1316" : "#f7f9f8";
+    const safeFg = editingMode === "dark" ? "#eef0ff" : "#182033";
+    const safeBg = editingMode === "dark" ? "#11152a" : "#f5f6fc";
     void runPatch({
       appearance: {
         contrast: Math.max(58, ap.contrast),
@@ -428,10 +428,10 @@ export default function AdminAppearancePanel({
                 <input
                   type="color"
                   aria-label="انتخابگر رنگ تاکیدی دلخواه"
-                  value={normalizeHex(activePalette.accent, "#177e77")}
+                  value={normalizeHex(activePalette.accent, "#4f46e5")}
                   onChange={(e) => updateActivePalette({ accent: e.target.value })}
                 />
-                <span dir="ltr">{normalizeHex(activePalette.accent, "#177e77")}</span>
+                <span dir="ltr">{normalizeHex(activePalette.accent, "#4f46e5")}</span>
               </label>
             </div>
           </div>
@@ -443,7 +443,7 @@ export default function AdminAppearancePanel({
                 <input
                   type="color"
                   aria-label="انتخابگر رنگ پس‌زمینه"
-                  value={normalizeHex(activePalette.background, "#f7f9f8")}
+                  value={normalizeHex(activePalette.background, editingMode === "dark" ? "#11152a" : "#f5f6fc")}
                   onChange={(e) => updateActivePalette({ background: e.target.value })}
                 />
                 <input
@@ -466,7 +466,7 @@ export default function AdminAppearancePanel({
                 <input
                   type="color"
                   aria-label="انتخابگر رنگ متن"
-                  value={normalizeHex(activePalette.foreground, "#202b35")}
+                  value={normalizeHex(activePalette.foreground, editingMode === "dark" ? "#eef0ff" : "#182033")}
                   onChange={(e) => updateActivePalette({ foreground: e.target.value })}
                 />
                 <input

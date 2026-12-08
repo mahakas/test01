@@ -367,6 +367,7 @@ async def run_capability_text(
         textbook_strict=textbook_strict,
         user_id=user_id,
         session_id=session_id,
+        answer_text=answer,
     )
     blocks = blocks_from_answer(answer, effective_citations)
     return result, blocks, skill
@@ -382,13 +383,16 @@ async def _grounding_gate(
     textbook_strict: bool,
     user_id: str | None = None,
     session_id: str | None = None,
+    answer_text: str | None = None,
 ) -> list[dict[str, Any]] | None:
     """Run the grounding guard and enforce the strict book-grounded policy (Phase 09).
 
     Duplicate page citations are silently removed (the duplicate is rejected, not
     the answer). In strict mode any remaining issue (cross-book, missing page,
     `needs_review`/`failed` page, wrong printed page, non-ready book) refuses
-    delivery with the honest no-source message instead of shipping the answer.
+    delivery. If validation is unavailable, delivery fails closed with 503.
+    When answer text is supplied, every explicit page reference must match a
+    delivered citation; fabricated page numbers are refused.
     """
     from app.services.grounding_guard import STRICT_REFUSAL_DETAIL, check_textbook_grounding
 
@@ -401,9 +405,24 @@ async def _grounding_gate(
         user_id=user_id,
         session_id=session_id,
     )
+    # A strict textbook-bound answer must never be delivered when the source
+    # validation itself could not run. Treat a missing session or DB/guard
+    # failure as unavailable verification, not as evidence that the answer is safe.
+    if textbook_strict and book_id is not None and not guard.get("checked"):
+        raise HTTPException(
+            status_code=503,
+            detail="اعتبارسنجی منبع کتاب موقتاً در دسترس نیست؛ پاسخ بدون بررسی منبع ارائه نمی‌شود.",
+            headers={"Retry-After": "5"},
+        )
     real_issues = [issue for issue in (guard.get("issues") or []) if issue.get("code") != "duplicate_citation"]
     if textbook_strict and guard.get("checked") and real_issues:
         raise HTTPException(status_code=422, detail=STRICT_REFUSAL_DETAIL)
+    if textbook_strict and answer_text:
+        from app.services.grounding_guard import validate_answer_citations_strict
+
+        answer_check = validate_answer_citations_strict(answer_text, guard.get("deduped_citations") or citations)
+        if not answer_check.get("ok"):
+            raise HTTPException(status_code=422, detail=STRICT_REFUSAL_DETAIL)
     deduped = guard.get("deduped_citations")
     if isinstance(deduped, list) and deduped:
         return deduped

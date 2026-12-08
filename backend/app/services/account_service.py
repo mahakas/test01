@@ -97,16 +97,16 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
         "separate_mode_themes": True,
         "light": {
             "theme": "darsyar",
-            "accent": "#177e77",
-            "background": "#f7f9f8",
-            "foreground": "#202b35",
+            "accent": "#4f46e5",
+            "background": "#f5f6fc",
+            "foreground": "#182033",
             "font_family": "vazir",
         },
         "dark": {
             "theme": "darsyar",
-            "accent": "#2dd4bf",
-            "background": "#0f171a",
-            "foreground": "#e8f1ef",
+            "accent": "#a5b4fc",
+            "background": "#11152a",
+            "foreground": "#eef0ff",
             "font_family": "vazir",
         },
         "ui_font_size": 14,
@@ -167,6 +167,32 @@ def _normalize_mode_theme(raw: Any, defaults: dict[str, str], allowed_themes: se
     return result
 
 
+_LEGACY_LIGHT_DARSYAR_PALETTES = {
+    ("#0f766e", "#f8f6f1", "#202b35"),
+    ("#16865f", "#f9fbfa", "#1d2925"),
+    ("#177e77", "#f7f9f8", "#202b35"),
+}
+_LEGACY_DARK_DARSYAR_PALETTES = {
+    ("#2dd4bf", "#0f171a", "#e8f1ef"),
+}
+
+
+def _is_untouched_legacy_palette(raw: Any, *, mode: str) -> bool:
+    """Identify exact shipped Darsyar defaults, never user-customized palettes."""
+    if not isinstance(raw, dict):
+        return False
+    if raw.get("theme") not in (None, "darsyar"):
+        return False
+    if raw.get("font_family") not in (None, "vazir"):
+        return False
+    palette = tuple(
+        str(raw.get(key, "")).strip().lower()
+        for key in ("accent", "background", "foreground")
+    )
+    legacy = _LEGACY_LIGHT_DARSYAR_PALETTES if mode == "light" else _LEGACY_DARK_DARSYAR_PALETTES
+    return palette in legacy
+
+
 def normalize_preferences(raw: Any, *, strict: bool = False) -> dict[str, Any]:
     """Merge stored or incoming preference dicts onto `DEFAULT_PREFERENCES`."""
     prefs = default_preferences()
@@ -215,13 +241,17 @@ def normalize_preferences(raw: Any, *, strict: bool = False) -> dict[str, Any]:
         if "separate_mode_themes" in app_in and app_in["separate_mode_themes"] is not None:
             prefs["appearance"]["separate_mode_themes"] = bool(app_in["separate_mode_themes"])
         if "light" in app_in:
-            prefs["appearance"]["light"] = _normalize_mode_theme(
-                app_in.get("light"), prefs["appearance"]["light"], ALLOWED_LIGHT_THEMES, strict=strict
-            )
+            light_raw = app_in.get("light")
+            if strict or not _is_untouched_legacy_palette(light_raw, mode="light"):
+                prefs["appearance"]["light"] = _normalize_mode_theme(
+                    light_raw, prefs["appearance"]["light"], ALLOWED_LIGHT_THEMES, strict=strict
+                )
         if "dark" in app_in:
-            prefs["appearance"]["dark"] = _normalize_mode_theme(
-                app_in.get("dark"), prefs["appearance"]["dark"], ALLOWED_DARK_THEMES, strict=strict
-            )
+            dark_raw = app_in.get("dark")
+            if strict or not _is_untouched_legacy_palette(dark_raw, mode="dark"):
+                prefs["appearance"]["dark"] = _normalize_mode_theme(
+                    dark_raw, prefs["appearance"]["dark"], ALLOWED_DARK_THEMES, strict=strict
+                )
         if "ui_font_size" in app_in and app_in["ui_font_size"] is not None:
             try:
                 sz = int(app_in["ui_font_size"])
