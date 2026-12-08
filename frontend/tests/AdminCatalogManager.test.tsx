@@ -7,7 +7,11 @@ const auth = vi.hoisted(() => ({ headers: { "X-Admin-Token": "test" } }));
 const onUnauthorized = vi.fn();
 
 function jsonResponse(ok: boolean, body: unknown) {
-  return { ok, status: ok ? 200 : 409, json: () => Promise.resolve(body) };
+  // apiRequest reads response.text()/headers — the mock must return a REAL Response.
+  return new Response(JSON.stringify(body), {
+    status: ok ? 200 : 409,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -91,7 +95,7 @@ describe("AdminCatalogManager — grades module", () => {
   it("routes 401 to onUnauthorized", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => ({ ok: false, status: 401, json: () => Promise.resolve({ detail: "unauthorized" }) }))
+      vi.fn(async () => new Response(JSON.stringify({ detail: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } }))
     );
     render(<AdminCatalogManager kind="grades" authHeaders={auth.headers} onUnauthorized={onUnauthorized} />);
     await waitFor(() => expect(onUnauthorized).toHaveBeenCalled());
