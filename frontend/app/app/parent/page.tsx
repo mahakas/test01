@@ -16,7 +16,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
-import NotificationBell from "@/components/NotificationBell";
+import AccountShell from "@/components/AccountShell";
 import { buttonClass, cardClass } from "@/components/ui";
 
 type LinkedStudentSummary = {
@@ -81,7 +81,8 @@ type ChildWeeklyReport = {
 };
 
 export default function ParentPortalPage() {
-  const { user, authReady, authFetch, openLoginModal } = useAppContext();
+  const { user, authReady, authFetch, openLoginModal, preferences } = useAppContext();
+  const lang = preferences.general.language === "en" ? "en" : "fa";
   const [data, setData] = useState<ParentMeResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -228,43 +229,19 @@ export default function ParentPortalPage() {
   };
 
   return (
-    <main
-      dir="rtl"
-      className="parent-portal-shell"
-      style={{
-        maxWidth: 980,
-        margin: "0 auto",
-        padding: "20px 16px 48px",
-        display: "grid",
-        gap: 16,
-      }}
+    <AccountShell
+      title="پنل والد / ولی"
+      subtitle="اتصال امن دوطرفه به حساب فرزند، گزارش پیشرفت هفتگی، کنترل سقف مصرف AI Credit و هشدارهای هوشمند."
+      requireAuth={false}
     >
-      <header
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 12,
-        }}
-      >
-        <div>
-          <h1 style={{ margin: 0, fontSize: 22 }}>پنل والد / ولی</h1>
-          <p style={{ margin: "4px 0 0", fontSize: 13, opacity: 0.78 }}>
-            اتصال امن دوطرفه به حساب فرزند، گزارش پیشرفت هفتگی، کنترل سقف مصرف AI Credit و هشدارهای هوشمند.
-          </p>
-        </div>
-        {user ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            {isGuardianAllowed ? (
-              <Link href="/app/parent/school" className={buttonClass("outline")}>
-                <HeartHandshake size={15} /> مدرسه والدین و مشاور
-              </Link>
-            ) : null}
-            <NotificationBell />
+      <div className="parent-portal-content" dir={lang === "en" ? "ltr" : "rtl"}>
+        {user && isGuardianAllowed ? (
+          <div className="parent-portal-actions">
+            <Link href="/app/parent/school" className={buttonClass("outline")}>
+              <HeartHandshake size={15} /> مدرسه والدین و مشاور
+            </Link>
           </div>
         ) : null}
-      </header>
       {!authReady ? (
         <div className={cardClass("account")}>در حال بررسی نشست…</div>
       ) : !user ? (
@@ -301,7 +278,7 @@ export default function ParentPortalPage() {
           {error}
         </div>
       ) : data ? (
-        <div dir="rtl" style={{ display: "grid", gap: 16 }}>
+        <div className="parent-portal-data" dir={lang === "en" ? "ltr" : "rtl"}>
           <section
             className={cardClass("account")}
             style={{
@@ -338,7 +315,7 @@ export default function ParentPortalPage() {
                 padding: "10px 14px",
                 borderRadius: 10,
                 background: "color-mix(in srgb, var(--color-info) 10%, transparent)",
-                border: "1px solid rgba(37,99,235,0.28)",
+                border: "1px solid color-mix(in srgb, var(--teal) 28%, var(--line))",
                 fontSize: 13,
               }}
             >
@@ -365,13 +342,13 @@ export default function ParentPortalPage() {
                     onChange={(e) => setStudentPhone(e.target.value)}
                     placeholder="09123456789"
                     aria-label="شماره موبایل دانش‌آموز"
-                    style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                    style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)", minHeight: "var(--control-h)" }}
                   />
                   <select
                     aria-label="نسبت با دانش‌آموز"
                     value={relLabel}
                     onChange={(e) => setRelLabel(e.target.value)}
-                    style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                    style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)", minHeight: "var(--control-h)" }}
                   >
                     <option value="مادر">مادر</option>
                     <option value="پدر">پدر</option>
@@ -390,7 +367,7 @@ export default function ParentPortalPage() {
                         style={{
                           padding: "8px 12px",
                           borderRadius: 8,
-                          background: "rgba(234,179,8,0.1)",
+                          background: "color-mix(in srgb, var(--warning) 10%, transparent)",
                           display: "flex",
                           flexWrap: "wrap",
                           justifyContent: "space-between",
@@ -440,7 +417,7 @@ export default function ParentPortalPage() {
                         <section
                           className={cardClass("account")}
                           style={{
-                            borderInlineStart: "4px solid #f59e0b",
+                            borderInlineStart: "4px solid var(--warning)",
                             display: "grid",
                             gap: 8,
                           }}
@@ -542,7 +519,7 @@ export default function ParentPortalPage() {
                               min={0}
                               value={dailyCap}
                               onChange={(e) => setDailyCap(e.target.value)}
-                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)", minHeight: "var(--control-h)" }}
                             />
                           </label>
                           <label style={{ display: "grid", gap: 4, fontSize: 12.5 }}>
@@ -552,7 +529,7 @@ export default function ParentPortalPage() {
                               min={0}
                               value={monthlyCap}
                               onChange={(e) => setMonthlyCap(e.target.value)}
-                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)", minHeight: "var(--control-h)" }}
                             />
                           </label>
                           <label style={{ display: "grid", gap: 4, fontSize: 12.5 }}>
@@ -564,7 +541,7 @@ export default function ParentPortalPage() {
                               max={20}
                               value={lowScoreAlert}
                               onChange={(e) => setLowScoreAlert(e.target.value)}
-                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)", minHeight: "var(--control-h)" }}
                             />
                           </label>
                           <label style={{ display: "grid", gap: 4, fontSize: 12.5 }}>
@@ -575,7 +552,7 @@ export default function ParentPortalPage() {
                               max={100}
                               value={creditPctAlert}
                               onChange={(e) => setCreditPctAlert(e.target.value)}
-                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
+                              style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)", minHeight: "var(--control-h)" }}
                             />
                           </label>
                           <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
@@ -608,6 +585,7 @@ export default function ParentPortalPage() {
           ) : null}
         </div>
       ) : null}
-    </main>
+      </div>
+    </AccountShell>
   );
 }
