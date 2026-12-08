@@ -110,7 +110,10 @@ def inspect_local_bge_readiness(settings: Any | None = None) -> dict[str, object
 
     enabled = getattr(settings, "embedding_backend", "local_bge_m3") == "local_bge_m3"
     model_id = str(getattr(settings, "embedding_model", BGE_MODEL_ID))
-    dimension = int(getattr(settings, "embedding_dimension", EXPECTED_DIMENSION))
+    try:
+        dimension = int(getattr(settings, "embedding_dimension", EXPECTED_DIMENSION) or EXPECTED_DIMENSION)
+    except (TypeError, ValueError):
+        dimension = EXPECTED_DIMENSION
     checks = {
         "python_executable": False,
         "sentence_transformers": False,

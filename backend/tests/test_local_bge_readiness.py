@@ -110,3 +110,50 @@ def test_provider_embedding_mode_does_not_probe_local_runtime(tmp_path, monkeypa
     assert result["provider_calls_made"] is False
     assert result["network_used"] is False
     assert result["issues"]
+
+
+def test_readiness_tolerates_null_dimension_setting(tmp_path, monkeypatch):
+    """embedding_dimension may be None/blank in env-driven settings; the probe must
+    coerce it safely instead of raising TypeError (which surfaced as a 500)."""
+    settings = SimpleNamespace(
+        embedding_backend="local_bge_m3",
+        embedding_model=local_bge_readiness.BGE_MODEL_ID,
+        embedding_dimension=None,
+        local_embedding_python=None,
+        local_embedding_model_path=str(tmp_path),
+    )
+    monkeypatch.setattr(local_bge_readiness.local_bge_embeddings, "_resolve_python_path", lambda _: "/nonexistent-probe")
+    monkeypatch.setattr(local_bge_readiness, "_sentence_transformers_available", lambda _: False)
+    monkeypatch.setattr(local_bge_readiness, "_cached_model_directory", lambda *_: None)
+
+    result = local_bge_readiness.inspect_local_bge_readiness(settings)
+    assert isinstance(result, dict)
+    assert result["checks"]["expected_profile"] is True
+
+
+def test_readiness_endpoint_never_returns_500(monkeypatch):
+    """Health probes describe failure states as data: even if the readiness
+    inspection itself blows up, the endpoint answers 200 with ready=false."""
+    from httpx import ASGITransport, AsyncClient
+
+    import anyio
+    from app.main import app
+
+    def exploding(settings):
+        raise RuntimeError("simulated probe failure")
+
+    monkeypatch.setattr(local_bge_readiness, "inspect_local_bge_readiness", exploding)
+
+    async def _call():
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            return await client.get(
+                "/api/v1/admin/providers/local-bge-readiness",
+                headers={"X-Admin-Username": "admin", "X-Admin-Password": "123"},
+            )
+
+    resp = anyio.run(_call)
+    assert resp.status_code == 200
+    payload = resp.json()
+    assert payload["ready"] is False
+    assert any("readiness probe failed" in issue for issue in payload["issues"])
