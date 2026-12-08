@@ -83,6 +83,7 @@ jobs:
               "iran_tutor_phase7_test",
               "iran_tutor_phase8_test",
               "iran_tutor_podcast_test",
+              "iran_tutor_upgrade_test",
           )
 
           async def main():
@@ -103,6 +104,13 @@ jobs:
       - name: Apply migrations to a fresh PostgreSQL database
         working-directory: backend
         run: alembic upgrade head
+      - name: Test upgrade from the connected Supabase Alembic revision
+        working-directory: backend
+        run: |
+          export DATABASE_URL="postgresql+asyncpg://iran_tutor@127.0.0.1:5432/iran_tutor_upgrade_test"
+          alembic upgrade b3c4d5e6f7a8
+          alembic upgrade head
+          alembic check
       - name: Check PostgreSQL schema matches ORM models
         working-directory: backend
         run: alembic check
