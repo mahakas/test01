@@ -16,7 +16,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
+import { api, ApiError } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
 import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
@@ -246,21 +246,25 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
       setLoading(true);
       setError("");
       try {
-        const res = await fetch("/api/v1/admin/agents", {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: authHeaders,
-        });
-        if (res.status === 401) {
-          onUnauthorized();
+        let data: AgentListPayload;
+        try {
+          data = await api.get<AgentListPayload>("/api/v1/admin/agents", {
+            headers: authHeaders,
+            fallbackMessage: "بارگذاری فهرست ایجنت‌ها ناموفق بود.",
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            onUnauthorized();
+            return;
+          }
+          if (e instanceof ApiError && e.kind === "network") {
+            setError("ارتباط با سرور برای دریافت ایجنت‌ها برقرار نشد.");
+            return;
+          }
+          setError(e instanceof Error ? e.message : "بارگذاری فهرست ایجنت‌ها ناموفق بود.");
           return;
         }
-        const data = await res.json().catch(() => null);
-        if (!res.ok || !data) {
-          setError(detailToMessage(data, "بارگذاری فهرست ایجنت‌ها ناموفق بود."));
-          return;
-        }
-        const typed = data as AgentListPayload;
+        const typed = data;
         setPayload(typed);
         const targetKey = preferKey || selectedKey || typed.agents[0]?.key || "";
         const found = typed.agents.find((a) => a.key === targetKey) ?? typed.agents[0];
@@ -284,17 +288,18 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
       try {
         const params = new URLSearchParams({ agent_key: agentKey, limit: "25" });
         if (statusFilter) params.set("status", statusFilter);
-        const res = await fetch(`/api/v1/admin/agents/traces?${params.toString()}`, {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: authHeaders,
-        });
-        if (res.status === 401) {
-          onUnauthorized();
+        let data: { traces?: AgentExecutionTrace[] };
+        try {
+          data = await api.get(`/api/v1/admin/agents/traces?${params.toString()}`, { headers: authHeaders });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            onUnauthorized();
+            return;
+          }
+          if (e instanceof ApiError && e.kind !== "network") return; // preserved: silent on non-ok
+          setTraces([]);
           return;
         }
-        if (!res.ok) return;
-        const data = (await res.json()) as { traces?: AgentExecutionTrace[] };
         setTraces(Array.isArray(data.traces) ? data.traces : []);
       } catch {
         setTraces([]);
@@ -340,13 +345,6 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
     setError("");
     setMessage("");
     try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...authHeaders,
-      };
-      const csrf = await ensureCsrfToken().catch(() => null);
-      if (csrf) headers["X-CSRF-Token"] = csrf;
-
       const toolsBody = payload.tool_catalog
         .filter((meta) => toolDrafts[meta.tool_key]?.enabled)
         .map((meta) => ({
@@ -356,11 +354,9 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
           max_calls_per_turn: Math.max(1, Math.min(20, toolDrafts[meta.tool_key]?.maxCalls ?? meta.default_max_calls)),
         }));
 
-      const res = await fetch(`/api/v1/admin/agents/${encodeURIComponent(selectedAgent.key)}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers,
-        body: JSON.stringify({
+      let data: { agent?: { version?: number } };
+      try {
+        data = await api.put(`/api/v1/admin/agents/${encodeURIComponent(selectedAgent.key)}`, {
           title_fa: titleFa.trim(),
           title_en: titleEn.trim(),
           role_summary_fa: roleSummary.trim(),
@@ -378,15 +374,16 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
           handoff_targets: handoffTargets,
           is_enabled: isEnabled,
           tools: toolsBody,
-        }),
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(detailToMessage(data, "ذخیرهٔ تنظیمات ایجنت ناموفق بود."));
+        }, {
+          headers: authHeaders,
+          fallbackMessage: "ذخیرهٔ تنظیمات ایجنت ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        setError(e instanceof Error ? e.message : "ذخیرهٔ تنظیمات ایجنت ناموفق بود.");
         return;
       }
       const nextVer = data?.agent?.version ?? selectedAgent.version;
@@ -405,32 +402,25 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
     setError("");
     setMessage("");
     try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...authHeaders,
-      };
-      const csrf = await ensureCsrfToken().catch(() => null);
-      if (csrf) headers["X-CSRF-Token"] = csrf;
-      const res = await fetch("/api/v1/admin/agents", {
-        method: "POST",
-        credentials: "same-origin",
-        headers,
-        body: JSON.stringify({
+      let data: { agent?: { key?: string } };
+      try {
+        data = await api.post("/api/v1/admin/agents", {
           key: newKey.trim().toLowerCase(),
           title_fa: newTitleFa.trim(),
           system_prompt: newPrompt.trim(),
           routed_feature_key: newFeatureKey,
           category: "custom",
           allowed_roles: ["super_admin", "admin", "teacher", "student"],
-        }),
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(detailToMessage(data, "ایجاد ایجنت سفارشی ناموفق بود."));
+        }, {
+          headers: authHeaders,
+          fallbackMessage: "ایجاد ایجنت سفارشی ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        setError(e instanceof Error ? e.message : "ایجاد ایجنت سفارشی ناموفق بود.");
         return;
       }
       const createdKey = String(data?.agent?.key ?? newKey.trim().toLowerCase());
@@ -453,21 +443,17 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
     setError("");
     setMessage("");
     try {
-      const headers: Record<string, string> = { ...authHeaders };
-      const csrf = await ensureCsrfToken().catch(() => null);
-      if (csrf) headers["X-CSRF-Token"] = csrf;
-      const res = await fetch(`/api/v1/admin/agents/${encodeURIComponent(selectedAgent.key)}`, {
-        method: "DELETE",
-        credentials: "same-origin",
-        headers,
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(detailToMessage(data, "حذف ایجنت ناموفق بود."));
+      try {
+        await api.delete(`/api/v1/admin/agents/${encodeURIComponent(selectedAgent.key)}`, undefined, {
+          headers: authHeaders,
+          fallbackMessage: "حذف ایجنت ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        setError(e instanceof Error ? e.message : "حذف ایجنت ناموفق بود.");
         return;
       }
       setConfirmDelete(false);
@@ -484,33 +470,23 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
     setSandboxBusy(true);
     setError("");
     try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...authHeaders,
-      };
-      const csrf = await ensureCsrfToken().catch(() => null);
-      if (csrf) headers["X-CSRF-Token"] = csrf;
-      const res = await fetch(
-        `/api/v1/admin/agents/${encodeURIComponent(selectedAgent.key)}/sandbox`,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers,
-          body: JSON.stringify({
-            prompt: sandboxPrompt.trim(),
-            mode: sandboxMode,
-            simulate_role: sandboxRole,
-            simulate_tools: sandboxTools,
-          }),
-        },
-      );
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(detailToMessage(data, "اجرای تست Sandbox ناموفق بود."));
+      let data: { trace?: AgentExecutionTrace };
+      try {
+        data = await api.post(`/api/v1/admin/agents/${encodeURIComponent(selectedAgent.key)}/sandbox`, {
+          prompt: sandboxPrompt.trim(),
+          mode: sandboxMode,
+          simulate_role: sandboxRole,
+          simulate_tools: sandboxTools,
+        }, {
+          headers: authHeaders,
+          fallbackMessage: "اجرای تست Sandbox ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        setError(e instanceof Error ? e.message : "اجرای تست Sandbox ناموفق بود.");
         return;
       }
       setLatestTrace(data.trace as AgentExecutionTrace);
