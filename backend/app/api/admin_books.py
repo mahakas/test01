@@ -873,8 +873,11 @@ async def list_book_pages(book_id: int) -> list[dict[str, object]]:
                 "edited_by_human": bool(row.edited_by_human),
                 "error_message": row.error_message,
                 "image_url": (
+                    # Only advertise the image endpoint when the extracted file really
+                    # exists on disk — a stale DB path would otherwise produce a 404
+                    # fetch and a broken preview slot (missing-file seeds, moved data).
                     f"/api/v1/admin/books/{book_id}/pages/{row.pdf_page_index}/image"
-                    if row.page_image_path
+                    if row.page_image_path and Path(row.page_image_path).is_file()
                     else None
                 ),
             }
