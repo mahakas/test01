@@ -243,6 +243,26 @@ async def push_backup_to_storage(backup_path: Path, settings: Any | None = None)
     for entry in sorted(backup_path.glob("database.*")):
         await storage.put_bytes(f"{prefix.rstrip('/')}/{backup_path.name}/{entry.name}", entry.read_bytes())
         sent += 1
+
+    # A database dump without the corresponding uploaded files is not a restorable
+    # application backup. Preserve each relative storage path under the same backup
+    # prefix so restore tooling can reconstruct the original tree deterministically.
+    storage_root = backup_path / "storage"
+    if storage_root.is_dir():
+        root_resolved = storage_root.resolve()
+        for source in sorted(storage_root.rglob("*")):
+            # Do not follow symlinks: a crafted storage tree must not upload files
+            # outside the backup directory.
+            if source.is_symlink() or not source.is_file():
+                continue
+            resolved = source.resolve()
+            if not resolved.is_relative_to(root_resolved):
+                raise BackupError(f"مسیر فایل ذخیره‌سازی خارج از پوشهٔ بکاپ است: {source}")
+            relative = source.relative_to(storage_root).as_posix()
+            key = f"{prefix.rstrip('/')}/{backup_path.name}/storage/{relative}"
+            await storage.put_bytes(key, source.read_bytes())
+            sent += 1
+
     return {"skipped": False, "uploaded": sent, "key_prefix": f"{prefix.rstrip('/')}/{backup_path.name}"}
 
 
