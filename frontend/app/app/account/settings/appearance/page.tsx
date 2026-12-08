@@ -130,8 +130,8 @@ export default function AppearanceSettingsPage() {
   };
 
   const handleAutoFixContrast = () => {
-    const safeFg = editingMode === "dark" ? "#f1f6f5" : "#111b1e";
-    const safeBg = editingMode === "dark" ? "#0c1316" : "#f7f9f8";
+    const safeFg = editingMode === "dark" ? "#eef0ff" : "#182033";
+    const safeBg = editingMode === "dark" ? "#11152a" : "#f5f6fc";
     void persistPatch({
       appearance: {
         contrast: Math.max(55, ap.contrast),
@@ -394,10 +394,10 @@ export default function AppearanceSettingsPage() {
                 <label className="color-picker-chip">
                   <input
                     type="color"
-                    value={normalizeHex(activePalette.accent, "#177e77")}
+                    value={normalizeHex(activePalette.accent, "#4f46e5")}
                     onChange={(e) => updateActivePalette({ accent: e.target.value })}
                   />
-                  <span dir="ltr">{normalizeHex(activePalette.accent, "#177e77")}</span>
+                  <span dir="ltr">{normalizeHex(activePalette.accent, "#4f46e5")}</span>
                 </label>
               </div>
             </div>
@@ -410,7 +410,7 @@ export default function AppearanceSettingsPage() {
                 <div className="color-input-box">
                   <input
                     type="color"
-                    value={normalizeHex(activePalette.background, "#f7f9f8")}
+                    value={normalizeHex(activePalette.background, editingMode === "dark" ? "#11152a" : "#f5f6fc")}
                     onChange={(e) => updateActivePalette({ background: e.target.value })}
                   />
                   <input
