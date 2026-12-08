@@ -433,7 +433,7 @@ export default function AppearanceSettingsPage() {
                 <div className="color-input-box">
                   <input
                     type="color"
-                    value={normalizeHex(activePalette.foreground, "#202b35")}
+                    value={normalizeHex(activePalette.foreground, editingMode === "dark" ? "#eef0ff" : "#182033")}
                     onChange={(e) => updateActivePalette({ foreground: e.target.value })}
                   />
                   <input
