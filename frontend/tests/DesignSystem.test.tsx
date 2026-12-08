@@ -10,6 +10,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import Table from "@/components/ui/Table";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/ui/States";
+import { DEFAULT_PREFERENCES, THEME_PRESETS, contrastRatio } from "@/lib/preferences";
 
 const readCss = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 
@@ -285,3 +286,19 @@ describe("BUG-UI-07 guard — table family is centralized (round 3)", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("Darsyar Indigo theme contract", () => {
+  it("uses the new light and dark brand palettes as the defaults", () => {
+    expect(DEFAULT_PREFERENCES.appearance.light.accent).toBe("#4f46e5");
+    expect(DEFAULT_PREFERENCES.appearance.light.background).toBe("#f5f6fc");
+    expect(DEFAULT_PREFERENCES.appearance.dark.accent).toBe("#a5b4fc");
+    expect(DEFAULT_PREFERENCES.appearance.dark.background).toBe("#11152a");
+    expect(THEME_PRESETS[0].nameEn).toBe("Darsyar Indigo");
+  });
+
+  it("keeps the primary button text contrast above WCAG AA in both modes", () => {
+    expect(contrastRatio("#ffffff", THEME_PRESETS[0].light.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#111827", THEME_PRESETS[0].dark.accent)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
