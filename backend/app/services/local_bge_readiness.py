@@ -110,14 +110,19 @@ def inspect_local_bge_readiness(settings: Any | None = None) -> dict[str, object
 
     enabled = getattr(settings, "embedding_backend", "local_bge_m3") == "local_bge_m3"
     model_id = str(getattr(settings, "embedding_model", BGE_MODEL_ID))
-    dimension = int(getattr(settings, "embedding_dimension", EXPECTED_DIMENSION))
+    configuration_issues: list[str] = []
+    try:
+        dimension = int(getattr(settings, "embedding_dimension", EXPECTED_DIMENSION))
+    except (TypeError, ValueError):
+        dimension = -1
+        configuration_issues.append("The configured embedding dimension is invalid.")
     checks = {
         "python_executable": False,
         "sentence_transformers": False,
         "cached_model": False,
         "expected_profile": model_id == BGE_MODEL_ID and dimension == EXPECTED_DIMENSION,
     }
-    issues: list[str] = []
+    issues: list[str] = list(configuration_issues)
 
     if not enabled:
         issues.append("Local BGE-M3 is not selected as the embedding backend.")
@@ -128,13 +133,16 @@ def inspect_local_bge_readiness(settings: Any | None = None) -> dict[str, object
             )
             checks["python_executable"] = True
             checks["sentence_transformers"] = _sentence_transformers_available(python_path)
-        except RuntimeError:
+        except (RuntimeError, OSError, ValueError):
             checks["python_executable"] = False
 
-        cached_model = _cached_model_directory(
-            model_id,
-            getattr(settings, "local_embedding_model_path", None),
-        )
+        try:
+            cached_model = _cached_model_directory(
+                model_id,
+                getattr(settings, "local_embedding_model_path", None),
+            )
+        except (OSError, ValueError):
+            cached_model = None
         checks["cached_model"] = cached_model is not None
 
         if not checks["python_executable"]:
