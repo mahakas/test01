@@ -47,7 +47,7 @@ const DIFFICULTY_LABELS: Record<"mixed" | "easy" | "medium" | "hard", string> = 
 };
 
 export default function ExamsWorkspace() {
-  const { user, token, openLoginModal } = useAppContext();
+  const { user, token, openLoginModal, authFetch } = useAppContext();
   const authHeaders = useMemo(() => buildUserAuthHeaders(token), [token]);
 
   const [books, setBooks] = useState<BookOption[]>([]);
@@ -83,19 +83,65 @@ export default function ExamsWorkspace() {
     setLoading(true);
     setError("");
     try {
-      try {
-        const bData = await api.get<unknown>("/api/v1/books", { headers: authHeaders });
-        const items: BookOption[] = Array.isArray(bData) ? (bData as BookOption[]) : ((bData as { items?: BookOption[]; books?: BookOption[] }).items ?? (bData as { books?: BookOption[] }).books ?? []);
+      const applyBooks = (bData: unknown) => {
+        const items: BookOption[] = Array.isArray(bData)
+          ? (bData as BookOption[])
+          : ((bData as { items?: BookOption[]; books?: BookOption[] }).items ??
+            (bData as { books?: BookOption[] }).books ??
+            []);
         setBooks(items);
         setSelectedBookId((prev) => (prev ? prev : items[0] ? String(items[0].id) : ""));
-      } catch (e) {
-        // preserved: silent on non-ok; network errors reach the outer catch
-        if (!(e instanceof ApiError) || e.kind === "network") throw e;
-      }
+      };
       if (token || user) {
+        // Signed-in: the textbook list comes from the student's academic profile
+        // (grade/branch/field/year) instead of the generic public catalog.
+        type AcademicProfileInfo = {
+          exists?: boolean;
+          grade_number?: number | null;
+          branch_code?: string | null;
+          field_code?: string | null;
+          academic_year_code?: string | null;
+        };
+        let profile: AcademicProfileInfo | null = null;
+        try {
+          const res = await authFetch("/api/v1/account/academic-profile");
+          const payload = (await res.json().catch(() => null)) as {
+            profile?: AcademicProfileInfo;
+          } | null;
+          profile = res.ok ? (payload?.profile ?? null) : null;
+        } catch {
+          profile = null;
+        }
+        if (profile?.exists && profile.grade_number !== null && profile.grade_number !== undefined) {
+          const params = new URLSearchParams();
+          params.set("grade_number", String(profile.grade_number));
+          if (profile.branch_code) params.set("branch_code", profile.branch_code);
+          if (profile.field_code) params.set("field_code", profile.field_code);
+          if (profile.academic_year_code) params.set("academic_year_code", profile.academic_year_code);
+          try {
+            const bData = await api.get<unknown>(`/api/v1/curriculum/books?${params.toString()}`, {
+              headers: authHeaders,
+            });
+            applyBooks(bData);
+          } catch (e) {
+            // preserved: silent on non-ok; network errors reach the outer catch
+            if (!(e instanceof ApiError) || e.kind === "network") throw e;
+          }
+        } else {
+          // Incomplete profile: no book request until the student sets their grade.
+          setBooks([]);
+        }
         try {
           const eData = await api.get<unknown>("/api/v1/exams?limit=30", { headers: authHeaders });
           setExams(Array.isArray(eData) ? (eData as ExamSummary[]) : ((eData as { items?: ExamSummary[] }).items ?? []));
+        } catch (e) {
+          if (!(e instanceof ApiError) || e.kind === "network") throw e;
+        }
+      } else {
+        // Anonymous visitors keep the public catalog.
+        try {
+          const bData = await api.get<unknown>("/api/v1/books", { headers: authHeaders });
+          applyBooks(bData);
         } catch (e) {
           if (!(e instanceof ApiError) || e.kind === "network") throw e;
         }
@@ -105,7 +151,7 @@ export default function ExamsWorkspace() {
     } finally {
       setLoading(false);
     }
-  }, [authHeaders, token, user]);
+  }, [authFetch, authHeaders, token, user]);
 
   useEffect(() => {
     let cancelled = false;
