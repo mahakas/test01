@@ -319,6 +319,12 @@ describe("Cross-surface theme consistency", () => {
     expect(parentPortal).toContain('className="parent-portal-content"');
     expect(parentPortal).not.toContain("rgba(0,0,0,0.2)");
     expect(secondaryTokens).toContain(".parent-portal-content :where(input, select, textarea)");
+    const parentSchool = fs.readFileSync(path.join(process.cwd(), "components/ParentSchoolWorkspace.tsx"), "utf8");
+    expect(parentSchool).toContain("<AccountShell");
+    expect(parentSchool).toContain('className="parent-school-content"');
+    expect(parentSchool).not.toContain("--accent-color");
+    expect(parentSchool).not.toContain("--border-color");
+    expect(secondaryTokens).toContain(".parent-school-content :where(input, select, textarea)");
   });
 });
 
