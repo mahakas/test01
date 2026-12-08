@@ -96,10 +96,10 @@ jobs:
               connection = await asyncpg.connect(dsn)
               try:
                   for role in ("anon", "authenticated", "service_role"):
-                      await connection.execute(
-                          f"DO $ BEGIN CREATE ROLE {role} NOLOGIN; "
-                          f"EXCEPTION WHEN duplicate_object THEN NULL; END $;"
-                      )
+                      try:
+                          await connection.execute(f"CREATE ROLE {role} NOLOGIN")
+                      except asyncpg.DuplicateObjectError:
+                          pass
               finally:
                   await connection.close()
 
