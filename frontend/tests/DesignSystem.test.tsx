@@ -463,3 +463,22 @@ describe("OVERHAUL-01 guard — legacy button affordance contract", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("OVERHAUL-01 guard — security headers contract", () => {
+  const config = readCss("next.config.ts");
+
+  it("ships the standard security headers incl. HSTS", () => {
+    for (const key of [
+      "X-Content-Type-Options",
+      "Content-Security-Policy",
+      "X-Frame-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+      "Cross-Origin-Opener-Policy",
+      "Strict-Transport-Security",
+    ]) {
+      expect(config, `missing ${key}`).toContain(key);
+    }
+    expect(config).toContain("max-age=31536000; includeSubDomains");
+  });
+});
