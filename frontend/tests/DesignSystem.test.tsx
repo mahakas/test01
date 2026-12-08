@@ -287,6 +287,20 @@ describe("BUG-UI-07 guard — table family is centralized (round 3)", () => {
   });
 });
 
+describe("Exam surface theme consistency", () => {
+  it("uses semantic accent and border tokens instead of standalone blue styling", () => {
+    const workspace = fs.readFileSync(path.join(process.cwd(), "components/ExamsWorkspace.tsx"), "utf8");
+    const runner = fs.readFileSync(path.join(process.cwd(), "components/ExamRunner.tsx"), "utf8");
+    const globalCss = readCss("app/globals.css");
+    expect(workspace).not.toContain("#2563eb");
+    expect(workspace).not.toContain("#1d4ed8");
+    expect(workspace).not.toContain("rgba(0,0,0,0.16)");
+    expect(runner).not.toContain("#1d4ed8");
+    expect(runner).not.toContain("var(--border-color");
+    expect(globalCss).not.toContain("background: #2563eb");
+  });
+});
+
 describe("Shared component and runtime theme tokens", () => {
   it("defines one accessible baseline for shared action buttons", () => {
     const shared = readCss("app/ds-components.css");
