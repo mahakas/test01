@@ -7,7 +7,7 @@ name: ops-backup-drill
 
 on:
   push:
-    branches: [main, "arena/**"]
+    branches: [main, gpt, "arena/**"]
   pull_request:
   workflow_dispatch:
 
