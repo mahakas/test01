@@ -64,7 +64,7 @@
 | راه‌حل | مقیاس تایپوگرافی `--text-2xs..--text-3xl` + اعمال: label 13px، ورودی 15px (ضد zoom)، دکمه 14px، جدول 14px |
 | تست مرتبط | DesignSystem + تست‌های موجود |
 | نتیجه تست | ✅ سبز (guard «no raw 10-11.5px in migrated layers» + ۳۷۱/۳۷۱) |
-| وضعیت | ✅ FIXED (دور ۳ — run 9 `47949648435`) — ۲۷۴ مقدار خام ۱۰/۱۰.۵/۱۱/۱۱.۵px در `globals.css` (۲۳۱) + `student-redesign.css` (۴۳) + `interface-redesign.css` (۱) به توکن‌های `--text-2xs/--text-xs` تبدیل شد؛ دکمه‌ها ۱۴px، سلول جدول ۱۴px، سرستون ۱۳px |
+| وضعیت | ✅ FIXED (دورهای ۳ و ۵) — ۲۷۴ مقدار خام ۱۰–۱۱.۵px (دور ۳) + **۹ مقدار 9.5px** (دور ۵، باقی‌ماندهٔ band پایین‌تر از sweep قبلی) به توکن تبدیل شد. **رفع conflict صادقانه:** دومین بلوک رقیب `.admin-users-table` با فونت‌های خام 9.5px روی مقیاس override می‌کرد (ادعای «سرستون ۱۳px» برای آن جدول تا دور ۵ دقیق نبود)؛ اکنون یک تعریف واحد: سرستون ۱۳px، سلول ۱۴px، caption ۱۰.۵px |
 
 ### `BUG-UI-06` — رنگ Hardcode در `.danger-button` (`#c54b3e`)
 | فیلد | مقدار |
@@ -82,7 +82,7 @@
 | راه‌حل | `components/ui/` (Button/ButtonLink/Card/StatCard/PageHeader/Field/Table/Modal/Badge/States) + `app/ds-components.css` |
 | تست مرتبط | `tests/DesignSystem.test.tsx` (۱۰ تست رفتاری primitiveها: loading/disabled، Escape در Modal، roleها، حالت empty) |
 | نتیجه تست | ✅ ۱۶/۱۶ |
-| وضعیت | 🟡 FIXED (بخشی — گام‌های ۱ و ۲ انجام شد) — primitiveها ساخته و تست شدند؛ **خانوادهٔ دکمه** (۲۸۰ مکان/۴۹ فایل → `buttonClass()/cx()`) و **خانوادهٔ کارت** (۲۱۶ مکان/۴۵ فایل → `cardClass()` + هستهٔ مشترک CSS برای `account-card`/`admin-card` بدون تغییر محاسبه‌شده) مهاجرت کردند؛ ۴ نگهبان DesignSystem؛ تأیید بصری run 10 و ۱۱: ۱۶۰ صفحه ۰ سرریز/۰ خطا. مهاجرت **جدول** و باقی ۵۳ صفحه **بک‌لاگ صریح** (گام‌های بعد) |
+| وضعیت | 🟡 FIXED (بخشی — گام‌های ۱ و ۲ انجام شد) — primitiveها ساخته و تست شدند؛ **خانوادهٔ دکمه** (۲۸۰ مکان/۴۹ فایل → `buttonClass()/cx()`) و **خانوادهٔ کارت** (۲۱۶ مکان/۴۵ فایل → `cardClass()` + هستهٔ مشترک CSS برای `account-card`/`admin-card` بدون تغییر محاسبه‌شده) مهاجرت کردند؛ ۴ نگهبان DesignSystem؛ تأیید بصری run 10 و ۱۱: ۱۶۰ صفحه ۰ سرریز/۰ خطا. **خانوادهٔ جدول** (گام ۳: ۷۱ مکان/۲۱ فایل → `tableClass()` + حل conflict تعریف دوبارهٔ `admin-users-table` + ۳ نگهبان) نیز مهاجرت کرد؛ باقی ۵۳ صفحه (adopt کامل `<Card>/<Table>`) **بک‌لاگ صریح** |
 
 ## B. اشکالات API/Backend
 

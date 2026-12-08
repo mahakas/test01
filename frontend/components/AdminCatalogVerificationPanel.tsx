@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
 import { isSafeHttpUrl } from "@/lib/adminCatalog";
-import { buttonClass, cardClass } from "@/components/ui";
+import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
 type ImportRunRow = {
   id: number;
@@ -569,8 +569,8 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
 
               {/* Branch & Ground coverage */}
               <h3 style={{ marginTop: "8px", marginBottom: "8px" }}>پوشش شاخه‌ها و کتاب‌های تخصصی</h3>
-              <div className="admin-table-wrap" style={{ marginBottom: "16px" }}>
-                <table className="admin-table">
+              <div className={tableClass("admin-wrap")} style={{ marginBottom: "16px" }}>
+                <table className={tableClass("admin")}>
                   <thead>
                     <tr>
                       <th>شاخه</th>
@@ -600,8 +600,8 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
 
               {/* Grade coverage 1-12 */}
               <h3 style={{ marginBottom: "8px" }}>پوشش پایه‌های ۱ تا ۱۲</h3>
-              <div className="admin-table-wrap" style={{ marginBottom: "16px" }}>
-                <table className="admin-table">
+              <div className={tableClass("admin-wrap")} style={{ marginBottom: "16px" }}>
+                <table className={tableClass("admin")}>
                   <thead>
                     <tr>
                       <th>پایه</th>
@@ -749,8 +749,8 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
               {formatStatSummary(importResult.stats)}
             </p>
             {importResult.errors.length > 0 && (
-              <div className="admin-table-wrap">
-                <table className="admin-table">
+              <div className={tableClass("admin-wrap")}>
+                <table className={tableClass("admin")}>
                   <thead>
                     <tr>
                       <th>بخش</th>
@@ -782,8 +782,8 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
       {summary && (
         <section className={cardClass("admin")} style={{ marginTop: "16px" }}>
           <h3 style={{ marginBottom: "8px" }}>تاریخچهٔ اجراهای ورود کاتالوگ (<code>catalog_import_runs</code>)</h3>
-          <div className="admin-table-wrap">
-            <table className="admin-table">
+          <div className={tableClass("admin-wrap")}>
+            <table className={tableClass("admin")}>
               <thead>
                 <tr>
                   <th>شناسه</th>

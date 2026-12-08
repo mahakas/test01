@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArchiveRestore, LoaderCircle, RefreshCw } from "lucide-react";
 import { ADMIN_CATALOG_ENTITIES } from "@/lib/adminCatalog";
-import { buttonClass, cardClass } from "@/components/ui";
+import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
 type ArchivedRow = Record<string, unknown> & { entity: string };
 
@@ -84,8 +84,8 @@ export default function AdminCatalogArchive({
           <LoaderCircle className="spin" size={16} /> در حال بارگذاری…
         </div>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table">
+        <div className={tableClass("admin-wrap")}>
+          <table className={tableClass("admin")}>
             <thead>
               <tr>
                 <th>موجودیت</th>

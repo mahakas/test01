@@ -25,7 +25,7 @@ import {
   type AdminCatalogEntityConfig,
   type AdminCatalogField,
 } from "@/lib/adminCatalog";
-import { buttonClass, cx, cardClass } from "@/components/ui";
+import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
 type Row = Record<string, unknown>;
 
@@ -504,8 +504,8 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
           <LoaderCircle className="spin" size={16} /> در حال بارگذاری…
         </div>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table">
+        <div className={tableClass("admin-wrap")}>
+          <table className={tableClass("admin")}>
             <thead>
               <tr>
                 {config.columns.map((col) => (

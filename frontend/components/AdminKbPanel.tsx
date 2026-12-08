@@ -1,6 +1,6 @@
 "use client";
 
-import { cardClass } from "@/components/ui";
+import { cardClass, tableClass } from "@/components/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type BookRow = {
@@ -622,7 +622,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
               </button>
             </form>
             {benchRows && (
-              <table className="admin-table">
+              <table className={tableClass("admin")}>
                 <thead>
                   <tr>
                     <th>مدل</th>

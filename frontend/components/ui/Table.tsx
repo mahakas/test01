@@ -54,3 +54,20 @@ export default function Table<T>({
     </div>
   );
 }
+
+export type TableKind = "admin" | "users" | "admin-wrap" | "users-wrap";
+
+const TABLE_CLASS: Record<TableKind, string> = {
+  admin: "admin-table",
+  users: "admin-users-table",
+  "admin-wrap": "admin-table-wrap",
+  "users-wrap": "admin-users-table-wrap",
+};
+
+/** Canonical table-family class map (BUG-UI-07): one source of truth for the legacy table shells. */
+export function tableClass(
+  kind: TableKind = "admin",
+  ...extras: Array<string | false | null | undefined>
+): string {
+  return cx(TABLE_CLASS[kind], ...extras);
+}

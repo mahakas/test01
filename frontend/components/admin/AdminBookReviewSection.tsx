@@ -15,7 +15,7 @@ import {
 import DiffViewer from "@/components/DiffViewer";
 import { statusLabel, type NormalizedBbox } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
-import { buttonClass, cx, cardClass } from "@/components/ui";
+import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
 function formatBbox(bbox: NormalizedBbox | null | undefined): string {
   if (!bbox) return "بدون مختصات PDF";
@@ -535,7 +535,7 @@ export default function AdminBookReviewSection({
                                   {tbl.caption || `جدول ${tbl.sequence_index}`} ({tbl.row_count}×{tbl.col_count}) ·{" "}
                                   <span dir="ltr">{formatBbox(tbl.bbox)}</span>
                                 </div>
-                                <table className="admin-table" style={{ fontSize: "0.8rem" }}>
+                                <table className={tableClass("admin")} style={{ fontSize: "0.8rem" }}>
                                   <thead>
                                     <tr>
                                       {tbl.headers.map((h, i) => (

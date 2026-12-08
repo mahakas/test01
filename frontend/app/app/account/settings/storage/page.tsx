@@ -25,7 +25,7 @@ import type {  StorageSummary,
   UserFileItem,
   UserFilesListResponse,
 } from "@/lib/types";
-import { buttonClass, cx, cardClass } from "@/components/ui";
+import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
 function errorMessage(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "detail" in payload && typeof payload.detail === "string") {
@@ -582,8 +582,8 @@ export default function StorageSettingsPage() {
               </span>
             </div>
           ) : (
-            <div className="admin-users-table-wrap">
-              <table className="admin-users-table">
+            <div className={tableClass("users-wrap")}>
+              <table className={tableClass("users")}>
                 <thead>
                   <tr>
                     <th>{lang === "en" ? "File" : "نام فایل"}</th>

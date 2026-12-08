@@ -1,6 +1,6 @@
 "use client";
 
-import { cardClass } from "@/components/ui";
+import { cardClass, tableClass } from "@/components/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -333,8 +333,8 @@ export default function AdminFeedbackPanel({
           </div>
         ) : (
           <>
-            <div className="admin-table-wrap">
-              <table className="admin-table">
+            <div className={tableClass("admin-wrap")}>
+              <table className={tableClass("admin")}>
                 <thead>
                   <tr>
                     <th>زمان</th>

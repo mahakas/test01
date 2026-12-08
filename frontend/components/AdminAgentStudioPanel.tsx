@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
-import { buttonClass, cx, cardClass } from "@/components/ui";
+import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
 export type AgentToolCatalogItem = {
   tool_key: string;
@@ -943,8 +943,8 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
 
           {studioTab === "tools" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <div className="admin-table-wrap">
-                <table className="admin-table">
+              <div className={tableClass("admin-wrap")}>
+                <table className={tableClass("admin")}>
                   <thead>
                     <tr>
                       <th>مجاز</th>
@@ -1195,8 +1195,8 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
                     هنوز ردپای اجرایی برای این ایجنت ثبت نشده است.
                   </div>
                 ) : (
-                  <div className="admin-table-wrap">
-                    <table className="admin-table">
+                  <div className={tableClass("admin-wrap")}>
+                    <table className={tableClass("admin")}>
                       <thead>
                         <tr>
                           <th>وضعیت</th>

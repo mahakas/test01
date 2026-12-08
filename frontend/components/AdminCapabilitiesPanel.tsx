@@ -1,6 +1,6 @@
 "use client";
 
-import { cardClass } from "@/components/ui";
+import { cardClass, tableClass } from "@/components/ui";
 import { Fragment, useCallback, useEffect, useState } from "react";
 
 type CapabilityRow = {
@@ -445,7 +445,7 @@ export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: 
       ) : items.length === 0 ? (
         <p className="admin-muted">هیچ قابلیتی ثبت نشده است.</p>
       ) : (
-        <table className="admin-table">
+        <table className={tableClass("admin")}>
           <thead>
             <tr>
               <th>قابلیت</th>

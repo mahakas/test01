@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoaderCircle, Mic, RefreshCw } from "lucide-react";
-import { buttonClass, cardClass } from "@/components/ui";
+import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
 /**
  * Phase 06 admin view over the existing podcast admin endpoints
@@ -252,8 +252,8 @@ export default function AdminPodcastsPanel({
             <Mic size={16} /> اپیزودی با این فیلتر ثبت نشده است.
           </div>
         ) : rows ? (
-          <div className="admin-users-table-wrap">
-            <table className="admin-users-table compact">
+          <div className={tableClass("users-wrap")}>
+            <table className={tableClass("users", "compact")}>
               <thead>
                 <tr>
                   <th>عنوان</th>

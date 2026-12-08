@@ -11,7 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import AdminRbacMatrixSection from "@/components/AdminRbacMatrixSection";
-import { buttonClass, cx, cardClass } from "@/components/ui";
+import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
 export type AdminRoleUser = {
   id: string;
@@ -408,8 +408,8 @@ export default function AdminRolesQuotasPanel({
             <b>کاربری یافت نشد</b>
           </div>
         ) : (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
+          <div className={tableClass("admin-wrap")}>
+            <table className={tableClass("admin")}>
               <thead>
                 <tr>
                   <th>کاربر</th>

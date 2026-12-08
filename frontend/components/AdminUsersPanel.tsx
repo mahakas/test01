@@ -37,7 +37,7 @@ import {
 } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
 import type { AcademicProfileInfo } from "@/lib/academicProfile";
-import { buttonClass, cx, cardClass } from "@/components/ui";
+import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
 const VALIDITY_LABELS: Record<string, string> = {
   active: "فعال (مستند رسمی)",
@@ -873,8 +873,8 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
         ) : rows.length === 0 ? (
           <div className="review-empty">کاربری با این فیلترها پیدا نشد.</div>
         ) : (
-          <div className="admin-users-table-wrap">
-            <table className="admin-users-table">
+          <div className={tableClass("users-wrap")}>
+            <table className={tableClass("users")}>
               <thead>
                 <tr>
                   <th>موبایل / نام</th>
@@ -1250,8 +1250,8 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
               ) : sessions.length === 0 ? (
                 <div className="review-empty">نشست فعالی برای این کاربر ثبت نشده است.</div>
               ) : (
-                <div className="admin-users-table-wrap">
-                  <table className="admin-users-table compact">
+                <div className={tableClass("users-wrap")}>
+                  <table className={tableClass("users", "compact")}>
                     <thead>
                       <tr>
                         <th>دستگاه</th>

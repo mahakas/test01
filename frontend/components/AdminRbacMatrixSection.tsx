@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, LoaderCircle, Lock, RefreshCw, Save, ShieldCheck } from "lucide-react";
-import { buttonClass, cardClass } from "@/components/ui";
+import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
 type RbacRoleItem = {
   code: string;
@@ -266,7 +266,7 @@ export default function AdminRbacMatrixSection({
         </p>
       ) : data ? (
         <div style={{ overflowX: "auto" }}>
-          <table className="admin-table">
+          <table className={tableClass("admin")}>
             <thead>
               <tr>
                 <th>مجوز</th>
