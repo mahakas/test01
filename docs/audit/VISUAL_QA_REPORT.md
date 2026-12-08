@@ -18,8 +18,9 @@ artifacts `visual-qa-{after,before}`): full PNG sets, `diagnostics.jsonl`
 Playwright `results.json`, and uvicorn/next/seed logs.
 
 Evidence runs: 47927491841 (runs 1–6 fixes), 47943185809 (run 7,
-fix_quick), 47944770983 (run 8, persistence + exams crash), **47949648435
-(run 9, control/typography scale — current final state)**.
+fix_quick), 47944770983 (run 8, persistence + exams crash), 47949648435
+(run 9, control/typography scale), **47956557607 (run 10, BUG-UI-07 step 1 —
+current final state)**.
 
 ---
 
@@ -60,6 +61,20 @@ run artifacts.
    account-preferences API the appearance settings page uses (their chrome has
    no quick toggle).
 
+## 3b. Round 4 (run 47956557607) — BUG-UI-07 step 1: button family migration
+
+All **280** raw variant-button `className` sites in **49 files** now use the
+shared `buttonClass()/cx()` primitive from `components/ui` (ternary sites
+converted on both branches; `components/ui` internals keep the canonical class
+map). A DesignSystem guard forbids raw variant-button classNames outside
+`components/ui`. Card/table page migration remains explicit backlog.
+
+Run 10 (`capture_base=true`): AFTER **160 pages — 0 overflow, 0 theme
+mismatches, 0 re-applies, 0 goto errors**; only the known 8 benign 404s.
+Visual check of `light__desktop__app-teacher.png` (18-button workspace) confirms
+identical button rendering. Repo gates: **372/372** tests (DesignSystem 23/23),
+tsc 0, eslint 0, build OK.
+
 ## 3. Fixed in round 3 (run 47949648435) — BUG-UI-04 / BUG-UI-05
 
 **Control heights standardized (BUG-UI-04).** `--control-h-sm` (36px) /
@@ -91,8 +106,8 @@ scale renders correctly.
 1. **8 benign console 404s** (a missing side resource on `app-exams` and
    `admin-overview`, both themes/ports): pages render correctly; the failing
    request should be identified and removed or added.
-2. **BUG-UI-07** (backlog): full `ds-*` primitive migration of the remaining
-   ~4,800 lines of hand-written `globals.css`.
+2. **BUG-UI-07** (backlog): card/table family + remaining pages migrate to
+   `components/ui` primitives (button family DONE in round 4).
 3. **BUG-API-01** (backlog): `authFetch` adoption across 44 files with raw
    `fetch` calls.
 4. **BUG-UI-02 residuals**: topbar/compact layout polish on some student pages
@@ -117,8 +132,8 @@ scale renders correctly.
 - Page-crash errors: **0** (was 8: admin-exams document crash).
 - Console errors: **8** benign side-resource 404s (section 4.1).
 - Repo gates on the branch: backend `881 passed, 17 skipped, 0 failed`;
-  frontend `371/371` tests (63 files, incl. 22 DesignSystem); `tsc` 0;
-  `eslint` 0; `next build` 53/53 routes.
+  frontend `372/372` tests (63 files, incl. 23 DesignSystem); `tsc` 0;
+  `eslint` 0; `next build` OK.
 
 ## 7. How to reproduce
 

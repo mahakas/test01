@@ -82,7 +82,7 @@
 | راه‌حل | `components/ui/` (Button/ButtonLink/Card/StatCard/PageHeader/Field/Table/Modal/Badge/States) + `app/ds-components.css` |
 | تست مرتبط | `tests/DesignSystem.test.tsx` (۱۰ تست رفتاری primitiveها: loading/disabled، Escape در Modal، roleها، حالت empty) |
 | نتیجه تست | ✅ ۱۶/۱۶ |
-| وضعیت | 🟡 FIXED (بخشی) — primitiveها ساخته و تست شدند؛ مهاجرت کامل ۵۳ صفحه به آن‌ها **بک‌لاگ صریح** است (کلاس‌های میراث هم‌زمان با توکن‌ها همسان شدند تا ظاهر صفحات مهاجرت‌نشده هم یکپارچه بماند) |
+| وضعیت | 🟡 FIXED (بخشی — گام ۱ انجام شد) — primitiveها ساخته و تست شدند؛ **خانوادهٔ دکمه کامل مهاجرت کرد** (۲۸۰ مکان در ۴۹ فایل → `buttonClass()/cx()`، نگهبان DesignSystem «بدون className خام variant-button»، تأیید بصری run 10: ۱۶۰ صفحه ۰ سرریز/۰ خطا). مهاجرت **کارت/جدول** و باقی ۵۳ صفحه **بک‌لاگ صریح** (گام‌های بعد) |
 
 ## B. اشکالات API/Backend
 
