@@ -10,7 +10,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import Table from "@/components/ui/Table";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/ui/States";
-import { DEFAULT_PREFERENCES, THEME_PRESETS, contrastRatio, normalizePreferencesClient } from "@/lib/preferences";
+import { applyPreferencesToDocument, DEFAULT_PREFERENCES, THEME_PRESETS, contrastRatio, normalizePreferencesClient } from "@/lib/preferences";
 
 const readCss = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 
@@ -284,6 +284,22 @@ describe("BUG-UI-07 guard — table family is centralized (round 3)", () => {
     };
     for (const r of ["components", "app"]) walk(r);
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("Shared component and runtime theme tokens", () => {
+  it("defines one accessible baseline for shared action buttons", () => {
+    const shared = readCss("app/ds-components.css");
+    expect(shared).toMatch(/\.ds-btn \{[^}]*min-height: var\(--control-h\)/);
+    expect(shared).toContain(".ds-btn:focus-visible");
+    expect(shared).toContain("var(--focus-ring)");
+  });
+
+  it("derives focus indication from the user's selected accent", () => {
+    const prefs = JSON.parse(JSON.stringify(DEFAULT_PREFERENCES));
+    prefs.appearance.light.accent = "#0e7490";
+    applyPreferencesToDocument(prefs, false);
+    expect(document.documentElement.style.getPropertyValue("--focus-ring")).toContain("14, 116, 144");
   });
 });
 
