@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import {
   ArrowRight,
@@ -194,20 +195,18 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
     async (targetYear: string) => {
       const params = new URLSearchParams();
       if (targetYear.trim()) params.set("academic_year_code", targetYear.trim());
-      const res = await fetch(`/api/v1/admin/catalog/verification/summary?${params.toString()}`, {
-        cache: "no-store",
-        credentials: "same-origin",
-        headers: authHeaders,
-      });
-      if (res.status === 401 || res.status === 403) {
-        onUnauthorized();
-        return null;
+      try {
+        return await api.get<VerificationSummary>(
+          `/api/v1/admin/catalog/verification/summary?${params.toString()}`,
+          { headers: authHeaders, fallbackMessage: "دریافت گزارش راستی‌آزمایی ناموفق بود." },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          onUnauthorized();
+          return null;
+        }
+        throw e;
       }
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { detail?: string } | null;
-        throw new Error(body?.detail || "دریافت گزارش راستی‌آزمایی ناموفق بود.");
-      }
-      return (await res.json()) as VerificationSummary;
     },
     [authHeaders, onUnauthorized]
   );
@@ -254,6 +253,8 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
       format,
       scope,
     });
+    // NOTE (BUG-API-01): the template endpoint returns a raw CSV/JSON text download
+    // (res.text() -> Blob) — apiRequest is JSON-only, so this stays on raw fetch.
     const res = await fetch(`/api/v1/admin/catalog/verification/template?${params.toString()}`, {
       cache: "no-store",
       credentials: "same-origin",
@@ -299,53 +300,49 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
     setNotice(null);
     setImportResult(null);
     try {
-      let res: Response;
-      if (importMode === "json") {
-        let parsed: Record<string, unknown>;
-        try {
-          parsed = JSON.parse(importText) as Record<string, unknown>;
-        } catch {
-          setError("ساختار JSON معتبر نیست؛ لطفاً سینتکس را بررسی کنید.");
-          return;
-        }
-        const body = {
-          ...parsed,
-          academic_year_code: String(parsed.academic_year_code || yearCode),
-          dry_run: dryRun,
-          strict_official_domain: strictDomain,
-          ...(importNotes.trim() ? { notes: importNotes.trim() } : {}),
-        };
-        res = await fetch("/api/v1/admin/catalog/import", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json", ...authHeaders },
-          body: JSON.stringify(body),
-        });
-      } else {
-        const dataset = importMode === "csv_textbooks" ? "textbooks" : "programs";
-        res = await fetch("/api/v1/admin/catalog/import-csv", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json", ...authHeaders },
-          body: JSON.stringify({
-            dataset,
-            academic_year_code: yearCode,
+      let result: ImportResult;
+      try {
+        if (importMode === "json") {
+          let parsed: Record<string, unknown>;
+          try {
+            parsed = JSON.parse(importText) as Record<string, unknown>;
+          } catch {
+            setError("ساختار JSON معتبر نیست؛ لطفاً سینتکس را بررسی کنید.");
+            return;
+          }
+          const body = {
+            ...parsed,
+            academic_year_code: String(parsed.academic_year_code || yearCode),
             dry_run: dryRun,
             strict_official_domain: strictDomain,
-            csv_text: importText,
-            notes: importNotes.trim() || undefined,
-          }),
-        });
-      }
-      if (res.status === 401 || res.status === 403) {
-        onUnauthorized();
-        return;
-      }
-      const data = (await res.json().catch(() => null)) as
-        | ImportResult
-        | { detail?: string | { message?: string; errors?: ImportValidationError[] } }
-        | null;
-      if (!res.ok) {
+            ...(importNotes.trim() ? { notes: importNotes.trim() } : {}),
+          };
+          result = (await api.post("/api/v1/admin/catalog/import", body, {
+            headers: authHeaders,
+          })) as ImportResult;
+        } else {
+          const dataset = importMode === "csv_textbooks" ? "textbooks" : "programs";
+          result = (await api.post(
+            "/api/v1/admin/catalog/import-csv",
+            {
+              dataset,
+              academic_year_code: yearCode,
+              dry_run: dryRun,
+              strict_official_domain: strictDomain,
+              csv_text: importText,
+              notes: importNotes.trim() || undefined,
+            },
+            { headers: authHeaders },
+          )) as ImportResult;
+        }
+      } catch (e) {
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          onUnauthorized();
+          return;
+        }
+        const data = (e instanceof ApiError ? e.payload : null) as
+          | { detail?: string | { message?: string; errors?: ImportValidationError[] } }
+          | null;
         if (data && "detail" in data && data.detail && typeof data.detail === "object") {
           setError(data.detail.message || "خطای اعتبارسنجی در ورود رسمی کاتالوگ.");
           if (Array.isArray(data.detail.errors)) {
@@ -368,7 +365,6 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
         }
         return;
       }
-      const result = data as ImportResult;
       setImportResult(result);
       if (dryRun) {
         setNotice(
