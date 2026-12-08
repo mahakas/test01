@@ -466,6 +466,14 @@ def test_production_guard_flags_new_insecure_settings():
     )
     assert any("RATE_LIMIT_ENABLED" in problem for problem in production_violations(no_rate_limit))
 
+    fail_open = _settings(
+        app_env="production",
+        rate_limit_failure_mode="fail_open",
+        redis_url="redis://prod/0",
+        allowed_hosts="api.example.com",
+    )
+    assert any("RATE_LIMIT_FAILURE_MODE" in problem for problem in production_violations(fail_open))
+
 
 # ---------------------------------------------------------------------------
 # Security audit trail
