@@ -1,6 +1,6 @@
-import { render, act } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { createElement, useRef } from "react";
-import { describe, expect, it, vi, afterEach } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useNavDrawer } from "@/lib/useNavDrawer";
 
 afterEach(() => {
@@ -31,16 +31,25 @@ function renderDrawer(open: boolean, opts: { scrollLockQuery?: string } = {}) {
   const onClose = vi.fn();
   const Harness = () => {
     const closeBtn = useRef<HTMLButtonElement | null>(null);
-    useNavDrawer({ open, onClose, focusRef: closeBtn, scrollLockQuery: opts.scrollLockQuery });
-    return createElement("button", {
-      ref: closeBtn,
-      "data-testid": "drawer-close",
-      type: "button",
+    const container = useRef<HTMLDivElement | null>(null);
+    useNavDrawer({
+      open,
+      onClose,
+      focusRef: closeBtn,
+      containerRef: container,
+      scrollLockQuery: opts.scrollLockQuery,
     });
+    return createElement(
+      "div",
+      { ref: container, "data-testid": "drawer-container", tabIndex: -1 },
+      createElement("button", { ref: closeBtn, "data-testid": "drawer-close", type: "button" }),
+      createElement("a", { href: "/inside", "data-testid": "drawer-last" }, "آخرین لینک"),
+    );
   };
   const view = render(createElement(Harness));
   const closeBtn = document.querySelector<HTMLElement>("[data-testid=drawer-close]")!;
-  return { onClose, closeBtn, view };
+  const last = document.querySelector<HTMLElement>("[data-testid=drawer-last]")!;
+  return { onClose, closeBtn, last, view };
 }
 
 describe("useNavDrawer", () => {
@@ -62,6 +71,47 @@ describe("useNavDrawer", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("wraps Tab and Shift+Tab inside the drawer", () => {
+    const { closeBtn, last } = renderDrawer(true);
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(closeBtn);
+    fireEvent.keyDown(closeBtn, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(last);
+  });
+
+  it("moves focus back inside when it escapes the drawer", () => {
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    const { closeBtn } = renderDrawer(true);
+    outside.focus();
+    fireEvent.keyDown(outside, { key: "Tab" });
+    expect(document.activeElement).toBe(closeBtn);
+    outside.remove();
+  });
+
+  it("does not restart the open effect when the onClose callback identity changes", () => {
+    const onCloseA = vi.fn();
+    const onCloseB = vi.fn();
+    const Harness = ({ callback }: { callback: () => void }) => {
+      const closeBtn = useRef<HTMLButtonElement | null>(null);
+      const container = useRef<HTMLDivElement | null>(null);
+      useNavDrawer({ open: true, onClose: callback, focusRef: closeBtn, containerRef: container });
+      return createElement(
+        "div",
+        { ref: container },
+        createElement("button", { ref: closeBtn, type: "button" }),
+      );
+    };
+    const view = render(createElement(Harness, { callback: onCloseA }));
+    const button = view.container.querySelector("button")!;
+    button.focus();
+    view.rerender(createElement(Harness, { callback: onCloseB }));
+    expect(document.activeElement).toBe(button);
+    fireEvent.keyDown(button, { key: "Escape" });
+    expect(onCloseA).not.toHaveBeenCalled();
+    expect(onCloseB).toHaveBeenCalledTimes(1);
+  });
+
   it("removes the scroll lock and restores focus on close/unmount", () => {
     const trigger = document.createElement("button");
     document.body.append(trigger);
@@ -78,7 +128,6 @@ describe("useNavDrawer", () => {
   });
 
   it("does not lock body scroll on viewports where the drawer is static", () => {
-    // setup.ts matchMedia polyfill returns matches:false -> the hook must not lock.
     renderDrawer(true, { scrollLockQuery: "(max-width: 1023px)" });
     expect(document.body.classList.contains("nav-drawer-open")).toBe(false);
   });
