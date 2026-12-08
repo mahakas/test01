@@ -417,12 +417,19 @@ export function applyContrastAdjustment(
 export function normalizePreferencesClient(raw?: Partial<UserPreferences> | null): UserPreferences {
   const input = raw ?? {};
   const savedLightPalette = input.appearance?.light;
+  const savedDarkPalette = input.appearance?.dark;
   const hasUntouchedLegacyDarsyarPalette =
     savedLightPalette?.theme === "darsyar" &&
     ["#0f766e", "#16865f"].includes(savedLightPalette.accent?.toLowerCase() ?? "") &&
     ["#f8f6f1", "#f9fbfa"].includes(savedLightPalette.background?.toLowerCase() ?? "") &&
     ["#202b35", "#1d2925"].includes(savedLightPalette.foreground?.toLowerCase() ?? "") &&
     savedLightPalette.font_family === "vazir";
+  const hasUntouchedLegacyDarsyarDarkPalette =
+    savedDarkPalette?.theme === "darsyar" &&
+    savedDarkPalette.accent?.toLowerCase() === "#2dd4bf" &&
+    savedDarkPalette.background?.toLowerCase() === "#0f171a" &&
+    savedDarkPalette.foreground?.toLowerCase() === "#e8f1ef" &&
+    savedDarkPalette.font_family === "vazir";
   return {
     general: {
       ...DEFAULT_PREFERENCES.general,
@@ -437,7 +444,7 @@ export function normalizePreferencesClient(raw?: Partial<UserPreferences> | null
       },
       dark: {
         ...DEFAULT_PREFERENCES.appearance.dark,
-        ...(input.appearance?.dark ?? {}),
+        ...(hasUntouchedLegacyDarsyarDarkPalette ? {} : (input.appearance?.dark ?? {})),
       },
     },
     notifications: {
