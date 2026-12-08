@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
@@ -125,13 +126,9 @@ export function useStudentWorkspaceData({
       const token = tokenOverride !== undefined ? tokenOverride : getActiveToken();
       if (!token && !currentUser) return;
       try {
-        const response = await fetch("/api/v1/tutor/sessions", {
-          cache: "no-store",
-          credentials: "same-origin",
+        const items = await api.get<ChatSessionSummary[]>("/api/v1/tutor/sessions", {
           headers: buildUserAuthHeaders(token),
         });
-        if (!response.ok) return;
-        const items = (await response.json()) as ChatSessionSummary[];
         setChatHistory(items);
       } catch {
         // Ignore silent history fetch failure
@@ -145,13 +142,9 @@ export function useStudentWorkspaceData({
       const token = tokenOverride !== undefined ? tokenOverride : getActiveToken();
       if (!token && !currentUser) return;
       try {
-        const response = await fetch("/api/v1/exams", {
-          cache: "no-store",
-          credentials: "same-origin",
+        const items = await api.get<ExamSummary[]>("/api/v1/exams", {
           headers: buildUserAuthHeaders(token),
         });
-        if (!response.ok) return;
-        const items = (await response.json()) as ExamSummary[];
         setExamHistory(items);
       } catch {
         // Ignore silent history fetch failure
@@ -165,19 +158,10 @@ export function useStudentWorkspaceData({
     let cancelled = false;
     (async () => {
       try {
-        const [gradeResponse, branchResponse] = await Promise.all([
-          fetch("/api/v1/curriculum/grades"),
-          fetch("/api/v1/curriculum/branches?grade_number=12"),
+        const [gradeData, branchData] = await Promise.all([
+          api.get<GradeOption[]>("/api/v1/curriculum/grades"),
+          api.get<BranchOption[]>("/api/v1/curriculum/branches?grade_number=12"),
         ]);
-        if (!gradeResponse.ok || !branchResponse.ok) {
-          throw new Error(
-            lang === "en"
-              ? "Curriculum catalog is unavailable"
-              : "کتابخانهٔ آموزشی در دسترس نیست"
-          );
-        }
-        const gradeData = (await gradeResponse.json()) as GradeOption[];
-        const branchData = (await branchResponse.json()) as BranchOption[];
         if (cancelled) return;
         setGrades(gradeData);
         setBranches(branchData);
@@ -198,18 +182,16 @@ export function useStudentWorkspaceData({
       }
     })();
 
-    fetch("/api/v1/system/status")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((status: { mode?: string } | null) => {
+    api.get<{ mode?: string }>("/api/v1/system/status")
+      .then((status) => {
         if (!cancelled) setDemoMode(status?.mode === "demo");
       })
       .catch(() => {
         if (!cancelled) setDemoMode(false);
       });
 
-    fetch("/api/v1/plans", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((plansData: PublicPlansPayload | null) => {
+    api.get<PublicPlansPayload>("/api/v1/plans")
+      .then((plansData) => {
         if (!cancelled && plansData) setPlansPayload(plansData);
       })
       .catch(() => undefined);
@@ -265,20 +247,12 @@ export function useStudentWorkspaceData({
         if (majorCode) query.set("field_code", majorCode);
       }
       try {
-        const response = await fetch(`/api/v1/curriculum/books?${query.toString()}`, {
+        const payload = await api.get<BookOption[]>(`/api/v1/curriculum/books?${query.toString()}`, {
           signal: controller.signal,
+          fallbackMessage: lang === "en" ? "No books found for this selection" : "کتابی برای این انتخاب پیدا نشد",
         });
-        const payload = await response.json();
         if (cancelled) return;
-        if (!response.ok) {
-          throw new Error(
-            errorMessage(
-              payload,
-              lang === "en" ? "No books found for this selection" : "کتابی برای این انتخاب پیدا نشد"
-            )
-          );
-        }
-        setBooks(payload as BookOption[]);
+        setBooks(payload);
         setCurriculumError("");
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -308,16 +282,12 @@ export function useStudentWorkspaceData({
       }
       controller = new AbortController();
       try {
-        const response = await fetch(
+        const fieldsData = await api.get<FieldOption[]>(
           `/api/v1/curriculum/fields?branch_code=${encodeURIComponent(branchCode)}`,
-          {
-            signal: controller.signal,
-            cache: "no-store",
-          }
+          { signal: controller.signal },
         );
-        if (!response.ok) throw new Error("field catalogue unavailable");
         if (cancelled) return;
-        setFields((await response.json()) as FieldOption[]);
+        setFields(fieldsData);
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") return;
         setFields([]);
