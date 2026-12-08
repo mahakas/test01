@@ -27,6 +27,7 @@ from app.models.sms_wallet import (
     SmsDeliveryLog,
     SmsLedger,
     SmsLedgerImmutabilityError,
+    SmsTariffRule,
     SmsWallet,
 )
 from app.services import auth_billing_service, capability_service, notification_service
@@ -631,3 +632,37 @@ async def test_admin_sms_console_endpoints_and_guards(p11_env):
         assert r_ps.status_code == 200
         assert len(r_ps.json()["official_plans"]) == 4
         assert len(r_ps.json()["legacy_plans"]) == 3
+
+
+async def test_ensure_sms_defaults_race_safe_for_tariff_rules(p11_env):
+    """Concurrent admin-SMS console loads all call ensure_sms_defaults; the tariff
+    seeding must be idempotent even when a concurrent request already inserted the
+    rules between the existence read and the insert (unique (provider, category))."""
+    factory = p11_env["factory"]
+
+    async with factory() as s:
+        await ensure_sms_defaults(s)
+        await s.commit()
+
+    # Simulate the race window: a second request's existence read is stale (sees no
+    # tariff rules) although the rows now exist, so it attempts the inserts again.
+    async with factory() as s:
+        real_scalars = s.scalars
+
+        class _StaleResult:
+            def all(self):
+                return []  # pretend no tariff rules exist yet
+
+        async def stale_scalars(stmt, *args, **kwargs):
+            return _StaleResult()
+
+        s.scalars = stale_scalars
+        otp_w, gen_w = await ensure_sms_defaults(s)
+        assert otp_w is not None and gen_w is not None
+        await s.commit()
+
+    async with factory() as s:
+        rows = (await s.scalars(select(SmsTariffRule))).all()
+        keys = [(r.provider, r.category) for r in rows]
+        assert len(keys) == len(set(keys)), "duplicate tariff rules must not be created"
+        assert keys, "default tariff rules must exist"
