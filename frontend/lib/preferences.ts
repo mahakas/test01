@@ -419,13 +419,15 @@ export function normalizePreferencesClient(raw?: Partial<UserPreferences> | null
   const savedLightPalette = input.appearance?.light;
   const savedDarkPalette = input.appearance?.dark;
   const hasUntouchedLegacyDarsyarPalette =
-    (savedLightPalette?.theme === "darsyar" || !savedLightPalette?.theme) &&
+    savedLightPalette != null &&
+    (savedLightPalette.theme === "darsyar" || !savedLightPalette.theme) &&
     ["#0f766e", "#16865f", "#177e77"].includes(savedLightPalette.accent?.toLowerCase() ?? "") &&
     ["#f8f6f1", "#f9fbfa", "#f7f9f8"].includes(savedLightPalette.background?.toLowerCase() ?? "") &&
     ["#202b35", "#1d2925"].includes(savedLightPalette.foreground?.toLowerCase() ?? "") &&
     (savedLightPalette.font_family === "vazir" || !savedLightPalette.font_family);
   const hasUntouchedLegacyDarsyarDarkPalette =
-    (savedDarkPalette?.theme === "darsyar" || !savedDarkPalette?.theme) &&
+    savedDarkPalette != null &&
+    (savedDarkPalette.theme === "darsyar" || !savedDarkPalette.theme) &&
     savedDarkPalette.accent?.toLowerCase() === "#2dd4bf" &&
     savedDarkPalette.background?.toLowerCase() === "#0f171a" &&
     savedDarkPalette.foreground?.toLowerCase() === "#e8f1ef" &&
