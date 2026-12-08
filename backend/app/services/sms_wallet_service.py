@@ -236,21 +236,28 @@ async def ensure_sms_defaults(session: AsyncSession) -> tuple[SmsWallet, SmsWall
     for rule in DEFAULT_TARIFF_RULES:
         key = (str(rule["provider"]), str(rule["category"]))
         if key not in existing_keys:
-            session.add(
-                SmsTariffRule(
-                    provider=key[0],
-                    category=key[1],
-                    cost_per_segment_toman=int(rule["cost_per_segment_toman"]),
-                    max_chars_fa_single=70,
-                    max_chars_fa_multi=67,
-                    max_chars_en_single=160,
-                    max_chars_en_multi=153,
-                    is_active=True,
-                    note=str(rule.get("note") or ""),
-                    updated_at=now,
-                )
-            )
-            added_any = True
+            try:
+                async with session.begin_nested():
+                    session.add(
+                        SmsTariffRule(
+                            provider=key[0],
+                            category=key[1],
+                            cost_per_segment_toman=int(rule["cost_per_segment_toman"]),
+                            max_chars_fa_single=70,
+                            max_chars_fa_multi=67,
+                            max_chars_en_single=160,
+                            max_chars_en_multi=153,
+                            is_active=True,
+                            note=str(rule.get("note") or ""),
+                            updated_at=now,
+                        )
+                    )
+                    await session.flush()
+                added_any = True
+            except IntegrityError:
+                # Race-safe defaults seeding: a concurrent ensure_sms_defaults already
+                # inserted this (provider, category) rule — the desired end state.
+                continue
     if added_any:
         await session.flush()
 
