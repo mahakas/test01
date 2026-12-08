@@ -22,7 +22,7 @@ import {
   type OverviewFilterOptions,
   type OverviewFiltersState,
 } from "@/lib/adminOverviewReports";
-import { buttonClass, cardClass } from "@/components/ui";
+import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -295,8 +295,8 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
           <div className="user-report-split">
             <section>
               <h3>تفکیک پروایدر پرداخت</h3>
-              <div className="admin-users-table-wrap">
-                <table className="admin-users-table compact ovr-table">
+              <div className={tableClass("users-wrap")}>
+                <table className={tableClass("users", "compact", "ovr-table")}>
                   <thead>
                     <tr><th>پروایدر</th><th>درآمد (تومان)</th><th>تعداد</th></tr>
                   </thead>
@@ -314,8 +314,8 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
             </section>
             <section>
               <h3>تفکیک پلن</h3>
-              <div className="admin-users-table-wrap">
-                <table className="admin-users-table compact ovr-table">
+              <div className={tableClass("users-wrap")}>
+                <table className={tableClass("users", "compact", "ovr-table")}>
                   <thead>
                     <tr><th>پلن</th><th>درآمد (تومان)</th><th>توکن اعطا شده</th></tr>
                   </thead>
@@ -335,8 +335,8 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
 
           <section>
             <h3>پوشش و مصرف پایه‌ها</h3>
-            <div className="admin-users-table-wrap">
-              <table className="admin-users-table compact ovr-table">
+            <div className={tableClass("users-wrap")}>
+              <table className={tableClass("users", "compact", "ovr-table")}>
                 <thead>
                   <tr>
                     <th>پایه</th><th>کتاب‌ها</th><th>صفحات آماده</th><th>مصرف (توکن)</th><th>هزینه (تومان)</th>
@@ -359,8 +359,8 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
 
           <section>
             <h3>پوشش و مصرف شاخه‌ها</h3>
-            <div className="admin-users-table-wrap">
-              <table className="admin-users-table compact ovr-table">
+            <div className={tableClass("users-wrap")}>
+              <table className={tableClass("users", "compact", "ovr-table")}>
                 <thead>
                   <tr>
                     <th>شاخه</th><th>رشته‌ها</th><th>کتاب‌های مرتبط</th><th>مصرف (توکن)</th><th>هزینه (تومان)</th>

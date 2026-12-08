@@ -1,6 +1,6 @@
 "use client";
 
-import { cardClass } from "@/components/ui";
+import { cardClass, tableClass } from "@/components/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AdminAuditDetail, AdminAuditSummary } from "@/lib/adminAuditTypes";
 import AdminAuditDetailDrawer from "@/components/AdminAuditDetailDrawer";
@@ -264,8 +264,8 @@ export default function AdminObservabilityPanel({
         )}
 
         {summary && Object.keys(summary.by_feature).length > 0 && (
-          <div className="admin-table-wrap" style={{ marginTop: 14 }}>
-            <table className="admin-table">
+          <div className={tableClass("admin-wrap")} style={{ marginTop: 14 }}>
+            <table className={tableClass("admin")}>
               <thead>
                 <tr>
                   <th>قابلیت</th>
@@ -379,8 +379,8 @@ export default function AdminObservabilityPanel({
           </div>
         ) : (
           <>
-            <div className="admin-table-wrap">
-              <table className="admin-table">
+            <div className={tableClass("admin-wrap")}>
+              <table className={tableClass("admin")}>
                 <thead>
                   <tr>
                     <th>زمان</th>

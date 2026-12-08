@@ -27,7 +27,7 @@ import {
   type AdminUserUsageReport,
 } from "@/components/admin/adminTypes";
 import type { PlanItem, StudentUser } from "@/lib/types";
-import { buttonClass, cardClass } from "@/components/ui";
+import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
 export type AdminUsersUsageTabProps = {
   activeToken: string | null;
@@ -365,8 +365,8 @@ export default function AdminUsersUsageTab({
               ) : users.length === 0 ? (
                 <div className="review-empty">هنوز کاربری ثبت‌نام نکرده است.</div>
               ) : (
-                <div className="admin-users-table-wrap">
-                  <table className="admin-users-table">
+                <div className={tableClass("users-wrap")}>
+                  <table className={tableClass("users")}>
                     <thead>
                       <tr>
                         <th>موبایل / نام</th>
@@ -502,8 +502,8 @@ export default function AdminUsersUsageTab({
                         {usageReport.by_action.length === 0 ? (
                           <div className="usage-empty">هنوز هیچ مصرفی ثبت نشده است.</div>
                         ) : (
-                          <div className="admin-users-table-wrap">
-                            <table className="admin-users-table compact">
+                          <div className={tableClass("users-wrap")}>
+                            <table className={tableClass("users", "compact")}>
                               <thead>
                                 <tr>
                                   <th>فعالیت</th>
@@ -534,8 +534,8 @@ export default function AdminUsersUsageTab({
                         {usageReport.daily.length === 0 ? (
                           <div className="usage-empty">در ۳۰ روز گذشته مصرفی ثبت نشده است.</div>
                         ) : (
-                          <div className="admin-users-table-wrap user-report-scroll">
-                            <table className="admin-users-table compact">
+                          <div className={tableClass("users-wrap", "user-report-scroll")}>
+                            <table className={tableClass("users", "compact")}>
                               <thead>
                                 <tr>
                                   <th>تاریخ</th>
@@ -565,8 +565,8 @@ export default function AdminUsersUsageTab({
                       {usageReport.logs.length === 0 ? (
                         <div className="usage-empty">هیچ درخواستی ثبت نشده است.</div>
                       ) : (
-                        <div className="admin-users-table-wrap user-report-scroll">
-                          <table className="admin-users-table compact">
+                        <div className={tableClass("users-wrap", "user-report-scroll")}>
+                          <table className={tableClass("users", "compact")}>
                             <thead>
                               <tr>
                                 <th>تاریخ و ساعت</th>
@@ -599,8 +599,8 @@ export default function AdminUsersUsageTab({
                       {usageReport.transactions.length === 0 ? (
                         <div className="usage-empty">تراکنش یا تخصیص پلنی برای این کاربر ثبت نشده است.</div>
                       ) : (
-                        <div className="admin-users-table-wrap user-report-scroll">
-                          <table className="admin-users-table compact">
+                        <div className={tableClass("users-wrap", "user-report-scroll")}>
+                          <table className={tableClass("users", "compact")}>
                             <thead>
                               <tr>
                                 <th>تاریخ</th>
@@ -739,8 +739,8 @@ export default function AdminUsersUsageTab({
                 ) : userSessions.length === 0 ? (
                   <div className="usage-empty">هیچ نشستی برای این کاربر ثبت نشده است.</div>
                 ) : (
-                  <div className="admin-users-table-wrap user-report-scroll">
-                    <table className="admin-users-table compact">
+                  <div className={tableClass("users-wrap", "user-report-scroll")}>
+                    <table className={tableClass("users", "compact")}>
                       <thead>
                         <tr>
                           <th>دستگاه / مرورگر</th>

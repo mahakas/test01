@@ -185,8 +185,9 @@ describe("Control height & typography scale (BUG-UI-04 / BUG-UI-05 guards)", () 
   });
 
   it("admin data tables use the standard type scale", () => {
-    expect(globals).toMatch(/\.admin-table \{[^}]*font-size: var\(--text-base\)/);
-    expect(globals).toMatch(/\.admin-users-table \{[^}]*font-size: var\(--text-base\)/);
+    expect(globals).toMatch(/\.admin-table, \.admin-users-table \{[^}]*font-size: var\(--text-base\)/);
+    expect(globals).toMatch(/\.admin-users-table th \{[^}]*font-size: var\(--text-sm\)/);
+    expect(globals).toMatch(/\.admin-table th \{[^}]*font-size: var\(--text-sm\)/);
   });
 
   it("compact chat controls meet the 36px touch minimum", () => {
@@ -243,6 +244,40 @@ describe("BUG-UI-07 guard — card family is centralized (round 2)", () => {
         } else if (e.name.endsWith(".tsx")) {
           const src = fs.readFileSync(p, "utf8");
           if (/className="[^"]*(?<![a-z-])(account-card|admin-card|admin-kpi-card)(?=\s|")/.test(src)) offenders.push(p);
+        }
+      }
+    };
+    for (const r of ["components", "app"]) walk(r);
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe("BUG-UI-07 guard — table family is centralized (round 3)", () => {
+  const globals = readCss("app/globals.css");
+
+  it("admin/users table share one core rule and one definition per sub-element", () => {
+    expect(globals).toMatch(/\.admin-table, \.admin-users-table \{ width: 100%; border-collapse: collapse; font-size: var\(--text-base\); \}/);
+    expect(globals).toMatch(/\.admin-table-wrap, \.admin-users-table-wrap \{ overflow-x: auto; margin-top: 12px; \}/);
+    // the competing duplicate block must never come back
+    expect(globals.match(/\.admin-users-table th \{/g)).toHaveLength(1);
+    expect(globals.match(/\.admin-users-table td \{/g)).toHaveLength(1);
+  });
+
+  it("no raw 9.5px micro fonts in globals.css (BUG-UI-05 residual swept)", () => {
+    expect(globals).not.toMatch(/font-size:\s*9\.5px/);
+  });
+
+  it("no raw table-family container className left outside components/ui", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = `${dir}/${e.name}`;
+        if (e.isDirectory()) {
+          if (p === "components/ui") continue;
+          walk(p);
+        } else if (e.name.endsWith(".tsx")) {
+          const src = fs.readFileSync(p, "utf8");
+          if (/className="[^"]*(?<![a-z-])(admin-table|admin-users-table|admin-table-wrap|admin-users-table-wrap)(?=\s|")/.test(src)) offenders.push(p);
         }
       }
     };

@@ -19,7 +19,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { buttonClass, cardClass } from "@/components/ui";
+import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
 export type AdminOverviewData = {
   system: {
@@ -345,8 +345,8 @@ export default function AdminOverviewPanel({
             <span>همهٔ صفحه‌های ثبت‌شده وضعیت سالم و تأییدشده دارند.</span>
           </div>
         ) : (
-          <div className="admin-users-table-wrap">
-            <table className="admin-users-table compact">
+          <div className={tableClass("users-wrap")}>
+            <table className={tableClass("users", "compact")}>
               <thead>
                 <tr>
                   <th>کتاب</th>
@@ -406,8 +406,8 @@ export default function AdminOverviewPanel({
           {recent_transactions.length === 0 ? (
             <div className="usage-empty">هنوز تراکنش پرداختی ثبت نشده است.</div>
           ) : (
-            <div className="admin-users-table-wrap user-report-scroll">
-              <table className="admin-users-table compact">
+            <div className={tableClass("users-wrap", "user-report-scroll")}>
+              <table className={tableClass("users", "compact")}>
                 <thead>
                   <tr>
                     <th>کاربر</th>
@@ -459,8 +459,8 @@ export default function AdminOverviewPanel({
           {recent_usage_logs.length === 0 ? (
             <div className="usage-empty">هنوز هیچ مصرفی ثبت نشده است.</div>
           ) : (
-            <div className="admin-users-table-wrap user-report-scroll">
-              <table className="admin-users-table compact">
+            <div className={tableClass("users-wrap", "user-report-scroll")}>
+              <table className={tableClass("users", "compact")}>
                 <thead>
                   <tr>
                     <th>کاربر</th>

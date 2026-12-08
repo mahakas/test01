@@ -23,7 +23,7 @@ import type {  PaymentTransactionItem,
   StudentUser,
   TokenUsageLogItem,
 } from "@/lib/types";
-import { buttonClass, cx, cardClass } from "@/components/ui";
+import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
 function actionLabel(action: string, lang: "fa" | "en"): string {
   if (lang === "en") {
@@ -538,8 +538,8 @@ export default function UpgradePlanPage() {
                     : `نرخ پایه محاسبه توکن: هر ۱٬۰۰۰ توکن = ${formatNumber(plansPayload.token_price_per_1k_toman, lang)} تومان`}
                 </small>
               </div>
-              <div className="admin-users-table-wrap">
-                <table className="admin-users-table">
+              <div className={tableClass("users-wrap")}>
+                <table className={tableClass("users")}>
                   <thead>
                     <tr>
                       <th>{lang === "en" ? "Plan" : "پلن"}</th>

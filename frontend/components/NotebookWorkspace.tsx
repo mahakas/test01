@@ -1,5 +1,6 @@
 "use client";
 
+import { tableClass } from "@/components/ui";
 import { useCallback, useEffect, useState } from "react";
 import { Download, Plus, Sparkles, Trash2, Pencil } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
@@ -379,7 +380,7 @@ function ComparisonTableView({ content }: { content: string }) {
     : [];
   return (
     <div className="lb-table-wrap" dir="rtl">
-      <table className="admin-table">
+      <table className={tableClass("admin")}>
         <thead>
           <tr>{headers.map((header, i) => <th key={i}>{header}</th>)}</tr>
         </thead>

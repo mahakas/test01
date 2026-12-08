@@ -21,7 +21,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { buttonClass, cx, cardClass } from "@/components/ui";
+import { buttonClass, cx, cardClass, tableClass } from "@/components/ui";
 
 export type AdminProvider = {
   id: number;
@@ -855,8 +855,8 @@ export default function AdminProvidersPanel({
             <span>با فرم بالا اولین ارائه‌دهنده را اضافه کنید.</span>
           </div>
         ) : (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
+          <div className={tableClass("admin-wrap")}>
+            <table className={tableClass("admin")}>
               <thead>
                 <tr>
                   <th>نام</th>
@@ -1163,8 +1163,8 @@ function RouteMatrix({
   }
 
   return (
-    <div className="admin-table-wrap">
-      <table className="admin-table">
+    <div className={tableClass("admin-wrap")}>
+      <table className={tableClass("admin")}>
         <thead>
           <tr>
             <th>قابلیت</th>

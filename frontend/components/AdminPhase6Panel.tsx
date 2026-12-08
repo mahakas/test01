@@ -1,5 +1,6 @@
 "use client";
 
+import { tableClass } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { toFaDigits } from "@/lib/phase6";
 
@@ -73,7 +74,7 @@ export default function AdminPhase6Panel({ authHeaders, onUnauthorized }: Props)
     <section className="glass-panel" dir="rtl" lang="fa" aria-label="گزارش مطالعهٔ غنی">
       <h2>کتاب‌های زنده (حافظهٔ مشترک)</h2>
       {message && <p role="alert">{message}</p>}
-      <table className="admin-table">
+      <table className={tableClass("admin")}>
         <thead>
           <tr>
             <th>کتاب</th>
@@ -109,7 +110,7 @@ export default function AdminPhase6Panel({ authHeaders, onUnauthorized }: Props)
 
       <h2>حافظهٔ صوت (TTS)</h2>
       <p>مجموع حجم: {toFaDigits(Math.round(audioBytes / 1024))} کیلوبایت · ورودی‌ها: {toFaDigits(audio.length)}</p>
-      <table className="admin-table">
+      <table className={tableClass("admin")}>
         <thead>
           <tr>
             <th>کلید</th>
