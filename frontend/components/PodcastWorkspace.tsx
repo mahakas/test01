@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api } from "@/lib/apiClient";
 import {
   BookOpen,
   Clock,
@@ -504,15 +505,13 @@ function PodcastCreateForm({ config, onCancel, onCreated }: CreateProps) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/v1/curriculum/grades")
-      .then((response) => response.json())
-      .then((payload: GradeRow[]) => {
+    api.get<GradeRow[]>("/api/v1/curriculum/grades")
+      .then((payload) => {
         if (!cancelled) setGrades(payload);
       })
       .catch(() => undefined);
-    fetch("/api/v1/curriculum/majors")
-      .then((response) => response.json())
-      .then((payload: MajorRow[]) => {
+    api.get<MajorRow[]>("/api/v1/curriculum/majors")
+      .then((payload) => {
         if (!cancelled) setMajors(payload);
       })
       .catch(() => undefined);
@@ -527,10 +526,9 @@ function PodcastCreateForm({ config, onCancel, onCreated }: CreateProps) {
     const query = new URLSearchParams({ grade_number: String(grade) });
     if (needsMajor && major) query.set("major_code", major);
     let cancelled = false;
-    fetch(`/api/v1/curriculum/books?${query.toString()}`)
-      .then(async (response) => {
-        const payload = await response.json();
-        if (!cancelled) setBooks(response.ok ? (payload as BookOption[]) : []);
+    api.get<BookOption[]>(`/api/v1/curriculum/books?${query.toString()}`)
+      .then((payload) => {
+        if (!cancelled) setBooks(payload);
       })
       .catch(() => {
         if (!cancelled) setBooks([]);
