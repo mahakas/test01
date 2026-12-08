@@ -359,6 +359,9 @@ describe("Phase 12 — Parent School CMS, Guardian Learning & Safety Guard", () 
       expect(screen.getByText("همراهی آرام در فصل امتحانات")).toBeInTheDocument();
       expect(screen.getByText("پیشنهادی برای فرزند شما")).toBeInTheDocument();
       expect(screen.getByText(/ویژه حرفه‌ای \/ ویژه/)).toBeInTheDocument();
+      const courseRatio = screen.getByText("0 / 2");
+      expect(courseRatio.tagName.toLowerCase()).toBe("bdi");
+      expect(courseRatio).toHaveAttribute("dir", "ltr");
     });
 
     // Open course and complete checklist lesson
