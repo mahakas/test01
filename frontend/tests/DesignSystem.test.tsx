@@ -359,6 +359,19 @@ describe("Darsyar Indigo theme contract", () => {
     expect(migrated.appearance.dark.accent).toBe("#a5b4fc");
   });
 
+  it("migrates the exact legacy backend light palette without touching custom accents", () => {
+    const migrated = normalizePreferencesClient({
+      appearance: {
+        light: {
+          theme: "darsyar", accent: "#177e77", background: "#f7f9f8",
+          foreground: "#202b35", font_family: "vazir",
+        },
+      },
+    } as any);
+    expect(migrated.appearance.light.accent).toBe("#4f46e5");
+    expect(migrated.appearance.light.background).toBe("#f5f6fc");
+  });
+
   it("preserves user-customized legacy colors instead of overwriting them", () => {
     const customized = normalizePreferencesClient({
       appearance: {
