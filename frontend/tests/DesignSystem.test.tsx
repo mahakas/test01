@@ -429,6 +429,10 @@ describe("OVERHAUL-01 guard — legacy button affordance contract", () => {
     expect(globals).toContain(".btn-primary:disabled, .btn-ghost:disabled");
   });
 
+  it("global keyboard-focus baseline exists for interactive controls", () => {
+    expect(globals).toMatch(/button:focus-visible, a:focus-visible, \[role="button"\]:focus-visible/);
+  });
+
   it("text-button reads as a clickable control (link color + hover underline)", () => {
     expect(globals).toMatch(/\.text-button \{[^}]*color: var\(--teal\)[^}]*font-weight: 700/);
     expect(globals).toContain(".text-button:hover { text-decoration: underline; }");

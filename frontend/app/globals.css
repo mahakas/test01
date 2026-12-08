@@ -4218,6 +4218,12 @@ img, svg, video, canvas { max-width: 100%; }
   background: var(--teal);
 }
 
+/* Keyboard focus baseline (per-component rules may override with their own rings) */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="option"]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* Coarse pointers (touch): 44px minimum targets */
 @media (pointer: coarse) {
   button, a.sidebar-item, .admin-tab, .icon-button, .btn-ghost, .btn-primary, .fc-btn, .fc-rate, .sidebar-item {
