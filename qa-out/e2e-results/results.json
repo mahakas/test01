@@ -1,0 +1,1603 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/22.23.5/x64/bin/node",
+      "/home/runner/work/test01/test01/frontend/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.config.ts"
+    ],
+    "configFile": "/home/runner/work/test01/test01/frontend/playwright.config.ts",
+    "rootDir": "/home/runner/work/test01/test01/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/mahakas/test01/commit/d096058d24d71a5b84cb20fd75f31fffc0f73349",
+        "commitHash": "d096058d24d71a5b84cb20fd75f31fffc0f73349",
+        "buildHref": "https://github.com/mahakas/test01/actions/runs/48075413559"
+      },
+      "gitCommit": {
+        "shortHash": "4fc3cda",
+        "hash": "4fc3cda156082eaa52994a0c73ddf430b2192298",
+        "subject": "refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient (#37)",
+        "body": "refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient (#37)\n\n* feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* feat(ui): unified design system (central tokens, shared primitives, dark-mode-safe styles) + Playwright visual-QA pipeline\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ci): conditional visual-qa matrix via fromJSON (matrix not allowed in job-level if)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ci): seed script sys.path bootstrap, pipefail, git-downloadable qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): real-UI theme switching (user toggle path), mobile admin table overflow fix, wide-element diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): visual QA final report — before/after evidence, fixed/remaining/unverified split\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): admin theme persistence (keep login token for CSRF-exempt mutations) + CSRF_ALLOWED_ORIGINS for proxied deployments\n\n- admin boot no longer discards the login-issued token on cookie-authenticated\n  sessions, so quick-theme and every admin mutation send X-Admin-Token and pass\n  the CSRF origin check behind the Next.js proxy (was: silent 403, theme reset)\n- visual QA: parent/teacher fixture accounts + route sweeps (162 shots/side),\n  page identity diagnostics (url/title/text/pageErrors) for crash detection\n- CI backend env whitelists the proxied frontend origin\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): AdminExamsPanel crash on missing overview.fsrs (adapter to real API shape)\n\nThe exams overview endpoint ships learning_sciences/question_bank while the\npanel read a flattened fsrs/bkt/bank_* shape; the mismatch crashed the whole\n/admin?tab=exams tab (visual QA: browser error page, pageerror coverage_pct).\nNormalize once in loadAll with honest defaults where the API has no field.\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): visual QA report — final round (persistence + exams crash fixed, parent/teacher covered)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): BUG-UI-04/05 — control height scale (36/44/52) + typography scale for buttons/tables/captions\n\n- form inputs & shared action buttons stay on --control-h/--text-md (anti-auto-zoom preserved)\n- 21 scattered control heights (30/32/33/34/38px) → --control-h-sm/--control-h (chat menu, message actions, feedback chips/submit, icon buttons, toolbar/send, admin tool buttons, segmented control, p4 tabs)\n- admin tables → --text-base, th → --text-sm; all raw 10/10.5/11/11.5px in globals + student-redesign + interface-redesign → --text-2xs/--text-xs (274 values)\n- 6 new DesignSystem regression guards (incl. no raw 10-11.5px in migrated layers)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-04/05 verified fixed (run 9 47949648435) — 0 overflow on 160 pages with the new control/type scale\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG_FIX_REPORT 04/05 status → FIXED (round 3, run 9)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 1 — migrate the button family to the shared buttonClass primitive\n\n- 280 call sites across 49 files now use buttonClass()/cx() from @/components/ui\n  (variant definitions centralized; legacy classes preserved verbatim via the primitive's class map)\n- ternary className sites converted to buttonClass() on both branches\n- DesignSystem guard: no raw variant-button className may return outside components/ui\n- cards/tables page migration stays registered backlog (next steps)\n\nFE gates: 372/372 tests (DesignSystem 23/23), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 1 (button family) verified — run 10 47956557607, 0 overflow/regression on 160 pages\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 2 — card family centralized (cardClass registry + shared CSS core)\n\n- account-card/admin-card share one core shell rule (zero computed-style change);\n  per-class rules keep only their unique parts\n- 216 className sites across 45 files migrate to cardClass('account'|'admin'|'kpi')\n  from @/components/ui (single source of truth for the card shells)\n- 2 new DesignSystem guards: shared core rule + no raw card-family container classNames outside components/ui\n\nFE gates: 374/374 tests (DesignSystem 25/25), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 2 (card family) verified — run 11 47961622494, 0 overflow/regression on 160 pages\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 3 — table family centralized + users-table CSS conflict resolved\n\n- the competing duplicate .admin-users-table block (raw 9.5px fonts overriding the\n  token scale) merged into ONE definition: effective paddings/alignment kept,\n  fonts on the standard scale (th --text-sm, captions --text-2xs)\n- admin-table/admin-users-table share one core rule; wraps share one core rule\n  (zero computed-style change beyond the two corrected font sizes)\n- 71 className sites across 21 files migrate to tableClass('admin'|'users'|'-wrap')\n- 9 remaining raw 9.5px micro fonts swept to --text-2xs (BUG-UI-05 residual)\n- 3 new DesignSystem guards (single definition per sub-element, no raw 9.5px, no raw table classNames)\n\nFE gates: 377/377 tests (DesignSystem 28/28), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 3 verified (run 12 47965383943) — table family + honest users-table conflict correction\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 1 — migrate 32 raw fetch calls to apiClient (3 admin panels)\n\n- AdminCreditsPanel (10), AdminProvidersPanel (12), AdminParentSchoolPanel (10)\n  now use api.get/post/put/patch/delete with unified CSRF handling, mutation\n  dedupe, and 401 session-expired events; per-site error messages preserved\n  via fallbackMessage; onUnauthorized semantics preserved (401-only vs 401+403)\n- test contracts updated to the apiClient envelope (vi.mock factories spread\n  importOriginal so the real apiRequest runs against the stubbed fetch)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-API-01 step 1 progress (32 calls, 3 panels, run 13 verified)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 2 — migrate 25 raw fetch calls to apiClient (3 admin panels)\n\n- AdminUserDetailPanel (9), AdminRagControlPanel (9), AdminVerificationPanel (7)\n  on api.*; per-site error messages preserved; onUnauthorized semantics preserved\n  exactly per site (incl. the 401-only and no-auth-check quirks)\n- helper-level network-error propagation preserved for parallel loaders\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 3 — migrate 17 raw fetch calls to apiClient\n\n- AdminIntegrationsPanel (7), app/admin/page.tsx (4), AdminUsersUsageTab (6)\n- auth/session + auth/login + auth/logout intentionally stay on raw fetch\n  (401 there = bad credentials, not an API session to expire) — documented in place\n- per-site error messages + onUnauthorized semantics preserved\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 4 — migrate 18 raw fetch calls to apiClient\n\n- AdminSkillsPanel (6), AdminRolesQuotasPanel (6), AdminClassroomsPanel (6)\n- preserved quirks: SkillsPanel silent-on-HTTP-error guard behavior, RolesQuotas\n  error messages shown even on 401 (after onUnauthorized), Classrooms silent ok-only sites\n- FIX: network-vs-HTTP discriminator is ApiError.kind === 'network' (status defaults\n  to 0 on network errors, so status==null/!=null checks were always wrong) — corrected\n  in AdminParentSchoolPanel, AdminSkillsPanel, AdminUserDetailPanel\n- api.allSettled does not exist -> Promise.allSettled (ProvidersPanel pattern)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 5 — migrate 10 raw fetch calls to apiClient\n\n- AdminFlashcardsPanel (5), AdminCapabilitiesPanel (5)\n- preserved quirks: silent toggleDetail (ok-only), per-site fallback messages via\n  detailToMessage-equivalent fallbackMessage, 401/403 -> onUnauthorized semantics\n- removed local readErrorDetail helper (detailToMessage covers it)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 6 — migrate 14 raw fetch calls to apiClient\n\n- AdminAgentStudioPanel (6), AdminObservabilityPanel (4), AdminFeedbackPanel (4)\n- preserved quirks: AgentStudio network-vs-HTTP distinct messages, silent\n  ok-only traces/detail/flag/review sites, Observability/Feedback 401-handler\n  message semantics (\"دسترسی مدیریت منقضی شده است.\" on HTTP errors)\n- removed manual ensureCsrfToken/X-CSRF-Token blocks (apiRequest handles CSRF)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 7 — migrate 13 raw fetch calls to apiClient\n\n- ExamsWorkspace (4), BookGradePicker (3), AdminWidgetsPanel (3), AdminInfrastructureCards (3)\n- preserved quirks: ExamsWorkspace silent-on-HTTP loaders that rethrow network\n  errors to the outer catch, BookGradePicker AbortController signal + silent\n  resets, WidgetsPanel per-key feedback + shape validation + distinct network\n  messages, InfrastructureCards probe-result composition from res.ok/payload\n  (mapped onto ApiError.payload), setUnavailable silent pattern\n- removed manual CSRF block in WidgetsPanel save\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 8 — migrate 8 raw fetch calls to apiClient\n\n- AdminPlansTab (3), lib/dashboardWidgets (3), AdminRbacMatrixSection (2)\n- preserved quirks: PlansTab lockAdminPanel-on-401 + payload.detail messages,\n  dashboardWidgets shape validation + library error surface (ApiError extends Error),\n  RBAC matrix401/403->onUnauthorized BUT savePermissions 401 = wrong reauth password\n  -> show detail without locking panel (X-Reauth-Password via extraHeaders)\n- AdminGate auth trio documented as raw-fetch exception (same as app/admin/page.tsx)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 9 — migrate 8 raw fetch calls to apiClient\n\n- GlobalSearch (2), AdminPodcastsPanel (2), AdminPhase6Panel (2), AdminCatalogArchive (2)\n- preserved quirks: GlobalSearch AbortError rethrow + silent empty results,\n  CatalogArchive load parses even HTTP error bodies as { items } (=> empty list),\n  Podcasts/Phase6 distinct network-vs-HTTP messages and 401(+403) handlers\n- AppProvider /auth/me + authFetch documented as raw-fetch exceptions\n  (session probe for anonymous visitors; Response-level app-wide wrapper)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 10 — migrate 7 single-call files to apiClient\n\n- lib/capabilities, PublicLandingPage, ExamRunner, ChapterPicker,\n  AdminEducationIndex, AdminDeletedChatsSection, upgrade page (plans GET)\n- documented raw-fetch exceptions: AdminSmsWalletPanel / AdminPhase5Panel /\n  AdminExamsPanel panel-level Response/JSON wrappers (callers consume Response\n  semantics + onUnauthorized contracts; apiClient differs)\n- ExamRunner/Phase09AUi tests: set iran_tutor_csrf cookie in beforeEach\n  (apiRequest's internal ensureCsrfToken short-circuits on the cookie, keeping\n  the recorded request counts/URLs exact — no assertions weakened)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 11 — migrate 7 JSON calls in mixed BLOB files to apiClient\n\n- PodcastWorkspace (3), FlashcardsWorkspace (3) curriculum selectors, and\n  AdminOverviewReports overview load (1) -> api.*\n- AdminOverviewReports export endpoint stays raw (CSV blob / printable HTML\n  text — documented in place; apiRequest is JSON-only)\n- normalized latent quirk: curriculum chains no longer render non-2xx JSON\n  error bodies as grade/major lists (previous unconditional .json() behavior)\n- Phase14AdminOverviewReports.test: mockFetch now returns real Response objects\n  (apiRequest reads .text()/.headers — fake Response-like objects yield null payloads)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient\n\n- AdminCatalogVerificationPanel (3 JSON: summary + import + import-csv),\n  useStudentWorkspaceData (8: tutor sessions, exams, curriculum grades/branches/\n  books/fields, system status, plans)\n- template download stays raw (res.text() -> Blob text download — documented)\n- preserved the object-detail import error quirk (detail.message + detail.errors\n  mapped onto setImportResult via ApiError.payload)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n---------\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>",
+        "author": {
+          "name": "mahakas",
+          "email": "50682805+mahakas@users.noreply.github.com",
+          "time": 1796737713000
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "time": 1796737713000
+        },
+        "branch": "main"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/d096058d24d71a5b84cb20fd75f31fffc0f73349",
+            "commitHash": "d096058d24d71a5b84cb20fd75f31fffc0f73349",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/48075413559"
+          },
+          "gitCommit": {
+            "shortHash": "4fc3cda",
+            "hash": "4fc3cda156082eaa52994a0c73ddf430b2192298",
+            "subject": "refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient (#37)",
+            "body": "refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient (#37)\n\n* feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* feat(ui): unified design system (central tokens, shared primitives, dark-mode-safe styles) + Playwright visual-QA pipeline\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ci): conditional visual-qa matrix via fromJSON (matrix not allowed in job-level if)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ci): seed script sys.path bootstrap, pipefail, git-downloadable qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): real-UI theme switching (user toggle path), mobile admin table overflow fix, wide-element diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): visual QA final report — before/after evidence, fixed/remaining/unverified split\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): admin theme persistence (keep login token for CSRF-exempt mutations) + CSRF_ALLOWED_ORIGINS for proxied deployments\n\n- admin boot no longer discards the login-issued token on cookie-authenticated\n  sessions, so quick-theme and every admin mutation send X-Admin-Token and pass\n  the CSRF origin check behind the Next.js proxy (was: silent 403, theme reset)\n- visual QA: parent/teacher fixture accounts + route sweeps (162 shots/side),\n  page identity diagnostics (url/title/text/pageErrors) for crash detection\n- CI backend env whitelists the proxied frontend origin\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): AdminExamsPanel crash on missing overview.fsrs (adapter to real API shape)\n\nThe exams overview endpoint ships learning_sciences/question_bank while the\npanel read a flattened fsrs/bkt/bank_* shape; the mismatch crashed the whole\n/admin?tab=exams tab (visual QA: browser error page, pageerror coverage_pct).\nNormalize once in loadAll with honest defaults where the API has no field.\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): visual QA report — final round (persistence + exams crash fixed, parent/teacher covered)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): BUG-UI-04/05 — control height scale (36/44/52) + typography scale for buttons/tables/captions\n\n- form inputs & shared action buttons stay on --control-h/--text-md (anti-auto-zoom preserved)\n- 21 scattered control heights (30/32/33/34/38px) → --control-h-sm/--control-h (chat menu, message actions, feedback chips/submit, icon buttons, toolbar/send, admin tool buttons, segmented control, p4 tabs)\n- admin tables → --text-base, th → --text-sm; all raw 10/10.5/11/11.5px in globals + student-redesign + interface-redesign → --text-2xs/--text-xs (274 values)\n- 6 new DesignSystem regression guards (incl. no raw 10-11.5px in migrated layers)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-04/05 verified fixed (run 9 47949648435) — 0 overflow on 160 pages with the new control/type scale\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG_FIX_REPORT 04/05 status → FIXED (round 3, run 9)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 1 — migrate the button family to the shared buttonClass primitive\n\n- 280 call sites across 49 files now use buttonClass()/cx() from @/components/ui\n  (variant definitions centralized; legacy classes preserved verbatim via the primitive's class map)\n- ternary className sites converted to buttonClass() on both branches\n- DesignSystem guard: no raw variant-button className may return outside components/ui\n- cards/tables page migration stays registered backlog (next steps)\n\nFE gates: 372/372 tests (DesignSystem 23/23), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 1 (button family) verified — run 10 47956557607, 0 overflow/regression on 160 pages\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 2 — card family centralized (cardClass registry + shared CSS core)\n\n- account-card/admin-card share one core shell rule (zero computed-style change);\n  per-class rules keep only their unique parts\n- 216 className sites across 45 files migrate to cardClass('account'|'admin'|'kpi')\n  from @/components/ui (single source of truth for the card shells)\n- 2 new DesignSystem guards: shared core rule + no raw card-family container classNames outside components/ui\n\nFE gates: 374/374 tests (DesignSystem 25/25), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 2 (card family) verified — run 11 47961622494, 0 overflow/regression on 160 pages\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 3 — table family centralized + users-table CSS conflict resolved\n\n- the competing duplicate .admin-users-table block (raw 9.5px fonts overriding the\n  token scale) merged into ONE definition: effective paddings/alignment kept,\n  fonts on the standard scale (th --text-sm, captions --text-2xs)\n- admin-table/admin-users-table share one core rule; wraps share one core rule\n  (zero computed-style change beyond the two corrected font sizes)\n- 71 className sites across 21 files migrate to tableClass('admin'|'users'|'-wrap')\n- 9 remaining raw 9.5px micro fonts swept to --text-2xs (BUG-UI-05 residual)\n- 3 new DesignSystem guards (single definition per sub-element, no raw 9.5px, no raw table classNames)\n\nFE gates: 377/377 tests (DesignSystem 28/28), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 3 verified (run 12 47965383943) — table family + honest users-table conflict correction\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 1 — migrate 32 raw fetch calls to apiClient (3 admin panels)\n\n- AdminCreditsPanel (10), AdminProvidersPanel (12), AdminParentSchoolPanel (10)\n  now use api.get/post/put/patch/delete with unified CSRF handling, mutation\n  dedupe, and 401 session-expired events; per-site error messages preserved\n  via fallbackMessage; onUnauthorized semantics preserved (401-only vs 401+403)\n- test contracts updated to the apiClient envelope (vi.mock factories spread\n  importOriginal so the real apiRequest runs against the stubbed fetch)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-API-01 step 1 progress (32 calls, 3 panels, run 13 verified)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 2 — migrate 25 raw fetch calls to apiClient (3 admin panels)\n\n- AdminUserDetailPanel (9), AdminRagControlPanel (9), AdminVerificationPanel (7)\n  on api.*; per-site error messages preserved; onUnauthorized semantics preserved\n  exactly per site (incl. the 401-only and no-auth-check quirks)\n- helper-level network-error propagation preserved for parallel loaders\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 3 — migrate 17 raw fetch calls to apiClient\n\n- AdminIntegrationsPanel (7), app/admin/page.tsx (4), AdminUsersUsageTab (6)\n- auth/session + auth/login + auth/logout intentionally stay on raw fetch\n  (401 there = bad credentials, not an API session to expire) — documented in place\n- per-site error messages + onUnauthorized semantics preserved\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 4 — migrate 18 raw fetch calls to apiClient\n\n- AdminSkillsPanel (6), AdminRolesQuotasPanel (6), AdminClassroomsPanel (6)\n- preserved quirks: SkillsPanel silent-on-HTTP-error guard behavior, RolesQuotas\n  error messages shown even on 401 (after onUnauthorized), Classrooms silent ok-only sites\n- FIX: network-vs-HTTP discriminator is ApiError.kind === 'network' (status defaults\n  to 0 on network errors, so status==null/!=null checks were always wrong) — corrected\n  in AdminParentSchoolPanel, AdminSkillsPanel, AdminUserDetailPanel\n- api.allSettled does not exist -> Promise.allSettled (ProvidersPanel pattern)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 5 — migrate 10 raw fetch calls to apiClient\n\n- AdminFlashcardsPanel (5), AdminCapabilitiesPanel (5)\n- preserved quirks: silent toggleDetail (ok-only), per-site fallback messages via\n  detailToMessage-equivalent fallbackMessage, 401/403 -> onUnauthorized semantics\n- removed local readErrorDetail helper (detailToMessage covers it)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 6 — migrate 14 raw fetch calls to apiClient\n\n- AdminAgentStudioPanel (6), AdminObservabilityPanel (4), AdminFeedbackPanel (4)\n- preserved quirks: AgentStudio network-vs-HTTP distinct messages, silent\n  ok-only traces/detail/flag/review sites, Observability/Feedback 401-handler\n  message semantics (\"دسترسی مدیریت منقضی شده است.\" on HTTP errors)\n- removed manual ensureCsrfToken/X-CSRF-Token blocks (apiRequest handles CSRF)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 7 — migrate 13 raw fetch calls to apiClient\n\n- ExamsWorkspace (4), BookGradePicker (3), AdminWidgetsPanel (3), AdminInfrastructureCards (3)\n- preserved quirks: ExamsWorkspace silent-on-HTTP loaders that rethrow network\n  errors to the outer catch, BookGradePicker AbortController signal + silent\n  resets, WidgetsPanel per-key feedback + shape validation + distinct network\n  messages, InfrastructureCards probe-result composition from res.ok/payload\n  (mapped onto ApiError.payload), setUnavailable silent pattern\n- removed manual CSRF block in WidgetsPanel save\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 8 — migrate 8 raw fetch calls to apiClient\n\n- AdminPlansTab (3), lib/dashboardWidgets (3), AdminRbacMatrixSection (2)\n- preserved quirks: PlansTab lockAdminPanel-on-401 + payload.detail messages,\n  dashboardWidgets shape validation + library error surface (ApiError extends Error),\n  RBAC matrix401/403->onUnauthorized BUT savePermissions 401 = wrong reauth password\n  -> show detail without locking panel (X-Reauth-Password via extraHeaders)\n- AdminGate auth trio documented as raw-fetch exception (same as app/admin/page.tsx)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 9 — migrate 8 raw fetch calls to apiClient\n\n- GlobalSearch (2), AdminPodcastsPanel (2), AdminPhase6Panel (2), AdminCatalogArchive (2)\n- preserved quirks: GlobalSearch AbortError rethrow + silent empty results,\n  CatalogArchive load parses even HTTP error bodies as { items } (=> empty list),\n  Podcasts/Phase6 distinct network-vs-HTTP messages and 401(+403) handlers\n- AppProvider /auth/me + authFetch documented as raw-fetch exceptions\n  (session probe for anonymous visitors; Response-level app-wide wrapper)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 10 — migrate 7 single-call files to apiClient\n\n- lib/capabilities, PublicLandingPage, ExamRunner, ChapterPicker,\n  AdminEducationIndex, AdminDeletedChatsSection, upgrade page (plans GET)\n- documented raw-fetch exceptions: AdminSmsWalletPanel / AdminPhase5Panel /\n  AdminExamsPanel panel-level Response/JSON wrappers (callers consume Response\n  semantics + onUnauthorized contracts; apiClient differs)\n- ExamRunner/Phase09AUi tests: set iran_tutor_csrf cookie in beforeEach\n  (apiRequest's internal ensureCsrfToken short-circuits on the cookie, keeping\n  the recorded request counts/URLs exact — no assertions weakened)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 11 — migrate 7 JSON calls in mixed BLOB files to apiClient\n\n- PodcastWorkspace (3), FlashcardsWorkspace (3) curriculum selectors, and\n  AdminOverviewReports overview load (1) -> api.*\n- AdminOverviewReports export endpoint stays raw (CSV blob / printable HTML\n  text — documented in place; apiRequest is JSON-only)\n- normalized latent quirk: curriculum chains no longer render non-2xx JSON\n  error bodies as grade/major lists (previous unconditional .json() behavior)\n- Phase14AdminOverviewReports.test: mockFetch now returns real Response objects\n  (apiRequest reads .text()/.headers — fake Response-like objects yield null payloads)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient\n\n- AdminCatalogVerificationPanel (3 JSON: summary + import + import-csv),\n  useStudentWorkspaceData (8: tutor sessions, exams, curriculum grades/branches/\n  books/fields, system status, plans)\n- template download stays raw (res.text() -> Blob text download — documented)\n- preserved the object-detail import error quirk (detail.message + detail.errors\n  mapped onto setImportResult via ApiError.payload)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n---------\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796737713000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796737713000
+            },
+            "branch": "main"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/test01/test01/frontend/e2e-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/mahakas/test01/commit/d096058d24d71a5b84cb20fd75f31fffc0f73349",
+            "commitHash": "d096058d24d71a5b84cb20fd75f31fffc0f73349",
+            "buildHref": "https://github.com/mahakas/test01/actions/runs/48075413559"
+          },
+          "gitCommit": {
+            "shortHash": "4fc3cda",
+            "hash": "4fc3cda156082eaa52994a0c73ddf430b2192298",
+            "subject": "refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient (#37)",
+            "body": "refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient (#37)\n\n* feat(phase14): ERP dashboard reports, Locust load testing, security & ops hardening, backup/DR tooling — release readiness (T14.1–T14.5)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* feat(ui): unified design system (central tokens, shared primitives, dark-mode-safe styles) + Playwright visual-QA pipeline\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ci): conditional visual-qa matrix via fromJSON (matrix not allowed in job-level if)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ci): seed script sys.path bootstrap, pipefail, git-downloadable qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): session-token gating for theme, robust admin setTheme, per-page diagnostics, JSON reporter, lean qa-artifacts branch\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): real-UI theme switching (user toggle path), mobile admin table overflow fix, wide-element diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): mobile admin nav drawer overflow (57px/280px), admin theme boot for standalone sub-apps, per-page theme diagnostics\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(qa): graceful theme-control fallback so immersive tabs do not abort the capture sweep\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): visual QA final report — before/after evidence, fixed/remaining/unverified split\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): admin theme persistence (keep login token for CSRF-exempt mutations) + CSRF_ALLOWED_ORIGINS for proxied deployments\n\n- admin boot no longer discards the login-issued token on cookie-authenticated\n  sessions, so quick-theme and every admin mutation send X-Admin-Token and pass\n  the CSRF origin check behind the Next.js proxy (was: silent 403, theme reset)\n- visual QA: parent/teacher fixture accounts + route sweeps (162 shots/side),\n  page identity diagnostics (url/title/text/pageErrors) for crash detection\n- CI backend env whitelists the proxied frontend origin\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): AdminExamsPanel crash on missing overview.fsrs (adapter to real API shape)\n\nThe exams overview endpoint ships learning_sciences/question_bank while the\npanel read a flattened fsrs/bkt/bank_* shape; the mismatch crashed the whole\n/admin?tab=exams tab (visual QA: browser error page, pageerror coverage_pct).\nNormalize once in loadAll with honest defaults where the API has no field.\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): visual QA report — final round (persistence + exams crash fixed, parent/teacher covered)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* fix(ui): BUG-UI-04/05 — control height scale (36/44/52) + typography scale for buttons/tables/captions\n\n- form inputs & shared action buttons stay on --control-h/--text-md (anti-auto-zoom preserved)\n- 21 scattered control heights (30/32/33/34/38px) → --control-h-sm/--control-h (chat menu, message actions, feedback chips/submit, icon buttons, toolbar/send, admin tool buttons, segmented control, p4 tabs)\n- admin tables → --text-base, th → --text-sm; all raw 10/10.5/11/11.5px in globals + student-redesign + interface-redesign → --text-2xs/--text-xs (274 values)\n- 6 new DesignSystem regression guards (incl. no raw 10-11.5px in migrated layers)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-04/05 verified fixed (run 9 47949648435) — 0 overflow on 160 pages with the new control/type scale\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG_FIX_REPORT 04/05 status → FIXED (round 3, run 9)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 1 — migrate the button family to the shared buttonClass primitive\n\n- 280 call sites across 49 files now use buttonClass()/cx() from @/components/ui\n  (variant definitions centralized; legacy classes preserved verbatim via the primitive's class map)\n- ternary className sites converted to buttonClass() on both branches\n- DesignSystem guard: no raw variant-button className may return outside components/ui\n- cards/tables page migration stays registered backlog (next steps)\n\nFE gates: 372/372 tests (DesignSystem 23/23), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 1 (button family) verified — run 10 47956557607, 0 overflow/regression on 160 pages\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 2 — card family centralized (cardClass registry + shared CSS core)\n\n- account-card/admin-card share one core shell rule (zero computed-style change);\n  per-class rules keep only their unique parts\n- 216 className sites across 45 files migrate to cardClass('account'|'admin'|'kpi')\n  from @/components/ui (single source of truth for the card shells)\n- 2 new DesignSystem guards: shared core rule + no raw card-family container classNames outside components/ui\n\nFE gates: 374/374 tests (DesignSystem 25/25), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 2 (card family) verified — run 11 47961622494, 0 overflow/regression on 160 pages\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(ui): BUG-UI-07 step 3 — table family centralized + users-table CSS conflict resolved\n\n- the competing duplicate .admin-users-table block (raw 9.5px fonts overriding the\n  token scale) merged into ONE definition: effective paddings/alignment kept,\n  fonts on the standard scale (th --text-sm, captions --text-2xs)\n- admin-table/admin-users-table share one core rule; wraps share one core rule\n  (zero computed-style change beyond the two corrected font sizes)\n- 71 className sites across 21 files migrate to tableClass('admin'|'users'|'-wrap')\n- 9 remaining raw 9.5px micro fonts swept to --text-2xs (BUG-UI-05 residual)\n- 3 new DesignSystem guards (single definition per sub-element, no raw 9.5px, no raw table classNames)\n\nFE gates: 377/377 tests (DesignSystem 28/28), tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-UI-07 step 3 verified (run 12 47965383943) — table family + honest users-table conflict correction\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 1 — migrate 32 raw fetch calls to apiClient (3 admin panels)\n\n- AdminCreditsPanel (10), AdminProvidersPanel (12), AdminParentSchoolPanel (10)\n  now use api.get/post/put/patch/delete with unified CSRF handling, mutation\n  dedupe, and 401 session-expired events; per-site error messages preserved\n  via fallbackMessage; onUnauthorized semantics preserved (401-only vs 401+403)\n- test contracts updated to the apiClient envelope (vi.mock factories spread\n  importOriginal so the real apiRequest runs against the stubbed fetch)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* docs(audit): BUG-API-01 step 1 progress (32 calls, 3 panels, run 13 verified)\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 2 — migrate 25 raw fetch calls to apiClient (3 admin panels)\n\n- AdminUserDetailPanel (9), AdminRagControlPanel (9), AdminVerificationPanel (7)\n  on api.*; per-site error messages preserved; onUnauthorized semantics preserved\n  exactly per site (incl. the 401-only and no-auth-check quirks)\n- helper-level network-error propagation preserved for parallel loaders\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 3 — migrate 17 raw fetch calls to apiClient\n\n- AdminIntegrationsPanel (7), app/admin/page.tsx (4), AdminUsersUsageTab (6)\n- auth/session + auth/login + auth/logout intentionally stay on raw fetch\n  (401 there = bad credentials, not an API session to expire) — documented in place\n- per-site error messages + onUnauthorized semantics preserved\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 4 — migrate 18 raw fetch calls to apiClient\n\n- AdminSkillsPanel (6), AdminRolesQuotasPanel (6), AdminClassroomsPanel (6)\n- preserved quirks: SkillsPanel silent-on-HTTP-error guard behavior, RolesQuotas\n  error messages shown even on 401 (after onUnauthorized), Classrooms silent ok-only sites\n- FIX: network-vs-HTTP discriminator is ApiError.kind === 'network' (status defaults\n  to 0 on network errors, so status==null/!=null checks were always wrong) — corrected\n  in AdminParentSchoolPanel, AdminSkillsPanel, AdminUserDetailPanel\n- api.allSettled does not exist -> Promise.allSettled (ProvidersPanel pattern)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 5 — migrate 10 raw fetch calls to apiClient\n\n- AdminFlashcardsPanel (5), AdminCapabilitiesPanel (5)\n- preserved quirks: silent toggleDetail (ok-only), per-site fallback messages via\n  detailToMessage-equivalent fallbackMessage, 401/403 -> onUnauthorized semantics\n- removed local readErrorDetail helper (detailToMessage covers it)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 6 — migrate 14 raw fetch calls to apiClient\n\n- AdminAgentStudioPanel (6), AdminObservabilityPanel (4), AdminFeedbackPanel (4)\n- preserved quirks: AgentStudio network-vs-HTTP distinct messages, silent\n  ok-only traces/detail/flag/review sites, Observability/Feedback 401-handler\n  message semantics (\"دسترسی مدیریت منقضی شده است.\" on HTTP errors)\n- removed manual ensureCsrfToken/X-CSRF-Token blocks (apiRequest handles CSRF)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 7 — migrate 13 raw fetch calls to apiClient\n\n- ExamsWorkspace (4), BookGradePicker (3), AdminWidgetsPanel (3), AdminInfrastructureCards (3)\n- preserved quirks: ExamsWorkspace silent-on-HTTP loaders that rethrow network\n  errors to the outer catch, BookGradePicker AbortController signal + silent\n  resets, WidgetsPanel per-key feedback + shape validation + distinct network\n  messages, InfrastructureCards probe-result composition from res.ok/payload\n  (mapped onto ApiError.payload), setUnavailable silent pattern\n- removed manual CSRF block in WidgetsPanel save\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 8 — migrate 8 raw fetch calls to apiClient\n\n- AdminPlansTab (3), lib/dashboardWidgets (3), AdminRbacMatrixSection (2)\n- preserved quirks: PlansTab lockAdminPanel-on-401 + payload.detail messages,\n  dashboardWidgets shape validation + library error surface (ApiError extends Error),\n  RBAC matrix401/403->onUnauthorized BUT savePermissions 401 = wrong reauth password\n  -> show detail without locking panel (X-Reauth-Password via extraHeaders)\n- AdminGate auth trio documented as raw-fetch exception (same as app/admin/page.tsx)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 9 — migrate 8 raw fetch calls to apiClient\n\n- GlobalSearch (2), AdminPodcastsPanel (2), AdminPhase6Panel (2), AdminCatalogArchive (2)\n- preserved quirks: GlobalSearch AbortError rethrow + silent empty results,\n  CatalogArchive load parses even HTTP error bodies as { items } (=> empty list),\n  Podcasts/Phase6 distinct network-vs-HTTP messages and 401(+403) handlers\n- AppProvider /auth/me + authFetch documented as raw-fetch exceptions\n  (session probe for anonymous visitors; Response-level app-wide wrapper)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 10 — migrate 7 single-call files to apiClient\n\n- lib/capabilities, PublicLandingPage, ExamRunner, ChapterPicker,\n  AdminEducationIndex, AdminDeletedChatsSection, upgrade page (plans GET)\n- documented raw-fetch exceptions: AdminSmsWalletPanel / AdminPhase5Panel /\n  AdminExamsPanel panel-level Response/JSON wrappers (callers consume Response\n  semantics + onUnauthorized contracts; apiClient differs)\n- ExamRunner/Phase09AUi tests: set iran_tutor_csrf cookie in beforeEach\n  (apiRequest's internal ensureCsrfToken short-circuits on the cookie, keeping\n  the recorded request counts/URLs exact — no assertions weakened)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 11 — migrate 7 JSON calls in mixed BLOB files to apiClient\n\n- PodcastWorkspace (3), FlashcardsWorkspace (3) curriculum selectors, and\n  AdminOverviewReports overview load (1) -> api.*\n- AdminOverviewReports export endpoint stays raw (CSV blob / printable HTML\n  text — documented in place; apiRequest is JSON-only)\n- normalized latent quirk: curriculum chains no longer render non-2xx JSON\n  error bodies as grade/major lists (previous unconditional .json() behavior)\n- Phase14AdminOverviewReports.test: mockFetch now returns real Response objects\n  (apiRequest reads .text()/.headers — fake Response-like objects yield null payloads)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n* refactor(api): BUG-API-01 step 12 — migrate 11 raw fetch calls to apiClient\n\n- AdminCatalogVerificationPanel (3 JSON: summary + import + import-csv),\n  useStudentWorkspaceData (8: tutor sessions, exams, curriculum grades/branches/\n  books/fields, system status, plans)\n- template download stays raw (res.text() -> Blob text download — documented)\n- preserved the object-detail import error quirk (detail.message + detail.errors\n  mapped onto setImportResult via ApiError.payload)\n\nFE gates: 377/377 tests, tsc 0, eslint 0, build OK\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>\n\n---------\n\nCo-authored-by: arena-agent <297053741+arena-agent@users.noreply.github.com>",
+            "author": {
+              "name": "mahakas",
+              "email": "50682805+mahakas@users.noreply.github.com",
+              "time": 1796737713000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796737713000
+            },
+            "branch": "main"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "snapshotDir": "/home/runner/work/test01/test01/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "locale": "fa-IR",
+          "timezoneId": "Asia/Tehran",
+          "screenshot": "off",
+          "video": "off",
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "visual-qa.spec.ts",
+      "file": "visual-qa.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "landing",
+          "file": "visual-qa.spec.ts",
+          "line": 312,
+          "column": 6,
+          "specs": [
+            {
+              "title": "public landing desktop",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1713,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-08T13:56:51.763Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-554ddb28b4e393cfaf0a",
+              "file": "visual-qa.spec.ts",
+              "line": 314,
+              "column": 5
+            },
+            {
+              "title": "public landing mobile",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1482,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-08T13:56:54.603Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d3f0041ed76de5f5e90e",
+              "file": "visual-qa.spec.ts",
+              "line": 314,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "student light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 326,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29897,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__app-dashboard",
+                          "duration": 2187
+                        },
+                        {
+                          "title": "shot light__desktop__app-teacher",
+                          "duration": 1338
+                        },
+                        {
+                          "title": "shot light__desktop__app-study",
+                          "duration": 1517
+                        },
+                        {
+                          "title": "shot light__desktop__app-flashcards",
+                          "duration": 1238
+                        },
+                        {
+                          "title": "shot light__desktop__app-exams",
+                          "duration": 1241
+                        },
+                        {
+                          "title": "shot light__desktop__app-deep-solve",
+                          "duration": 1220
+                        },
+                        {
+                          "title": "shot light__desktop__app-mistakes",
+                          "duration": 1218
+                        },
+                        {
+                          "title": "shot light__desktop__app-mastery",
+                          "duration": 1254
+                        },
+                        {
+                          "title": "shot light__desktop__app-notebook",
+                          "duration": 1244
+                        },
+                        {
+                          "title": "shot light__desktop__app-living-book",
+                          "duration": 1261
+                        },
+                        {
+                          "title": "shot light__desktop__app-podcast",
+                          "duration": 1341
+                        },
+                        {
+                          "title": "shot light__desktop__app-progress",
+                          "duration": 1218
+                        },
+                        {
+                          "title": "shot light__desktop__app-analytics",
+                          "duration": 1218
+                        },
+                        {
+                          "title": "shot light__desktop__app-planner",
+                          "duration": 1245
+                        },
+                        {
+                          "title": "shot light__desktop__app-classes",
+                          "duration": 1233
+                        },
+                        {
+                          "title": "shot light__desktop__app-notifications",
+                          "duration": 1251
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent",
+                          "duration": 1164
+                        },
+                        {
+                          "title": "shot light__desktop__app-parent-school",
+                          "duration": 1167
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-profile",
+                          "duration": 1265
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-appearance",
+                          "duration": 1551
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-billing",
+                          "duration": 2165
+                        },
+                        {
+                          "title": "shot light__desktop__app-account-usage",
+                          "duration": 1202
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:56:56.099Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-87f689acc636949c4278",
+              "file": "visual-qa.spec.ts",
+              "line": 327,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 335,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 17586,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__admin-overview",
+                          "duration": 2126
+                        },
+                        {
+                          "title": "shot light__desktop__admin-users",
+                          "duration": 1466
+                        },
+                        {
+                          "title": "shot light__desktop__admin-credits",
+                          "duration": 1323
+                        },
+                        {
+                          "title": "shot light__desktop__admin-sms",
+                          "duration": 1431
+                        },
+                        {
+                          "title": "shot light__desktop__admin-exams",
+                          "duration": 1328
+                        },
+                        {
+                          "title": "shot light__desktop__admin-rag",
+                          "duration": 1292
+                        },
+                        {
+                          "title": "shot light__desktop__admin-agents",
+                          "duration": 1367
+                        },
+                        {
+                          "title": "shot light__desktop__admin-widgets",
+                          "duration": 1751
+                        },
+                        {
+                          "title": "shot light__desktop__admin-education",
+                          "duration": 1407
+                        },
+                        {
+                          "title": "shot light__desktop__admin-roles",
+                          "duration": 1331
+                        },
+                        {
+                          "title": "shot light__desktop__admin-providers",
+                          "duration": 1407
+                        },
+                        {
+                          "title": "shot light__desktop__admin-observability",
+                          "duration": 1278
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:57:26.008Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-993f4ec47bab7326de5c",
+              "file": "visual-qa.spec.ts",
+              "line": 336,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "parent light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 344,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture parent routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4248,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__parent-home",
+                          "duration": 1630
+                        },
+                        {
+                          "title": "shot light__desktop__parent-school",
+                          "duration": 1171
+                        },
+                        {
+                          "title": "shot light__desktop__parent-notifications",
+                          "duration": 1267
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:57:43.611Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-90ea449c55440523f2a0",
+              "file": "visual-qa.spec.ts",
+              "line": 345,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "teacher light desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 354,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture teacher routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4258,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__desktop__teacher-home",
+                          "duration": 1705
+                        },
+                        {
+                          "title": "shot light__desktop__teacher-classes",
+                          "duration": 1216
+                        },
+                        {
+                          "title": "shot light__desktop__teacher-notifications",
+                          "duration": 1201
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:57:47.869Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-8a716fa1c46b629f750a",
+              "file": "visual-qa.spec.ts",
+              "line": 355,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 326,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26412,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__app-dashboard",
+                          "duration": 1827
+                        },
+                        {
+                          "title": "shot light__mobile__app-teacher",
+                          "duration": 1191
+                        },
+                        {
+                          "title": "shot light__mobile__app-study",
+                          "duration": 1257
+                        },
+                        {
+                          "title": "shot light__mobile__app-flashcards",
+                          "duration": 1159
+                        },
+                        {
+                          "title": "shot light__mobile__app-exams",
+                          "duration": 1156
+                        },
+                        {
+                          "title": "shot light__mobile__app-deep-solve",
+                          "duration": 1149
+                        },
+                        {
+                          "title": "shot light__mobile__app-mistakes",
+                          "duration": 1159
+                        },
+                        {
+                          "title": "shot light__mobile__app-mastery",
+                          "duration": 1117
+                        },
+                        {
+                          "title": "shot light__mobile__app-notebook",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot light__mobile__app-living-book",
+                          "duration": 1161
+                        },
+                        {
+                          "title": "shot light__mobile__app-podcast",
+                          "duration": 1153
+                        },
+                        {
+                          "title": "shot light__mobile__app-progress",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot light__mobile__app-analytics",
+                          "duration": 1151
+                        },
+                        {
+                          "title": "shot light__mobile__app-planner",
+                          "duration": 1197
+                        },
+                        {
+                          "title": "shot light__mobile__app-classes",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot light__mobile__app-notifications",
+                          "duration": 1168
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot light__mobile__app-parent-school",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-profile",
+                          "duration": 1178
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-appearance",
+                          "duration": 1293
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-billing",
+                          "duration": 1206
+                        },
+                        {
+                          "title": "shot light__mobile__app-account-usage",
+                          "duration": 1139
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:57:52.137Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-4cae94cc7091365474dd",
+              "file": "visual-qa.spec.ts",
+              "line": 327,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 335,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15576,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__admin-overview",
+                          "duration": 1914
+                        },
+                        {
+                          "title": "shot light__mobile__admin-users",
+                          "duration": 1246
+                        },
+                        {
+                          "title": "shot light__mobile__admin-credits",
+                          "duration": 1184
+                        },
+                        {
+                          "title": "shot light__mobile__admin-sms",
+                          "duration": 1282
+                        },
+                        {
+                          "title": "shot light__mobile__admin-exams",
+                          "duration": 1186
+                        },
+                        {
+                          "title": "shot light__mobile__admin-rag",
+                          "duration": 1224
+                        },
+                        {
+                          "title": "shot light__mobile__admin-agents",
+                          "duration": 1247
+                        },
+                        {
+                          "title": "shot light__mobile__admin-widgets",
+                          "duration": 1404
+                        },
+                        {
+                          "title": "shot light__mobile__admin-education",
+                          "duration": 1225
+                        },
+                        {
+                          "title": "shot light__mobile__admin-roles",
+                          "duration": 1236
+                        },
+                        {
+                          "title": "shot light__mobile__admin-providers",
+                          "duration": 1194
+                        },
+                        {
+                          "title": "shot light__mobile__admin-observability",
+                          "duration": 1163
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:58:18.555Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-9a253cd40589119d80cf",
+              "file": "visual-qa.spec.ts",
+              "line": 336,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "parent light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 344,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture parent routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4064,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__parent-home",
+                          "duration": 1597
+                        },
+                        {
+                          "title": "shot light__mobile__parent-school",
+                          "duration": 1158
+                        },
+                        {
+                          "title": "shot light__mobile__parent-notifications",
+                          "duration": 1179
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:58:34.139Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-a3b40d1d2f5bb625a75b",
+              "file": "visual-qa.spec.ts",
+              "line": 345,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "teacher light mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 354,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture teacher routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4051,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot light__mobile__teacher-home",
+                          "duration": 1640
+                        },
+                        {
+                          "title": "shot light__mobile__teacher-classes",
+                          "duration": 1128
+                        },
+                        {
+                          "title": "shot light__mobile__teacher-notifications",
+                          "duration": 1148
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:58:38.212Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-62712ccb4bc5f6024dc1",
+              "file": "visual-qa.spec.ts",
+              "line": 355,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 326,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 27130,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__app-dashboard",
+                          "duration": 2390
+                        },
+                        {
+                          "title": "shot dark__desktop__app-teacher",
+                          "duration": 1199
+                        },
+                        {
+                          "title": "shot dark__desktop__app-study",
+                          "duration": 1241
+                        },
+                        {
+                          "title": "shot dark__desktop__app-flashcards",
+                          "duration": 1177
+                        },
+                        {
+                          "title": "shot dark__desktop__app-exams",
+                          "duration": 1171
+                        },
+                        {
+                          "title": "shot dark__desktop__app-deep-solve",
+                          "duration": 1180
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mistakes",
+                          "duration": 1198
+                        },
+                        {
+                          "title": "shot dark__desktop__app-mastery",
+                          "duration": 1166
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notebook",
+                          "duration": 1155
+                        },
+                        {
+                          "title": "shot dark__desktop__app-living-book",
+                          "duration": 1146
+                        },
+                        {
+                          "title": "shot dark__desktop__app-podcast",
+                          "duration": 1165
+                        },
+                        {
+                          "title": "shot dark__desktop__app-progress",
+                          "duration": 1135
+                        },
+                        {
+                          "title": "shot dark__desktop__app-analytics",
+                          "duration": 1149
+                        },
+                        {
+                          "title": "shot dark__desktop__app-planner",
+                          "duration": 1169
+                        },
+                        {
+                          "title": "shot dark__desktop__app-classes",
+                          "duration": 1148
+                        },
+                        {
+                          "title": "shot dark__desktop__app-notifications",
+                          "duration": 1167
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent",
+                          "duration": 1108
+                        },
+                        {
+                          "title": "shot dark__desktop__app-parent-school",
+                          "duration": 1117
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-profile",
+                          "duration": 1203
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-appearance",
+                          "duration": 1271
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-billing",
+                          "duration": 1206
+                        },
+                        {
+                          "title": "shot dark__desktop__app-account-usage",
+                          "duration": 1159
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:58:42.270Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-d15fc0bfd27b6018a3c3",
+              "file": "visual-qa.spec.ts",
+              "line": 327,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 335,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 16333,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__admin-overview",
+                          "duration": 2541
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-users",
+                          "duration": 1284
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-credits",
+                          "duration": 1236
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-sms",
+                          "duration": 1268
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-exams",
+                          "duration": 1261
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-rag",
+                          "duration": 1202
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-agents",
+                          "duration": 1254
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-widgets",
+                          "duration": 1368
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-education",
+                          "duration": 1238
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-roles",
+                          "duration": 1237
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-providers",
+                          "duration": 1197
+                        },
+                        {
+                          "title": "shot dark__desktop__admin-observability",
+                          "duration": 1177
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:59:09.407Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-e145b1ea78002c31b290",
+              "file": "visual-qa.spec.ts",
+              "line": 336,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "parent dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 344,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture parent routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4050,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__parent-home",
+                          "duration": 1582
+                        },
+                        {
+                          "title": "shot dark__desktop__parent-school",
+                          "duration": 1154
+                        },
+                        {
+                          "title": "shot dark__desktop__parent-notifications",
+                          "duration": 1184
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:59:25.747Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-8053b5ab78a07cba6378",
+              "file": "visual-qa.spec.ts",
+              "line": 345,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "teacher dark desktop",
+          "file": "visual-qa.spec.ts",
+          "line": 354,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture teacher routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4097,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__desktop__teacher-home",
+                          "duration": 1660
+                        },
+                        {
+                          "title": "shot dark__desktop__teacher-classes",
+                          "duration": 1150
+                        },
+                        {
+                          "title": "shot dark__desktop__teacher-notifications",
+                          "duration": 1151
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:59:29.804Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-2bfe469cae3b628d8602",
+              "file": "visual-qa.spec.ts",
+              "line": 355,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "student dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 326,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture student routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 25657,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__app-dashboard",
+                          "duration": 1771
+                        },
+                        {
+                          "title": "shot dark__mobile__app-teacher",
+                          "duration": 1173
+                        },
+                        {
+                          "title": "shot dark__mobile__app-study",
+                          "duration": 1202
+                        },
+                        {
+                          "title": "shot dark__mobile__app-flashcards",
+                          "duration": 1133
+                        },
+                        {
+                          "title": "shot dark__mobile__app-exams",
+                          "duration": 1156
+                        },
+                        {
+                          "title": "shot dark__mobile__app-deep-solve",
+                          "duration": 1124
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mistakes",
+                          "duration": 1117
+                        },
+                        {
+                          "title": "shot dark__mobile__app-mastery",
+                          "duration": 1115
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notebook",
+                          "duration": 1119
+                        },
+                        {
+                          "title": "shot dark__mobile__app-living-book",
+                          "duration": 1116
+                        },
+                        {
+                          "title": "shot dark__mobile__app-podcast",
+                          "duration": 1115
+                        },
+                        {
+                          "title": "shot dark__mobile__app-progress",
+                          "duration": 1100
+                        },
+                        {
+                          "title": "shot dark__mobile__app-analytics",
+                          "duration": 1099
+                        },
+                        {
+                          "title": "shot dark__mobile__app-planner",
+                          "duration": 1136
+                        },
+                        {
+                          "title": "shot dark__mobile__app-classes",
+                          "duration": 1097
+                        },
+                        {
+                          "title": "shot dark__mobile__app-notifications",
+                          "duration": 1135
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent",
+                          "duration": 1096
+                        },
+                        {
+                          "title": "shot dark__mobile__app-parent-school",
+                          "duration": 1099
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-profile",
+                          "duration": 1196
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-appearance",
+                          "duration": 1186
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-billing",
+                          "duration": 1145
+                        },
+                        {
+                          "title": "shot dark__mobile__app-account-usage",
+                          "duration": 1107
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:59:33.909Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-2df87da8f74bd418d5fa",
+              "file": "visual-qa.spec.ts",
+              "line": 327,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "admin dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 335,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture admin routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 300000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 15238,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__admin-overview",
+                          "duration": 1854
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-users",
+                          "duration": 1182
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-credits",
+                          "duration": 1182
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-sms",
+                          "duration": 1251
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-exams",
+                          "duration": 1192
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-rag",
+                          "duration": 1172
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-agents",
+                          "duration": 1227
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-widgets",
+                          "duration": 1387
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-education",
+                          "duration": 1206
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-roles",
+                          "duration": 1199
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-providers",
+                          "duration": 1183
+                        },
+                        {
+                          "title": "shot dark__mobile__admin-observability",
+                          "duration": 1144
+                        }
+                      ],
+                      "startTime": "2026-12-08T13:59:59.573Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-478be2042df2d420bfca",
+              "file": "visual-qa.spec.ts",
+              "line": 336,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "parent dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 344,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture parent routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4034,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__parent-home",
+                          "duration": 1561
+                        },
+                        {
+                          "title": "shot dark__mobile__parent-school",
+                          "duration": 1144
+                        },
+                        {
+                          "title": "shot dark__mobile__parent-notifications",
+                          "duration": 1191
+                        }
+                      ],
+                      "startTime": "2026-12-08T14:00:14.817Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-ff1d09e9fff2b6056d27",
+              "file": "visual-qa.spec.ts",
+              "line": 345,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "teacher dark mobile",
+          "file": "visual-qa.spec.ts",
+          "line": 354,
+          "column": 10,
+          "specs": [
+            {
+              "title": "capture teacher routes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3992,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "shot dark__mobile__teacher-home",
+                          "duration": 1614
+                        },
+                        {
+                          "title": "shot dark__mobile__teacher-classes",
+                          "duration": 1113
+                        },
+                        {
+                          "title": "shot dark__mobile__teacher-notifications",
+                          "duration": 1134
+                        }
+                      ],
+                      "startTime": "2026-12-08T14:00:18.857Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "acd366a2e83d4ab68325-a955ce6a8e7a9853df8d",
+              "file": "visual-qa.spec.ts",
+              "line": 355,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T13:56:51.346Z",
+    "duration": 211549.028,
+    "expected": 18,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
