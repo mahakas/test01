@@ -8,7 +8,7 @@
  *   ds-components.css          → کلاس‌های کامپوننت‌های مشترک (ds-*)
  *   interface-redesign.css     → پوسته‌های ناحیه‌ای (نگاشت --ui-* → توکن‌ها)
  *   student-redesign.css       → پوستهٔ دانش‌آموز (نگاشت --student-* → توکن‌ها)
- *   darsyar-theme.css          → استایل‌های تم Mint (نه تعریف توکن)
+ *   darsyar-theme.css          → استایل‌های تم Indigo (نه تعریف توکن)
  *
  * قرارداد Runtime: `lib/preferences.ts` در لحظهٔ اجرا ۲۷ متغیر بخش «پالت قرارداد» را
  * روی :root می‌نویسد (پالت کاربری + کنتراست‌سنج). مقادیر این بخش فقط «پیش‌فرض» هستند؛
