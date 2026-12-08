@@ -108,8 +108,10 @@ jobs:
         working-directory: backend
         run: |
           export DATABASE_URL="postgresql+asyncpg://iran_tutor@127.0.0.1:5432/iran_tutor_upgrade_test"
+          alembic heads
           alembic upgrade b3c4d5e6f7a8
           alembic upgrade head
+          alembic current
           alembic check
       - name: Check PostgreSQL schema matches ORM models
         working-directory: backend
