@@ -83,10 +83,9 @@ def _bucket_key(identity: str, bucket: str) -> str:
 
 
 def _failure_is_closed(fail_closed: bool) -> bool:
-    """Per-call policy wins only when the global mode agrees it may close."""
-    if str(getattr(get_settings(), "rate_limit_failure_mode", "fail_closed")).strip().lower() != "fail_closed":
-        return False
-    return fail_closed
+    """Only the explicit fail_open setting may relax a caller's fail-closed policy."""
+    mode = str(getattr(get_settings(), "rate_limit_failure_mode", "fail_closed") or "fail_closed").strip().lower()
+    return fail_closed and mode != "fail_open"
 
 
 def _redis_down() -> None:
