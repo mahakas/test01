@@ -1,5 +1,6 @@
 "use client";
 
+import { cardClass } from "@/components/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AdminAuditDetail, AdminAuditSummary } from "@/lib/adminAuditTypes";
 import AdminAuditDetailDrawer from "@/components/AdminAuditDetailDrawer";
@@ -212,7 +213,7 @@ export default function AdminObservabilityPanel({
 
       <AdminDeletedChatsSection authHeaders={authHeaders} onUnauthorized={onUnauthorized} />
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>مرکز شفافیت کامل (Glass-Box)</h2>
@@ -290,7 +291,7 @@ export default function AdminObservabilityPanel({
         )}
       </section>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>گزارش فراخوانی‌ها</h2>

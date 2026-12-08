@@ -19,7 +19,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 export type AdminOverviewData = {
   system: {
@@ -163,7 +163,7 @@ export default function AdminOverviewPanel({
 }: AdminOverviewPanelProps) {
   if (loading && !overview) {
     return (
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="review-loading">
           <LoaderCircle className="spin" size={20} />
           <span>در حال دریافت نمای کلی و آمار زنده سیستم...</span>
@@ -174,7 +174,7 @@ export default function AdminOverviewPanel({
 
   if (error && !overview) {
     return (
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="inline-error">{error}</div>
         <div className="admin-inline-actions" style={{ marginTop: 12 }}>
           <button type="button" className={buttonClass("outline")} onClick={onRefresh}>
@@ -194,7 +194,7 @@ export default function AdminOverviewPanel({
       {error && <div className="inline-error admin-banner">{error}</div>}
 
       {/* Education catalog management — independent section (owner addendum) */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>مدیریت نظام آموزشی و کاتالوگ درسی</h2>
@@ -210,7 +210,7 @@ export default function AdminOverviewPanel({
       </section>
 
       {/* System Status & Quick Actions Strip */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>وضعیت زیرساخت، هوش مصنوعی و درگاه‌های فعال</h2>
@@ -275,48 +275,48 @@ export default function AdminOverviewPanel({
 
       {/* 8-Card Operational KPI Grid */}
       <div className="admin-kpi-grid">
-        <button type="button" className="admin-kpi-card interactive" onClick={() => onJumpToTab("books")}>
+        <button type="button" className={cardClass("kpi", "interactive")} onClick={() => onJumpToTab("books")}>
           <span>کتاب‌های درسی</span>
           <b>{fmtNum(counts.books_total)} کتاب</b>
           <small>
             آماده: {fmtNum(counts.books_ready)} · در حال پردازش: {fmtNum(counts.books_ingesting)} · خطا: {fmtNum(counts.books_failed)}
           </small>
         </button>
-        <button type="button" className="admin-kpi-card interactive" onClick={() => onJumpToTab("books")}>
+        <button type="button" className={cardClass("kpi", "interactive")} onClick={() => onJumpToTab("books")}>
           <span>وضعیت صفحه‌های کتاب‌ها</span>
           <b>{fmtNum(counts.pages_done)} / {fmtNum(counts.pages_total)}</b>
           <small>
             نیازمند بازبینی: {fmtNum(counts.pages_needs_review)} · خطا: {fmtNum(counts.pages_failed)}
           </small>
         </button>
-        <button type="button" className="admin-kpi-card interactive" onClick={() => onJumpToTab("users")}>
+        <button type="button" className={cardClass("kpi", "interactive")} onClick={() => onJumpToTab("users")}>
           <span>کاربران ثبت‌نامی</span>
           <b>{fmtNum(counts.users_total)} کاربر</b>
           <small>
             فعال: {fmtNum(counts.users_active)} · پلن پولی: {fmtNum(counts.users_paid)} · نشست فعال: {fmtNum(counts.active_sessions)}
           </small>
         </button>
-        <button type="button" className="admin-kpi-card interactive" onClick={() => onJumpToTab("plans")}>
+        <button type="button" className={cardClass("kpi", "interactive")} onClick={() => onJumpToTab("plans")}>
           <span>درآمد پرداختی ثبت‌شده</span>
           <b>{fmtNum(counts.revenue_toman)} تومان</b>
           <small>مجموع توکن کل: {fmtNum(counts.tokens_used_total)}</small>
         </button>
-        <button type="button" className="admin-kpi-card interactive" onClick={() => onJumpToTab("observability")}>
+        <button type="button" className={cardClass("kpi", "interactive")} onClick={() => onJumpToTab("observability")}>
           <span>مصرف توکن امروز</span>
           <b>{fmtNum(counts.tokens_used_today)} توکن</b>
           <small>از ابتدای روز جاری (UTC) · کلیک: گزارش مصرف AI</small>
         </button>
-        <button type="button" className="admin-kpi-card interactive" onClick={() => onJumpToTab("observability")}>
+        <button type="button" className={cardClass("kpi", "interactive")} onClick={() => onJumpToTab("observability")}>
           <span>گفت‌وگوها و آزمون‌ها</span>
           <b>{fmtNum(counts.chats_total)} / {fmtNum(counts.exams_total)}</b>
           <small>گفت‌وگوی ذخیره / آزمون ساخته‌شده · کلیک: گزارش‌های AI</small>
         </button>
-        <div className="admin-kpi-card">
+        <div className={cardClass("kpi")}>
           <span>فایل‌های ذخیره‌شده کاربران</span>
           <b>{fmtNum(counts.user_files_count)} فایل</b>
           <small>حجم اشغال‌شده: {fmtBytes(counts.user_files_bytes)}</small>
         </div>
-        <button type="button" className="admin-kpi-card interactive" onClick={() => onJumpToTab("integrations")}>
+        <button type="button" className={cardClass("kpi", "interactive")} onClick={() => onJumpToTab("integrations")}>
           <span>تنظیمات سفارشی فعال</span>
           <b>{fmtNum(system.override_count)} مورد</b>
           <small>کلیک برای مدیریت مدل‌ها و کلیدهای API</small>
@@ -324,7 +324,7 @@ export default function AdminOverviewPanel({
       </div>
 
       {/* Urgent Review Queue */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>صفحه‌های نیازمند بازبینی یا دارای خطا</h2>
@@ -395,7 +395,7 @@ export default function AdminOverviewPanel({
 
       {/* Split Telemetry: Recent Transactions + Recent Token Usage Logs */}
       <div className="user-report-split">
-        <section className="admin-card">
+        <section className={cardClass("admin")}>
           <div className="card-heading">
             <div>
               <h2>تراکنش‌های پرداخت اخیر</h2>
@@ -448,7 +448,7 @@ export default function AdminOverviewPanel({
           )}
         </section>
 
-        <section className="admin-card">
+        <section className={cardClass("admin")}>
           <div className="card-heading">
             <div>
               <h2>آخرین مصرف‌های هوش مصنوعی</h2>
@@ -499,7 +499,7 @@ export default function AdminOverviewPanel({
       </div>
 
       {/* Quick Navigation Footer */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>دسترسی سریع بخش‌های کنترلی</h2>

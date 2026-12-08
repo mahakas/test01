@@ -7,7 +7,7 @@ import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
 import { TIMEZONE_OPTIONS } from "@/lib/preferences";
 import type { AppLanguage, TutorMode } from "@/lib/types";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 export default function GeneralSettingsPage() {
   const { user, preferences, updatePreferences } = useAppContext();
@@ -44,7 +44,7 @@ export default function GeneralSettingsPage() {
   return (
     <SettingsShell>
       <div className="settings-stack">
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>
@@ -110,7 +110,7 @@ export default function GeneralSettingsPage() {
           </div>
         </section>
 
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>
@@ -155,7 +155,7 @@ export default function GeneralSettingsPage() {
         </section>
 
         {user && (
-          <section className="account-card">
+          <section className={cardClass("account")}>
             <div className="account-card-head">
               <h2>{lang === "en" ? "Account Summary" : "خلاصه حساب کاربری"}</h2>
             </div>

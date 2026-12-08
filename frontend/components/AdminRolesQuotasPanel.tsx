@@ -11,7 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import AdminRbacMatrixSection from "@/components/AdminRbacMatrixSection";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 export type AdminRoleUser = {
   id: string;
@@ -240,7 +240,7 @@ export default function AdminRolesQuotasPanel({
 
   if (loading) {
     return (
-      <div className="admin-card admin-empty">
+      <div className={cardClass("admin", "admin-empty")}>
         <div>
           <LoaderCircle size={22} className="spin" />
         </div>
@@ -259,7 +259,7 @@ export default function AdminRolesQuotasPanel({
       )}
       {error && <div className="inline-error admin-banner">{error}</div>}
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>سیاست سهمیه و محدودسازی نرخ</h2>
@@ -312,7 +312,7 @@ export default function AdminRolesQuotasPanel({
         )}
       </section>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>سقف مصرف به‌تفکیک قابلیت</h2>
@@ -379,7 +379,7 @@ export default function AdminRolesQuotasPanel({
         </form>
       </section>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>کاربران، نقش‌ها و سطوح دسترسی</h2>

@@ -14,7 +14,7 @@ import {
   type QaQueueScope,
 } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 const SCOPE_TABS: Array<{ key: QaQueueScope; label: string; countKey: keyof NonNullable<AdminBooksState["qaQueue"]>["summary"] }> = [
   { key: "pending", label: "در انتظار QA", countKey: "pending" },
@@ -42,7 +42,7 @@ export default function AdminBookQaQueueCard({ state }: { state: AdminBooksState
 
   return (
     <section
-      className="admin-card"
+      className={cardClass("admin")}
       style={{ marginBottom: 16 }}
       aria-label="صف تأیید انسانی QA کتاب‌های درسی"
     >

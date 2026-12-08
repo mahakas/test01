@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
 import NotificationBell from "@/components/NotificationBell";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type LinkedStudentSummary = {
   link_id: string;
@@ -266,9 +266,9 @@ export default function ParentPortalPage() {
         ) : null}
       </header>
       {!authReady ? (
-        <div className="account-card">در حال بررسی نشست…</div>
+        <div className={cardClass("account")}>در حال بررسی نشست…</div>
       ) : !user ? (
-        <div className="account-card" style={{ textAlign: "center", padding: 32 }}>
+        <div className={cardClass("account")} style={{ textAlign: "center", padding: 32 }}>
           <ShieldCheck size={32} style={{ margin: "0 auto 12px" }} />
           <h2>ورود به پنل والدین</h2>
           <p style={{ opacity: 0.78, marginBottom: 16 }}>
@@ -279,7 +279,7 @@ export default function ParentPortalPage() {
           </button>
         </div>
       ) : !isGuardianAllowed ? (
-        <div className="account-card" role="alert" style={{ display: "grid", gap: 12 }}>
+        <div className={cardClass("account")} role="alert" style={{ display: "grid", gap: 12 }}>
           <h2>دسترسی ویژهٔ حساب والد / ولی</h2>
           <p style={{ margin: 0 }}>
             این بخش تنها برای حساب‌های با نقش <strong>والد / ولی</strong> در دسترس است. برای
@@ -295,15 +295,15 @@ export default function ParentPortalPage() {
           </div>
         </div>
       ) : loading && !data ? (
-        <div className="account-card">در حال بارگذاری پنل والدین…</div>
+        <div className={cardClass("account")}>در حال بارگذاری پنل والدین…</div>
       ) : error ? (
-        <div className="account-card" role="alert">
+        <div className={cardClass("account")} role="alert">
           {error}
         </div>
       ) : data ? (
         <div dir="rtl" style={{ display: "grid", gap: 16 }}>
           <section
-            className="account-card"
+            className={cardClass("account")}
             style={{
               display: "flex",
               flexWrap: "wrap",
@@ -348,7 +348,7 @@ export default function ParentPortalPage() {
 
           {data.linking.enabled ? (
             <>
-              <section className="account-card" style={{ display: "grid", gap: 10 }}>
+              <section className={cardClass("account")} style={{ display: "grid", gap: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <Link2 size={17} />
                   <h3 style={{ margin: 0, fontSize: 15.5 }}>اتصال دوطرفه به حساب دانش‌آموز</h3>
@@ -438,7 +438,7 @@ export default function ParentPortalPage() {
                     <div style={{ display: "grid", gap: 14 }}>
                       {report.alerts.length > 0 ? (
                         <section
-                          className="account-card"
+                          className={cardClass("account")}
                           style={{
                             borderInlineStart: "4px solid #f59e0b",
                             display: "grid",
@@ -464,31 +464,31 @@ export default function ParentPortalPage() {
                           gap: 10,
                         }}
                       >
-                        <div className="account-card">
+                        <div className={cardClass("account")}>
                           <div style={{ fontSize: 12, opacity: 0.7 }}>آزمون‌های ۷ روز اخیر</div>
                           <strong style={{ fontSize: 22 }}>{report.kpis.exams_completed}</strong>
                         </div>
-                        <div className="account-card">
+                        <div className={cardClass("account")}>
                           <div style={{ fontSize: 12, opacity: 0.7 }}>میانگین نمره (از ۲۰)</div>
                           <strong style={{ fontSize: 22 }}>
                             {report.kpis.avg_exam_score_out_of_20 ?? "—"}
                           </strong>
                         </div>
-                        <div className="account-card">
+                        <div className={cardClass("account")}>
                           <div style={{ fontSize: 12, opacity: 0.7 }}>مرور فلش‌کارت (FSRS)</div>
                           <strong style={{ fontSize: 22 }}>{report.kpis.flashcards_reviewed}</strong>
                         </div>
-                        <div className="account-card">
+                        <div className={cardClass("account")}>
                           <div style={{ fontSize: 12, opacity: 0.7 }}>انجام برنامهٔ هفتگی</div>
                           <strong style={{ fontSize: 22 }}>{report.kpis.planner_completion_pct}٪</strong>
                         </div>
-                        <div className="account-card">
+                        <div className={cardClass("account")}>
                           <div style={{ fontSize: 12, opacity: 0.7 }}>اشتباهات باز</div>
                           <strong style={{ fontSize: 22 }}>{report.kpis.unresolved_mistakes}</strong>
                         </div>
                       </section>
 
-                      <section className="account-card" style={{ display: "grid", gap: 10 }}>
+                      <section className={cardClass("account")} style={{ display: "grid", gap: 10 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <TrendingUp size={17} />
                           <h3 style={{ margin: 0, fontSize: 15 }}>نقاط ضعف و قوت (BKT)</h3>
@@ -517,7 +517,7 @@ export default function ParentPortalPage() {
                         )}
                       </section>
 
-                      <section className="account-card" style={{ display: "grid", gap: 12 }}>
+                      <section className={cardClass("account")} style={{ display: "grid", gap: 12 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <Coins size={17} />
                           <h3 style={{ margin: 0, fontSize: 15 }}>محدودیت مصرف AI Credit و هشدارها</h3>

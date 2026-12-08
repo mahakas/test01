@@ -23,7 +23,7 @@ import type {  PaymentTransactionItem,
   StudentUser,
   TokenUsageLogItem,
 } from "@/lib/types";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 function actionLabel(action: string, lang: "fa" | "en"): string {
   if (lang === "en") {
@@ -283,7 +283,7 @@ export default function UpgradePlanPage() {
       requireAuth
     >
       {user && (
-        <section className="account-card subscription-summary-card">
+        <section className={cardClass("account", "subscription-summary-card")}>
           <div className="subscription-summary-head">
             <div>
               <span className="eyebrow">
@@ -401,7 +401,7 @@ export default function UpgradePlanPage() {
       {error && <div className="inline-error plans-notice">{error}</div>}
 
       {loading && !plansPayload ? (
-        <div className="account-card account-loading-box">
+        <div className={cardClass("account", "account-loading-box")}>
           <LoaderCircle className="spin" size={22} />
           <span>{lang === "en" ? "Loading plans..." : "در حال دریافت پلن‌ها..."}</span>
         </div>
@@ -529,7 +529,7 @@ export default function UpgradePlanPage() {
           </section>
 
           {plansPayload && plansPayload.plans.length > 0 && (
-            <section className="account-card">
+            <section className={cardClass("account")}>
               <div className="account-card-head">
                 <h2>{lang === "en" ? "Plan Comparison" : "جدول مقایسه پلن‌ها"}</h2>
                 <small>
@@ -578,7 +578,7 @@ export default function UpgradePlanPage() {
             </section>
           )}
 
-          <section className="account-card">
+          <section className={cardClass("account")}>
             <div className="account-card-head">
               <h2>
                 <ReceiptText size={16} />{" "}

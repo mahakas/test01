@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BookOpen, ChevronLeft, RefreshCw, ShieldCheck } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
 import { ADMIN_CATALOG_MODULES } from "@/lib/adminCatalog";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type VerificationQuickStats = {
   textbooks_total: number;
@@ -94,7 +94,7 @@ function AdminEducationIndexBody({ authHeaders, onUnauthorized }: BodyProps) {
 
   return (
     <main className="admin-main admin-education-page" dir="rtl">
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>

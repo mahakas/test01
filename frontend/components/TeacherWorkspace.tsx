@@ -14,7 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type Classroom = {
   id: string;
@@ -167,11 +167,11 @@ export default function TeacherWorkspace() {
     };
   }, [allowedRole, loadRoomDetail, selectedRoomId]);
 
-  if (!authReady) return <div className="account-card">در حال بررسی نشست…</div>;
+  if (!authReady) return <div className={cardClass("account")}>در حال بررسی نشست…</div>;
 
   if (!user) {
     return (
-      <div className="account-card" style={{ textAlign: "center", padding: 32 }}>
+      <div className={cardClass("account")} style={{ textAlign: "center", padding: 32 }}>
         <GraduationCap size={30} style={{ margin: "0 auto 12px" }} />
         <h1>پنل معلم درسیار</h1>
         <p style={{ opacity: 0.75, marginBottom: 16 }}>
@@ -186,7 +186,7 @@ export default function TeacherWorkspace() {
 
   if (!allowedRole) {
     return (
-      <div className="account-card" role="alert" style={{ display: "grid", gap: 12 }}>
+      <div className={cardClass("account")} role="alert" style={{ display: "grid", gap: 12 }}>
         <h2>دسترسی ویژهٔ معلمان</h2>
         <p style={{ margin: 0 }}>
           این بخش ویژهٔ حساب‌های با نقش <strong>معلم (Teacher)</strong> است. دانش‌آموزان می‌توانند
@@ -319,15 +319,15 @@ export default function TeacherWorkspace() {
           gap: 12,
         }}
       >
-        <div className="account-card">
+        <div className={cardClass("account")}>
           <div style={{ fontSize: 12, opacity: 0.7 }}>کلاس‌های فعال</div>
           <strong style={{ fontSize: 24 }}>{classrooms.length}</strong>
         </div>
-        <div className="account-card">
+        <div className={cardClass("account")}>
           <div style={{ fontSize: 12, opacity: 0.7 }}>مجموع دانش‌آموزان</div>
           <strong style={{ fontSize: 24 }}>{totalStudents}</strong>
         </div>
-        <div className="account-card">
+        <div className={cardClass("account")}>
           <div style={{ fontSize: 12, opacity: 0.7 }}>تکالیف و آزمون‌ها</div>
           <strong style={{ fontSize: 24 }}>{totalAssignments}</strong>
         </div>
@@ -348,7 +348,7 @@ export default function TeacherWorkspace() {
         </div>
       ) : null}
 
-      <section className="account-card">
+      <section className={cardClass("account")}>
         <h2 style={{ margin: "0 0 10px", fontSize: 16 }}>ایجاد کلاس جدید</h2>
         <form onSubmit={(e) => void handleCreateRoom(e)} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <input
@@ -383,9 +383,9 @@ export default function TeacherWorkspace() {
       </section>
 
       {loading ? (
-        <div className="account-card">در حال بارگذاری کلاس‌ها…</div>
+        <div className={cardClass("account")}>در حال بارگذاری کلاس‌ها…</div>
       ) : classrooms.length === 0 ? (
-        <div className="account-card" style={{ textAlign: "center", padding: 28, opacity: 0.75 }}>
+        <div className={cardClass("account")} style={{ textAlign: "center", padding: 28, opacity: 0.75 }}>
           هنوز کلاسی نساخته‌اید. از فرم بالا اولین کلاس خود را ایجاد کنید.
         </div>
       ) : (
@@ -408,7 +408,7 @@ export default function TeacherWorkspace() {
           </div>
 
           {activeRoom ? (
-            <section className="account-card" style={{ display: "grid", gap: 14 }}>
+            <section className={cardClass("account")} style={{ display: "grid", gap: 14 }}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12 }}>
                 <div>
                   <h2 style={{ margin: 0, fontSize: 18 }}>{activeRoom.title}</h2>

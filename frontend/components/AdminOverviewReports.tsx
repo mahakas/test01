@@ -22,7 +22,7 @@ import {
   type OverviewFilterOptions,
   type OverviewFiltersState,
 } from "@/lib/adminOverviewReports";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -150,7 +150,7 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
   );
 
   return (
-    <section className="admin-card ovr-card">
+    <section className={cardClass("admin", "ovr-card")}>
       <div className="card-heading">
         <div>
           <h2>
@@ -246,22 +246,22 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
       ) : financial && education ? (
         <>
           <div className="ovr-kpi-row">
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>درآمد بازهٔ انتخابی</span>
               <b>{fmtNum(financial.totals.revenue_toman)} تومان</b>
               <small>پرداخت موفق: {fmtNum(financial.totals.paid_count)}</small>
             </div>
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>توکن مصرفی بازه</span>
               <b>{fmtNum(data?.counts.tokens_used_total ?? 0)} توکن</b>
               <small>توکن اعطا شده: {fmtNum(financial.totals.tokens_granted)}</small>
             </div>
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>مصرف آموزشی بازه</span>
               <b>{fmtNum(education.usage_totals.tokens)} توکن</b>
               <small>هزینه: {fmtNum(education.usage_totals.cost_toman)} تومان</small>
             </div>
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>زمان تولید گزارش</span>
               <b className="ovr-stamp" dir="ltr">{new Date(data.report.generated_at).toLocaleString("fa-IR")}</b>
               <small>{applied.date_from || applied.date_to ? "بازهٔ سفارشی" : "کل بازه"}</small>

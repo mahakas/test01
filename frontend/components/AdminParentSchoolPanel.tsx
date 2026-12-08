@@ -16,7 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type AdminParentSchoolOverview = {
   courses_total: number;
@@ -468,7 +468,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className="account-card"
+            className={cardClass("account")}
             style={{ padding: "12px 14px", display: "grid", gap: 4 }}
           >
             <span style={{ fontSize: 12, opacity: 0.72 }}>{kpi.label}</span>
@@ -480,7 +480,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
       {message ? (
         <div
           role="status"
-          className="account-card"
+          className={cardClass("account")}
           style={{ padding: "10px 14px", color: "var(--color-success)", background: "color-mix(in srgb, var(--color-success) 8%, transparent)" }}
         >
           <CheckCircle2 size={15} style={{ display: "inline", marginInlineEnd: 6 }} />
@@ -488,7 +488,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
         </div>
       ) : null}
       {error ? (
-        <div role="alert" className="account-card" style={{ padding: "10px 14px", color: "var(--color-danger)" }}>
+        <div role="alert" className={cardClass("account")} style={{ padding: "10px 14px", color: "var(--color-danger)" }}>
           {error}
         </div>
       ) : null}
@@ -498,7 +498,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
           {/* Create Course Form */}
           <form
             onSubmit={(e) => void handleCreateCourse(e)}
-            className="account-card"
+            className={cardClass("account")}
             style={{ display: "grid", gap: 12 }}
           >
             <h3 style={{ margin: 0, fontSize: 16, display: "flex", alignItems: "center", gap: 6 }}>
@@ -638,7 +638,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
           </form>
 
           {/* Courses Table */}
-          <div className="account-card" style={{ display: "grid", gap: 12 }}>
+          <div className={cardClass("account")} style={{ display: "grid", gap: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
               <h3 style={{ margin: 0, fontSize: 16 }}>فهرست دوره‌ها ({courses.length})</h3>
               <select
@@ -742,7 +742,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
 
           {/* Selected Course Lessons Editor */}
           {selectedCourse ? (
-            <div className="account-card" style={{ display: "grid", gap: 12 }}>
+            <div className={cardClass("account")} style={{ display: "grid", gap: 12 }}>
               <h3 style={{ margin: 0, fontSize: 16 }}>
                 درس‌های دوره «{selectedCourse.title_fa}» ({lessons.length})
               </h3>
@@ -875,7 +875,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
         </div>
       ) : (
         /* Safety Guard Lab */
-        <div className="account-card" style={{ display: "grid", gap: 12 }}>
+        <div className={cardClass("account")} style={{ display: "grid", gap: 12 }}>
           <h3 style={{ margin: 0, fontSize: 16 }}>
             آزمایشگاه سپر ایمنی مشاور هوشمند والدین (Parent Advisor Safety Guard)
           </h3>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Calendar, CheckCircle2, Circle, Plus, Sparkles, Target, Trash2 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type StudyTask = {
   id: string;
@@ -102,10 +102,10 @@ export default function PlannerWorkspace() {
     };
   }, [loadAll, user]);
 
-  if (!authReady) return <div className="account-card">در حال بررسی نشست…</div>;
+  if (!authReady) return <div className={cardClass("account")}>در حال بررسی نشست…</div>;
   if (!user) {
     return (
-      <div className="account-card" style={{ textAlign: "center", padding: 32 }}>
+      <div className={cardClass("account")} style={{ textAlign: "center", padding: 32 }}>
         <Calendar size={30} style={{ margin: "0 auto 12px" }} />
         <h1>برنامه‌ریز مطالعهٔ هفتگی</h1>
         <p style={{ opacity: 0.75, marginBottom: 16 }}>
@@ -208,7 +208,7 @@ export default function PlannerWorkspace() {
 
   return (
     <div dir="rtl" style={{ display: "grid", gap: 16 }}>
-      <section className="account-card" style={{ display: "grid", gap: 12 }}>
+      <section className={cardClass("account")} style={{ display: "grid", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Sparkles size={18} />
           <h1 style={{ margin: 0, fontSize: 19 }}>تولید برنامهٔ هوشمند هفتگی</h1>
@@ -263,7 +263,7 @@ export default function PlannerWorkspace() {
         </div>
       ) : null}
 
-      <section className="account-card" style={{ display: "grid", gap: 10 }}>
+      <section className={cardClass("account")} style={{ display: "grid", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Target size={17} />
           <h2 style={{ margin: 0, fontSize: 15.5 }}>تاریخ امتحانات پیشِ‌رو</h2>
@@ -329,9 +329,9 @@ export default function PlannerWorkspace() {
       </section>
 
       {loading ? (
-        <div className="account-card">در حال بارگذاری برنامه‌ها…</div>
+        <div className={cardClass("account")}>در حال بارگذاری برنامه‌ها…</div>
       ) : plans.length === 0 ? (
-        <div className="account-card" style={{ textAlign: "center", padding: 28, opacity: 0.75 }}>
+        <div className={cardClass("account")} style={{ textAlign: "center", padding: 28, opacity: 0.75 }}>
           هنوز برنامه‌ای ساخته نشده است. دکمهٔ «ساخت برنامهٔ ۷روزه» را بزنید.
         </div>
       ) : (
@@ -350,7 +350,7 @@ export default function PlannerWorkspace() {
           </div>
 
           {activePlan ? (
-            <section className="account-card" style={{ display: "grid", gap: 14 }}>
+            <section className={cardClass("account")} style={{ display: "grid", gap: 14 }}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 10 }}>
                 <div>
                   <h2 style={{ margin: 0, fontSize: 17 }}>{activePlan.title}</h2>

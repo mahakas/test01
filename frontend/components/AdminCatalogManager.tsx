@@ -25,7 +25,7 @@ import {
   type AdminCatalogEntityConfig,
   type AdminCatalogField,
 } from "@/lib/adminCatalog";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 type Row = Record<string, unknown>;
 
@@ -429,7 +429,7 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <section className="admin-card" dir="rtl">
+    <section className={cardClass("admin")} dir="rtl">
       <div className="card-heading">
         <div>
           <h2>{config.title}</h2>

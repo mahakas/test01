@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 export type AgentToolCatalogItem = {
   tool_key: string;
@@ -522,7 +522,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
 
   if (loading && !payload) {
     return (
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="review-loading">
           <LoaderCircle className="spin" size={18} />
           <span>در حال بارگذاری استودیوی ایجنت‌ها…</span>
@@ -535,7 +535,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2 style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -692,7 +692,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
       </section>
 
       {selectedAgent && payload && (
-        <section className="admin-card" aria-label={`ویرایش ایجنت ${selectedAgent.title_fa}`}>
+        <section className={cardClass("admin")} aria-label={`ویرایش ایجنت ${selectedAgent.title_fa}`}>
           <div className="card-heading">
             <div>
               <h2>

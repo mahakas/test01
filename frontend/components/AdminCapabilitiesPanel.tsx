@@ -1,5 +1,6 @@
 "use client";
 
+import { cardClass } from "@/components/ui";
 import { Fragment, useCallback, useEffect, useState } from "react";
 
 type CapabilityRow = {
@@ -340,7 +341,7 @@ export default function AdminCapabilitiesPanel({ authHeaders, onUnauthorized }: 
       </header>
 
       {showCreate && (
-        <form className="admin-card" onSubmit={(e) => void handleCreate(e)} aria-label="فرم افزودن قابلیت جدید">
+        <form className={cardClass("admin")} onSubmit={(e) => void handleCreate(e)} aria-label="فرم افزودن قابلیت جدید">
           <h3>تعریف قابلیت سفارشی</h3>
           <div className="form-row">
             <label className="form-field">

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoaderCircle, Mic, RefreshCw } from "lucide-react";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 /**
  * Phase 06 admin view over the existing podcast admin endpoints
@@ -168,7 +168,7 @@ export default function AdminPodcastsPanel({
 
   return (
     <div className="admin-billing-stack">
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>پادکست‌های آموزشی (نمای عملیاتی)</h2>
@@ -191,32 +191,32 @@ export default function AdminPodcastsPanel({
         ) : null}
         {stats && !loading ? (
           <div className="admin-kpi-grid">
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>کل اپیزودها</span>
               <b>{fmtNum(stats.total_episodes)}</b>
               <small>آماده: {fmtNum(stats.completed)} · خطا: {fmtNum(stats.failed)}</small>
             </div>
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>حجم ذخیره‌سازی</span>
               <b>{fmtBytes(stats.storage_bytes)}</b>
               <small>مدت کل: {fmtSeconds(stats.total_duration_seconds)}</small>
             </div>
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>میانگین زمان پردازش</span>
               <b>{stats.avg_processing_seconds === null ? "داده‌ای ثبت نشده" : fmtSeconds(stats.avg_processing_seconds)}</b>
               <small>فقط اپیزودهای با زمان‌سنج کامل</small>
             </div>
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>مصرف هوش مصنوعی</span>
               <b>{fmtNum(stats.tokens_in + stats.tokens_out)} توکن</b>
               <small>{fmtNum(stats.ai_calls)} فراخوانی · تولید مجدد: {fmtNum(stats.regenerations)}</small>
             </div>
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>بازخورد دانش‌آموزان</span>
               <b>{fmtNum(stats.feedback.liked)} / {fmtNum(stats.feedback.disliked)}</b>
               <small>پسندیده / ناپسندیده</small>
             </div>
-            <div className="admin-kpi-card">
+            <div className={cardClass("kpi")}>
               <span>مدل‌های استفاده‌شده</span>
               <b dir="ltr">{Object.keys(stats.model_usage).length || "—"}</b>
               <small dir="ltr">{Object.entries(stats.model_usage).map(([m, c]) => `${m} (${c})`).join(" · ") || "بدون ثبت مدل"}</small>
@@ -225,7 +225,7 @@ export default function AdminPodcastsPanel({
         ) : null}
       </section>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>اپیزودهای اخیر</h2>

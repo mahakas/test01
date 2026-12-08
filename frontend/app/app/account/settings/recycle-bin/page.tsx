@@ -17,7 +17,7 @@ import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
 import { formatDateTime, formatNumber } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 type BinnedChat = {
   id: string;
@@ -268,7 +268,7 @@ export default function RecycleBinSettingsPage() {
   return (
     <SettingsShell>
       <div className="settings-stack">
-        <section className="account-card rb-card">
+        <section className={cardClass("account", "rb-card")}>
           <div className="account-card-head">
             <div>
               <h2>
@@ -525,7 +525,7 @@ export default function RecycleBinSettingsPage() {
           )}
         </section>
 
-        <section className="account-card rb-hint-card">
+        <section className={cardClass("account", "rb-hint-card")}>
           <div className="account-card-head">
             <div>
               <h2>

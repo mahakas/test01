@@ -30,7 +30,7 @@ import type {  AppearanceModePalette,
   ThemePresetId,
   VisualStyle,
 } from "@/lib/types";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 export default function AppearanceSettingsPage() {
   const { preferences, systemIsDark, updatePreferences, resetPreferences } = useAppContext();
@@ -171,7 +171,7 @@ export default function AppearanceSettingsPage() {
     <SettingsShell>
       <div className="settings-stack">
         {/* Visual Style & Color Mode */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>
@@ -297,7 +297,7 @@ export default function AppearanceSettingsPage() {
         </section>
 
         {/* Independent Light / Dark Mode Theme & Colors */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>
@@ -508,7 +508,7 @@ export default function AppearanceSettingsPage() {
         </section>
 
         {/* Typography & Motion */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <h2>
               {lang === "en" ? "Typography & Motion" : "تایپوگرافی و انیمیشن‌ها"}
@@ -628,7 +628,7 @@ export default function AppearanceSettingsPage() {
         </section>
 
         {/* Live Preview */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <h2>{lang === "en" ? "Live Preview" : "پیش‌نمایش زنده"}</h2>
           </div>

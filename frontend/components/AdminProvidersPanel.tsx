@@ -21,7 +21,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 export type AdminProvider = {
   id: number;
@@ -532,7 +532,7 @@ export default function AdminProvidersPanel({
 
   if (loading) {
     return (
-      <div className="admin-card admin-empty">
+      <div className={cardClass("admin", "admin-empty")}>
         <div>
           <LoaderCircle size={22} className="spin" />
         </div>
@@ -551,7 +551,7 @@ export default function AdminProvidersPanel({
       )}
       {error && <div className="inline-error admin-banner">{error}</div>}
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>آمادگی تولید تصویر و ویدئو</h2>
@@ -583,7 +583,7 @@ export default function AdminProvidersPanel({
         </p>
       </section>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>آمادگی BGE‑M3 محلی</h2>
@@ -632,7 +632,7 @@ export default function AdminProvidersPanel({
         )}
       </section>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>افزودن ارائه‌دهندهٔ هوش مصنوعی</h2>
@@ -719,7 +719,7 @@ export default function AdminProvidersPanel({
       </section>
 
       {editingProviderId !== null && (
-        <section className="admin-card" aria-label="ویرایش ارائه‌دهنده">
+        <section className={cardClass("admin")} aria-label="ویرایش ارائه‌دهنده">
           <div className="card-heading">
             <div>
               <h2>ویرایش ارائه‌دهنده</h2>
@@ -802,7 +802,7 @@ export default function AdminProvidersPanel({
         </section>
       )}
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>ارائه‌دهنده‌های ثبت‌شده</h2>
@@ -1010,7 +1010,7 @@ export default function AdminProvidersPanel({
         )}
       </section>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>مسیر مدل هر قابلیت</h2>
@@ -1032,7 +1032,7 @@ export default function AdminProvidersPanel({
         />
       </section>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>آزمون خصوصی فیزیک ۳ (staging)</h2>
@@ -1085,9 +1085,9 @@ export default function AdminProvidersPanel({
               {stageResult.provider_called ? "provider فراخوانی شد" : "بدون فراخوانی provider"}
               {" · وضعیت کتاب: "}{stageResult.review_status}
             </div>
-            {stageResult.answer && <div className="admin-card" dir="auto">{stageResult.answer}</div>}
+            {stageResult.answer && <div className={cardClass("admin")} dir="auto">{stageResult.answer}</div>}
             {(stageResult.sources ?? stageResult.results ?? []).map((source, index) => (
-              <details key={`${source.pdf_page_index}-${index}`} className="admin-card">
+              <details key={`${source.pdf_page_index}-${index}`} className={cardClass("admin")}>
                 <summary>
                   صفحهٔ PDF {source.pdf_page_index}
                   {source.printed_page_number != null ? ` · چاپی ${source.printed_page_number}` : ""}

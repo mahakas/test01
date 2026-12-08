@@ -1,5 +1,6 @@
 "use client";
 
+import { cardClass } from "@/components/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -227,7 +228,7 @@ export default function AdminFeedbackPanel({
       )}
       {error && <div className="inline-error admin-banner">{error}</div>}
 
-      <section className="admin-card" id="answer-feedback">
+      <section className={cardClass("admin")} id="answer-feedback">
         <div className="card-heading">
           <div>
             <h2>بازخورد پاسخ‌ها</h2>

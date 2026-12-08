@@ -22,7 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 import AdminInfrastructureCards from "@/components/AdminInfrastructureCards";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 export type RuntimeConfigValues = {
   demo_mode: boolean;
@@ -564,7 +564,7 @@ export default function AdminIntegrationsPanel({
 
   if (loading || !draft || !data) {
     return (
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="review-loading">
           <LoaderCircle className="spin" size={20} />
           <span>در حال بارگذاری مرکز کنترل API هوش مصنوعی و درگاه‌ها...</span>
@@ -592,7 +592,7 @@ export default function AdminIntegrationsPanel({
       )}
 
       {/* Section 1: Execution Mode & Main AI API Endpoint */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>اتصال اصلی هوش مصنوعی (AI API Gateway) و حالت اجرا</h2>
@@ -812,7 +812,7 @@ export default function AdminIntegrationsPanel({
       </section>
 
       {/* Section 2: Specialized Model Routing Matrix */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>مسیریابی مدل‌های تخصصی (Tutor، Vision، Audio و Embedding)</h2>
@@ -967,7 +967,7 @@ export default function AdminIntegrationsPanel({
       </section>
 
       {/* Section 3: Vector Search Backend */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>موتور جستجوی برداری و RAG کتاب‌های درسی</h2>
@@ -1044,7 +1044,7 @@ export default function AdminIntegrationsPanel({
       </section>
 
       {/* Section 4: SMS OTP Gateway & Session Security */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>درگاه پیامک احراز هویت (SMS OTP) و سیاست نشست‌ها</h2>
@@ -1267,7 +1267,7 @@ export default function AdminIntegrationsPanel({
       </section>
 
       {/* Section 5: Payment Gateway & Security Summary */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>درگاه پرداخت (Payment Gateway) و نشانی عمومی اپلیکیشن</h2>
@@ -1338,7 +1338,7 @@ export default function AdminIntegrationsPanel({
       <AdminInfrastructureCards authHeaders={authHeaders} />
 
       {/* Bottom Save & Global Reset Actions */}
-      <section className="admin-card admin-integrations-footer">
+      <section className={cardClass("admin", "admin-integrations-footer")}>
         <div className="admin-integrations-meta">
           <KeyRound size={16} />
           <span>

@@ -25,7 +25,7 @@ import {
   qaDecisionLabel,
 } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 export default function AdminBookStatusCard({ state }: { state: AdminBooksState }) {
   const {
@@ -95,7 +95,7 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
   );
 
   return (
-          <section className="admin-card progress-card">
+          <section className={cardClass("admin", "progress-card")}>
             <div className="card-heading">
               <div>
                 <h2>وضعیت پردازش</h2>

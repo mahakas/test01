@@ -1,5 +1,6 @@
 "use client";
 
+import { cardClass } from "@/components/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type BookRow = {
@@ -415,7 +416,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
       {error && <p className="admin-error">{error}</p>}
       {notice && <p className="admin-notice">{notice}</p>}
 
-      <form className="admin-card" onSubmit={uploadPdf}>
+      <form className={cardClass("admin")} onSubmit={uploadPdf}>
         <h3>آپلود کتاب PDF</h3>
         <div className="admin-grid">
           <label className="admin-field">
@@ -448,7 +449,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
         </button>
       </form>
 
-      <div className="admin-card">
+      <div className={cardClass("admin")}>
         <h3>کتاب‌ها</h3>
         <div className="admin-row">
           <select value={selectedId ?? ""} onChange={(event) => setSelectedId(Number(event.target.value))}>
@@ -464,7 +465,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
 
       {selectedId !== null && (
         <>
-          <div className="admin-card">
+          <div className={cardClass("admin")}>
             <h3>پیشرفت ایندکس</h3>
             {jobs.length === 0 && <p className="admin-muted">هنوز جابی برای این کتاب ثبت نشده است.</p>}
             <ul className="admin-jobs">
@@ -526,7 +527,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
             </div>
           </div>
 
-          <div className="admin-card">
+          <div className={cardClass("admin")}>
             <h3>ایندکس مجدد تک‌صفحه یا تک‌فصل</h3>
             <div className="admin-row">
               <label className="admin-field inline">
@@ -548,7 +549,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
             </div>
           </div>
 
-          <div className="admin-card">
+          <div className={cardClass("admin")}>
             <h3>شکل‌ها و نمودارهای کتاب (source_figures)</h3>
             <div className="admin-row">
               <button type="button" className="admin-btn" disabled={busy} onClick={() => void extractFigures()}>
@@ -563,7 +564,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
             </div>
           </div>
 
-          <div className="admin-card">
+          <div className={cardClass("admin")}>
             <h3>استخراج ساخت‌یافته و ایزوله‌سازی پردازش PDF</h3>
             <p className="admin-muted">
               فرمول‌های LaTeX، جدول‌های Markdown و نمودارها/شکل‌ها را به همراه مختصات نرمال‌شده (BBox) ذخیره کنید یا محدودیت‌های فرآیند ایزولهٔ PDF را بررسی کنید.
@@ -602,7 +603,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
             )}
           </div>
 
-          <div className="admin-card">
+          <div className={cardClass("admin")}>
             <h3>Model Benchmark Lab</h3>
             <p className="admin-muted">
               همان صفحه‌ها را با چند مدل OCR/Vision اجرا و کیفیت، خطا و تأخیر را مقایسه کنید. همهٔ فراخوانی‌ها از ai_gateway و لاگ شفافیت عبور می‌کنند.

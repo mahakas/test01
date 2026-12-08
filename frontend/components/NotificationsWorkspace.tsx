@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Bell, Check, CheckCheck, Send, Settings, ShieldCheck, Trash2, X } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type DeliveryRow = {
   id?: string;
@@ -114,11 +114,11 @@ export default function NotificationsWorkspace() {
   }, [loadAll, user]);
 
   if (!authReady) {
-    return <div className="account-card">در حال بررسی نشست…</div>;
+    return <div className={cardClass("account")}>در حال بررسی نشست…</div>;
   }
   if (!user) {
     return (
-      <div className="account-card" style={{ textAlign: "center", padding: 32 }}>
+      <div className={cardClass("account")} style={{ textAlign: "center", padding: 32 }}>
         <Bell size={28} style={{ margin: "0 auto 12px" }} />
         <h2>مرکز اعلان‌ها</h2>
         <p style={{ opacity: 0.75, marginBottom: 16 }}>
@@ -205,7 +205,7 @@ export default function NotificationsWorkspace() {
   return (
     <div dir="rtl" style={{ display: "grid", gap: 16 }}>
       <div
-        className="account-card"
+        className={cardClass("account")}
         style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}
       >
         <div>
@@ -242,7 +242,7 @@ export default function NotificationsWorkspace() {
       ) : null}
 
       {isStudent && (pendingParentLinks.length > 0 || activeParentLinks.length > 0) ? (
-        <section className="account-card" style={{ display: "grid", gap: 12 }}>
+        <section className={cardClass("account")} style={{ display: "grid", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <ShieldCheck size={18} />
             <h2 style={{ margin: 0, fontSize: 16 }}>تأیید دوطرفه و مدیریت اتصال والد / ولی</h2>
@@ -330,7 +330,7 @@ export default function NotificationsWorkspace() {
       ) : null}
 
       <section
-        className="account-card"
+        className={cardClass("account")}
         style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -375,16 +375,16 @@ export default function NotificationsWorkspace() {
 
       <section style={{ display: "grid", gap: 10 }}>
         {loading ? (
-          <div className="account-card">در حال بارگذاری اعلان‌ها…</div>
+          <div className={cardClass("account")}>در حال بارگذاری اعلان‌ها…</div>
         ) : items.length === 0 ? (
-          <div className="account-card" style={{ textAlign: "center", padding: 28, opacity: 0.75 }}>
+          <div className={cardClass("account")} style={{ textAlign: "center", padding: 28, opacity: 0.75 }}>
             هیچ اعلانی در این فیلتر وجود ندارد.
           </div>
         ) : (
           items.map((item) => (
             <article
               key={item.id}
-              className="account-card"
+              className={cardClass("account")}
               style={{
                 borderInlineStart: item.is_read ? "3px solid transparent" : "3px solid #2563eb",
                 display: "grid",

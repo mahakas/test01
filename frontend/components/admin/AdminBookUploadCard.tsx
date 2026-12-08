@@ -3,7 +3,7 @@
 import { CheckCircle2, Database, FileUp, Globe, LoaderCircle, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import { CLIENT_FORMAT_LABELS } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 export default function AdminBookUploadCard({ state }: { state: AdminBooksState }) {
   const {
@@ -54,7 +54,7 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
   } = state;
 
   return (
-          <section className="admin-card">
+          <section className={cardClass("admin")}>
               <div className="card-heading">
               <div>
                 <h2>اطلاعات کتاب</h2>
@@ -223,7 +223,7 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
                 آپلود و شروع پردازش
               </button>
             </form>
-            <details className="admin-card" style={{ marginTop: 16 }}>
+            <details className={cardClass("admin")} style={{ marginTop: 16 }}>
               <summary style={{ cursor: "pointer", fontWeight: 700, padding: 8, display: "flex", alignItems: "center", gap: 8 }}>
                 <Globe size={15} />
                 <span>دریافت کتاب از نشانی اینترنتی (URL امن با محافظ SSRF)</span>
@@ -254,7 +254,7 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
                 </button>
               </div>
             </details>
-            <details className="admin-card" style={{ marginTop: 16 }}>
+            <details className={cardClass("admin")} style={{ marginTop: 16 }}>
               <summary style={{ cursor: "pointer", fontWeight: 700, padding: 8 }}>
                 ورود / به‌روزرسانی کاتالوگ رسمی برنامهٔ درسی
               </summary>

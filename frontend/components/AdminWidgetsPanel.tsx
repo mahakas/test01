@@ -17,7 +17,7 @@ import type {  AdminWidgetDefinition,
   AdminWidgetPreviewItem,
   AdminWidgetsPayload,
 } from "@/lib/dashboardWidgets";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -244,7 +244,7 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* Header & Summary */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2 style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -286,7 +286,7 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
 
       {/* Role/Plan Live Preview */}
       {payload && (
-        <section className="admin-card" aria-label="پیش‌نمایش ساختار داشبورد بر اساس نقش">
+        <section className={cardClass("admin")} aria-label="پیش‌نمایش ساختار داشبورد بر اساس نقش">
           <div className="card-heading">
             <div>
               <h3 style={{ margin: 0, display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -376,7 +376,7 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
 
       {/* Widget Editor Cards */}
       {loading && !payload ? (
-        <section className="admin-card">
+        <section className={cardClass("admin")}>
           <div className="review-loading">
             <LoaderCircle className="spin" size={16} />
             <span>در حال بارگذاری ویجت‌ها…</span>
@@ -392,7 +392,7 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
           return (
             <section
               key={w.key}
-              className="admin-card"
+              className={cardClass("admin")}
               data-admin-widget={w.key}
               aria-label={`تنظیمات ویجت ${w.title_fa}`}
             >

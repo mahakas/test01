@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Coins, Crown, LoaderCircle, RefreshCw, Save } from "lucide-react";
 import { buildAuthHeaders, formatFaNumber, type BillingSettingsData } from "@/components/admin/adminTypes";
 import type { PlanItem } from "@/lib/types";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 export type AdminPlansTabProps = {
   activeToken: string | null;
@@ -153,7 +153,7 @@ export default function AdminPlansTab({
             {billingMessage && <div className="success-note admin-banner"><CheckCircle2 size={15} />{billingMessage}</div>}
             {billingError && <div className="inline-error admin-banner">{billingError}</div>}
 
-            <section className="admin-card">
+            <section className={cardClass("admin")}>
               <div className="card-heading">
                 <div>
                   <h2>قیمت پایهٔ توکن و اعتبار هدیهٔ ثبت‌نام</h2>
@@ -235,7 +235,7 @@ export default function AdminPlansTab({
 
             <section className="admin-plans-grid">
               {plans.map((plan) => (
-                <article key={plan.code} className="admin-card">
+                <article key={plan.code} className={cardClass("admin")}>
                   <div className="card-heading">
                     <div>
                       <h2>پلن {plan.name} ({plan.code})</h2>

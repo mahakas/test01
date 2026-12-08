@@ -36,7 +36,7 @@ import type {  AppearanceModePalette,
   UserPreferences,
   VisualStyle,
 } from "@/lib/types";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 export type AdminPreferencesPatch = Partial<{
   general: Partial<UserPreferences["general"]>;
@@ -196,7 +196,7 @@ export default function AdminAppearancePanel({
       )}
 
       {/* Mode, Layout & Separate Customization */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>
@@ -336,7 +336,7 @@ export default function AdminAppearancePanel({
       </section>
 
       {/* Presets, Accent, Background, Foreground & Contrast */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>
@@ -533,7 +533,7 @@ export default function AdminAppearancePanel({
       </section>
 
       {/* Typography & Reduce Motion */}
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>تایپوگرافی (فونت UI و کد) و کاهش حرکت (Reduce Motion)</h2>
@@ -645,7 +645,7 @@ export default function AdminAppearancePanel({
 
       {/* Live Preview & Accessibility / Readability Audit */}
       <div className="admin-appearance-bottom-grid">
-        <section className="admin-card">
+        <section className={cardClass("admin")}>
           <div className="card-heading">
             <div>
               <h2>
@@ -712,7 +712,7 @@ export default function AdminAppearancePanel({
           </div>
         </section>
 
-        <section className="admin-card">
+        <section className={cardClass("admin")}>
           <div className="card-heading">
             <div>
               <h2>
