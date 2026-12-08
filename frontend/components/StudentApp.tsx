@@ -65,7 +65,8 @@ export default function StudentApp() {
   const [autoMode, setAutoMode] = useState(false);
   const [streamingId, setStreamingId] = useState<string | null>(null);
 
-  const sidebarCloseRef = useRef<HTMLButtonElement | null>(null);\n  const sidebarRef = useRef<HTMLElement | null>(null);
+  const sidebarCloseRef = useRef<HTMLButtonElement | null>(null);
+  const sidebarRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const appliedDefaultModeRef = useRef(false);
