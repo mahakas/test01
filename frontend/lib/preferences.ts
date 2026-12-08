@@ -475,6 +475,7 @@ export function applyPreferencesToDocument(
   const accentSoft = bgIsDark ? mixHex(computed.bg, accent, 0.22) : mixHex(computed.cardBg, accent, 0.12);
   const accentBorder = bgIsDark ? mixHex(computed.bg, accent, 0.42) : mixHex(computed.cardBg, accent, 0.3);
   const accentInk = pickReadableInk(accent);
+  const accentRgb = hexToRgb(accent);
   const cardRgb = hexToRgb(computed.cardBg);
 
   const fontStack =
@@ -540,6 +541,10 @@ export function applyPreferencesToDocument(
   root.style.setProperty("--teal-soft", accentSoft);
   root.style.setProperty("--mint", accentBorder);
   root.style.setProperty("--accent-ink", accentInk);
+  root.style.setProperty(
+    "--focus-ring",
+    `0 0 0 3px rgba(${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}, .32)`
+  );
   root.style.setProperty("--diff-add-bg", diffAddBg);
   root.style.setProperty("--diff-add-border", diffAddBorder);
   root.style.setProperty("--diff-add-ink", diffAddInk);
