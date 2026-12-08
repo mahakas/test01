@@ -16,6 +16,7 @@ import {
 import ExamRunner, { QUESTION_TYPE_LABELS } from "@/components/ExamRunner";
 import { useAppContext, buildUserAuthHeaders } from "@/components/AppProvider";
 import type { BookOption, Exam, ExamQuestionType, ExamSummary, ExamType } from "@/lib/types";
+import type { AcademicProfileResponse } from "@/lib/academicProfile";
 import { buttonClass } from "@/components/ui";
 
 const ALL_TYPES: ExamQuestionType[] = [
@@ -47,7 +48,7 @@ const DIFFICULTY_LABELS: Record<"mixed" | "easy" | "medium" | "hard", string> = 
 };
 
 export default function ExamsWorkspace() {
-  const { user, token, openLoginModal } = useAppContext();
+  const { user, token, openLoginModal, authFetch } = useAppContext();
   const authHeaders = useMemo(() => buildUserAuthHeaders(token), [token]);
 
   const [books, setBooks] = useState<BookOption[]>([]);
@@ -83,29 +84,57 @@ export default function ExamsWorkspace() {
     setLoading(true);
     setError("");
     try {
-      try {
-        const bData = await api.get<unknown>("/api/v1/books", { headers: authHeaders });
-        const items: BookOption[] = Array.isArray(bData) ? (bData as BookOption[]) : ((bData as { items?: BookOption[]; books?: BookOption[] }).items ?? (bData as { books?: BookOption[] }).books ?? []);
-        setBooks(items);
-        setSelectedBookId((prev) => (prev ? prev : items[0] ? String(items[0].id) : ""));
-      } catch (e) {
-        // preserved: silent on non-ok; network errors reach the outer catch
-        if (!(e instanceof ApiError) || e.kind === "network") throw e;
-      }
       if (token || user) {
+        const profileResponse = await authFetch("/api/v1/account/academic-profile");
+        const profilePayload = (await profileResponse.json().catch(() => null)) as AcademicProfileResponse | null;
+        if (!profileResponse.ok || !profilePayload) {
+          throw new Error("بارگذاری اطلاعات تحصیلی برای نمایش کتاب‌ها ناموفق بود.");
+        }
+        const profile = profilePayload.profile;
+        if (profile.exists && profile.grade_number !== null) {
+          const params = new URLSearchParams({ grade_number: String(profile.grade_number) });
+          if (profile.branch_code) params.set("branch_code", profile.branch_code);
+          if (profile.field_code) params.set("field_code", profile.field_code);
+          if (profile.academic_year_code) params.set("academic_year_code", profile.academic_year_code);
+          const booksData = await api.get<unknown>(
+            `/api/v1/curriculum/books?${params.toString()}`,
+            { headers: authHeaders }
+          );
+          const items: BookOption[] = Array.isArray(booksData)
+            ? (booksData as BookOption[])
+            : ((booksData as { items?: BookOption[]; books?: BookOption[] }).items ??
+              (booksData as { books?: BookOption[] }).books ??
+              []);
+          setBooks(items);
+          setSelectedBookId((previous) =>
+            previous && items.some((item) => String(item.id) === previous)
+              ? previous
+              : items[0]
+                ? String(items[0].id)
+                : ""
+          );
+        } else {
+          setBooks([]);
+          setSelectedBookId("");
+          setError("برای ساخت آزمون ابتدا پایه و رشتهٔ تحصیلی خود را در پروفایل ثبت کن.");
+        }
+
         try {
           const eData = await api.get<unknown>("/api/v1/exams?limit=30", { headers: authHeaders });
           setExams(Array.isArray(eData) ? (eData as ExamSummary[]) : ((eData as { items?: ExamSummary[] }).items ?? []));
         } catch (e) {
           if (!(e instanceof ApiError) || e.kind === "network") throw e;
         }
+      } else {
+        setBooks([]);
+        setExams([]);
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "خطا در بارگذاری آزمون‌ها");
     } finally {
       setLoading(false);
     }
-  }, [authHeaders, token, user]);
+  }, [authFetch, authHeaders, token, user]);
 
   useEffect(() => {
     let cancelled = false;
