@@ -272,7 +272,9 @@
 - `frontend/tests/DesignSystem.test.tsx`: تست‌های قرارداد پالت، نسبت کنتراست و مهاجرت تنظیمات قدیمی/حفظ رنگ سفارشی اضافه شدند.
 
 ### وضعیت اعتبارسنجی
-- آخرین commit کد UI در زمان ثبت این بخش: `e3dce5a1d0386df62efff058f710918b3f446e97`.
-- اجرای CI: [run 48106560478](https://github.com/mahakas/test01/actions/runs/48106560478) و Visual QA: [run 48106560601](https://github.com/mahakas/test01/actions/runs/48106560601) روی SHA نهایی کد `e3dce5a1d0386df62efff058f710918b3f446e97` ایجاد شده‌اند؛ CI در صف اجرا و Visual QA در انتظار بود. هیچ نتیجه‌ای Pass اعلام نمی‌شود.
+- آخرین commit کد UI در زمان ثبت این بخش: `0a77349d083f0c6b6c879874fdc04b18d6a487da`.
+- اجرای اولیهٔ CI روی SHA `e3dce5a1d0386df62efff058f710918b3f446e97` پنج شکست تست داشت: سه تست ParentPortal به‌دلیل fixture ناقص preferences و دو تست ParentSchool به‌دلیل mock نشدن Next Router. این نقص در تست‌ها اصلاح شد؛ رفتار runtime برای پنهان‌کردن خطا تغییر داده نشد.
+- اجرای جدید CI: [run 48107086985](https://github.com/mahakas/test01/actions/runs/48107086985) روی SHA `0a77349d083f0c6b6c879874fdc04b18d6a487da`: Frontend lint موفق، **۶۳ فایل تست و ۳۸۴ تست موفق**، و Next.js production build موفق است. آزمون migration از revision Supabase و privilege boundary نیز موفق شده‌اند؛ fresh migration/schema check و backend suite هنوز در جریان‌اند.
+- Visual QA: [run 48107086993](https://github.com/mahakas/test01/actions/runs/48107086993) روی همان SHA در جریان است؛ fixture seed و build موفق شده‌اند، اما capture تصاویر و تحلیل diagnostics هنوز نتیجهٔ نهایی ندارند. هیچ نتیجهٔ ناتمامی Pass اعلام نمی‌شود.
 - اجرای قبلی Visual QA روی commit `b7cd3a919e46ecde9fce42e96010cce23d8814b2` موفق بود، اما جایگزین QA تغییرات جدید نیست.
 - هیچ ادعایی مبنی بر تکمیل بازطراحی همهٔ ۵۲ صفحه یا تأیید کامل دسترس‌پذیری مطرح نیست؛ مرحلهٔ بعدی مهاجرت تدریجی صفحات به primitives مشترک و تست صفحه‌به‌صفحه است.
