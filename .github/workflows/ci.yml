@@ -81,6 +81,30 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: python -m pip install --require-hashes -r requirements-dev.lock
+      - name: Initialize Supabase role fixtures
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          import asyncio
+          import os
+          import asyncpg
+
+          async def main():
+              dsn = os.environ["DATABASE_URL"].replace(
+                  "postgresql+asyncpg://", "postgresql://", 1
+              )
+              connection = await asyncpg.connect(dsn)
+              try:
+                  for role in ("anon", "authenticated", "service_role"):
+                      await connection.execute(
+                          f"DO $ BEGIN CREATE ROLE {role} NOLOGIN; "
+                          f"EXCEPTION WHEN duplicate_object THEN NULL; END $;"
+                      )
+              finally:
+                  await connection.close()
+
+          asyncio.run(main())
+          PY
       - name: Create isolated PostgreSQL integration databases
         working-directory: backend
         run: |
