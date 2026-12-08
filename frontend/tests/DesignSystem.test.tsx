@@ -386,6 +386,20 @@ describe("Darsyar Indigo theme contract", () => {
     expect(migrated.appearance.light.background).toBe("#f5f6fc");
   });
 
+  it("applies the migrated backend default palette to document tokens", () => {
+    const migrated = normalizePreferencesClient({
+      appearance: {
+        light: {
+          accent: "#177e77", background: "#f7f9f8",
+          foreground: "#202b35", font_family: "vazir",
+        },
+      },
+    } as any);
+    applyPreferencesToDocument(migrated, false);
+    expect(document.documentElement.style.getPropertyValue("--teal")).toBe("#4f46e5");
+    expect(document.documentElement.style.getPropertyValue("--canvas")).toBe("#f5f6fc");
+  });
+
   it("preserves user-customized legacy colors instead of overwriting them", () => {
     const customized = normalizePreferencesClient({
       appearance: {
