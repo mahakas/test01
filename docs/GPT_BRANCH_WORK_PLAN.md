@@ -108,3 +108,37 @@
 - گزارش نهایی شامل SHAها، نتایج Pass/Fail/Skip، ریسک‌های باز، دستور اجرا و گام‌های انتشار باشد.
 
 **وضعیت نهایی در زمان ایجاد سند:** هیچ ادعایی مبنی بر تکمیل پروژه یا آمادگی Production وجود ندارد.
+
+## 8. وضعیت راستی‌آزمایی به‌روزشده — 2026-12-08
+
+### CI روی آخرین تغییرات
+
+- آخرین SHA بررسی‌شده پیش از فعال‌سازی Visual QA: `9cd9bbd9b6bf022be3d0febce66d288da9ac9bdd`.
+- اجرای CI: [48077545235](https://github.com/mahakas/test01/actions/runs/48077545235) — **success**.
+  - Frontend lint: موفق
+  - Frontend Vitest: موفق
+  - Next.js production build: موفق
+  - Backend test suite: موفق
+  - اجرای Migration روی PostgreSQL آزمایشی: موفق
+  - بررسی تطابق schema با ORM: موفق
+- Backup/Restore drill: [48077545265](https://github.com/mahakas/test01/actions/runs/48077545265) — **success**؛ job مربوط به PostgreSQL 16 و round-trip بکاپ موفق.
+- Commitهای میانی با CI ناموفق در تاریخچه باقی مانده‌اند؛ ملاک فعلی، اجرای موفق روی SHA نهایی بالا است، نه پنهان‌کردن شکست‌های قبلی.
+
+### اصلاح جدید در چرخه QA
+
+- Commit: `fa6dbd9766c135c5c211d51cd437d02006ff7469`
+- فایل: `.github/workflows/visual-qa.yml`
+- تغییر: اجرای Visual QA علاوه بر `workflow_dispatch`، با تغییرات `backend/**` و `frontend/**` و خود workflow روی شاخه `gpt` نیز trigger می‌شود.
+- هدف: اجرای Playwright Chromium و ثبت artifactهای تصویری/diagnostic در CI.
+- وضعیت اجرا: پس از ثبت Commit باید از GitHub Actions تأیید شود؛ تا قبل از نتیجه، Visual QA را پاس‌شده تلقی نمی‌کنیم.
+
+### Supabase
+
+- پروژه آزمایشی `jmqgzaqydvkjysqlaloe` از حالت `INACTIVE` برای Restore فرستاده شد.
+- آخرین وضعیت قابل مشاهده هنگام این به‌روزرسانی: `COMING_UP`؛ هنوز `ACTIVE_HEALTHY` نشده است.
+- تا آماده‌شدن پروژه هیچ SQL، Migration یا تغییر داده‌ای اجرا نشده است.
+- گام بعد: ممیزی read-only جداول، ستون‌ها، روابط، Migrationها، extensionها، RLS/policies، viewها، functionها، مجوزها و security/performance issues. هیچ تغییر ساختاری بدون ثبت یافته و بررسی اثر آن انجام نمی‌شود.
+
+### وضعیت کلی
+
+CI و Backup/Restore روی آخرین SHA پیش از تغییر workflow سبز هستند. پروژه هنوز **آماده انتشار Production اعلام نمی‌شود**؛ اجرای Visual QA جدید، ممیزی Supabase، آزمون اتصال واقعی OpenRouter و بازبینی باقیمانده‌های API/UI و عملیات باید تکمیل و مستند شوند.
