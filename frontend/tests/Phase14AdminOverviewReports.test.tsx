@@ -47,13 +47,13 @@ function mockFetch(handler: (url: string) => { status?: number; json?: unknown; 
     const url = String(input);
     calls.push(url);
     const out = handler(url);
-    return {
-      ok: (out.status ?? 200) < 400,
-      status: out.status ?? 200,
-      json: async () => out.json ?? {},
-      text: async () => out.text ?? "",
-      blob: async () => out.blob ?? new Blob([""]),
-    } as Response;
+    const status = out.status ?? 200;
+    // apiRequest reads response.text()/headers — the mock must return a REAL Response.
+    const body =
+      out.blob !== undefined ? out.blob : out.text !== undefined ? out.text : JSON.stringify(out.json ?? {});
+    const contentType =
+      out.blob !== undefined ? "application/octet-stream" : out.text !== undefined ? "text/html" : "application/json";
+    return new Response(body, { status, headers: { "Content-Type": contentType } });
   });
   vi.stubGlobal("fetch", fetchMock);
   return { calls, fetchMock };

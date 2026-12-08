@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import {
   BarChart3,
   Download,
@@ -75,17 +76,19 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
     setError("");
     try {
       const query = buildOverviewQuery(applied);
-      const res = await fetch(`/api/v1/admin/overview${query ? `?${query}` : ""}`, {
-        cache: "no-store",
-        credentials: "same-origin",
-        headers: authHeadersRef.current,
-      });
-      if (res.status === 401) {
-        onUnauthorizedRef.current();
-        return;
+      let payload: OverviewSlice;
+      try {
+        payload = await api.get<OverviewSlice>(`/api/v1/admin/overview${query ? `?${query}` : ""}`, {
+          headers: authHeadersRef.current,
+          fallbackMessage: "خطا در دریافت گزارش‌ها",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorizedRef.current();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as OverviewSlice & { detail?: string };
-      if (!res.ok) throw new Error(payload.detail ?? "خطا در دریافت گزارش‌ها");
       setData(payload);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "خطا در دریافت گزارش‌ها");
@@ -116,6 +119,8 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
     try {
       const query = buildOverviewQuery(applied);
       const params = new URLSearchParams({ report, format });
+      // NOTE (BUG-API-01): the export endpoint returns a CSV blob / printable HTML
+      // text — apiRequest is JSON-only, so this call intentionally stays on raw fetch.
       const res = await fetch(`/api/v1/admin/overview/export?${params}${query ? `&${query}` : ""}`, {
         cache: "no-store",
         credentials: "same-origin",
