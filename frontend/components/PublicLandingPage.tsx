@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { api } from "@/lib/apiClient";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -51,11 +52,7 @@ export default function PublicLandingPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/v1/plans", { cache: "no-store" })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("plans_fetch_failed");
-        return (await res.json()) as PublicPlansPayload;
-      })
+    api.get<PublicPlansPayload>("/api/v1/plans")
       .then((data) => {
         if (!active) return;
         setPlansPayload(data);

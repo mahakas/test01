@@ -1,3 +1,4 @@
+import { api } from "@/lib/apiClient";
 /** Capability Registry client (Phase 2). Student menu is rendered from this. */
 
 export type CapabilityItem = {
@@ -21,13 +22,9 @@ export async function fetchMyCapabilities(
   authHeaders: Record<string, string>,
 ): Promise<Set<string> | null> {
   try {
-    const response = await fetch("/api/v1/capabilities/me", {
-      cache: "no-store",
-      credentials: "same-origin",
+    const payload = await api.get<MyCapabilitiesPayload>("/api/v1/capabilities/me", {
       headers: authHeaders,
     });
-    if (!response.ok) return null;
-    const payload = (await response.json()) as MyCapabilitiesPayload;
     return new Set(payload.capabilities.filter((item) => item.is_enabled).map((item) => item.key));
   } catch {
     return null;

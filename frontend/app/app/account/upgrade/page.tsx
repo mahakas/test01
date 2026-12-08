@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { api } from "@/lib/apiClient";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -78,10 +79,10 @@ export default function UpgradePlanPage() {
 
   const fetchPlansAndUsage = useCallback(async () => {
     const [plansRes, usageRes] = await Promise.all([
-      fetch("/api/v1/plans", { cache: "no-store" }),
+      api.get<PublicPlansPayload>("/api/v1/plans").catch(() => null),
       userId ? authFetch("/api/v1/plans/usage") : Promise.resolve(null),
     ]);
-    const plansJson = plansRes.ok ? ((await plansRes.json()) as PublicPlansPayload) : null;
+    const plansJson = plansRes;
     const usageJson =
       usageRes && usageRes.ok
         ? ((await usageRes.json()) as {

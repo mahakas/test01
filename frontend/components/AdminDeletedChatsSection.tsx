@@ -1,6 +1,7 @@
 "use client";
 
 import { cardClass } from "@/components/ui";
+import { api, ApiError } from "@/lib/apiClient";
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 
@@ -32,14 +33,15 @@ export default function AdminDeletedChatsSection({
     let active = true;
     (async () => {
       try {
-        const response = await fetch("/api/v1/admin/chat-sessions?status=deleted&limit=50", {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: authHeaders,
-        });
-        if (response.status === 401 || response.status === 403) return onUnauthorized();
-        if (!response.ok) throw new Error("load");
-        const payload = (await response.json()) as DeletedPayload;
+        let payload: DeletedPayload;
+        try {
+          payload = await api.get("/api/v1/admin/chat-sessions?status=deleted&limit=50", {
+            headers: authHeaders,
+          });
+        } catch (e) {
+          if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return onUnauthorized();
+          throw e;
+        }
         if (active) setData(payload);
       } catch {
         if (active) setError("فهرست گفت‌وگوهای حذف‌شده بارگذاری نشد.");

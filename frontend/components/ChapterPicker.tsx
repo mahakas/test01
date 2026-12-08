@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
+import { api } from "@/lib/apiClient";
 import { BookMarked, LoaderCircle, RotateCw } from "lucide-react";
 import { toFaDigits } from "@/lib/phase6";
 
@@ -38,13 +39,9 @@ export function useBookChapters(bookId: number | null) {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch(`/api/v1/curriculum/books/${bookId}/chapters`, {
-          cache: "no-store",
-          credentials: "same-origin",
+        const data = await api.get<ChapterOption[]>(`/api/v1/curriculum/books/${bookId}/chapters`, {
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error("فهرست فصل‌ها دریافت نشد");
-        const data = (await response.json()) as ChapterOption[];
         if (cancelled) return;
         setChapters(data);
       } catch (err: unknown) {

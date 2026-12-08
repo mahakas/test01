@@ -6,6 +6,11 @@ import { join } from "node:path";
 import ExamRunner from "@/components/ExamRunner";
 import type { Exam, ExamReport } from "@/lib/types";
 
+vi.mock("@/lib/apiClient", async (orig) => ({
+  ...(await orig()),
+  ensureCsrfToken: async () => "csrf-test",
+}));
+
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 }
@@ -29,6 +34,7 @@ const EXAM: Exam = {
 const fetchMock = vi.hoisted(() => vi.fn());
 
 beforeEach(() => {
+  document.cookie = "iran_tutor_csrf=csrf-test; path=/";
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockResolvedValue(jsonResponse({ report_card: null, status: "active" }));
 });
