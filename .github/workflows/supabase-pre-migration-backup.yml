@@ -1,0 +1,70 @@
+name: supabase-pre-migration-backup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/gpt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Validate required secrets
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Add the SUPABASE_DB_URL repository secret."; exit 1; }
+          test -n "$BACKUP_PASSPHRASE" || { echo "::error::Add the BACKUP_PASSPHRASE repository secret."; exit 1; }
+          if [[ "$BACKUP_PASSPHRASE" == "change_me" || ${#BACKUP_PASSPHRASE} -lt 24 ]]; then
+            echo "::error::BACKUP_PASSPHRASE must be a strong passphrase of at least 24 characters."
+            exit 1
+          fi
+
+      - name: Create and validate PostgreSQL 17 logical dump
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/supabase-backup"
+          docker run --rm --network host \
+            -e SUPABASE_DB_URL \
+            -v "$RUNNER_TEMP/supabase-backup:/backup" \
+            postgres:17-alpine sh -ec '
+              pg_dump --dbname="$SUPABASE_DB_URL" --format=custom --no-owner --no-acl --file=/backup/supabase-pre-migration.dump
+              pg_restore --list /backup/supabase-pre-migration.dump >/dev/null
+            '
+          test -s "$RUNNER_TEMP/supabase-backup/supabase-pre-migration.dump"
+          echo "Logical dump created and archive listing validated."
+
+      - name: Encrypt backup before artifact upload
+        shell: bash
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnupg
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase "$BACKUP_PASSPHRASE" \
+            --symmetric --cipher-algo AES256 \
+            --output "$RUNNER_TEMP/supabase-pre-migration.dump.gpg" \
+            "$RUNNER_TEMP/supabase-backup/supabase-pre-migration.dump"
+          rm -f "$RUNNER_TEMP/supabase-backup/supabase-pre-migration.dump"
+          sha256sum "$RUNNER_TEMP/supabase-pre-migration.dump.gpg" | tee "$RUNNER_TEMP/supabase-pre-migration.sha256"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-pre-migration-encrypted-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/supabase-pre-migration.dump.gpg
+            ${{ runner.temp }}/supabase-pre-migration.sha256
+          if-no-files-found: error
+          retention-days: 7

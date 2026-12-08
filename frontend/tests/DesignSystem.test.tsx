@@ -10,6 +10,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import Table from "@/components/ui/Table";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/ui/States";
+import { applyPreferencesToDocument, DEFAULT_PREFERENCES, THEME_PRESETS, contrastRatio, normalizePreferencesClient } from "@/lib/preferences";
 
 const readCss = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 
@@ -285,3 +286,130 @@ describe("BUG-UI-07 guard — table family is centralized (round 3)", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("Exam surface theme consistency", () => {
+  it("uses semantic accent and border tokens instead of standalone blue styling", () => {
+    const workspace = fs.readFileSync(path.join(process.cwd(), "components/ExamsWorkspace.tsx"), "utf8");
+    const runner = fs.readFileSync(path.join(process.cwd(), "components/ExamRunner.tsx"), "utf8");
+    const globalCss = readCss("app/globals.css");
+    expect(workspace).not.toContain("#2563eb");
+    expect(workspace).not.toContain("#1d4ed8");
+    expect(workspace).not.toContain("rgba(0,0,0,0.16)");
+    expect(runner).not.toContain("#1d4ed8");
+    expect(runner).not.toContain("var(--border-color");
+    expect(globalCss).not.toContain("background: #2563eb");
+  });
+});
+
+describe("Shared component and runtime theme tokens", () => {
+  it("defines one accessible baseline for shared action buttons", () => {
+    const shared = readCss("app/ds-components.css");
+    expect(shared).toMatch(/\.ds-btn \{[^}]*min-height: var\(--control-h\)/);
+    expect(shared).toContain(".ds-btn:focus-visible");
+    expect(shared).toContain("var(--focus-ring)");
+  });
+
+  it("derives focus indication from the user's selected accent", () => {
+    const prefs = JSON.parse(JSON.stringify(DEFAULT_PREFERENCES));
+    prefs.appearance.light.accent = "#0e7490";
+    applyPreferencesToDocument(prefs, false);
+    expect(document.documentElement.style.getPropertyValue("--focus-ring")).toContain("14, 116, 144");
+  });
+});
+
+describe("Cross-surface theme consistency", () => {
+  it("public landing page consumes the shared semantic tokens", () => {
+    const landing = fs.readFileSync(path.join(process.cwd(), "components/PublicLandingPage.tsx"), "utf8");
+    expect(landing).toContain("var(--canvas)");
+    expect(landing).toContain("var(--ink)");
+    expect(landing).toContain("var(--teal)");
+    expect(landing).toContain("var(--card)");
+    const appearance = fs.readFileSync(path.join(process.cwd(), "app/app/account/settings/appearance/page.tsx"), "utf8");
+    expect(appearance).toContain('normalizeHex(activePalette.accent, "#4f46e5")');
+    expect(appearance).not.toContain("#177e77");
+    const parentPortal = fs.readFileSync(path.join(process.cwd(), "app/app/parent/page.tsx"), "utf8");
+    const secondaryTokens = readCss("app/interface-redesign.css");
+    expect(parentPortal).toContain("<AccountShell");
+    expect(parentPortal).toContain('className="parent-portal-content"');
+    expect(parentPortal).not.toContain("rgba(0,0,0,0.2)");
+    expect(secondaryTokens).toContain(".parent-portal-content :where(input, select, textarea)");
+    const parentSchool = fs.readFileSync(path.join(process.cwd(), "components/ParentSchoolWorkspace.tsx"), "utf8");
+    expect(parentSchool).toContain("<AccountShell");
+    expect(parentSchool).toContain('className="parent-school-content"');
+    expect(parentSchool).not.toContain("--accent-color");
+    expect(parentSchool).not.toContain("--border-color");
+    expect(secondaryTokens).toContain(".parent-school-content :where(input, select, textarea)");
+  });
+});
+
+describe("Darsyar Indigo theme contract", () => {
+  it("uses the new light and dark brand palettes as the defaults", () => {
+    expect(DEFAULT_PREFERENCES.appearance.light.accent).toBe("#4f46e5");
+    expect(DEFAULT_PREFERENCES.appearance.light.background).toBe("#f5f6fc");
+    expect(DEFAULT_PREFERENCES.appearance.dark.accent).toBe("#a5b4fc");
+    expect(DEFAULT_PREFERENCES.appearance.dark.background).toBe("#11152a");
+    expect(THEME_PRESETS[0].nameEn).toBe("Darsyar Indigo");
+  });
+
+  it("keeps the primary button text contrast above WCAG AA in both modes", () => {
+    expect(contrastRatio("#ffffff", THEME_PRESETS[0].light.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#111827", THEME_PRESETS[0].dark.accent)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("migrates only untouched legacy Mint defaults in both light and dark modes", () => {
+    const migrated = normalizePreferencesClient({
+      appearance: {
+        light: {
+          theme: "darsyar", accent: "#16865f", background: "#f9fbfa",
+          foreground: "#1d2925", font_family: "vazir",
+        },
+        dark: {
+          theme: "darsyar", accent: "#2dd4bf", background: "#0f171a",
+          foreground: "#e8f1ef", font_family: "vazir",
+        },
+      },
+    } as any);
+    expect(migrated.appearance.light.accent).toBe("#4f46e5");
+    expect(migrated.appearance.dark.accent).toBe("#a5b4fc");
+  });
+
+  it("migrates the exact legacy backend light palette without touching custom accents", () => {
+    const migrated = normalizePreferencesClient({
+      appearance: {
+        light: {
+          theme: "darsyar", accent: "#177e77", background: "#f7f9f8",
+          foreground: "#202b35", font_family: "vazir",
+        },
+      },
+    } as any);
+    expect(migrated.appearance.light.accent).toBe("#4f46e5");
+    expect(migrated.appearance.light.background).toBe("#f5f6fc");
+  });
+
+  it("applies the migrated backend default palette to document tokens", () => {
+    const migrated = normalizePreferencesClient({
+      appearance: {
+        light: {
+          accent: "#177e77", background: "#f7f9f8",
+          foreground: "#202b35", font_family: "vazir",
+        },
+      },
+    } as any);
+    applyPreferencesToDocument(migrated, false);
+    expect(document.documentElement.style.getPropertyValue("--teal")).toBe("#4f46e5");
+    expect(document.documentElement.style.getPropertyValue("--canvas")).toBe("#f5f6fc");
+  });
+
+  it("preserves user-customized legacy colors instead of overwriting them", () => {
+    const customized = normalizePreferencesClient({
+      appearance: {
+        light: {
+          theme: "darsyar", accent: "#0b7285", background: "#f9fbfa",
+          foreground: "#1d2925", font_family: "vazir",
+        },
+      },
+    } as any);
+    expect(customized.appearance.light.accent).toBe("#0b7285");
+  });
+});
+

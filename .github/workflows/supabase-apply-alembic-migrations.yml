@@ -1,0 +1,93 @@
+name: supabase-apply-alembic-migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_confirmed:
+        description: "Confirm the encrypted pre-migration backup was completed, downloaded, and stored off-site."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/gpt' && inputs.backup_confirmed == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Alembic imports application settings; migrations do not make LLM calls.
+      LLM_BASE_URL: https://example.invalid/v1
+      LLM_API_KEY: migration-only-no-provider-call
+      VISION_MODEL_A: migration-only
+      VISION_MODEL_B: migration-only
+      VISION_MODEL_PRIMARY: migration-only
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.lock
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: python -m pip install --require-hashes -r requirements-dev.lock
+
+      - name: Configure async SQLAlchemy connection
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Add the SUPABASE_DB_URL repository secret."; exit 1; }
+          python - <<'PY'
+          import os
+          from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+          raw = os.environ["SUPABASE_DB_URL"]
+          if raw.startswith("postgres://"):
+              raw = "postgresql://" + raw[len("postgres://"):]
+          parts = urlsplit(raw)
+          if parts.scheme not in {"postgresql", "postgresql+asyncpg"}:
+              raise SystemExit("SUPABASE_DB_URL must use a postgresql:// connection URI")
+          query = parse_qsl(parts.query, keep_blank_values=True)
+          sslmode = next((value for key, value in query if key == "sslmode"), None)
+          query = [(key, value) for key, value in query if key != "sslmode"]
+          if sslmode and not any(key == "ssl" for key, _ in query):
+              query.append(("ssl", "require" if sslmode == "require" else sslmode))
+          async_url = urlunsplit((
+              "postgresql+asyncpg",
+              parts.netloc,
+              parts.path,
+              urlencode(query),
+              parts.fragment,
+          ))
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write("DATABASE_URL=" + async_url + "\n")
+          PY
+
+      - name: Verify expected starting revision
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          alembic heads
+          CURRENT="$(alembic current)"
+          echo "$CURRENT"
+          if ! grep -q "b3c4d5e6f7a8" <<<"$CURRENT"; then
+            echo "::error::Database is not at the audited starting revision b3c4d5e6f7a8. Stop and re-audit before migration."
+            exit 1
+          fi
+
+      - name: Apply reviewed Alembic migrations
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          alembic upgrade head
+          alembic current
+          alembic check

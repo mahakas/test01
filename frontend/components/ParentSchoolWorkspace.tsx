@@ -28,7 +28,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
-import NotificationBell from "@/components/NotificationBell";
+import AccountShell from "@/components/AccountShell";
 import { buttonClass, cardClass } from "@/components/ui";
 
 type CourseItem = {
@@ -576,36 +576,13 @@ export default function ParentSchoolWorkspace() {
   };
 
   return (
-    <div
-      dir="rtl"
-      style={{
-        maxWidth: 1180,
-        margin: "0 auto",
-        padding: "20px 16px 64px",
-        display: "grid",
-        gap: 16,
-      }}
+    <AccountShell
+      title="مدرسه والدین درسیار"
+      subtitle="دوره‌های کوتاه و کاربردی فرزندپروری تحصیلی، چک‌لیست‌های خانگی، آزمونک‌های تثبیت و مشاور هوشمند والدین با سپر ایمنی روانشناختی."
+      requireAuth={false}
     >
-      {/* Header */}
-      <header
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 12,
-        }}
-      >
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <HeartHandshake size={24} />
-            <h1 style={{ margin: 0, fontSize: 22 }}>مدرسه والدین درسیار</h1>
-          </div>
-          <p style={{ margin: "4px 0 0", fontSize: 13, opacity: 0.78 }}>
-            دوره‌های کوتاه و کاربردی فرزندپروری تحصیلی، چک‌لیست‌های خانگی، آزمونک‌های تثبیت و مشاور هوشمند والدین با سپر ایمنی روانشناختی.
-          </p>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+      <div className="parent-school-content" dir="rtl">
+        <div className="parent-school-actions">
           <Link href="/app/parent" className={buttonClass("outline")}>
             <ArrowRight size={15} /> بازگشت به پنل والد
           </Link>
@@ -618,9 +595,7 @@ export default function ParentSchoolWorkspace() {
               <Bot size={15} /> {showAdvisor ? "بستن مشاور والدین" : "مشاور هوشمند والدین"}
             </button>
           ) : null}
-          {user ? <NotificationBell /> : null}
         </div>
-      </header>
 
       {/* Auth / Role gates */}
       {!authReady ? (
@@ -661,7 +636,7 @@ export default function ParentSchoolWorkspace() {
               alignItems: "flex-start",
               gap: 10,
               padding: "12px 16px",
-              borderInlineStart: "4px solid var(--accent-color, #2563eb)",
+              borderInlineStart: "4px solid var(--teal)",
               fontSize: 13,
               lineHeight: 1.7,
             }}
@@ -684,7 +659,9 @@ export default function ParentSchoolWorkspace() {
                 <Award size={14} /> دوره‌های تکمیل‌شده
               </div>
               <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>
-                {summary?.courses_completed ?? 0} / {summary?.courses_published ?? courses.length}
+                <bdi dir="ltr">
+                  {summary?.courses_completed ?? 0} / {summary?.courses_published ?? courses.length}
+                </bdi>
               </div>
             </div>
             <div className={cardClass("account")} style={{ padding: 14 }}>
@@ -723,7 +700,7 @@ export default function ParentSchoolWorkspace() {
               style={{
                 display: "grid",
                 gap: 12,
-                border: "1px solid var(--accent-color, #2563eb)",
+                border: "1px solid var(--teal)",
               }}
             >
               <div
@@ -811,17 +788,17 @@ export default function ParentSchoolWorkspace() {
                           padding: "12px 14px",
                           borderRadius: 12,
                           border: isCrisis
-                            ? "2px solid #dc2626"
+                            ? "2px solid var(--danger)"
                             : isAdvisory
-                              ? "1px solid #d97706"
-                              : "1px solid var(--border-color, #e5e7eb)",
+                              ? "1px solid var(--warning)"
+                              : "1px solid var(--line)",
                           background:
                             msg.role === "user"
-                              ? "var(--surface-muted, rgba(37,99,235,0.08))"
+                              ? "var(--surface-muted)"
                               : isCrisis
-                                ? "rgba(220,38,38,0.08)"
+                                ? "color-mix(in srgb, var(--danger) 8%, transparent)"
                                 : isAdvisory
-                                  ? "rgba(217,119,6,0.07)"
+                                  ? "color-mix(in srgb, var(--warning) 7%, transparent)"
                                   : "transparent",
                         }}
                       >
@@ -844,7 +821,7 @@ export default function ParentSchoolWorkspace() {
                               color: isCrisis ? "var(--color-danger)" : "var(--color-warning)",
                               background: isCrisis
                                 ? "color-mix(in srgb, var(--color-danger) 12%, transparent)"
-                                : "rgba(217,119,6,0.14)",
+                                : "color-mix(in srgb, var(--warning) 14%, transparent)",
                             }}
                           >
                             {isCrisis ? (
@@ -910,7 +887,7 @@ export default function ParentSchoolWorkspace() {
                     flex: 1,
                     padding: "10px 12px",
                     borderRadius: 10,
-                    border: "1px solid var(--border-color, #cbd5e1)",
+                    border: "1px solid var(--line-strong)",
                   }}
                 />
                 <button
@@ -972,7 +949,7 @@ export default function ParentSchoolWorkspace() {
                     style={{
                       height: 8,
                       borderRadius: 999,
-                      background: "var(--surface-muted, #e2e8f0)",
+                      background: "var(--surface-muted)",
                       overflow: "hidden",
                     }}
                   >
@@ -1014,10 +991,10 @@ export default function ParentSchoolWorkspace() {
                           padding: "10px 12px",
                           borderRadius: 10,
                           border: isActive
-                            ? "2px solid var(--accent-color, #2563eb)"
-                            : "1px solid var(--border-color, #e2e8f0)",
+                            ? "2px solid var(--teal)"
+                            : "1px solid var(--line)",
                           background: isActive
-                            ? "var(--surface-muted, rgba(37,99,235,0.08))"
+                            ? "var(--surface-muted)"
                             : "transparent",
                           cursor: "pointer",
                           display: "grid",
@@ -1092,7 +1069,7 @@ export default function ParentSchoolWorkspace() {
                               fontSize: 12,
                               fontWeight: 700,
                               color: "var(--color-success)",
-                              background: "rgba(22,163,74,0.12)",
+                              background: "color-mix(in srgb, var(--success) 12%, transparent)",
                               padding: "4px 10px",
                               borderRadius: 999,
                             }}
@@ -1108,7 +1085,7 @@ export default function ParentSchoolWorkspace() {
                           style={{
                             padding: 12,
                             borderRadius: 10,
-                            border: "1px solid var(--border-color, #e2e8f0)",
+                            border: "1px solid var(--line)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between",
@@ -1148,7 +1125,7 @@ export default function ParentSchoolWorkspace() {
                           style={{
                             padding: 12,
                             borderRadius: 10,
-                            border: "1px dashed var(--border-color, #94a3b8)",
+                            border: "1px dashed var(--line-strong)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between",
@@ -1175,7 +1152,7 @@ export default function ParentSchoolWorkspace() {
                           style={{
                             padding: 14,
                             borderRadius: 12,
-                            border: "1px solid var(--border-color, #e2e8f0)",
+                            border: "1px solid var(--line)",
                             display: "grid",
                             gap: 8,
                           }}
@@ -1217,7 +1194,7 @@ export default function ParentSchoolWorkspace() {
                           style={{
                             padding: 14,
                             borderRadius: 12,
-                            border: "1px solid var(--border-color, #e2e8f0)",
+                            border: "1px solid var(--line)",
                             display: "grid",
                             gap: 12,
                           }}
@@ -1263,7 +1240,7 @@ export default function ParentSchoolWorkspace() {
                                       color: fb.is_correct ? "var(--color-success)" : "var(--color-warning)",
                                       background: fb.is_correct
                                         ? "color-mix(in srgb, var(--color-success) 10%, transparent)"
-                                        : "rgba(217,119,6,0.12)",
+                                        : "color-mix(in srgb, var(--warning) 12%, transparent)",
                                     }}
                                   >
                                     {fb.is_correct ? "✓ پاسخ صحیح — " : "✗ نیاز به مرور — "}
@@ -1320,7 +1297,7 @@ export default function ParentSchoolWorkspace() {
                             width: "100%",
                             padding: 10,
                             borderRadius: 10,
-                            border: "1px solid var(--border-color, #cbd5e1)",
+                            border: "1px solid var(--line-strong)",
                           }}
                         />
                       </div>
@@ -1395,7 +1372,7 @@ export default function ParentSchoolWorkspace() {
                       width: "100%",
                       padding: "8px 10px",
                       borderRadius: 8,
-                      border: "1px solid var(--border-color, #cbd5e1)",
+                      border: "1px solid var(--line-strong)",
                     }}
                   />
                 </div>
@@ -1457,7 +1434,7 @@ export default function ParentSchoolWorkspace() {
                             style={{
                               padding: "2px 8px",
                               borderRadius: 999,
-                              background: "var(--surface-muted, #e2e8f0)",
+                              background: "var(--surface-muted)",
                               fontWeight: 600,
                             }}
                           >
@@ -1471,7 +1448,7 @@ export default function ParentSchoolWorkspace() {
                               style={{
                                 padding: "2px 8px",
                                 borderRadius: 999,
-                                background: "rgba(22,163,74,0.14)",
+                                background: "color-mix(in srgb, var(--success) 14%, transparent)",
                                 color: "var(--color-success)",
                                 fontWeight: 700,
                               }}
@@ -1484,7 +1461,7 @@ export default function ParentSchoolWorkspace() {
                               style={{
                                 padding: "2px 8px",
                                 borderRadius: 999,
-                                background: "rgba(217,119,6,0.15)",
+                                background: "color-mix(in srgb, var(--warning) 15%, transparent)",
                                 color: "var(--color-warning)",
                                 fontWeight: 700,
                                 display: "inline-flex",
@@ -1531,7 +1508,7 @@ export default function ParentSchoolWorkspace() {
                             style={{
                               height: 6,
                               borderRadius: 999,
-                              background: "var(--surface-muted, #e2e8f0)",
+                              background: "var(--surface-muted)",
                               overflow: "hidden",
                             }}
                           >
@@ -1566,6 +1543,7 @@ export default function ParentSchoolWorkspace() {
           )}
         </>
       )}
-    </div>
+      </div>
+    </AccountShell>
   );
 }

@@ -222,9 +222,19 @@ async function captureRoutes(
   theme: "light" | "dark"
 ): Promise<void> {
   const pageErrors: string[] = [];
+  const failedResponses: string[] = [];
+  const failedRequests: string[] = [];
   page.on("pageerror", (err) => pageErrors.push(`pageerror: ${String(err).slice(0, 200)}`));
   page.on("console", (msg) => {
     if (msg.type() === "error") pageErrors.push(`console: ${msg.text().slice(0, 160)}`);
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) {
+      failedResponses.push(`${response.status()} ${response.url()}`.slice(0, 260));
+    }
+  });
+  page.on("requestfailed", (request) => {
+    failedRequests.push(`${request.method()} ${request.url()} ${request.failure()?.errorText ?? ""}`.slice(0, 260));
   });
 
   let first = true;
@@ -265,7 +275,10 @@ async function captureRoutes(
       const diag = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         const wide = Array.from(document.querySelectorAll("body *"))
-          .filter((el) => el.getBoundingClientRect().right > vw + 2 || el.getBoundingClientRect().left < -2)
+          .filter((el) => {
+            if (el.closest(".account-top-nav, .admin-side-nav, .sidebar, .admin-tabs")) return false;
+            return el.getBoundingClientRect().right > vw + 2 || el.getBoundingClientRect().left < -2;
+          })
           .slice(0, 3)
           .map((el) => {
             const cls = typeof el.className === "string" ? el.className : "";
@@ -284,6 +297,8 @@ async function captureRoutes(
           dataTheme: document.documentElement.getAttribute("data-theme"),
           bodyBg: getComputedStyle(document.body).backgroundColor,
           bodyColor: getComputedStyle(document.body).color,
+          brandAccent: getComputedStyle(document.documentElement).getPropertyValue("--teal").trim().toLowerCase(),
+          canvasToken: getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim().toLowerCase(),
           cacheTheme,
           url: location.href.slice(0, 120),
           title: document.title.slice(0, 60),
@@ -291,6 +306,10 @@ async function captureRoutes(
           wide,
         };
       });
+      const expectedAccent = theme === "light" ? "#4f46e5" : "#a5b4fc";
+      const expectedCanvas = theme === "light" ? "#f5f6fc" : "#11152a";
+      expect.soft(diag.brandAccent, `${tag}__${name} default brand accent`).toBe(expectedAccent);
+      expect.soft(diag.canvasToken, `${tag}__${name} default canvas token`).toBe(expectedCanvas);
       await fsp.appendFile(
         `${SHOTS}/diagnostics.jsonl`,
         JSON.stringify({
@@ -300,6 +319,8 @@ async function captureRoutes(
           themeReapplied,
           gotoError,
           pageErrors: pageErrors.splice(0),
+          failedResponses: failedResponses.splice(0),
+          failedRequests: failedRequests.splice(0),
           ...diag,
         }) + "\n",
         "utf8"

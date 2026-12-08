@@ -228,7 +228,7 @@ export default function ExamsWorkspace() {
               fontSize: 12,
               padding: "4px 10px",
               borderRadius: 999,
-              background: "rgba(22,163,74,0.10)",
+              background: "color-mix(in srgb, var(--success) 10%, transparent)",
               color: "var(--color-success)",
               fontWeight: 600,
             }}
@@ -245,7 +245,7 @@ export default function ExamsWorkspace() {
                 value={selectedBookId}
                 onChange={(e) => setSelectedBookId(e.target.value)}
                 required
-                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(0,0,0,0.16)" }}
+                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)" }}
               >
                 {books.length === 0 ? <option value="">کتابی یافت نشد</option> : null}
                 {books.map((book) => (
@@ -261,7 +261,7 @@ export default function ExamsWorkspace() {
               <select
                 value={examType}
                 onChange={(e) => handleModeChange(e.target.value as ExamType)}
-                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(0,0,0,0.16)" }}
+                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)" }}
               >
                 {(Object.keys(EXAM_MODE_LABELS) as ExamType[]).map((mode) => (
                   <option key={mode} value={mode}>
@@ -276,7 +276,7 @@ export default function ExamsWorkspace() {
               <select
                 value={sourceMode}
                 onChange={(e) => setSourceMode(e.target.value as "auto" | "bank" | "ai")}
-                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(0,0,0,0.16)" }}
+                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)" }}
               >
                 {(Object.keys(SOURCE_MODE_LABELS) as Array<"auto" | "bank" | "ai">).map((m) => (
                   <option key={m} value={m}>
@@ -291,7 +291,7 @@ export default function ExamsWorkspace() {
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as "mixed" | "easy" | "medium" | "hard")}
-                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(0,0,0,0.16)" }}
+                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)" }}
               >
                 {(Object.keys(DIFFICULTY_LABELS) as Array<"mixed" | "easy" | "medium" | "hard">).map((d) => (
                   <option key={d} value={d}>
@@ -309,7 +309,7 @@ export default function ExamsWorkspace() {
                 max={20}
                 value={questionCount}
                 onChange={(e) => setQuestionCount(Math.max(3, Math.min(20, Number(e.target.value) || 5)))}
-                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(0,0,0,0.16)" }}
+                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)" }}
               />
             </label>
 
@@ -321,7 +321,7 @@ export default function ExamsWorkspace() {
                 max={120}
                 value={timeLimitMinutes}
                 onChange={(e) => setTimeLimitMinutes(Math.max(5, Math.min(120, Number(e.target.value) || 20)))}
-                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(0,0,0,0.16)" }}
+                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)" }}
               />
             </label>
 
@@ -332,7 +332,7 @@ export default function ExamsWorkspace() {
                 value={chapterTitle}
                 onChange={(e) => setChapterTitle(e.target.value)}
                 placeholder="مثلاً حرکت بر خط راست"
-                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(0,0,0,0.16)" }}
+                style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--line-strong)", background: "var(--elevated)", color: "var(--ink)" }}
               />
             </label>
           </div>
@@ -352,9 +352,9 @@ export default function ExamsWorkspace() {
                     style={{
                       padding: "6px 12px",
                       borderRadius: 999,
-                      border: active ? "1.5px solid #2563eb" : "1px solid rgba(0,0,0,0.18)",
-                      background: active ? "rgba(37,99,235,0.12)" : "transparent",
-                      color: active ? "#1d4ed8" : "inherit",
+                      border: active ? "1.5px solid var(--teal)" : "1px solid var(--line-strong)",
+                      background: active ? "color-mix(in srgb, var(--teal) 12%, transparent)" : "transparent",
+                      color: active ? "var(--teal-dark)" : "inherit",
                       fontSize: 12.5,
                       fontWeight: active ? 600 : 400,
                       cursor: examType === "konkoor" ? "not-allowed" : "pointer",
@@ -422,7 +422,7 @@ export default function ExamsWorkspace() {
                   flexWrap: "wrap",
                   padding: "12px 14px",
                   borderRadius: 12,
-                  border: "1px solid rgba(0,0,0,0.10)",
+                  border: "1px solid var(--line)",
                 }}
               >
                 <div style={{ display: "grid", gap: 4 }}>

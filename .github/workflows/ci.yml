@@ -2,12 +2,25 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, gpt]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/ci.yml"
   push:
-    branches: [main, "hotfix/**"]
+    branches: [main, gpt, "hotfix/**"]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend:
@@ -68,6 +81,30 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: python -m pip install --require-hashes -r requirements-dev.lock
+      - name: Initialize Supabase role fixtures
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          import asyncio
+          import os
+          import asyncpg
+
+          async def main():
+              dsn = os.environ["DATABASE_URL"].replace(
+                  "postgresql+asyncpg://", "postgresql://", 1
+              )
+              connection = await asyncpg.connect(dsn)
+              try:
+                  for role in ("anon", "authenticated", "service_role"):
+                      try:
+                          await connection.execute(f"CREATE ROLE {role} NOLOGIN")
+                      except asyncpg.DuplicateObjectError:
+                          pass
+              finally:
+                  await connection.close()
+
+          asyncio.run(main())
+          PY
       - name: Create isolated PostgreSQL integration databases
         working-directory: backend
         run: |
@@ -82,6 +119,7 @@ jobs:
               "iran_tutor_phase7_test",
               "iran_tutor_phase8_test",
               "iran_tutor_podcast_test",
+              "iran_tutor_upgrade_test",
           )
 
           async def main():
@@ -102,6 +140,63 @@ jobs:
       - name: Apply migrations to a fresh PostgreSQL database
         working-directory: backend
         run: alembic upgrade head
+      - name: Test upgrade from the connected Supabase Alembic revision
+        working-directory: backend
+        run: |
+          export DATABASE_URL="postgresql+asyncpg://iran_tutor@127.0.0.1:5432/iran_tutor_upgrade_test"
+          alembic heads
+          alembic upgrade b3c4d5e6f7a8
+          alembic upgrade head
+          alembic current
+          alembic check
+      - name: Verify Supabase Data API privilege boundary
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          import asyncio
+          import os
+          import asyncpg
+
+          async def main():
+              dsn = os.environ["DATABASE_URL"].replace(
+                  "postgresql+asyncpg://", "postgresql://", 1
+              )
+              connection = await asyncpg.connect(dsn)
+              try:
+                  checks = {
+                      "anon cannot read private application tables": await connection.fetchval(
+                          "SELECT NOT has_table_privilege('anon', 'public.books', 'SELECT')"
+                      ),
+                      "authenticated cannot read private application tables": await connection.fetchval(
+                          "SELECT NOT has_table_privilege('authenticated', 'public.books', 'SELECT')"
+                      ),
+                      "anon can read public grade catalog": await connection.fetchval(
+                          "SELECT has_table_privilege('anon', 'public.grades', 'SELECT')"
+                      ),
+                      "authenticated can read public major catalog": await connection.fetchval(
+                          "SELECT has_table_privilege('authenticated', 'public.majors', 'SELECT')"
+                      ),
+                  }
+                  await connection.execute("BEGIN")
+                  await connection.execute(
+                      "CREATE TABLE public.__darsyar_privilege_probe (id integer)"
+                  )
+                  checks["future tables are not exposed to anon"] = not await connection.fetchval(
+                      "SELECT has_table_privilege('anon', 'public.__darsyar_privilege_probe', 'SELECT')"
+                  )
+                  checks["future tables are not exposed to authenticated"] = not await connection.fetchval(
+                      "SELECT has_table_privilege('authenticated', 'public.__darsyar_privilege_probe', 'SELECT')"
+                  )
+                  await connection.execute("ROLLBACK")
+                  for label, passed in checks.items():
+                      print(f"{'PASS' if passed else 'FAIL'}: {label}")
+                  if not all(checks.values()):
+                      raise SystemExit("Supabase Data API privilege boundary check failed")
+              finally:
+                  await connection.close()
+
+          asyncio.run(main())
+          PY
       - name: Check PostgreSQL schema matches ORM models
         working-directory: backend
         run: alembic check

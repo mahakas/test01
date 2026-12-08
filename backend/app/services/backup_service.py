@@ -44,6 +44,23 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _is_postgresql_url(database_url: str) -> bool:
+    """Recognize plain PostgreSQL and SQLAlchemy driver-qualified URLs."""
+    scheme = database_url.partition("://")[0].strip().lower()
+    return scheme in {"postgres", "postgresql"} or scheme.startswith(("postgres+", "postgresql+"))
+
+
+def _postgres_cli_url(database_url: str) -> str:
+    """Strip SQLAlchemy's +driver suffix before passing a URL to libpq tools."""
+    scheme, separator, remainder = database_url.partition("://")
+    if not separator or not _is_postgresql_url(database_url):
+        raise BackupError("آدرس PostgreSQL برای ابزارهای pg_dump/pg_restore معتبر نیست.")
+    base_scheme = scheme.split("+", 1)[0].lower()
+    if base_scheme == "postgres":
+        base_scheme = "postgresql"
+    return f"{base_scheme}://{remainder}"
+
+
 def _sqlite_path_from_url(database_url: str) -> Path:
     for prefix in ("sqlite+aiosqlite:///", "sqlite:///"):
         if database_url.startswith(prefix):
@@ -76,7 +93,7 @@ def pg_dump_backup(database_url: str, dest_path: Path) -> dict[str, Any]:
         raise BackupError("pg_dump یافت نشد؛ در CI یا میزبان تولید نصب کنید (postgresql-client).")
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(
-        ["pg_dump", "--no-owner", "-Fc", "-f", str(dest_path), database_url],
+        ["pg_dump", "--no-owner", "-Fc", "-f", str(dest_path), _postgres_cli_url(database_url)],
         capture_output=True,
         text=True,
         timeout=1800,
@@ -118,7 +135,7 @@ def create_backup(
     target = backup_dir / f"{stamp}-{label}"
     target.mkdir(parents=True, exist_ok=False)
 
-    if database_url.startswith("postgresql://") or database_url.startswith("postgres://"):
+    if _is_postgresql_url(database_url):
         db_meta = pg_dump_backup(database_url, target / "database.dump")
     else:
         db_meta = sqlite_online_backup(_sqlite_path_from_url(database_url), target / "database.sqlite3")
@@ -171,12 +188,12 @@ def restore_backup(backup_path: Path, *, database_url: str, storage_dir: Path) -
     manifest = report["manifest"]
 
     restored_db = None
-    if database_url.startswith("postgresql://") or database_url.startswith("postgres://"):
+    if _is_postgresql_url(database_url):
         if shutil.which("pg_restore") is None:
             raise BackupError("pg_restore یافت نشد؛ بازیابی PostgreSQL نیازمند postgresql-client است.")
         dump = backup_path / manifest["database"]["file"]
         result = subprocess.run(
-            ["pg_restore", "--no-owner", "--clean", "--if-exists", "-d", database_url, str(dump)],
+            ["pg_restore", "--no-owner", "--clean", "--if-exists", "-d", _postgres_cli_url(database_url), str(dump)],
             capture_output=True,
             text=True,
             timeout=1800,
@@ -243,6 +260,26 @@ async def push_backup_to_storage(backup_path: Path, settings: Any | None = None)
     for entry in sorted(backup_path.glob("database.*")):
         await storage.put_bytes(f"{prefix.rstrip('/')}/{backup_path.name}/{entry.name}", entry.read_bytes())
         sent += 1
+
+    # A database dump without the corresponding uploaded files is not a restorable
+    # application backup. Preserve each relative storage path under the same backup
+    # prefix so restore tooling can reconstruct the original tree deterministically.
+    storage_root = backup_path / "storage"
+    if storage_root.is_dir():
+        root_resolved = storage_root.resolve()
+        for source in sorted(storage_root.rglob("*")):
+            # Do not follow symlinks: a crafted storage tree must not upload files
+            # outside the backup directory.
+            if source.is_symlink() or not source.is_file():
+                continue
+            resolved = source.resolve()
+            if not resolved.is_relative_to(root_resolved):
+                raise BackupError(f"مسیر فایل ذخیره‌سازی خارج از پوشهٔ بکاپ است: {source}")
+            relative = source.relative_to(storage_root).as_posix()
+            key = f"{prefix.rstrip('/')}/{backup_path.name}/storage/{relative}"
+            await storage.put_bytes(key, source.read_bytes())
+            sent += 1
+
     return {"skipped": False, "uploaded": sent, "key_prefix": f"{prefix.rstrip('/')}/{backup_path.name}"}
 
 

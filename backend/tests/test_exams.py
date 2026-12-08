@@ -297,7 +297,19 @@ async def test_create_exam_falls_back_to_approved_book_pages_when_search_is_empt
             audit_id="audit-quiz-repaired",
         )
 
-    from app.services import capability_runtime, quiz_validator
+    from app.services import capability_runtime, quiz_validator, grounding_guard
+
+    async def fake_grounding_check(session, **kwargs):
+        # This test exercises exam fallback/repair, not the database grounding query.
+        # The strict grounding contract has dedicated regression tests.
+        return {
+            "checked": True,
+            "ok": True,
+            "issues": [],
+            "deduped_citations": list(kwargs.get("citations") or []),
+        }
+
+    monkeypatch.setattr(grounding_guard, "check_textbook_grounding", fake_grounding_check)
 
     async def no_skill(*args, **kwargs):
         return None

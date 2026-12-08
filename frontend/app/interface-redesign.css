@@ -106,6 +106,73 @@
 .account-page-shell .theme-preset-card { min-height: 110px; padding: 12px; border-radius: var(--ui-radius-md); }
 .account-page-shell .color-swatch { width: 32px; height: 32px; }
 
+/* Parent portal shares the account workspace shell and semantic controls. */
+.account-page-shell .parent-portal-content {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+}
+.account-page-shell .parent-portal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.account-page-shell .parent-portal-data {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.account-page-shell .parent-portal-content form { min-width: 0; }
+.account-page-shell .parent-portal-content :where(label) {
+  color: var(--ink-secondary);
+  line-height: var(--leading-normal);
+}
+.account-page-shell .parent-portal-content :where(input, select, textarea) {
+  min-height: var(--ui-control-height);
+  color: var(--ink);
+  background: var(--ui-surface-raised);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+}
+.account-page-shell .parent-portal-content :where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+.account-page-shell .parent-portal-content [role="status"] {
+  color: var(--ink);
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--teal) 8%, var(--ui-surface));
+}
+
+/* Parent school content uses the same account shell, cards and control tokens. */
+.account-page-shell .parent-school-content {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+}
+.account-page-shell .parent-school-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.account-page-shell .parent-school-content :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: var(--ui-control-height);
+  color: var(--ink);
+  background: var(--ui-surface-raised);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+}
+.account-page-shell .parent-school-content :where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
 /* Learning progress: only the account page surface, not learning-block content. */
 .account-page-shell .glass-panel :where(h2, h3, h4) { color: var(--ink); line-height: 1.55; }
 .account-page-shell .glass-panel :where(p, li) { line-height: 1.9; }
