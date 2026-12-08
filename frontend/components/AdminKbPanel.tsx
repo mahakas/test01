@@ -1,6 +1,7 @@
 "use client";
 
 import { cardClass, tableClass } from "@/components/ui";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type BookRow = {
@@ -122,24 +123,27 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
   } | null>(null);
 
   const guard = useCallback(
-    (status: number) => {
-      if (status === 401 || status === 403) {
+    (e: unknown) => {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
         onUnauthorized();
         return false;
       }
-      return status >= 200 && status < 300;
+      return true;
     },
     [onUnauthorized],
   );
+  // Preserved quirk (same as AdminSkillsPanel): any non-2xx HTTP response is silent
+  // (the old status-based guard collapsed auth+status, making the !response.ok
+  // branches dead code); only network-level failures reach the generic messages.
 
   const loadBooks = useCallback(async () => {
     try {
-      const response = await fetch("/api/v1/admin/books", { cache: "no-store", credentials: "same-origin", headers: authHeaders });
-      if (!guard(response.status)) return;
-      const rows = (await response.json()) as BookRow[];
+      const rows = await api.get<BookRow[]>("/api/v1/admin/books", { headers: authHeaders });
       setBooks(rows);
       setSelectedId((current) => current ?? rows[0]?.id ?? null);
-    } catch {
+    } catch (e) {
+      if (!guard(e)) return;
+      if (e instanceof ApiError && e.kind !== "network") return;
       setError("بارگذاری فهرست کتاب‌ها ناموفق بود.");
     }
   }, [authHeaders, guard]);
@@ -147,11 +151,12 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
   const loadJobs = useCallback(
     async (bookId: number) => {
       try {
-        const response = await fetch(`/api/v1/admin/kb/jobs?book_id=${bookId}`, { cache: "no-store", credentials: "same-origin", headers: authHeaders });
-        if (!guard(response.status)) return;
-        const payload = (await response.json()) as { jobs: JobRow[] };
+        const payload = await api.get<{ jobs: JobRow[] }>(`/api/v1/admin/kb/jobs?book_id=${bookId}`, {
+          headers: authHeaders,
+        });
         setJobs(payload.jobs);
-      } catch {
+      } catch (e) {
+        if (!guard(e)) return;
         /* keep last known state */
       }
     },
@@ -161,11 +166,12 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
   const loadFigures = useCallback(
     async (bookId: number) => {
       try {
-        const response = await fetch(`/api/v1/admin/kb/books/${bookId}/figures`, { cache: "no-store", credentials: "same-origin", headers: authHeaders });
-        if (!guard(response.status)) return;
-        const payload = (await response.json()) as { figures: FigureRow[] };
+        const payload = await api.get<{ figures: FigureRow[] }>(`/api/v1/admin/kb/books/${bookId}/figures`, {
+          headers: authHeaders,
+        });
         setFigures(payload.figures);
-      } catch {
+      } catch (e) {
+        if (!guard(e)) return;
         /* ignore */
       }
     },
@@ -206,6 +212,7 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
     setError("");
     setNotice("");
     try {
+      // NOTE (BUG-API-01): FormData upload intentionally stays on raw fetch.
       const form = new FormData();
       form.append("file", file);
       form.append("grade_number", String(gradeNumber));
@@ -242,16 +249,13 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify(body),
-      });
-      if (!guard(response.status)) return null;
-      const payload = (await response.json().catch(() => ({}))) as Record<string, unknown> & { detail?: string };
-      if (!response.ok) {
-        setError(payload.detail || "عملیات ناموفق بود.");
+      let payload: Record<string, unknown>;
+      try {
+        payload = (await api.post(url, body, { headers: authHeaders })) as Record<string, unknown>;
+      } catch (e) {
+        if (!guard(e)) return null;
+        if (e instanceof ApiError && e.kind !== "network") return null; // preserved: silent on non-ok
+        setError("عملیات ناموفق بود.");
         return null;
       }
       setNotice(successText);
@@ -321,16 +325,19 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
     setError("");
     setBenchRows(null);
     try {
-      const response = await fetch(`/api/v1/admin/kb/books/${selectedId}/benchmark`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ models, pages }),
-      });
-      if (!guard(response.status)) return;
-      const payload = (await response.json().catch(() => ({}))) as { comparison?: BenchmarkRow[]; detail?: string };
-      if (!response.ok || !payload.comparison) {
-        setError(payload.detail || "مقایسهٔ مدل‌ها ناموفق بود.");
+      let payload: { comparison?: BenchmarkRow[] };
+      try {
+        payload = await api.post(`/api/v1/admin/kb/books/${selectedId}/benchmark`, { models, pages }, {
+          headers: authHeaders,
+        });
+      } catch (e) {
+        if (!guard(e)) return;
+        if (e instanceof ApiError && e.kind !== "network") return; // preserved: silent on non-ok
+        setError("مقایسهٔ مدل‌ها ناموفق بود.");
+        return;
+      }
+      if (!payload.comparison) {
+        setError("مقایسهٔ مدل‌ها ناموفق بود.");
         return;
       }
       setBenchRows(payload.comparison);
@@ -349,16 +356,17 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/v1/admin/kb/books/${selectedId}/artifacts/extract`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ replace: true, attach_pdf_bboxes: true }),
-      });
-      if (!guard(response.status)) return;
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setError(payload.detail || "استخراج ساختارهای کتاب ناموفق بود.");
+      let payload: Record<string, unknown>;
+      try {
+        payload = (await api.post(
+          `/api/v1/admin/kb/books/${selectedId}/artifacts/extract`,
+          { replace: true, attach_pdf_bboxes: true },
+          { headers: authHeaders },
+        )) as Record<string, unknown>;
+      } catch (e) {
+        if (!guard(e)) return;
+        if (e instanceof ApiError && e.kind !== "network") return; // preserved: silent on non-ok
+        setError("استخراج ساختارهای کتاب ناموفق بود.");
         return;
       }
       setArtifactSummary({
@@ -380,15 +388,15 @@ export default function AdminKbPanel({ authHeaders, onUnauthorized }: Props) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/v1/admin/kb/pdf-isolation/status", {
-        cache: "no-store",
-        credentials: "same-origin",
-        headers: authHeaders,
-      });
-      if (!guard(response.status)) return;
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setError(payload.detail || "دریافت وضعیت ایزوله‌سازی PDF ناموفق بود.");
+      let payload: Record<string, unknown>;
+      try {
+        payload = (await api.get("/api/v1/admin/kb/pdf-isolation/status", {
+          headers: authHeaders,
+        })) as Record<string, unknown>;
+      } catch (e) {
+        if (!guard(e)) return;
+        if (e instanceof ApiError && e.kind !== "network") return; // preserved: silent on non-ok
+        setError("دریافت وضعیت ایزوله‌سازی PDF ناموفق بود.");
         return;
       }
       setIsolationStatus({
@@ -663,6 +671,7 @@ function FigureThumb({ figure, authHeaders }: { figure: FigureRow; authHeaders: 
   useEffect(() => {
     let objectUrl: string | null = null;
     let cancelled = false;
+    // NOTE (BUG-API-01): figure image returns a binary blob — stays on raw fetch.
     void fetch(`/api/v1/admin/kb/figures/${figure.id}/image`, { credentials: "same-origin", headers: authHeaders })
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => {
