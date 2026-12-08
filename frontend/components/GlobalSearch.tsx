@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { api } from "@/lib/apiClient";
 import { createPortal } from "react-dom";
 import {
   BookOpen,
@@ -303,15 +304,17 @@ export default function GlobalSearch({
             headers.Authorization = `Bearer ${authToken}`;
             headers["X-Admin-Token"] = authToken;
           }
-          const res = await fetch(
-            `/api/v1/admin/search?q=${encodeURIComponent(trimmed)}&limit=12`,
-            { cache: "no-store", credentials: "same-origin", headers, signal: controller.signal }
-          );
-          if (!res.ok) {
+          let data: AdminSearchResponse;
+          try {
+            data = await api.get(`/api/v1/admin/search?q=${encodeURIComponent(trimmed)}&limit=12`, {
+              headers,
+              signal: controller.signal,
+            });
+          } catch (err) {
+            if (err instanceof DOMException && err.name === "AbortError") throw err;
             setRemoteItems([]);
             return;
           }
-          const data = (await res.json()) as AdminSearchResponse;
           const items: SearchItem[] = [];
           for (const b of data.books ?? []) {
             items.push({
@@ -383,17 +386,14 @@ export default function GlobalSearch({
             headers.Authorization = `Bearer ${authToken}`;
             headers["X-User-Token"] = authToken;
           }
-          const res = await fetch(endpoint, {
-            cache: "no-store",
-            credentials: "same-origin",
-            headers,
-            signal: controller.signal,
-          });
-          if (!res.ok) {
+          let data: StudentSearchResponse;
+          try {
+            data = await api.get(endpoint, { headers, signal: controller.signal });
+          } catch (err) {
+            if (err instanceof DOMException && err.name === "AbortError") throw err;
             setRemoteItems([]);
             return;
           }
-          const data = (await res.json()) as StudentSearchResponse;
           const items: SearchItem[] = [];
           for (const b of data.books ?? []) {
             items.push({
