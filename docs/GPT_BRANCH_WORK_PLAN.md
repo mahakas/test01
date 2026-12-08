@@ -168,3 +168,36 @@
 7. **QA نهایی:** artifactهای تصویری را بررسی کن، مشکلات UI/UX و دسترس‌پذیری را اصلاح کن و CI/Visual QA/Backup drill را روی آخرین commit سبز نگه دار.
 8. **انتشار:** هیچ merge به `main` و هیچ Production deploy بدون تأیید جداگانه انجام نشود.
 
+
+## 10. ممیزی تکمیلی و سخت‌سازی مجوزهای Data API — 2026-12-08
+
+### یافته‌های تأییدشده
+- بررسی مجدد pg_policies نشان داد تنها Policyهای موجود در schema عمومی مربوط به grades و majors هستند و هر دو فقط SELECT عمومی دارند.
+- تابع public.rls_auto_enable() یک event-trigger function با SECURITY DEFINER و search_path=pg_catalog است. ACL فعلی پیش از Migration جدید شامل EXECUTE برای PUBLIC و نقش‌های Supabase بود.
+- revision واقعی Supabase همچنان b3c4d5e6f7a8 است؛ این بررسی فقط‌خواندنی بود و تابع، ACL یا داده‌های واقعی تغییر نکردند.
+- در production guard کنترل‌های CSRF، Redis اجباری، rate-limit fail-closed، wildcard host و قدرت SECRET_KEY و AUTH_SECRET وجود دارند. تنظیمات واقعی Production هنوز با secrets محیط استقرار ارزیابی نشده‌اند.
+
+### Migration سخت‌سازی
+- Migration جدید: backend/alembic/versions/1b2c3d4e5f60_supabase_public_api_privilege_hardening.py
+- والد: 0a1b2c3d4e5f
+- تغییرات: لغو grantهای مستقیم anon/authenticated روی جداول و sequenceهای public، حفظ SELECT روی grades/majors، لغو EXECUTE تابع event-trigger از PUBLIC و نقش‌های API، و محدودسازی default privileges برای role اجراکننده Alembic.
+- downgrade عمداً grantهای گسترده قبلی را بازنمی‌گرداند؛ بازگرداندن دسترسی باید با Migration forward و Policy مشخص انجام شود.
+- CI اکنون role fixtureهای Supabase را ایجاد و privilege boundary جداول خصوصی، جداول عمومی آموزشی و جدول‌های آتی را آزمایش می‌کند.
+
+### آخرین اعتبارسنجی
+- آخرین commit مشاهده‌شده شاخه gpt: bd1be9dca40c73b10f8b7b4cf5336c2accb694d6.
+- CI: https://github.com/mahakas/test01/actions/runs/48099117401
+  - Frontend lint/tests/build: موفق.
+  - Fresh PostgreSQL migrations: موفق.
+  - Upgrade از revision واقعی Supabase تا head: موفق.
+  - Supabase Data API privilege boundary test: موفق.
+  - Schema/ORM check و Backend suite: هنوز در حال اجرا هنگام آخرین بررسی؛ نتیجه نهایی ثبت نشده است.
+- Visual QA: https://github.com/mahakas/test01/actions/runs/48099117362 موفق.
+- Migration امنیتی جدید هنوز روی Supabase واقعی اجرا نشده است؛ ACL واقعی تابع event-trigger در بررسی مجدد همچنان دست‌نخورده بود.
+
+### ترتیب بعدی
+1. دریافت نتیجه نهایی Backend suite و schema check در run فوق؛ هر failure باید پیش از ادامه اصلاح شود.
+2. تهیه و اعتبارسنجی بکاپ رمز‌شده Supabase با Workflow موجود؛ secrets فقط در GitHub Actions و هرگز در چت.
+3. بازبینی دقیق Migration جدید و اجرای آن فقط پس از بکاپ قابل بازیابی.
+4. پس از Migration، بررسی مجدد grants، function ACL، RLS policies، Alembic head، جدول‌ها و Supabase advisors.
+5. ادامه ممیزی API/auth/CSRF/RBAC، مسیرهای upload، دسترسی فایل‌ها، RAG citations و UX؛ بدون تغییر Production و بدون merge به main.
