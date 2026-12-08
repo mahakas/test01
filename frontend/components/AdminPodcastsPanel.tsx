@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { LoaderCircle, Mic, RefreshCw } from "lucide-react";
 import { buttonClass, cardClass, tableClass } from "@/components/ui";
 
@@ -124,22 +125,19 @@ export default function AdminPodcastsPanel({
     setLoading(true);
     setError("");
     try {
-      const [statsRes, listRes] = await Promise.all([
-        fetch("/api/v1/admin/podcasts/stats", { credentials: "same-origin", headers: authHeaders }),
-        fetch(`/api/v1/admin/podcasts/episodes?${query}`, { credentials: "same-origin", headers: authHeaders }),
+      const [stats, list] = await Promise.all([
+        api.get<StatsPayload>("/api/v1/admin/podcasts/stats", { headers: authHeaders }),
+        api.get(`/api/v1/admin/podcasts/episodes?${query}`, { headers: authHeaders }),
       ]);
-      if (statsRes.status === 401 || listRes.status === 401) {
+      setStats(stats);
+      setRows(((list as unknown as { items: EpisodeRow[] }).items ?? []) as EpisodeRow[]);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
         onUnauthorized();
         return;
       }
-      if (!statsRes.ok || !listRes.ok) {
-        setError("بارگذاری آمار پادکست‌ها ناموفق بود.");
-        return;
-      }
-      setStats((await statsRes.json()) as StatsPayload);
-      setRows(((await listRes.json()) as { items: EpisodeRow[] }).items ?? []);
-    } catch {
-      setError("ارتباط با سرور برقرار نشد.");
+      if (e instanceof ApiError && e.kind === "network") setError("ارتباط با سرور برقرار نشد.");
+      else setError("بارگذاری آمار پادکست‌ها ناموفق بود.");
     } finally {
       setLoading(false);
     }

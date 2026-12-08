@@ -1,6 +1,7 @@
 "use client";
 
 import { tableClass } from "@/components/ui";
+import { api, ApiError } from "@/lib/apiClient";
 import { useEffect, useState } from "react";
 import { toFaDigits } from "@/lib/phase6";
 
@@ -44,24 +45,22 @@ export default function AdminPhase6Panel({ authHeaders, onUnauthorized }: Props)
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [a, b] = await Promise.all([
-        fetch("/api/v1/admin/phase6/living-book", { cache: "no-store", credentials: "same-origin", headers: authHeaders }),
-        fetch("/api/v1/admin/phase6/audio-cache", { cache: "no-store", credentials: "same-origin", headers: authHeaders }),
-      ]);
-      if (a.status === 401 || a.status === 403 || b.status === 401 || b.status === 403) {
-        onUnauthorized();
-        return;
-      }
-      if (!a.ok || !b.ok) {
+      try {
+        const [la, lb] = await Promise.all([
+          api.get<{ items: LivingRow[] }>("/api/v1/admin/phase6/living-book", { headers: authHeaders }),
+          api.get<{ items: AudioRow[]; total_bytes: number }>("/api/v1/admin/phase6/audio-cache", { headers: authHeaders }),
+        ]);
+        if (!cancelled) {
+          setLiving(la.items);
+          setAudio(lb.items);
+          setAudioBytes(lb.total_bytes);
+        }
+      } catch (e) {
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          onUnauthorized();
+          return;
+        }
         if (!cancelled) setMessage("بارگذاری گزارش‌ها ممکن نشد.");
-        return;
-      }
-      const la = (await a.json()) as { items: LivingRow[] };
-      const lb = (await b.json()) as { items: AudioRow[]; total_bytes: number };
-      if (!cancelled) {
-        setLiving(la.items);
-        setAudio(lb.items);
-        setAudioBytes(lb.total_bytes);
       }
     })();
     return () => {

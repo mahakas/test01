@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { ArchiveRestore, LoaderCircle, RefreshCw } from "lucide-react";
 import { ADMIN_CATALOG_ENTITIES } from "@/lib/adminCatalog";
 import { buttonClass, cardClass, tableClass } from "@/components/ui";
@@ -24,12 +25,20 @@ export default function AdminCatalogArchive({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/admin/catalog/archive", { headers: authHeaders });
-      if (res.status === 401) return onUnauthorized();
-      const payload = (await res.json()) as { items?: ArchivedRow[] };
+      let payload: { items?: ArchivedRow[] };
+      try {
+        payload = await api.get("/api/v1/admin/catalog/archive", { headers: authHeaders });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+        // preserved quirk: an HTTP error body was still parsed as { items } (=> empty list)
+        if (e instanceof ApiError && e.kind !== "network") {
+          setRows([]);
+          return;
+        }
+        setError("ارتباط با سرور برقرار نشد.");
+        return;
+      }
       setRows(payload.items ?? []);
-    } catch {
-      setError("ارتباط با سرور برقرار نشد.");
     } finally {
       setLoading(false);
     }
@@ -45,14 +54,14 @@ export default function AdminCatalogArchive({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/v1/admin/catalog/${row.entity}/${row.id}/restore`, {
-        method: "POST",
-        headers: authHeaders,
-      });
-      if (res.status === 401) return onUnauthorized();
-      if (!res.ok) {
-        const payload = await res.json().catch(() => null);
-        setError(String((payload as { detail?: string })?.detail ?? "بازیابی انجام نشد."));
+      try {
+        await api.post(`/api/v1/admin/catalog/${row.entity}/${row.id}/restore`, undefined, {
+          headers: authHeaders,
+          fallbackMessage: "بازیابی انجام نشد.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+        setError(e instanceof Error ? e.message : "بازیابی انجام نشد.");
         return;
       }
       setNotice("رکورد بازیابی شد و در انتخاب‌گر دانش‌آموز دوباره در دسترس است.");

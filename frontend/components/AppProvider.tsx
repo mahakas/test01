@@ -247,6 +247,9 @@ export default function AppProvider({ children }: { children: React.ReactNode })
   const refreshAccount = useCallback(async (): Promise<StudentUser | null> => {
     const activeToken = getActiveToken();
     try {
+      // NOTE (BUG-API-01): /auth/me stays on raw fetch — a 401 here just means
+      // "visitor is not logged in" (handled by clearClientAuth), NOT an expired API
+      // session; the apiClient session-expired event must not fire for anonymous visits.
       const res = await fetch("/api/v1/auth/me", {
         cache: "no-store",
         credentials: "same-origin",
@@ -365,6 +368,9 @@ export default function AppProvider({ children }: { children: React.ReactNode })
           const csrfToken = await ensureCsrfToken();
           if (csrfToken) mergedHeaders.set("X-CSRF-Token", csrfToken);
         }
+        // NOTE (BUG-API-01): authFetch is the app-wide Response-level wrapper
+        // (auth headers + CSRF + csrf_failed retry + 401 tab-sync); it intentionally
+        // stays on raw fetch — apiRequest is JSON-level and changes this contract.
         const res = await fetch(input, {
           ...init,
           cache: "no-store",
