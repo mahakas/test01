@@ -1,6 +1,7 @@
 "use client";
 
 import AdminSideNav, { parseAdminTabParam, type AdminNavKey } from "@/components/AdminSideNav";
+import { api, ApiError } from "@/lib/apiClient";
 import { ADMIN_TAB_METADATA } from "@/components/adminTabMetadata";
 import AdminUsersPanel from "@/components/AdminUsersPanel";
 import AdminBooksWorkspace from "@/components/admin/AdminBooksWorkspace";
@@ -123,13 +124,9 @@ function AdminPageBody() {
     async (tokenOverride?: string | null): Promise<UserPreferences | null> => {
       const token = tokenOverride !== undefined ? tokenOverride : getActiveToken();
       try {
-        const res = await fetch("/api/v1/admin/preferences", {
-          cache: "no-store",
-          credentials: "same-origin",
+        const payload = await api.get<{ preferences?: UserPreferences }>("/api/v1/admin/preferences", {
           headers: buildAuthHeaders(token),
         });
-        if (!res.ok) return null;
-        const payload = (await res.json()) as { preferences?: UserPreferences };
         if (!payload.preferences) return null;
         const normalized = normalizePreferencesClient(payload.preferences);
         setAdminPreferences(normalized);
@@ -162,22 +159,21 @@ function AdminPageBody() {
       if (!token && authState !== "authenticated") return;
       setAppearanceSaving(true);
       try {
-        const res = await fetch("/api/v1/admin/preferences", {
-          method: "PUT",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json", ...buildAuthHeaders(token) },
-          body: JSON.stringify(patch),
-        });
-        if (res.status === 401) {
-          lockAdminPanel();
-          throw new Error("نشست مدیریت منقضی شده است؛ لطفاً دوباره وارد شوید.");
+        let payload: { preferences?: UserPreferences };
+        try {
+          payload = await api.put<{ preferences?: UserPreferences }>("/api/v1/admin/preferences", patch, {
+            headers: buildAuthHeaders(token),
+            fallbackMessage: "ذخیره تنظیمات ظاهری انجام نشد.",
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            throw new Error("نشست مدیریت منقضی شده است؛ لطفاً دوباره وارد شوید.");
+          }
+          throw e;
         }
-        const payload = (await res.json().catch(() => ({}))) as {
-          preferences?: UserPreferences;
-          detail?: string;
-        };
-        if (!res.ok || !payload.preferences) {
-          throw new Error(payload.detail ?? "ذخیره تنظیمات ظاهری انجام نشد.");
+        if (!payload.preferences) {
+          throw new Error("ذخیره تنظیمات ظاهری انجام نشد.");
         }
         const normalized = normalizePreferencesClient(payload.preferences);
         setAdminPreferences(normalized);
@@ -193,22 +189,22 @@ function AdminPageBody() {
     const token = getActiveToken();
     setAppearanceSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/preferences/reset", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...buildAuthHeaders(token) },
-        body: JSON.stringify({ section: "appearance" }),
-      });
-      if (res.status === 401) {
-        lockAdminPanel();
-        throw new Error("نشست مدیریت منقضی شده است.");
+      let payload: { preferences?: UserPreferences };
+      try {
+        payload = await api.post<{ preferences?: UserPreferences }>(
+          "/api/v1/admin/preferences/reset",
+          { section: "appearance" },
+          { headers: buildAuthHeaders(token), fallbackMessage: "بازنشانی تنظیمات انجام نشد." },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          throw new Error("نشست مدیریت منقضی شده است.");
+        }
+        throw e;
       }
-      const payload = (await res.json().catch(() => ({}))) as {
-        preferences?: UserPreferences;
-        detail?: string;
-      };
-      if (!res.ok || !payload.preferences) {
-        throw new Error(payload.detail ?? "بازنشانی تنظیمات انجام نشد.");
+      if (!payload.preferences) {
+        throw new Error("بازنشانی تنظیمات انجام نشد.");
       }
       const normalized = normalizePreferencesClient(payload.preferences);
       setAdminPreferences(normalized);
@@ -246,17 +242,19 @@ function AdminPageBody() {
       setOverviewLoading(true);
       setOverviewError("");
       try {
-        const res = await fetch("/api/v1/admin/overview", {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: buildAuthHeaders(token),
-        });
-        if (res.status === 401) {
-          lockAdminPanel();
-          return;
+        let payload: AdminOverviewData;
+        try {
+          payload = await api.get<AdminOverviewData>("/api/v1/admin/overview", {
+            headers: buildAuthHeaders(token),
+            fallbackMessage: "خطا در دریافت نمای کلی سیستم",
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
+          }
+          throw e;
         }
-        const payload = (await res.json()) as AdminOverviewData & { detail?: string };
-        if (!res.ok) throw new Error(payload.detail ?? "خطا در دریافت نمای کلی سیستم");
         setOverviewData(payload);
         if (payload.system?.mode) {
           setSystemMode(payload.system.mode);
@@ -276,7 +274,10 @@ function AdminPageBody() {
     let active = true;
     const storedToken = getActiveToken();
     const readSession = async (token: string | null) => {
-      const response = await fetch("/api/v1/admin/auth/session", {
+      // NOTE (BUG-API-01): auth/session, auth/login and auth/logout intentionally stay on
+    // raw fetch — a 401 here means bad credentials/expired login, not an API session to
+    // auto-expire, so the apiClient session-expired event must not fire for them.
+    const response = await fetch("/api/v1/admin/auth/session", {
         cache: "no-store",
         credentials: "same-origin",
         headers: buildAuthHeaders(token),

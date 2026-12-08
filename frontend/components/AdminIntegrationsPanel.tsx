@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import AdminInfrastructureCards from "@/components/AdminInfrastructureCards";
 import { buttonClass, cardClass } from "@/components/ui";
+import { api, ApiError } from "@/lib/apiClient";
 
 export type RuntimeConfigValues = {
   demo_mode: boolean;
@@ -200,17 +201,19 @@ export default function AdminIntegrationsPanel({
     setLoading(true);
     setBannerError("");
     try {
-      const res = await fetch("/api/v1/admin/settings", {
-        cache: "no-store",
-        credentials: "same-origin",
-        headers: authHeaders,
-      });
-      if (res.status === 401) {
-        onUnauthorizedRef.current();
-        return;
+      let payload: AdminSystemSettingsPayload;
+      try {
+        payload = await api.get<AdminSystemSettingsPayload>("/api/v1/admin/settings", {
+          headers: authHeaders,
+          fallbackMessage: "خطا در دریافت تنظیمات سیستم",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorizedRef.current();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as AdminSystemSettingsPayload & { detail?: string };
-      if (!res.ok) throw new Error(payload.detail ?? "خطا در دریافت تنظیمات سیستم");
       setData(payload);
       setDraft(payload.config);
       setClearSecrets(new Set());
@@ -266,21 +269,20 @@ export default function AdminIntegrationsPanel({
           configPatch[secretKey] = val;
         }
       }
-      const res = await fetch("/api/v1/admin/settings", {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({
-          config: configPatch,
-          clear_secrets: Array.from(clearSecrets),
-        }),
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
+      let payload: AdminSystemSettingsPayload;
+      try {
+        payload = await api.put<AdminSystemSettingsPayload>(
+          "/api/v1/admin/settings",
+          { config: configPatch, clear_secrets: Array.from(clearSecrets) },
+          { headers: authHeaders, fallbackMessage: "ذخیره تنظیمات سیستم انجام نشد" },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as AdminSystemSettingsPayload & { detail?: string };
-      if (!res.ok) throw new Error(payload.detail ?? "ذخیره تنظیمات سیستم انجام نشد");
       setData(payload);
       setDraft(payload.config);
       setSecretInputs({
@@ -307,18 +309,20 @@ export default function AdminIntegrationsPanel({
     setBannerMessage("");
     setBannerError("");
     try {
-      const res = await fetch("/api/v1/admin/settings/reset", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ section }),
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
+      let payload: AdminSystemSettingsPayload;
+      try {
+        payload = await api.post<AdminSystemSettingsPayload>(
+          "/api/v1/admin/settings/reset",
+          { section },
+          { headers: authHeaders, fallbackMessage: "بازنشانی تنظیمات انجام نشد" },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as AdminSystemSettingsPayload & { detail?: string };
-      if (!res.ok) throw new Error(payload.detail ?? "بازنشانی تنظیمات انجام نشد");
       setData(payload);
       setDraft(payload.config);
       setSecretInputs({
@@ -348,23 +352,25 @@ export default function AdminIntegrationsPanel({
     setAiTestResult(null);
     setBannerError("");
     try {
-      const res = await fetch("/api/v1/admin/settings/test-ai", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({
-          llm_base_url: draft.llm_base_url,
-          llm_api_key: secretInputs.llm_api_key.trim() || undefined,
-          test_model: draft.tutor_model || draft.vision_model_primary,
-          run_prompt: runPromptProbe,
-        }),
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
+      let payload: AiTestResult;
+      try {
+        payload = await api.post<AiTestResult>(
+          "/api/v1/admin/settings/test-ai",
+          {
+            llm_base_url: draft.llm_base_url,
+            llm_api_key: secretInputs.llm_api_key.trim() || undefined,
+            test_model: draft.tutor_model || draft.vision_model_primary,
+            run_prompt: runPromptProbe,
+          },
+          { headers: authHeaders, fallbackMessage: "تست اتصال AI با خطا مواجه شد" },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as AiTestResult & { detail?: string };
-      if (!res.ok) throw new Error(payload.detail ?? "تست اتصال AI با خطا مواجه شد");
       setAiTestResult(payload);
     } catch (cause) {
       setBannerError(cause instanceof Error ? cause.message : "خطا در تست اتصال AI");
@@ -378,22 +384,24 @@ export default function AdminIntegrationsPanel({
     setVectorTesting(true);
     setVectorTestResult(null);
     try {
-      const res = await fetch("/api/v1/admin/settings/test-vector", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({
-          vector_backend: draft.vector_backend,
-          qdrant_url: draft.qdrant_url,
-          qdrant_collection: draft.qdrant_collection,
-        }),
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
+      let payload: VectorTestResult;
+      try {
+        payload = await api.post<VectorTestResult>(
+          "/api/v1/admin/settings/test-vector",
+          {
+            vector_backend: draft.vector_backend,
+            qdrant_url: draft.qdrant_url,
+            qdrant_collection: draft.qdrant_collection,
+          },
+          { headers: authHeaders, fallbackMessage: "تست پایگاه برداری ناموفق بود" },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as VectorTestResult & { detail?: string };
-      if (!res.ok) throw new Error(payload.detail ?? "تست پایگاه برداری ناموفق بود");
       setVectorTestResult(payload);
     } catch (cause) {
       setVectorTestResult({
@@ -412,25 +420,27 @@ export default function AdminIntegrationsPanel({
     setSmsTesting(true);
     setSmsTestResult(null);
     try {
-      const res = await fetch("/api/v1/admin/settings/test-sms", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({
-          sms_provider: draft.sms_provider,
-          sms_api_key: secretInputs.sms_api_key.trim() || undefined,
-          sms_sender: draft.sms_sender,
-          sms_template: draft.sms_template,
-          sms_webhook_url: draft.sms_webhook_url,
-          test_phone: smsTestPhone.trim() || undefined,
-        }),
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
+      let payload: SmsTestResult;
+      try {
+        payload = await api.post<SmsTestResult>(
+          "/api/v1/admin/settings/test-sms",
+          {
+            sms_provider: draft.sms_provider,
+            sms_api_key: secretInputs.sms_api_key.trim() || undefined,
+            sms_sender: draft.sms_sender,
+            sms_template: draft.sms_template,
+            sms_webhook_url: draft.sms_webhook_url,
+            test_phone: smsTestPhone.trim() || undefined,
+          },
+          { headers: authHeaders, fallbackMessage: "بررسی درگاه پیامک ناموفق بود" },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as SmsTestResult & { detail?: string };
-      if (!res.ok) throw new Error(payload.detail ?? "بررسی درگاه پیامک ناموفق بود");
       setSmsTestResult(payload);
     } catch (cause) {
       setSmsTestResult({
@@ -447,21 +457,19 @@ export default function AdminIntegrationsPanel({
     setLegacyRevoking(true);
     setLegacyRevokeResult(null);
     try {
-      const res = await fetch("/api/v1/admin/auth/revoke-legacy-sessions", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: authHeaders,
-      });
-      if (res.status === 401 || res.status === 403) {
-        onUnauthorizedRef.current();
-        return;
-      }
-      const payload = (await res.json().catch(() => ({}))) as {
-        revoked_count?: number;
-        detail?: string;
-      };
-      if (!res.ok) {
-        throw new Error(payload.detail ?? "لغو نشست‌های رمز مشترک انجام نشد.");
+      let payload: { revoked_count?: number };
+      try {
+        payload = await api.post<{ revoked_count?: number }>(
+          "/api/v1/admin/auth/revoke-legacy-sessions",
+          undefined,
+          { headers: authHeaders, fallbackMessage: "لغو نشست‌های رمز مشترک انجام نشد." },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          onUnauthorizedRef.current();
+          return;
+        }
+        throw e;
       }
       const count = Number(payload.revoked_count ?? 0);
       setConfirmLegacyRevoke(false);
