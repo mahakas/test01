@@ -6,6 +6,37 @@
  * نام‌گذاری ds- برای ناسازگاری صفر با کلاس‌های میراث.
  */
 
+/* ---------- Shared action primitive ---------- */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-base) var(--ease-standard),
+    border-color var(--dur-base) var(--ease-standard),
+    color var(--dur-base) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+.ds-btn svg { flex: 0 0 auto; }
+.ds-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: translateY(-1px); }
+.ds-btn:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(0); }
+.ds-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  box-shadow: var(--focus-ring);
+}
+
 /* ---------- Page header ---------- */
 .ds-page-header {
   display: flex;
