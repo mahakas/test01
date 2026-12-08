@@ -259,7 +259,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                 padding: "10px 14px",
                 margin: "12px 18px 0",
                 borderRadius: 12,
-                background: "rgba(220, 38, 38, 0.10)",
+                background: "color-mix(in srgb, var(--danger) 10%, transparent)",
                 color: "var(--color-danger)",
                 fontSize: 13,
               }}
@@ -379,7 +379,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                         margin: "8px 0",
                         padding: 10,
                         borderRadius: 10,
-                        background: "rgba(0,0,0,0.03)",
+                        background: "var(--surface-muted)",
                         display: "grid",
                         gap: 6,
                         fontSize: 12,
@@ -488,8 +488,8 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                   fontSize: 11,
                   padding: "2px 9px",
                   borderRadius: 999,
-                  background: "rgba(37,99,235,0.10)",
-                  color: "#1d4ed8",
+                  background: "color-mix(in srgb, var(--teal) 10%, transparent)",
+                  color: "var(--teal-dark)",
                   fontWeight: 600,
                 }}
               >
@@ -537,7 +537,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                 style={{
                   padding: "12px 14px",
                   borderRadius: 12,
-                  border: "1px solid var(--border-color, rgba(0,0,0,0.16))",
+                  border: "1px solid var(--line-strong)",
                   background: "transparent",
                   fontSize: 15,
                 }}
@@ -555,7 +555,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                   style={{
                     padding: "10px 12px",
                     borderRadius: 12,
-                    background: "rgba(37,99,235,0.06)",
+                    background: "color-mix(in srgb, var(--teal) 6%, transparent)",
                     fontSize: 12,
                     display: "grid",
                     gap: 4,
@@ -586,7 +586,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                 style={{
                   padding: "12px 14px",
                   borderRadius: 12,
-                  border: "1px solid var(--border-color, rgba(0,0,0,0.16))",
+                  border: "1px solid var(--line-strong)",
                   background: "transparent",
                   fontSize: 14,
                   lineHeight: 1.8,
@@ -617,7 +617,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                     style={{
                       padding: "10px 14px",
                       borderRadius: 12,
-                      border: "1px solid var(--border-color, rgba(0,0,0,0.16))",
+                      border: "1px solid var(--line-strong)",
                       background: "transparent",
                       fontSize: 14,
                     }}
@@ -639,7 +639,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                     alignItems: "center",
                     padding: "10px 12px",
                     borderRadius: 12,
-                    border: "1px solid var(--border-color, rgba(0,0,0,0.12))",
+                    border: "1px solid var(--line)",
                   }}
                 >
                   <div style={{ fontSize: 14, fontWeight: 500 }}>
@@ -652,7 +652,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
                     style={{
                       padding: "8px 10px",
                       borderRadius: 10,
-                      border: "1px solid var(--border-color, rgba(0,0,0,0.18))",
+                      border: "1px solid var(--line-strong)",
                       background: "var(--surface-bg, transparent)",
                       fontSize: 13,
                     }}
