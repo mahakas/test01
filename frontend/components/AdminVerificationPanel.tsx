@@ -13,7 +13,7 @@ import {
   Sliders,
   Trash2,
 } from "lucide-react";
-import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
+import { api, ApiError } from "@/lib/apiClient";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -211,15 +211,6 @@ export default function AdminVerificationPanel({ authHeaders, onUnauthorized }: 
   const [pgMode, setPgMode] = useState<"" | "advisory" | "standard" | "strict">("strict");
   const [pgResult, setPgResult] = useState<PlaygroundResult | null>(null);
 
-  const mutateHeaders = useCallback(async (): Promise<Record<string, string>> => {
-    const csrf = await ensureCsrfToken();
-    return {
-      "Content-Type": "application/json",
-      ...authHeaders,
-      ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-    };
-  }, [authHeaders]);
-
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -229,28 +220,29 @@ export default function AdminVerificationPanel({ authHeaders, onUnauthorized }: 
       if (reviewFilter) qs.set("review_status", reviewFilter);
       if (onlyFeedback) qs.set("only_with_feedback", "true");
 
-      const [ovRes, polRes, logRes] = await Promise.all([
-        fetch(`/api/v1/admin/verification/overview?days=${days}`, { headers: authHeaders }),
-        fetch("/api/v1/admin/verification/policies", { headers: authHeaders }),
-        fetch(`/api/v1/admin/verification/logs?${qs.toString()}`, { headers: authHeaders }),
+      const [ovRes, polRes, logRes] = await Promise.allSettled([
+        api.get<OverviewData>(`/api/v1/admin/verification/overview?days=${days}`, {
+          headers: authHeaders,
+          fallbackMessage: "دریافت آمار راستی‌آزمایی ناموفق بود.",
+        }),
+        api.get<{ items?: PolicyRow[] }>("/api/v1/admin/verification/policies", { headers: authHeaders }),
+        api.get<{ total?: number; items?: LogRow[] }>(`/api/v1/admin/verification/logs?${qs.toString()}`, { headers: authHeaders }),
       ]);
-      if (ovRes.status === 401 || ovRes.status === 403 || polRes.status === 401) {
+      if (
+        (ovRes.status === "rejected" && ovRes.reason instanceof ApiError && (ovRes.reason.status === 401 || ovRes.reason.status === 403)) ||
+        (polRes.status === "rejected" && polRes.reason instanceof ApiError && polRes.reason.status === 401)
+      ) {
         onUnauthorized?.();
         return;
       }
-      if (!ovRes.ok) {
-        const b = await ovRes.json().catch(() => null);
-        throw new Error(detailToMessage(b?.detail, "دریافت آمار راستی‌آزمایی ناموفق بود."));
+      if (ovRes.status === "rejected") throw ovRes.reason;
+      setOverview(ovRes.value);
+      if (polRes.status === "fulfilled") {
+        setPolicies(polRes.value.items ?? []);
       }
-      setOverview((await ovRes.json()) as OverviewData);
-      if (polRes.ok) {
-        const pData = (await polRes.json()) as { items?: PolicyRow[] };
-        setPolicies(pData.items ?? []);
-      }
-      if (logRes.ok) {
-        const lData = (await logRes.json()) as { total?: number; items?: LogRow[] };
-        setLogs(lData.items ?? []);
-        setLogsTotal(Number(lData.total ?? 0));
+      if (logRes.status === "fulfilled") {
+        setLogs(logRes.value.items ?? []);
+        setLogsTotal(Number(logRes.value.total ?? 0));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در بارگذاری مرکز راستی‌آزمایی");
@@ -280,16 +272,14 @@ export default function AdminVerificationPanel({ authHeaders, onUnauthorized }: 
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
       const encoded = pKey
         .trim()
         .split("/")
         .map((s) => encodeURIComponent(s))
         .join("/");
-      const res = await fetch(`/api/v1/admin/verification/policies/${encoded}`, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({
+      await api.put(
+        `/api/v1/admin/verification/policies/${encoded}`,
+        {
           display_name: pName.trim(),
           grade_number: pGrade.trim() ? Number.parseInt(pGrade, 10) : null,
           subject_key: pSubject.trim() || null,
@@ -305,12 +295,9 @@ export default function AdminVerificationPanel({ authHeaders, onUnauthorized }: 
           fail_closed_on_quote_mismatch: pFailQuote,
           max_repair_attempts: 1,
           is_active: true,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "ذخیرهٔ سیاست ناموفق بود."));
-      }
+        },
+        { headers: authHeaders, fallbackMessage: "ذخیرهٔ سیاست ناموفق بود." },
+      );
       setNotice(`سیاست «${pKey.trim()}» ذخیره شد.`);
       setPKey("");
       setPName("");
@@ -326,13 +313,10 @@ export default function AdminVerificationPanel({ authHeaders, onUnauthorized }: 
     setBusy(true);
     setError(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch(`/api/v1/admin/verification/policies/${encodeURIComponent(key)}`, {
-        method: "DELETE",
-        headers,
+      await api.delete(`/api/v1/admin/verification/policies/${encodeURIComponent(key)}`, undefined, {
+        headers: authHeaders,
+        fallbackMessage: "حذف سیاست ناموفق بود.",
       });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(detailToMessage(data?.detail, "حذف سیاست ناموفق بود."));
       setNotice(`سیاست «${key}» حذف شد.`);
       await loadAll();
     } catch (err) {
@@ -350,17 +334,14 @@ export default function AdminVerificationPanel({ authHeaders, onUnauthorized }: 
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch(`/api/v1/admin/verification/logs/${encodeURIComponent(logId)}/review`, {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
+      await api.patch(
+        `/api/v1/admin/verification/logs/${encodeURIComponent(logId)}/review`,
+        {
           review_status: status,
           reviewer_note: reviewNotes[logId]?.trim() || null,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(detailToMessage(data?.detail, "ثبت تصمیم ناموفق بود."));
+        },
+        { headers: authHeaders, fallbackMessage: "ثبت تصمیم ناموفق بود." },
+      );
       setNotice(`وضعیت لاگ به «${REVIEW_FA[status]}» تغییر یافت.`);
       await loadAll();
     } catch (err) {
@@ -375,30 +356,28 @@ export default function AdminVerificationPanel({ authHeaders, onUnauthorized }: 
     setBusy(true);
     setError(null);
     try {
-      const headers = await mutateHeaders();
       const citations = pgPages
         .split(/[,،\s]+/)
         .map((x) => Number.parseInt(x.trim(), 10))
         .filter((n) => Number.isFinite(n) && n > 0)
         .map((p) => ({ book_id: 1, printed_page_number: p, pdf_page_index: p }));
-      const res = await fetch("/api/v1/admin/verification/test", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          question: pgQuestion,
-          answer: pgAnswer,
-          source_texts: pgSource.trim() ? [pgSource] : [],
-          citations,
-          grade_number: pgGrade.trim() ? Number.parseInt(pgGrade, 10) : null,
-          subject_key: pgSubject.trim() || null,
-          strictness_override: pgMode || null,
-          run_llm_verifier: false,
-          persist_log: false,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(detailToMessage(data?.detail, "اجرای تست ۵لایه ناموفق بود."));
-      setPgResult(data as PlaygroundResult);
+      setPgResult(
+        await api.post<PlaygroundResult>(
+          "/api/v1/admin/verification/test",
+          {
+            question: pgQuestion,
+            answer: pgAnswer,
+            source_texts: pgSource.trim() ? [pgSource] : [],
+            citations,
+            grade_number: pgGrade.trim() ? Number.parseInt(pgGrade, 10) : null,
+            subject_key: pgSubject.trim() || null,
+            strictness_override: pgMode || null,
+            run_llm_verifier: false,
+            persist_log: false,
+          },
+          { headers: authHeaders, fallbackMessage: "اجرای تست ۵لایه ناموفق بود." },
+        ),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در آزمایشگاه راستی‌آزمایی");
     } finally {

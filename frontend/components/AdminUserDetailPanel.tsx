@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Brain, Link2, Pencil, RotateCcw, Save, Trash2, X } from "lucide-react";
+import { api, ApiError } from "@/lib/apiClient";
 
 type MemoryItem = {
   id: number;
@@ -42,6 +43,9 @@ type DeletedChat = {
 };
 
 type Auth = { authHeaders: Record<string, string>; onUnauthorized: () => void };
+
+const isAuthError = (e: unknown) => e instanceof ApiError && (e.status === 401 || e.status === 403);
+const isNetworkError = (e: unknown) => !(e instanceof ApiError) || e.status == null;
 
 const KIND_LABELS: Record<string, string> = {
   mastered: "تسلط",
@@ -98,33 +102,38 @@ export default function AdminUserDetailPanel({
   const [loading, setLoading] = useState(true);
 
   const loadMemory = useCallback(async () => {
-    const response = await fetch(`/api/v1/admin/users/${userId}/memory`, {
-      cache: "no-store",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (response.status === 401 || response.status === 403) return onUnauthorized();
-    if (!response.ok) throw new Error("memory");
-    setMemory((await response.json()) as MemoryResponse);
+    try {
+      setMemory(await api.get<MemoryResponse>(`/api/v1/admin/users/${userId}/memory`, { headers: authHeaders }));
+    } catch (e) {
+      if (isAuthError(e)) return onUnauthorized();
+      throw new Error("memory");
+    }
   }, [authHeaders, onUnauthorized, userId]);
 
   const loadLinks = useCallback(async () => {
-    const [linkRes, bookRes] = await Promise.all([
-      fetch("/api/v1/admin/concept-links", { cache: "no-store", credentials: "same-origin", headers: authHeaders }),
-      fetch("/api/v1/admin/books", { cache: "no-store", credentials: "same-origin", headers: authHeaders }),
+    const [linkRes, bookRes] = await Promise.allSettled([
+      api.get<{ items: ConceptLink[] }>("/api/v1/admin/concept-links", { headers: authHeaders }),
+      api.get<BookRow[]>("/api/v1/admin/books", { headers: authHeaders }),
     ]);
-    if (linkRes.status === 401 || linkRes.status === 403) return onUnauthorized();
-    if (linkRes.ok) setLinks(((await linkRes.json()) as { items: ConceptLink[] }).items);
-    if (bookRes.ok) setBooks((await bookRes.json()) as BookRow[]);
+    if (linkRes.status === "rejected") {
+      if (isAuthError(linkRes.reason)) return onUnauthorized();
+      if (isNetworkError(linkRes.reason)) throw linkRes.reason;
+    } else {
+      setLinks(linkRes.value.items);
+    }
+    if (bookRes.status === "rejected") {
+      if (isNetworkError(bookRes.reason)) throw bookRes.reason;
+    } else {
+      setBooks(bookRes.value);
+    }
   }, [authHeaders, onUnauthorized]);
 
   const loadDeleted = useCallback(async () => {
-    const response = await fetch(`/api/v1/admin/chat-sessions?status=deleted&user_id=${userId}`, {
-      cache: "no-store",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (response.ok) setDeleted(((await response.json()) as { items: DeletedChat[] }).items);
+    try {
+      setDeleted((await api.get<{ items: DeletedChat[] }>(`/api/v1/admin/chat-sessions?status=deleted&user_id=${userId}`, { headers: authHeaders })).items);
+    } catch (e) {
+      if (isNetworkError(e)) throw e;
+    }
   }, [authHeaders, userId]);
 
   useEffect(() => {
@@ -150,19 +159,18 @@ export default function AdminUserDetailPanel({
   };
 
   const putItems = async (items: Record<string, unknown>[]) => {
-    const response = await fetch(`/api/v1/admin/users/${userId}/memory`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", ...authHeaders },
-      credentials: "same-origin",
-      body: JSON.stringify({ items }),
-    });
-    if (response.status === 401 || response.status === 403) return onUnauthorized();
-    const payload = (await response.json().catch(() => ({}))) as { detail?: string } & Partial<MemoryResponse>;
-    if (!response.ok) {
-      setError(payload.detail ?? "ذخیرهٔ حافظه انجام نشد.");
+    let payload: MemoryResponse;
+    try {
+      payload = await api.put<MemoryResponse>(`/api/v1/admin/users/${userId}/memory`, { items }, {
+        headers: authHeaders,
+        fallbackMessage: "ذخیرهٔ حافظه انجام نشد.",
+      });
+    } catch (e) {
+      if (isAuthError(e)) return onUnauthorized();
+      setError(e instanceof Error ? e.message : "ذخیرهٔ حافظه انجام نشد.");
       return;
     }
-    setMemory(payload as MemoryResponse);
+    setMemory(payload);
     flash("ذخیره شد. این ویرایش دست‌نخورده می‌ماند و در به‌روزرسانی خودکار بازنویسی نمی‌شود.");
   };
 
@@ -175,14 +183,14 @@ export default function AdminUserDetailPanel({
 
   const deleteItem = async (item: MemoryItem) => {
     if (!window.confirm("این مورد حافظه حذف شود؟")) return;
-    const response = await fetch(`/api/v1/admin/users/${userId}/memory?memory_id=${item.id}`, {
-      method: "DELETE",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (response.status === 401 || response.status === 403) return onUnauthorized();
-    if (!response.ok) {
-      setError("حذف انجام نشد.");
+    try {
+      await api.delete(`/api/v1/admin/users/${userId}/memory?memory_id=${item.id}`, undefined, {
+        headers: authHeaders,
+        fallbackMessage: "حذف انجام نشد.",
+      });
+    } catch (e) {
+      if (isAuthError(e)) return onUnauthorized();
+      setError(e instanceof Error ? e.message : "حذف انجام نشد.");
       return;
     }
     await loadMemory();
@@ -191,16 +199,14 @@ export default function AdminUserDetailPanel({
 
   const resetMemory = async () => {
     if (!window.confirm("کل حافظهٔ این کاربر (L1، L2 و L3) پاک شود؟ این کار برگشت‌پذیر نیست.")) return;
-    const response = await fetch(`/api/v1/admin/users/${userId}/memory`, {
-      method: "DELETE",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (response.status === 401 || response.status === 403) return onUnauthorized();
-    if (response.ok) {
-      await loadMemory();
-      flash("حافظه بازنشانی شد.");
+    try {
+      await api.delete(`/api/v1/admin/users/${userId}/memory`, undefined, { headers: authHeaders });
+    } catch (e) {
+      if (isAuthError(e)) return onUnauthorized();
+      return;
     }
+    await loadMemory();
+    flash("حافظه بازنشانی شد.");
   };
 
   const addFact = async () => {
@@ -220,23 +226,22 @@ export default function AdminUserDetailPanel({
   };
 
   const createLink = async () => {
-    const response = await fetch("/api/v1/admin/concept-links", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...authHeaders },
-      credentials: "same-origin",
-      body: JSON.stringify({
-        source_book_id: Number(linkForm.source_book_id),
-        source_chapter: Number(linkForm.source_chapter),
-        target_book_id: Number(linkForm.target_book_id),
-        target_chapter: Number(linkForm.target_chapter),
-        relation: linkForm.relation,
-        label_fa: linkForm.label_fa,
-      }),
-    });
-    if (response.status === 401 || response.status === 403) return onUnauthorized();
-    const payload = (await response.json().catch(() => ({}))) as { detail?: string };
-    if (!response.ok) {
-      setError(payload.detail ?? "ثبت پیوند انجام نشد.");
+    try {
+      await api.post(
+        "/api/v1/admin/concept-links",
+        {
+          source_book_id: Number(linkForm.source_book_id),
+          source_chapter: Number(linkForm.source_chapter),
+          target_book_id: Number(linkForm.target_book_id),
+          target_chapter: Number(linkForm.target_chapter),
+          relation: linkForm.relation,
+          label_fa: linkForm.label_fa,
+        },
+        { headers: authHeaders, fallbackMessage: "ثبت پیوند انجام نشد." },
+      );
+    } catch (e) {
+      if (isAuthError(e)) return onUnauthorized();
+      setError(e instanceof Error ? e.message : "ثبت پیوند انجام نشد.");
       return;
     }
     setLinkForm((prev) => ({ ...prev, source_chapter: "", target_chapter: "", label_fa: "" }));
@@ -246,12 +251,12 @@ export default function AdminUserDetailPanel({
 
   const deleteLink = async (linkId: number) => {
     if (!window.confirm("این پیوند حذف شود؟")) return;
-    const response = await fetch(`/api/v1/admin/concept-links/${linkId}`, {
-      method: "DELETE",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (response.ok) await loadLinks();
+    try {
+      await api.delete(`/api/v1/admin/concept-links/${linkId}`, undefined, { headers: authHeaders });
+    } catch {
+      return;
+    }
+    await loadLinks();
   };
 
   if (loading) return <div className="admin-panel p4-admin">در حال بارگذاری…</div>;

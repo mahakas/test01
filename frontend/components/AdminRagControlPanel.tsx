@@ -15,7 +15,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
+import { api, ApiError } from "@/lib/apiClient";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -258,19 +258,25 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
     setLoading(true);
     setError(null);
     try {
-      const [ovRes, bmRes] = await Promise.all([
-        fetch("/api/v1/admin/rag/overview", { headers: authHeaders }),
-        fetch("/api/v1/admin/rag/benchmarks", { headers: authHeaders }),
+      const [ovRes, bmRes] = await Promise.allSettled([
+        api.get<RagOverview>("/api/v1/admin/rag/overview", {
+          headers: authHeaders,
+          fallbackMessage: "بارگذاری نمای کلی RAG ناموفق بود.",
+        }),
+        api.get<{ items?: BenchmarkCase[] }>("/api/v1/admin/rag/benchmarks", { headers: authHeaders }),
       ]);
-      if (ovRes.status === 401 || ovRes.status === 403 || bmRes.status === 401 || bmRes.status === 403) {
-        onUnauthorized?.();
-        return;
+      for (const r of [ovRes, bmRes]) {
+        if (
+          r.status === "rejected" &&
+          r.reason instanceof ApiError &&
+          (r.reason.status === 401 || r.reason.status === 403)
+        ) {
+          onUnauthorized?.();
+          return;
+        }
       }
-      if (!ovRes.ok) {
-        const errBody = await ovRes.json().catch(() => null);
-        throw new Error(detailToMessage(errBody?.detail, "بارگذاری نمای کلی RAG ناموفق بود."));
-      }
-      const ovData = (await ovRes.json()) as RagOverview;
+      if (ovRes.status === "rejected") throw ovRes.reason;
+      const ovData = ovRes.value;
       setOverview(ovData);
       setOfficialWeight(String(ovData.config.official_weight));
       setSupplementWeight(String(ovData.config.supplement_weight));
@@ -280,9 +286,8 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
       });
       setBenchBookId((prev) => prev || (ovData.books[0] ? String(ovData.books[0].id) : ""));
 
-      if (bmRes.ok) {
-        const bmData = (await bmRes.json()) as { items?: BenchmarkCase[] };
-        setBenchmarks(bmData.items ?? []);
+      if (bmRes.status === "fulfilled") {
+        setBenchmarks(bmRes.value.items ?? []);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در دریافت وضعیت RAG");
@@ -302,15 +307,6 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
     };
   }, [loadAll]);
 
-  const mutateHeaders = useCallback(async (): Promise<Record<string, string>> => {
-    const csrf = await ensureCsrfToken();
-    return {
-      "Content-Type": "application/json",
-      ...authHeaders,
-      ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-    };
-  }, [authHeaders]);
-
   const toggleBookSelection = (bookId: number) => {
     setSelectedBookIds((prev) =>
       prev.includes(bookId) ? prev.filter((id) => id !== bookId) : [...prev, bookId]
@@ -327,30 +323,26 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch("/api/v1/admin/rag/playground", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          query: queryText.trim(),
-          book_ids: selectedBookIds,
-          top_k: topK,
-          reranker_mode: rerankerMode,
-          include_unapproved: includeUnapproved,
-          official_weight: Number.parseFloat(officialWeight) || 1.0,
-          supplement_weight: Number.parseFloat(supplementWeight) || 0.72,
-        }),
-      });
-      if (res.status === 401 || res.status === 403) {
+      setPgResult(
+        await api.post<PlaygroundResult>(
+          "/api/v1/admin/rag/playground",
+          {
+            query: queryText.trim(),
+            book_ids: selectedBookIds,
+            top_k: topK,
+            reranker_mode: rerankerMode,
+            include_unapproved: includeUnapproved,
+            official_weight: Number.parseFloat(officialWeight) || 1.0,
+            supplement_weight: Number.parseFloat(supplementWeight) || 0.72,
+          },
+          { headers: authHeaders, fallbackMessage: "اجرای Playground ناموفق بود." },
+        ),
+      );
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         onUnauthorized?.();
         return;
       }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "اجرای Playground ناموفق بود."));
-      }
-      setPgResult(data as PlaygroundResult);
-    } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در اجرای Query Playground");
     } finally {
       setPgRunning(false);
@@ -366,20 +358,17 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
         const params = new URLSearchParams({ limit: "100" });
         if (level) params.set("chunk_level", level);
         if (ctype) params.set("chunk_type", ctype);
-        const res = await fetch(`/api/v1/admin/rag/books/${bookId}/chunks?${params.toString()}`, {
-          headers: authHeaders,
-        });
-        if (res.status === 401 || res.status === 403) {
-          onUnauthorized?.();
-          return;
-        }
-        const data = await res.json().catch(() => null);
-        if (!res.ok) {
-          throw new Error(detailToMessage(data?.detail, "دریافت چانک‌ها ناموفق بود."));
-        }
+        const data = await api.get<{ items?: ChunkItem[]; total?: number }>(
+          `/api/v1/admin/rag/books/${bookId}/chunks?${params.toString()}`,
+          { headers: authHeaders, fallbackMessage: "دریافت چانک‌ها ناموفق بود." },
+        );
         setChunks((data?.items as ChunkItem[]) ?? []);
         setChunksTotal(Number(data?.total ?? 0));
       } catch (err) {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          onUnauthorized?.();
+          return;
+        }
         setError(err instanceof Error ? err.message : "خطا در دریافت چانک‌ها");
       } finally {
         setChunksLoading(false);
@@ -393,20 +382,11 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch(`/api/v1/admin/rag/books/${book.id}/chunks/rebuild`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({}),
-      });
-      if (res.status === 401 || res.status === 403) {
-        onUnauthorized?.();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "بازسازی چانک‌ها ناموفق بود."));
-      }
+      const data = await api.post<{ parent_chunks: number; child_chunks: number; bbox_linked_chunks: number }>(
+        `/api/v1/admin/rag/books/${book.id}/chunks/rebuild`,
+        {},
+        { headers: authHeaders, fallbackMessage: "بازسازی چانک‌ها ناموفق بود." },
+      );
       setNotice(
         `چانک‌های «${book.title}» بازسازی شد: ${data.parent_chunks} والد، ${data.child_chunks} فرزند (${data.bbox_linked_chunks} لینک bbox).`
       );
@@ -415,6 +395,10 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
         await loadChunks(book.id, chunkLevelFilter, chunkTypeFilter);
       }
     } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err instanceof Error ? err.message : "خطا در بازسازی چانک‌ها");
     } finally {
       setRebuildingBookId(null);
@@ -429,25 +413,20 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch(`/api/v1/admin/books/${book.id}`, {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({ source_type: nextType }),
-      });
-      if (res.status === 401 || res.status === 403) {
-        onUnauthorized?.();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "تغییر نوع منبع ناموفق بود."));
-      }
+      await api.patch(
+        `/api/v1/admin/books/${book.id}`,
+        { source_type: nextType },
+        { headers: authHeaders, fallbackMessage: "تغییر نوع منبع ناموفق بود." },
+      );
       setNotice(
         `نوع منبع «${book.title}» به «${nextType === "supplement" ? "منبع کمک‌درسی" : "منبع رسمی درسی"}» تغییر یافت.`
       );
       await loadAll();
     } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err instanceof Error ? err.message : "خطا در تغییر نوع منبع");
     } finally {
       setUpdatingSourceBookId(null);
@@ -466,11 +445,9 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch("/api/v1/admin/rag/benchmarks", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
+      await api.post(
+        "/api/v1/admin/rag/benchmarks",
+        {
           book_id: bid,
           question: benchQuestion.trim(),
           expected_page_indices: pages,
@@ -479,16 +456,9 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
             .map((s) => s.trim())
             .filter(Boolean),
           notes: benchNotes.trim() || null,
-        }),
-      });
-      if (res.status === 401 || res.status === 403) {
-        onUnauthorized?.();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "ثبت مورد تست طلایی ناموفق بود."));
-      }
+        },
+        { headers: authHeaders, fallbackMessage: "ثبت مورد تست طلایی ناموفق بود." },
+      );
       setBenchQuestion("");
       setBenchPages("");
       setBenchKeywords("");
@@ -496,6 +466,10 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
       setNotice("سؤال تست طلایی با موفقیت ثبت شد.");
       await loadAll();
     } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err instanceof Error ? err.message : "خطا در ثبت تست طلایی");
     } finally {
       setBenchSaving(false);
@@ -505,15 +479,10 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
   const handleDeleteBenchmark = async (caseId: number) => {
     setError(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch(`/api/v1/admin/rag/benchmarks/${caseId}`, {
-        method: "DELETE",
-        headers,
+      await api.delete(`/api/v1/admin/rag/benchmarks/${caseId}`, undefined, {
+        headers: authHeaders,
+        fallbackMessage: "حذف مورد تست ناموفق بود.",
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(detailToMessage(data?.detail, "حذف مورد تست ناموفق بود."));
-      }
       setBenchmarks((prev) => prev.filter((item) => item.id !== caseId));
       setNotice("مورد تست طلایی حذف شد.");
     } catch (err) {
@@ -526,27 +495,23 @@ export default function AdminRagControlPanel({ authHeaders, onUnauthorized }: Pr
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch("/api/v1/admin/rag/benchmarks/run", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          book_id: scopeBookId,
-          top_k: topK,
-          reranker_mode: rerankerMode,
-          include_unapproved: includeUnapproved,
-        }),
-      });
-      if (res.status === 401 || res.status === 403) {
+      setBenchResult(
+        await api.post<BenchmarkRunResult>(
+          "/api/v1/admin/rag/benchmarks/run",
+          {
+            book_id: scopeBookId,
+            top_k: topK,
+            reranker_mode: rerankerMode,
+            include_unapproved: includeUnapproved,
+          },
+          { headers: authHeaders, fallbackMessage: "اجرای آزمون طلایی ناموفق بود." },
+        ),
+      );
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         onUnauthorized?.();
         return;
       }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "اجرای آزمون طلایی ناموفق بود."));
-      }
-      setBenchResult(data as BenchmarkRunResult);
-    } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در اجرای آزمون طلایی");
     } finally {
       setBenchRunning(false);
