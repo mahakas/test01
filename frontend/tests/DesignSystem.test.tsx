@@ -10,7 +10,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import Table from "@/components/ui/Table";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/ui/States";
-import { DEFAULT_PREFERENCES, THEME_PRESETS, contrastRatio } from "@/lib/preferences";
+import { DEFAULT_PREFERENCES, THEME_PRESETS, contrastRatio, normalizePreferencesClient } from "@/lib/preferences";
 
 const readCss = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 
@@ -299,6 +299,35 @@ describe("Darsyar Indigo theme contract", () => {
   it("keeps the primary button text contrast above WCAG AA in both modes", () => {
     expect(contrastRatio("#ffffff", THEME_PRESETS[0].light.accent)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio("#111827", THEME_PRESETS[0].dark.accent)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("migrates only untouched legacy Mint defaults in both light and dark modes", () => {
+    const migrated = normalizePreferencesClient({
+      appearance: {
+        light: {
+          theme: "darsyar", accent: "#16865f", background: "#f9fbfa",
+          foreground: "#1d2925", font_family: "vazir",
+        },
+        dark: {
+          theme: "darsyar", accent: "#2dd4bf", background: "#0f171a",
+          foreground: "#e8f1ef", font_family: "vazir",
+        },
+      },
+    } as any);
+    expect(migrated.appearance.light.accent).toBe("#4f46e5");
+    expect(migrated.appearance.dark.accent).toBe("#a5b4fc");
+  });
+
+  it("preserves user-customized legacy colors instead of overwriting them", () => {
+    const customized = normalizePreferencesClient({
+      appearance: {
+        light: {
+          theme: "darsyar", accent: "#0b7285", background: "#f9fbfa",
+          foreground: "#1d2925", font_family: "vazir",
+        },
+      },
+    } as any);
+    expect(customized.appearance.light.accent).toBe("#0b7285");
   });
 });
 
