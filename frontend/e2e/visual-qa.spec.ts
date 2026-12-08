@@ -286,7 +286,12 @@ async function captureRoutes(
         const wide = Array.from(document.querySelectorAll("body *"))
           .filter((el) => {
             if (el.closest(".account-top-nav, .admin-side-nav, .sidebar, .admin-tabs")) return false;
+<<<<<<< HEAD
             if (inHClip(el)) return false;
+=======
+            // intentional horizontal scroll containers clip their own children
+            if (el.closest(".admin-table-wrap, .table-scroll, .lb-table-wrap, .fc-admin-table-wrap")) return false;
+>>>>>>> origin/main
             return el.getBoundingClientRect().right > vw + 2 || el.getBoundingClientRect().left < -2;
           })
           .slice(0, 3)
