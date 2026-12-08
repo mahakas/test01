@@ -164,23 +164,23 @@ export default function PublicLandingPage() {
       dir={en ? "ltr" : "rtl"}
       className="min-h-screen"
       style={{
-        background: "var(--bg, #f8fafc)",
-        color: "var(--text, #0f172a)",
+        background: "var(--canvas)",
+        color: "var(--ink)",
       }}
     >
       {/* Top public navigation */}
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
-          borderColor: "var(--border, #e2e8f0)",
-          background: "color-mix(in srgb, var(--surface, #ffffff) 88%, transparent)",
+          borderColor: "var(--line)",
+          background: "color-mix(in srgb, var(--card) 88%, transparent)",
         }}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 font-bold no-underline" style={{ color: "inherit" }}>
             <span
               className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
-              style={{ background: "var(--accent, #2563eb)" }}
+              style={{ background: "var(--teal)" }}
             >
               <GraduationCap size={20} />
             </span>
@@ -211,8 +211,8 @@ export default function PublicLandingPage() {
                 onClick={() => openLoginModal()}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition hover:opacity-90"
                 style={{
-                  borderColor: "var(--border, #cbd5e1)",
-                  background: "var(--surface, #ffffff)",
+                  borderColor: "var(--line-strong)",
+                  background: "var(--card)",
                   color: "inherit",
                 }}
               >
@@ -223,7 +223,7 @@ export default function PublicLandingPage() {
             <Link
               href={primaryWorkspaceHref}
               className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white no-underline transition hover:opacity-95"
-              style={{ background: "var(--accent, #2563eb)" }}
+              style={{ background: "var(--teal)" }}
             >
               <span>{user ? (en ? "Workspace" : "پنل من") : en ? "Start" : "ورود به پنل"}</span>
               <ArrowIcon size={16} />
@@ -239,11 +239,11 @@ export default function PublicLandingPage() {
             <div
               className="mb-5 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium"
               style={{
-                borderColor: "var(--border, #cbd5e1)",
-                background: "var(--surface, #ffffff)",
+                borderColor: "var(--line-strong)",
+                background: "var(--card)",
               }}
             >
-              <Sparkles size={14} style={{ color: "var(--accent, #2563eb)" }} />
+              <Sparkles size={14} style={{ color: "var(--teal)" }} />
               <span>
                 {en
                   ? "Grounded in Official Iranian K-12 Textbooks"
@@ -267,7 +267,7 @@ export default function PublicLandingPage() {
               <Link
                 href={primaryWorkspaceHref}
                 className="inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-base font-bold text-white no-underline shadow-sm transition hover:opacity-95"
-                style={{ background: "var(--accent, #2563eb)" }}
+                style={{ background: "var(--teal)" }}
               >
                 <span>{primaryWorkspaceLabel}</span>
                 <ArrowIcon size={18} />
@@ -279,8 +279,8 @@ export default function PublicLandingPage() {
                   onClick={() => openLoginModal()}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border px-6 py-3.5 text-base font-semibold transition hover:opacity-90"
                   style={{
-                    borderColor: "var(--border, #cbd5e1)",
-                    background: "var(--surface, #ffffff)",
+                    borderColor: "var(--line-strong)",
+                    background: "var(--card)",
                     color: "inherit",
                   }}
                 >
@@ -293,7 +293,7 @@ export default function PublicLandingPage() {
                 href="#plans"
                 className="inline-flex items-center gap-2 rounded-2xl border px-5 py-3.5 text-sm font-medium no-underline transition hover:opacity-90"
                 style={{
-                  borderColor: "var(--border, #cbd5e1)",
+                  borderColor: "var(--line-strong)",
                   color: "inherit",
                 }}
               >
@@ -303,7 +303,7 @@ export default function PublicLandingPage() {
 
             {plansPayload && plansPayload.starter_tokens > 0 && (
               <p className="mt-5 inline-flex items-center gap-1.5 text-xs opacity-75">
-                <ShieldCheck size={14} style={{ color: "var(--accent, #2563eb)" }} />
+                <ShieldCheck size={14} style={{ color: "var(--teal)" }} />
                 <span>
                   {en
                     ? `Starter gift on sign-up: ${formatNumber(plansPayload.starter_tokens, lang)} tokens for ${formatNumber(plansPayload.starter_duration_days, lang)} days.`
@@ -318,7 +318,7 @@ export default function PublicLandingPage() {
         <section
           id="features"
           className="border-t py-14"
-          style={{ borderColor: "var(--border, #e2e8f0)" }}
+          style={{ borderColor: "var(--line)" }}
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-10 max-w-2xl">
@@ -341,16 +341,16 @@ export default function PublicLandingPage() {
                     href={item.href}
                     className="group flex flex-col rounded-2xl border p-5 no-underline transition hover:-translate-y-0.5 hover:shadow-md"
                     style={{
-                      borderColor: "var(--border, #e2e8f0)",
-                      background: "var(--surface, #ffffff)",
+                      borderColor: "var(--line)",
+                      background: "var(--card)",
                       color: "inherit",
                     }}
                   >
                     <span
                       className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl"
                       style={{
-                        background: "color-mix(in srgb, var(--accent, #2563eb) 12%, transparent)",
-                        color: "var(--accent, #2563eb)",
+                        background: "color-mix(in srgb, var(--teal) 12%, transparent)",
+                        color: "var(--teal)",
                       }}
                     >
                       <Icon size={20} />
@@ -368,7 +368,7 @@ export default function PublicLandingPage() {
         <section
           id="plans"
           className="border-t py-14"
-          style={{ borderColor: "var(--border, #e2e8f0)" }}
+          style={{ borderColor: "var(--line)" }}
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -385,7 +385,7 @@ export default function PublicLandingPage() {
               <Link
                 href="/app/account/upgrade"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold no-underline"
-                style={{ color: "var(--accent, #2563eb)" }}
+                style={{ color: "var(--teal)" }}
               >
                 <span>{en ? "Compare & Upgrade" : "مقایسه و ارتقای پلن"}</span>
                 <ArrowIcon size={15} />
@@ -395,7 +395,7 @@ export default function PublicLandingPage() {
             {plansLoading ? (
               <div
                 className="flex items-center justify-center gap-2 rounded-2xl border p-10 text-sm opacity-75"
-                style={{ borderColor: "var(--border, #e2e8f0)", background: "var(--surface, #ffffff)" }}
+                style={{ borderColor: "var(--line)", background: "var(--card)" }}
               >
                 <LoaderCircle size={18} className="animate-spin" />
                 <span>{en ? "Loading active plans…" : "در حال بارگذاری پلن‌های فعال…"}</span>
@@ -403,13 +403,13 @@ export default function PublicLandingPage() {
             ) : plansError ? (
               <div
                 className="rounded-2xl border p-6 text-sm"
-                style={{ borderColor: "var(--border, #e2e8f0)", background: "var(--surface, #ffffff)" }}
+                style={{ borderColor: "var(--line)", background: "var(--card)" }}
               >
                 <p className="opacity-80">{plansError}</p>
                 <Link
                   href="/app/account/upgrade"
                   className="mt-3 inline-flex items-center gap-1.5 font-semibold no-underline"
-                  style={{ color: "var(--accent, #2563eb)" }}
+                  style={{ color: "var(--teal)" }}
                 >
                   <span>{en ? "Go to Upgrade Page" : "رفتن به صفحهٔ ارتقای پلن"}</span>
                   <ArrowIcon size={15} />
@@ -418,7 +418,7 @@ export default function PublicLandingPage() {
             ) : activePlans.length === 0 ? (
               <div
                 className="rounded-2xl border p-6 text-sm opacity-75"
-                style={{ borderColor: "var(--border, #e2e8f0)", background: "var(--surface, #ffffff)" }}
+                style={{ borderColor: "var(--line)", background: "var(--card)" }}
               >
                 {en ? "No paid plans are currently active." : "در حال حاضر پلن فعالی ثبت نشده است."}
               </div>
@@ -429,8 +429,8 @@ export default function PublicLandingPage() {
                     key={plan.code}
                     className="flex flex-col rounded-2xl border p-6"
                     style={{
-                      borderColor: "var(--border, #e2e8f0)",
-                      background: "var(--surface, #ffffff)",
+                      borderColor: "var(--line)",
+                      background: "var(--card)",
                     }}
                   >
                     <h3 className="text-lg font-bold">{plan.name}</h3>
@@ -451,21 +451,21 @@ export default function PublicLandingPage() {
 
                     <ul className="mt-5 flex-1 space-y-2.5 text-sm">
                       <li className="flex items-center gap-2">
-                        <Coins size={15} style={{ color: "var(--accent, #2563eb)" }} />
+                        <Coins size={15} style={{ color: "var(--teal)" }} />
                         <span>
                           {formatNumber(plan.token_quota, lang)}{" "}
                           {en ? "AI tokens" : "توکن هوش مصنوعی"}
                         </span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <HardDrive size={15} style={{ color: "var(--accent, #2563eb)" }} />
+                        <HardDrive size={15} style={{ color: "var(--teal)" }} />
                         <span>
                           {formatBytes(plan.storage_quota_bytes, lang)}{" "}
                           {en ? "storage" : "فضای ذخیره‌سازی"}
                         </span>
                       </li>
                       <li className="flex items-center gap-2">
-                        <Check size={15} style={{ color: "var(--accent, #2563eb)" }} />
+                        <Check size={15} style={{ color: "var(--teal)" }} />
                         <span>
                           {en
                             ? `Effective ${formatNumber(plan.effective_toman_per_1k, lang)} Toman per 1k tokens`
@@ -478,8 +478,8 @@ export default function PublicLandingPage() {
                       href={`/app/account/upgrade?plan=${encodeURIComponent(plan.code)}`}
                       className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold no-underline transition hover:opacity-90"
                       style={{
-                        borderColor: "var(--accent, #2563eb)",
-                        color: "var(--accent, #2563eb)",
+                        borderColor: "var(--teal)",
+                        color: "var(--teal)",
                       }}
                     >
                       <span>{en ? "Select Plan" : "انتخاب این پلن"}</span>
@@ -495,7 +495,7 @@ export default function PublicLandingPage() {
 
       <footer
         className="border-t py-8 text-xs opacity-75"
-        style={{ borderColor: "var(--border, #e2e8f0)" }}
+        style={{ borderColor: "var(--line)" }}
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           <span>
