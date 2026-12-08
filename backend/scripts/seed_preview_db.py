@@ -37,6 +37,7 @@ async def main() -> None:
     from app.db.session import async_session_factory, engine
     from app.models.auth import User
     from app.models.curriculum import Book, BookPage, BookStatus, Grade, PageStatus
+    from app.services.ingestion_service import page_image_path
     from sqlalchemy import select, update
 
     import app.models  # noqa: F401  (register mappers)
@@ -150,6 +151,25 @@ async def main() -> None:
                     status=PageStatus.done,
                 )
             )
+        # The admin page-image endpoint serves the exact persisted path. Keep
+        # visual-QA fixtures self-contained instead of pointing at absent files.
+        qa_png = bytes.fromhex(
+            "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
+            "0000000b49444154789c636000020000050001a5f645400000000049454e44ae426082"
+        )
+        for page_index in (1, 2):
+            image_path = page_image_path(book.id, page_index)
+            image_path.parent.mkdir(parents=True, exist_ok=True)
+            image_path.write_bytes(qa_png)
+            page = await session.scalar(
+                select(BookPage).where(
+                    BookPage.book_id == book.id,
+                    BookPage.pdf_page_index == page_index,
+                )
+            )
+            if page is not None:
+                page.page_image_path = str(image_path)
+
         await session.commit()
         print(f"SEED OK — book id={book.id} (use /app/study/{book.id})")
 
