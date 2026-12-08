@@ -24,7 +24,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U darsyar"
+          --health-cmd "pg_isready -U darsyar -d darsyar_drill"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -50,8 +50,33 @@ jobs:
         working-directory: backend
         run: python -m pip install --require-hashes -r requirements-dev.lock
 
-      - name: Install postgresql-client (pg_dump / pg_restore)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+      - name: Install PostgreSQL 16 client tools
+        shell: bash
+        run: |
+          # Keep pg_dump/pg_restore aligned with the PostgreSQL 16 service image.
+          # The runner's unpinned apt package can be newer and emit SQL unsupported by PG16.
+          docker pull postgres:16
+          mkdir -p "$RUNNER_TEMP/postgres16-bin"
+          cat > "$RUNNER_TEMP/postgres16-bin/pg_dump" <<'EOF'
+          #!/usr/bin/env bash
+          exec docker run --rm --network host \
+            -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
+            -v /tmp:/tmp \
+            -w "${GITHUB_WORKSPACE}/backend" \
+            postgres:16 pg_dump "$@"
+          EOF
+          cat > "$RUNNER_TEMP/postgres16-bin/pg_restore" <<'EOF'
+          #!/usr/bin/env bash
+          exec docker run --rm --network host \
+            -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
+            -v /tmp:/tmp \
+            -w "${GITHUB_WORKSPACE}/backend" \
+            postgres:16 pg_restore "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/postgres16-bin/pg_dump" "$RUNNER_TEMP/postgres16-bin/pg_restore"
+          echo "$RUNNER_TEMP/postgres16-bin" >> "$GITHUB_PATH"
+          pg_dump --version
+          pg_restore --version
 
       - name: Run backup/restore drill (SQLite round-trip + PostgreSQL pg_dump/pg_restore)
         working-directory: backend
