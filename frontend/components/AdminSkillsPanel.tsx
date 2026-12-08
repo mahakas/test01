@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 
 type SkillRow = {
   id: number;
@@ -56,24 +57,27 @@ export default function AdminSkillsPanel({ authHeaders, onUnauthorized }: Props)
   const [notice, setNotice] = useState("");
 
   const guard = useCallback(
-    (status: number) => {
-      if (status === 401 || status === 403) {
+    (e: unknown) => {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
         onUnauthorized();
         return false;
       }
-      return status >= 200 && status < 300;
+      return true;
     },
     [onUnauthorized],
   );
+  // Preserved quirk: any non-2xx HTTP response is silent (the old guard() collapsed
+  // status+auth, so its callers returned early without a message); only network-level
+  // failures reach the generic catch messages below.
 
   const loadList = useCallback(async () => {
     try {
-      const response = await fetch("/api/v1/admin/skills", { cache: "no-store", credentials: "same-origin", headers: authHeaders });
-      if (!guard(response.status)) return;
-      const payload = (await response.json()) as { skills: SkillRow[] };
+      const payload = await api.get<{ skills: SkillRow[] }>("/api/v1/admin/skills", { headers: authHeaders });
       setSkills(payload.skills);
       setSelected((current) => current ?? payload.skills[0]?.slug ?? null);
-    } catch {
+    } catch (e) {
+      if (!guard(e)) return;
+      if (e instanceof ApiError && e.kind !== "network") return;
       setError("بارگذاری مهارت‌ها ناموفق بود.");
     }
   }, [authHeaders, guard]);
@@ -81,9 +85,7 @@ export default function AdminSkillsPanel({ authHeaders, onUnauthorized }: Props)
   const loadDetail = useCallback(
     async (slug: string) => {
       try {
-        const response = await fetch(`/api/v1/admin/skills/${slug}`, { cache: "no-store", credentials: "same-origin", headers: authHeaders });
-        if (!guard(response.status)) return;
-        const payload = (await response.json()) as SkillDetail;
+        const payload = await api.get<SkillDetail>(`/api/v1/admin/skills/${slug}`, { headers: authHeaders });
         setError("");
         setDetail(payload);
         setDraft({
@@ -93,7 +95,9 @@ export default function AdminSkillsPanel({ authHeaders, onUnauthorized }: Props)
           change_note: "",
         });
         setTestResult(null);
-      } catch {
+      } catch (e) {
+        if (!guard(e)) return;
+        if (e instanceof ApiError && e.kind !== "network") return;
         setError("بارگذاری جزئیات مهارت ناموفق بود.");
       }
     },
@@ -116,18 +120,13 @@ export default function AdminSkillsPanel({ authHeaders, onUnauthorized }: Props)
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/v1/admin/skills/${selected}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify(draft),
-      });
-      if (!guard(response.status)) return;
-      if (!response.ok) throw new Error("save failed");
+      await api.put(`/api/v1/admin/skills/${selected}`, draft, { headers: authHeaders });
       setNotice("نسخهٔ جدید مهارت ذخیره شد.");
       await loadList();
       await loadDetail(selected);
-    } catch {
+    } catch (e) {
+      if (!guard(e)) return;
+      if (e instanceof ApiError && e.kind !== "network") return;
       setError("ذخیرهٔ مهارت ناموفق بود.");
     } finally {
       setBusy(false);
@@ -140,18 +139,13 @@ export default function AdminSkillsPanel({ authHeaders, onUnauthorized }: Props)
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/v1/admin/skills/${selected}/rollback`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ to_version: version }),
-      });
-      if (!guard(response.status)) return;
-      if (!response.ok) throw new Error("rollback failed");
+      await api.post(`/api/v1/admin/skills/${selected}/rollback`, { to_version: version }, { headers: authHeaders });
       setNotice(`نسخهٔ ${version} بازگردانی شد (به‌صورت نسخهٔ جدید ثبت شد).`);
       await loadList();
       await loadDetail(selected);
-    } catch {
+    } catch (e) {
+      if (!guard(e)) return;
+      if (e instanceof ApiError && e.kind !== "network") return;
       setError("بازگردانی نسخه ناموفق بود.");
     } finally {
       setBusy(false);
@@ -164,16 +158,11 @@ export default function AdminSkillsPanel({ authHeaders, onUnauthorized }: Props)
     setError("");
     setTestResult(null);
     try {
-      const response = await fetch(`/api/v1/admin/skills/${selected}/test`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ sample_input: sample }),
-      });
-      if (!guard(response.status)) return;
-      if (!response.ok) throw new Error("test failed");
-      setTestResult((await response.json()) as TestResult);
-    } catch {
+      const result = await api.post<TestResult>(`/api/v1/admin/skills/${selected}/test`, { sample_input: sample }, { headers: authHeaders });
+      setTestResult(result);
+    } catch (e) {
+      if (!guard(e)) return;
+      if (e instanceof ApiError && e.kind !== "network") return;
       setError("آزمایش مهارت ناموفق بود.");
     } finally {
       setBusy(false);
@@ -184,13 +173,7 @@ export default function AdminSkillsPanel({ authHeaders, onUnauthorized }: Props)
     if (!selected || !detail) return;
     setBusy(true);
     try {
-      const response = await fetch(`/api/v1/admin/skills/${selected}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ is_active: !detail.is_active }),
-      });
-      if (!guard(response.status)) return;
+      await api.put(`/api/v1/admin/skills/${selected}`, { is_active: !detail.is_active }, { headers: authHeaders });
       await loadList();
       await loadDetail(selected);
     } finally {

@@ -45,7 +45,7 @@ type DeletedChat = {
 type Auth = { authHeaders: Record<string, string>; onUnauthorized: () => void };
 
 const isAuthError = (e: unknown) => e instanceof ApiError && (e.status === 401 || e.status === 403);
-const isNetworkError = (e: unknown) => !(e instanceof ApiError) || e.status == null;
+const isNetworkError = (e: unknown) => !(e instanceof ApiError) || e.kind === "network";
 
 const KIND_LABELS: Record<string, string> = {
   mastered: "تسلط",

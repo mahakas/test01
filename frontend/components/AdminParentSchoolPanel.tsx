@@ -193,7 +193,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
         setLessons(data.lessons ?? []);
       } catch (e) {
         if (!checkAuth(e)) return;
-        if (e instanceof ApiError && e.status != null) return;
+        if (e instanceof ApiError && e.kind !== "network") return;
         setError("بارگذاری درس‌های دوره ناموفق بود.");
       }
     },

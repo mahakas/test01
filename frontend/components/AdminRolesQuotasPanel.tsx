@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import {
   CheckCircle2,
   Gauge,
@@ -77,9 +78,12 @@ export default function AdminRolesQuotasPanel({
   const [message, setMessage] = useState("");
 
   const handle = useCallback(
-    (status: number) => {
-      if (status === 401) onUnauthorized();
-      return status >= 200 && status < 300;
+    (e: unknown) => {
+      if (e instanceof ApiError && e.status === 401) {
+        onUnauthorized();
+        return false;
+      }
+      return true;
     },
     [onUnauthorized],
   );
@@ -88,32 +92,42 @@ export default function AdminRolesQuotasPanel({
     setLoading(true);
     setError("");
     try {
-      const [policyRes, usersRes] = await Promise.all([
-        fetch("/api/v1/admin/quotas", { credentials: "same-origin", headers: authHeaders }),
-        fetch("/api/v1/admin/users?limit=50", {
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
+      const [policyRes, usersRes] = await Promise.allSettled([
+        api.get("/api/v1/admin/quotas", { headers: authHeaders }),
+        api.get("/api/v1/admin/users?limit=50", { headers: authHeaders }),
       ]);
-      if (!handle(policyRes.status) || !handle(usersRes.status)) {
+      let sawUnauthorized = false;
+      for (const r of [policyRes, usersRes]) {
+        if (r.status === "rejected" && r.reason instanceof ApiError && r.reason.status === 401) {
+          sawUnauthorized = true;
+        }
+      }
+      if (sawUnauthorized) onUnauthorized();
+      if (sawUnauthorized || policyRes.status === "rejected" || usersRes.status === "rejected") {
         setError("دسترسی مدیریت منقضی شده است.");
         return;
       }
-      const policyPayload = await policyRes.json();
+      const policyPayload = policyRes.value as {
+        policy: QuotaPolicy;
+        defaults: QuotaPolicy;
+        feature_overrides?: FeatureOverrides;
+      };
       setPolicy(policyPayload.policy as QuotaPolicy);
       setDefaults(policyPayload.defaults as QuotaPolicy);
       setOverrides((policyPayload.feature_overrides ?? {}) as FeatureOverrides);
-      const usersPayload = await usersRes.json();
+      const usersPayload = usersRes.value as unknown;
       const rows = Array.isArray(usersPayload)
         ? usersPayload
-        : (usersPayload.users ?? usersPayload.items ?? []);
+        : ((usersPayload as { users?: unknown[]; items?: unknown[] }).users ??
+          (usersPayload as { items?: unknown[] }).items ??
+          []);
       setUsers(rows as AdminRoleUser[]);
     } catch {
       setError("بارگذاری اطلاعات کاربران ناموفق بود.");
     } finally {
       setLoading(false);
     }
-  }, [authHeaders, handle]);
+  }, [authHeaders, onUnauthorized]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -138,13 +152,12 @@ export default function AdminRolesQuotasPanel({
     setError("");
     setMessage("");
     try {
-      const response = await fetch(`/api/v1/admin/quotas/features/${encodeURIComponent(key)}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify(fields),
-      });
-      if (!handle(response.status) || !response.ok) {
+      try {
+        await api.put(`/api/v1/admin/quotas/features/${encodeURIComponent(key)}`, fields, {
+          headers: authHeaders,
+        });
+      } catch (e) {
+        handle(e); // fires onUnauthorized on 401, message shown for every failure (preserved)
         setError("ذخیرهٔ سقف اختصاصی قابلیت ناموفق بود (کلید را بررسی کنید).");
         return;
       }
@@ -160,12 +173,12 @@ export default function AdminRolesQuotasPanel({
   async function removeOverride(key: string) {
     setError("");
     setMessage("");
-    const response = await fetch(`/api/v1/admin/quotas/features/${encodeURIComponent(key)}`, {
-      method: "DELETE",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (!handle(response.status) || !response.ok) {
+    try {
+      await api.delete(`/api/v1/admin/quotas/features/${encodeURIComponent(key)}`, {
+        headers: authHeaders,
+      });
+    } catch (e) {
+      handle(e);
       setError("حذف سقف اختصاصی ناموفق بود.");
       return;
     }
@@ -180,13 +193,10 @@ export default function AdminRolesQuotasPanel({
     setError("");
     setMessage("");
     try {
-      const response = await fetch("/api/v1/admin/quotas", {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify(policy),
-      });
-      if (!handle(response.status)) {
+      try {
+        await api.put("/api/v1/admin/quotas", policy, { headers: authHeaders });
+      } catch (e) {
+        handle(e);
         setError("ذخیرهٔ سیاست سهمیه ناموفق بود.");
         return;
       }
@@ -205,18 +215,17 @@ export default function AdminRolesQuotasPanel({
     setError("");
     setMessage("");
     try {
-      const response = await fetch(`/api/v1/admin/users/${userId}/role`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify(patch),
-      });
-      if (!handle(response.status)) {
-        const detail = await response.json().catch(() => ({}));
-        setError(detail?.detail ?? "به‌روزرسانی نقش ناموفق بود.");
+      let payload: { user?: AdminRoleUser };
+      try {
+        payload = await api.put<{ user?: AdminRoleUser }>(`/api/v1/admin/users/${userId}/role`, patch, {
+          headers: authHeaders,
+          fallbackMessage: "به‌روزرسانی نقش ناموفق بود.",
+        });
+      } catch (e) {
+        handle(e);
+        setError(e instanceof ApiError ? e.message : "به‌روزرسانی نقش ناموفق بود.");
         return;
       }
-      const payload = await response.json();
       setUsers((prev) =>
         prev.map((user) =>
           user.id === userId ? { ...user, ...(payload.user as AdminRoleUser) } : user,
