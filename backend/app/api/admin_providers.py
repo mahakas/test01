@@ -191,10 +191,26 @@ async def reset_provider_circuit_breaker(
 
 @router.get("/providers/local-bge-readiness")
 def local_bge_readiness_status() -> dict[str, object]:
-    """Check local BGE prerequisites without loading the model or contacting a provider."""
-    from app.services.local_bge_readiness import inspect_local_bge_readiness
+    """Check local BGE prerequisites without loading the model or contacting a provider.
 
-    return inspect_local_bge_readiness(_admin.get_settings())
+    A readiness probe must describe failure states as data, never crash (500):
+    transient FS/interpreter issues surface as ready=false with a reason.
+    """
+    try:
+        from app.services.local_bge_readiness import inspect_local_bge_readiness
+
+        return inspect_local_bge_readiness(_admin.get_settings())
+    except Exception as exc:  # noqa: BLE001 - health endpoints degrade, not fail
+        return {
+            "ready": False,
+            "checks": {
+                "python_executable": False,
+                "sentence_transformers": False,
+                "cached_model": False,
+                "expected_profile": False,
+            },
+            "issues": [f"readiness probe failed: {type(exc).__name__}"],
+        }
 
 
 @router.post("/providers")
