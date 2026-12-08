@@ -68,7 +68,7 @@ This is not a harmless warning: the current backend may query tables that do not
 
 ## Backup requirement before migration
 
-The organization is on Supabase Free. Supabase documentation states that Free projects do not include automatic daily backups; a manual logical export is required before schema upgrades:
+The organization is on Supabase Free. Free projects can pause after a period of inactivity and do not include automatic daily backups; a manual logical export is required before schema upgrades. This is not a suitable default for a continuously available production database. Official references: https://supabase.com/docs/guides/platform/backups and https://supabase.com/pricing
 https://supabase.com/docs/guides/platform/backups
 
 A manual encrypted backup workflow has been added:
@@ -77,7 +77,7 @@ A manual encrypted backup workflow has been added:
 
 Before running it, add these GitHub repository Actions secrets (Settings → Secrets and variables → Actions):
 
-1. `SUPABASE_DB_URL`: the PostgreSQL connection URI from Supabase. Prefer the Session Pooler URI if direct IPv6 connectivity is unavailable; include `sslmode=require`. Never paste this value into chat or commit it.
+1. `SUPABASE_DB_URL`: the PostgreSQL connection URI from Supabase. Prefer the Session Pooler URI (not Transaction Pooler) if direct IPv6 connectivity is unavailable; include `sslmode=require`. Never paste this value into chat or commit it.
 2. `BACKUP_PASSPHRASE`: a strong, unique passphrase of at least 24 characters. Keep it outside GitHub and store it safely.
 
 Then run the `supabase-pre-migration-backup` workflow on branch `gpt`. It uses PostgreSQL 17 `pg_dump`, validates the archive with `pg_restore --list`, encrypts the dump with AES-256 before uploading an Actions artifact, and publishes only the encrypted artifact plus its SHA-256 checksum. The artifact is retained for 7 days; download it and keep an off-site copy before proceeding.
@@ -103,4 +103,4 @@ It runs only on branch `gpt`, requires the `backup_confirmed=true` dispatch inpu
 
 ## Current status
 
-**Read-only audit complete; production database migration intentionally not started.** The next blocking prerequisite is the encrypted logical backup, because the Free plan has no automatic backups and the database contains seed/configuration data that must be preserved.
+**Read-only audit complete; production database migration intentionally not started.** The next blocking prerequisite is the encrypted logical backup, because the Free plan has no automatic backups and the database contains seed/configuration data that must be preserved. The manual Alembic upgrade workflow is ready but must not be dispatched until that backup is safely stored.
