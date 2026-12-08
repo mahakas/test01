@@ -7,6 +7,8 @@ type NavDrawerOptions = {
   onClose: () => void;
   /** Element to focus once the drawer is mounted (usually its close button). */
   focusRef?: RefObject<HTMLElement | null>;
+  /** Root element whose focusable descendants are kept inside the open drawer. */
+  containerRef?: RefObject<HTMLElement | null>;
   /**
    * Body scroll is locked only while this media query matches, so a drawer that is
    * static (always visible) on desktop never freezes the page scroll.
@@ -16,12 +18,19 @@ type NavDrawerOptions = {
 
 /**
  * Shared behaviour for off-canvas navigation drawers (student sidebar, admin sidenav):
- * Escape closes, focus moves to the drawer on open and returns to the trigger on
- * close, and the body scroll is locked only on the viewport widths where the drawer
- * actually overlays the page.
+ * Escape closes, Tab is trapped inside the open drawer, focus returns to its trigger
+ * on close, and body scroll is locked only on viewport widths where the drawer overlays.
  */
-export function useNavDrawer({ open, onClose, focusRef, scrollLockQuery = "(max-width: 767px)" }: NavDrawerOptions) {
+export function useNavDrawer({
+  open,
+  onClose,
+  focusRef,
+  containerRef,
+  scrollLockQuery = "(max-width: 767px)",
+}: NavDrawerOptions) {
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -30,16 +39,53 @@ export function useNavDrawer({ open, onClose, focusRef, scrollLockQuery = "(max-
 
     document.body.classList.add("nav-drawer-open");
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const container = containerRef?.current;
+      if (!container) return;
+
+      const focusable = Array.from(
+        container.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) =>
+        !element.hidden &&
+        element.getAttribute("aria-hidden") !== "true" &&
+        !element.closest("[hidden]") &&
+        element.getAttribute("tabindex") !== "-1",
+      );
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        container.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (!container.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && (active === first || active === container)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
 
     const lockQuery = window.matchMedia(scrollLockQuery);
-    const scrollWasLocked = lockQuery.matches;
-    if (!scrollWasLocked) document.body.classList.remove("nav-drawer-open");
+    if (!lockQuery.matches) document.body.classList.remove("nav-drawer-open");
 
     const focusTarget = focusRef?.current ?? null;
-    // Effects run after the DOM commit, so the drawer (and its ref) is mounted here.
     focusTarget?.focus();
 
     return () => {
@@ -48,5 +94,5 @@ export function useNavDrawer({ open, onClose, focusRef, scrollLockQuery = "(max-
       const restore = restoreFocusRef.current;
       if (restore && restore.isConnected) restore.focus();
     };
-  }, [open, onClose, focusRef, scrollLockQuery]);
+  }, [open, focusRef, containerRef, scrollLockQuery]);
 }
