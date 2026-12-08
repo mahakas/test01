@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { Eye, EyeOff, Globe2, ShieldCheck, Trash2 } from "lucide-react";
 import MathContent from "@/components/MathContent";
 
@@ -79,21 +80,22 @@ export default function AdminFlashcardsPanel({ authHeaders, onUnauthorized }: Pr
       const params = new URLSearchParams();
       if (sourceFilter) params.set("source_type", sourceFilter);
       if (publicOnly) params.set("public_only", "true");
-      const [statsRes, decksRes] = await Promise.all([
-        fetch("/api/v1/admin/flashcards/stats", { cache: "no-store", credentials: "same-origin", headers: authHeaders }),
-        fetch(`/api/v1/admin/flashcards/decks?${params.toString()}`, {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: authHeaders,
-        }),
+      const [statsRes, decksRes] = await Promise.allSettled([
+        api.get("/api/v1/admin/flashcards/stats", { headers: authHeaders }),
+        api.get(`/api/v1/admin/flashcards/decks?${params.toString()}`, { headers: authHeaders }),
       ]);
-      if ([statsRes.status, decksRes.status].some((code) => code === 401 || code === 403)) {
+      const rejected = [statsRes, decksRes].filter((r) => r.status === "rejected") as PromiseRejectedResult[];
+      if (
+        rejected.some(
+          (r) => r.reason instanceof ApiError && (r.reason.status === 401 || r.reason.status === 403),
+        )
+      ) {
         onUnauthorized();
         return;
       }
-      if (!statsRes.ok || !decksRes.ok) throw new Error("load failed");
-      setStats((await statsRes.json()) as AdminStats);
-      setDecks((await decksRes.json()) as AdminDeckRow[]);
+      if (statsRes.status === "rejected" || decksRes.status === "rejected") throw new Error("load failed");
+      setStats(statsRes.value as AdminStats);
+      setDecks(decksRes.value as AdminDeckRow[]);
       setError("");
     } catch {
       setError("بارگذاری فلش‌کارت‌ها ناموفق بود.");
@@ -110,15 +112,14 @@ export default function AdminFlashcardsPanel({ authHeaders, onUnauthorized }: Pr
   async function moderate(deck: AdminDeckRow, next: { is_public: boolean; admin_approved: boolean }) {
     setError("");
     setNotice("");
-    const response = await fetch(`/api/v1/admin/flashcards/decks/${deck.id}/moderation`, {
-      method: "PATCH",
-      headers: { ...authHeaders, "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    });
-    if (response.status === 401 || response.status === 403) return onUnauthorized();
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-      setError(typeof payload?.detail === "string" ? payload.detail : "به‌روزرسانی ناموفق بود.");
+    try {
+      await api.patch(`/api/v1/admin/flashcards/decks/${deck.id}/moderation`, next, {
+        headers: authHeaders,
+        fallbackMessage: "به‌روزرسانی ناموفق بود.",
+      });
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return onUnauthorized();
+      setError(e instanceof Error ? e.message : "به‌روزرسانی ناموفق بود.");
       return;
     }
     setNotice(next.is_public ? "دسته به کتابخانهٔ عمومی منتشر شد." : "دسته از کتابخانهٔ عمومی خارج شد.");
@@ -130,23 +131,23 @@ export default function AdminFlashcardsPanel({ authHeaders, onUnauthorized }: Pr
       setOpenDeck(null);
       return;
     }
-    const response = await fetch(`/api/v1/admin/flashcards/decks/${deckId}`, {
-      cache: "no-store",
-      credentials: "same-origin",
-      headers: authHeaders,
-    });
-    if (response.status === 401 || response.status === 403) return onUnauthorized();
-    if (response.ok) setOpenDeck((await response.json()) as AdminDeckDetail);
+    try {
+      const detail = await api.get<AdminDeckDetail>(`/api/v1/admin/flashcards/decks/${deckId}`, {
+        headers: authHeaders,
+      });
+      setOpenDeck(detail);
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return onUnauthorized();
+      // preserved: silent on non-ok (old code only acted on response.ok)
+    }
   }
 
   async function removeDeck(deck: AdminDeckRow) {
     if (!window.confirm(`دستهٔ «${deck.title}» برای همیشه حذف شود؟`)) return;
-    const response = await fetch(`/api/v1/admin/flashcards/decks/${deck.id}`, {
-      method: "DELETE",
-      headers: authHeaders,
-    });
-    if (response.status === 401 || response.status === 403) return onUnauthorized();
-    if (!response.ok) {
+    try {
+      await api.delete(`/api/v1/admin/flashcards/decks/${deck.id}`, undefined, { headers: authHeaders });
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return onUnauthorized();
       setError("حذف دسته ناموفق بود.");
       return;
     }
