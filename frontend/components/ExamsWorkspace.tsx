@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import {
   AlertCircle,
   CheckCircle2,
@@ -82,21 +83,21 @@ export default function ExamsWorkspace() {
     setLoading(true);
     setError("");
     try {
-      const booksRes = await fetch("/api/v1/books", { credentials: "same-origin", headers: authHeaders });
-      if (booksRes.ok) {
-        const bData = await booksRes.json();
-        const items: BookOption[] = Array.isArray(bData) ? bData : bData.items ?? bData.books ?? [];
+      try {
+        const bData = await api.get<unknown>("/api/v1/books", { headers: authHeaders });
+        const items: BookOption[] = Array.isArray(bData) ? (bData as BookOption[]) : ((bData as { items?: BookOption[]; books?: BookOption[] }).items ?? (bData as { books?: BookOption[] }).books ?? []);
         setBooks(items);
         setSelectedBookId((prev) => (prev ? prev : items[0] ? String(items[0].id) : ""));
+      } catch (e) {
+        // preserved: silent on non-ok; network errors reach the outer catch
+        if (!(e instanceof ApiError) || e.kind === "network") throw e;
       }
       if (token || user) {
-        const exRes = await fetch("/api/v1/exams?limit=30", {
-          credentials: "same-origin",
-          headers: authHeaders,
-        });
-        if (exRes.ok) {
-          const eData = await exRes.json();
-          setExams(Array.isArray(eData) ? eData : eData.items ?? []);
+        try {
+          const eData = await api.get<unknown>("/api/v1/exams?limit=30", { headers: authHeaders });
+          setExams(Array.isArray(eData) ? (eData as ExamSummary[]) : ((eData as { items?: ExamSummary[] }).items ?? []));
+        } catch (e) {
+          if (!(e instanceof ApiError) || e.kind === "network") throw e;
         }
       }
     } catch (cause) {
@@ -150,26 +151,22 @@ export default function ExamsWorkspace() {
     setCreating(true);
     setError("");
     try {
-      const res = await fetch("/api/v1/exams", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({
-          grade_number: selectedBook.grade_number,
-          major_code: selectedBook.major_code || null,
-          branch_code: selectedBook.branch_code || null,
-          book_id: selectedBook.id,
-          question_count: questionCount,
-          time_limit_minutes: timeLimitMinutes,
-          exam_type: examType,
-          question_types: examType === "konkoor" ? ["mcq"] : selectedTypes,
-          difficulty,
-          source_mode: sourceMode,
-          chapter_title: chapterTitle.trim() || null,
-        }),
+      const payload = await api.post("/api/v1/exams", {
+        grade_number: selectedBook.grade_number,
+        major_code: selectedBook.major_code || null,
+        branch_code: selectedBook.branch_code || null,
+        book_id: selectedBook.id,
+        question_count: questionCount,
+        time_limit_minutes: timeLimitMinutes,
+        exam_type: examType,
+        question_types: examType === "konkoor" ? ["mcq"] : selectedTypes,
+        difficulty,
+        source_mode: sourceMode,
+        chapter_title: chapterTitle.trim() || null,
+      }, {
+        headers: authHeaders,
+        fallbackMessage: "ساخت آزمون انجام نشد.",
       });
-      const payload = await res.json();
-      if (!res.ok) throw new Error(payload.detail ?? "ساخت آزمون انجام نشد.");
       setActiveExam(payload as Exam);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "خطا در ساخت آزمون");
@@ -182,12 +179,10 @@ export default function ExamsWorkspace() {
     setOpeningId(examId);
     setError("");
     try {
-      const res = await fetch(`/api/v1/exams/${examId}`, {
-        credentials: "same-origin",
+      const payload = await api.get(`/api/v1/exams/${examId}`, {
         headers: authHeaders,
+        fallbackMessage: "باز کردن آزمون ممکن نشد.",
       });
-      const payload = await res.json();
-      if (!res.ok) throw new Error(payload.detail ?? "باز کردن آزمون ممکن نشد.");
       setActiveExam(payload as Exam);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "خطا در دریافت آزمون");

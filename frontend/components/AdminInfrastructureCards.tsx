@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { CheckCircle2, HardDrive, LoaderCircle, RefreshCw, ShieldAlert, ShieldCheck, XCircle } from "lucide-react";
 import { buttonClass, cardClass } from "@/components/ui";
 
@@ -55,16 +56,15 @@ export default function AdminInfrastructureCards({ authHeaders }: AdminInfrastru
   const loadStatus = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/admin/settings/infrastructure", {
-        headers: authHeaders,
-        credentials: "same-origin",
-        cache: "no-store",
-      });
-      if (!res.ok) {
+      let data: InfrastructureStatusPayload;
+      try {
+        data = await api.get<InfrastructureStatusPayload>("/api/v1/admin/settings/infrastructure", {
+          headers: authHeaders,
+        });
+      } catch {
         setUnavailable(true);
         return;
       }
-      const data = (await res.json()) as InfrastructureStatusPayload;
       if (!data?.storage || !data?.upload_scanner) {
         setUnavailable(true);
         return;
@@ -89,20 +89,27 @@ export default function AdminInfrastructureCards({ authHeaders }: AdminInfrastru
     setTestingStorage(true);
     setStorageProbe(null);
     try {
-      const res = await fetch("/api/v1/admin/settings/test-storage", {
-        method: "POST",
-        headers: { ...authHeaders, "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({}),
-      });
-      const payload = (await res.json().catch(() => ({}))) as Partial<ProbeResult> & { detail?: string };
+      let payload: Partial<ProbeResult> & { detail?: string };
+      try {
+        payload = await api.post("/api/v1/admin/settings/test-storage", {}, { headers: authHeaders });
+      } catch (e) {
+        if (e instanceof ApiError && e.kind === "network") {
+          setStorageProbe({ ok: false, detail: "خطای شبکه هنگام بررسی اتصال ذخیره‌سازی." });
+        } else {
+          const errPayload = (e instanceof ApiError ? e.payload : null) as Partial<ProbeResult> & { detail?: string } | null;
+          setStorageProbe({
+            ok: false,
+            detail: errPayload?.detail || "تست اتصال ذخیره‌سازی ناموفق بود.",
+            latency_ms: errPayload?.latency_ms,
+          });
+        }
+        return;
+      }
       setStorageProbe({
-        ok: res.ok && payload.ok === true,
-        detail: payload.detail || (res.ok ? "اتصال برقرار است." : "تست اتصال ذخیره‌سازی ناموفق بود."),
+        ok: payload.ok === true,
+        detail: payload.detail || "اتصال برقرار است.",
         latency_ms: payload.latency_ms,
       });
-    } catch {
-      setStorageProbe({ ok: false, detail: "خطای شبکه هنگام بررسی اتصال ذخیره‌سازی." });
     } finally {
       setTestingStorage(false);
     }
@@ -112,20 +119,27 @@ export default function AdminInfrastructureCards({ authHeaders }: AdminInfrastru
     setTestingClamAv(true);
     setClamAvProbe(null);
     try {
-      const res = await fetch("/api/v1/admin/settings/test-clamav", {
-        method: "POST",
-        headers: { ...authHeaders, "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({}),
-      });
-      const payload = (await res.json().catch(() => ({}))) as Partial<ProbeResult> & { detail?: string };
+      let payload: Partial<ProbeResult> & { detail?: string };
+      try {
+        payload = await api.post("/api/v1/admin/settings/test-clamav", {}, { headers: authHeaders });
+      } catch (e) {
+        if (e instanceof ApiError && e.kind === "network") {
+          setClamAvProbe({ ok: false, detail: "خطای شبکه هنگام ارسال PING به ClamAV." });
+        } else {
+          const errPayload = (e instanceof ApiError ? e.payload : null) as Partial<ProbeResult> & { detail?: string } | null;
+          setClamAvProbe({
+            ok: false,
+            detail: errPayload?.detail || "تست اتصال ClamAV ناموفق بود.",
+            latency_ms: errPayload?.latency_ms,
+          });
+        }
+        return;
+      }
       setClamAvProbe({
-        ok: res.ok && payload.ok === true,
-        detail: payload.detail || (res.ok ? "پاسخ PONG دریافت شد." : "تست اتصال ClamAV ناموفق بود."),
+        ok: payload.ok === true,
+        detail: payload.detail || "پاسخ PONG دریافت شد.",
         latency_ms: payload.latency_ms,
       });
-    } catch {
-      setClamAvProbe({ ok: false, detail: "خطای شبکه هنگام ارسال PING به ClamAV." });
     } finally {
       setTestingClamAv(false);
     }
