@@ -443,7 +443,7 @@ export default function AdminAppearancePanel({
                 <input
                   type="color"
                   aria-label="انتخابگر رنگ پس‌زمینه"
-                  value={normalizeHex(activePalette.background, "#f7f9f8")}
+                  value={normalizeHex(activePalette.background, editingMode === "dark" ? "#11152a" : "#f5f6fc")}
                   onChange={(e) => updateActivePalette({ background: e.target.value })}
                 />
                 <input
@@ -466,7 +466,7 @@ export default function AdminAppearancePanel({
                 <input
                   type="color"
                   aria-label="انتخابگر رنگ متن"
-                  value={normalizeHex(activePalette.foreground, "#202b35")}
+                  value={normalizeHex(activePalette.foreground, editingMode === "dark" ? "#eef0ff" : "#182033")}
                   onChange={(e) => updateActivePalette({ foreground: e.target.value })}
                 />
                 <input
