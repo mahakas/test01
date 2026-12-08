@@ -51,20 +51,51 @@ def upgrade() -> None:
             -- Event-trigger execution does not require client EXECUTE grants.
             -- Keep the trigger owned by its database owner, not callable as an RPC.
             IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
-                REVOKE EXECUTE ON FUNCTION public.rls_auto_enable()
-                    FROM PUBLIC, anon, authenticated, service_role;
+                REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC;
+                FOR role_name IN
+                    SELECT rolname
+                    FROM pg_catalog.pg_roles
+                    WHERE rolname IN ('anon', 'authenticated', 'service_role')
+                LOOP
+                    EXECUTE format(
+                        'REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM %I',
+                        role_name
+                    );
+                END LOOP;
             END IF;
 
             -- Prevent future objects created by the migration owner from being
-            -- exposed automatically. Guard role existence for portable CI runs.
-            IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'postgres') THEN
-                ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-                    REVOKE ALL ON TABLES FROM anon, authenticated;
-                ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-                    REVOKE ALL ON SEQUENCES FROM anon, authenticated;
-                ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-                    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon, authenticated, service_role;
-            END IF;
+            -- exposed automatically. current_user is the role running Alembic
+            -- (postgres in the hosted project; iran_tutor in isolated CI).
+            FOR role_name IN
+                SELECT rolname
+                FROM pg_catalog.pg_roles
+                WHERE rolname IN ('anon', 'authenticated')
+            LOOP
+                EXECUTE format(
+                    'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON TABLES FROM %I',
+                    current_user, role_name
+                );
+                EXECUTE format(
+                    'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON SEQUENCES FROM %I',
+                    current_user, role_name
+                );
+            END LOOP;
+
+            EXECUTE format(
+                'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC',
+                current_user
+            );
+            FOR role_name IN
+                SELECT rolname
+                FROM pg_catalog.pg_roles
+                WHERE rolname IN ('anon', 'authenticated', 'service_role')
+            LOOP
+                EXECUTE format(
+                    'ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM %I',
+                    current_user, role_name
+                );
+            END LOOP;
         END
         $migration$;
         """
