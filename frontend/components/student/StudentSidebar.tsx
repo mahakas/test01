@@ -54,6 +54,7 @@ export default function StudentSidebar(props: StudentSidebarProps) {
     sidebarOpen,
     setSidebarOpen,
     sidebarCloseRef,
+    sidebarRef,
     closeSidebar,
     resetChat,
     capabilityMenuEnabled,
