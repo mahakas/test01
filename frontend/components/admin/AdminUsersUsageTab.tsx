@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useState } from "react";
 import {
   BarChart3,
@@ -71,17 +72,18 @@ export default function AdminUsersUsageTab({
   const lockAdminPanel = onUnauthorized;
 
   const fetchPlansForSelect = useCallback(async () => {
-    const response = await fetch("/api/v1/admin/billing", {
-      cache: "no-store",
-      credentials: "same-origin",
-      headers: buildAuthHeaders(getActiveToken()),
-    });
-    if (response.status === 401 || response.status === 403) {
-      lockAdminPanel();
+    let payload: { plans?: PlanItem[] };
+    try {
+      payload = await api.get<{ plans?: PlanItem[] }>("/api/v1/admin/billing", {
+        headers: buildAuthHeaders(getActiveToken()),
+      });
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+        lockAdminPanel();
+        return;
+      }
       return;
     }
-    if (!response.ok) return;
-    const payload = (await response.json()) as { plans?: PlanItem[] };
     setPlans(payload.plans ?? []);
   }, [getActiveToken, lockAdminPanel]);
 
@@ -96,21 +98,19 @@ export default function AdminUsersUsageTab({
         const pVal = planFilter !== undefined ? planFilter : userPlanFilter;
         if (qVal.trim()) params.set("q", qVal.trim());
         if (pVal && pVal !== "all") params.set("plan", pVal);
-        const response = await fetch(`/api/v1/admin/users?${params.toString()}`, {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: buildAuthHeaders(token),
-        });
-        if (response.status === 401) {
-          lockAdminPanel();
-          return;
+        let payload: { summary?: AdminUsersSummary; users?: StudentUser[] };
+        try {
+          payload = await api.get(`/api/v1/admin/users?${params.toString()}`, {
+            headers: buildAuthHeaders(token),
+            fallbackMessage: "خطا در دریافت لیست کاربران",
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
+          }
+          throw e;
         }
-        const payload = (await response.json()) as {
-          summary?: AdminUsersSummary;
-          users?: StudentUser[];
-          detail?: string;
-        };
-        if (!response.ok) throw new Error(payload.detail ?? "خطا در دریافت لیست کاربران");
         if (payload.summary) setUsersSummary(payload.summary);
         if (payload.users) setUsers(payload.users);
       } catch (cause) {
@@ -129,17 +129,19 @@ export default function AdminUsersUsageTab({
       setUsageReportLoading(true);
       setUsageReportError("");
       try {
-        const response = await fetch(`/api/v1/admin/users/${userId}/usage?limit=100`, {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: buildAuthHeaders(token),
-        });
-        if (response.status === 401) {
-          lockAdminPanel();
-          return;
+        let payload: AdminUserUsageReport;
+        try {
+          payload = await api.get<AdminUserUsageReport>(`/api/v1/admin/users/${userId}/usage?limit=100`, {
+            headers: buildAuthHeaders(token),
+            fallbackMessage: "خطا در دریافت گزارش مصرف کاربر",
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
+          }
+          throw e;
         }
-        const payload = (await response.json()) as AdminUserUsageReport & { detail?: string };
-        if (!response.ok) throw new Error(payload.detail ?? "خطا در دریافت گزارش مصرف کاربر");
         setUsageReport(payload);
       } catch (cause) {
         setUsageReportError(cause instanceof Error ? cause.message : "خطا در دریافت گزارش مصرف");
@@ -184,17 +186,20 @@ export default function AdminUsersUsageTab({
       const token = getActiveToken();
       setUserSessionsLoading(true);
       try {
-        const res = await fetch(`/api/v1/admin/users/${userId}/sessions`, {
-          cache: "no-store",
-          credentials: "same-origin",
-          headers: buildAuthHeaders(token),
-        });
-        if (res.status === 401) {
-          lockAdminPanel();
+        let payload: { sessions?: AdminUserSessionRow[] };
+        try {
+          payload = await api.get<{ sessions?: AdminUserSessionRow[] }>(`/api/v1/admin/users/${userId}/sessions`, {
+            headers: buildAuthHeaders(token),
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) {
+            lockAdminPanel();
+            return;
+          }
+          setUserSessions([]);
           return;
         }
-        const payload = (await res.json()) as { sessions?: AdminUserSessionRow[] };
-        if (res.ok && payload.sessions) setUserSessions(payload.sessions);
+        if (payload.sessions) setUserSessions(payload.sessions);
       } catch {
         setUserSessions([]);
       } finally {
@@ -210,17 +215,20 @@ export default function AdminUsersUsageTab({
     setUserMessage("");
     setUserError("");
     try {
-      const res = await fetch(`/api/v1/admin/users/${userId}/revoke-sessions`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: buildAuthHeaders(token),
-      });
-      if (res.status === 401) {
-        lockAdminPanel();
-        return;
+      let payload: { revoked_count?: number };
+      try {
+        payload = await api.post<{ revoked_count?: number }>(
+          `/api/v1/admin/users/${userId}/revoke-sessions`,
+          undefined,
+          { headers: buildAuthHeaders(token), fallbackMessage: "بستن نشست‌های کاربر انجام نشد" },
+        );
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
-      const payload = (await res.json()) as { revoked_count?: number; detail?: string };
-      if (!res.ok) throw new Error(payload.detail ?? "بستن نشست‌های کاربر انجام نشد");
       setUserMessage(`${formatFaNumber(payload.revoked_count ?? 0)} نشست فعال کاربر با موفقیت لغو شد.`);
       await fetchUserSessions(userId);
     } catch (cause) {
@@ -263,18 +271,20 @@ export default function AdminUsersUsageTab({
       if (editUserDurationDays.trim() !== "") {
         body.duration_days = Number(editUserDurationDays);
       }
-      const response = await fetch(`/api/v1/admin/users/${editingUser.id}`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", ...buildAuthHeaders(token) },
-        body: JSON.stringify(body),
-      });
-      if (response.status === 401) {
-        lockAdminPanel();
-        return;
+      let payload: { user?: StudentUser };
+      try {
+        payload = await api.put<{ user?: StudentUser }>(`/api/v1/admin/users/${editingUser.id}`, body, {
+          headers: buildAuthHeaders(token),
+          fallbackMessage: "به‌روزرسانی کاربر انجام نشد",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          lockAdminPanel();
+          return;
+        }
+        throw e;
       }
-      const payload = (await response.json()) as { user?: StudentUser; detail?: string };
-      if (!response.ok || !payload.user) throw new Error(payload.detail ?? "به‌روزرسانی کاربر انجام نشد");
+      if (!payload.user) throw new Error("به‌روزرسانی کاربر انجام نشد");
       setUserMessage(`اطلاعات کاربر ${payload.user.phone_number} با موفقیت به‌روزرسانی شد.`);
       setEditingUser(payload.user);
       setEditUserAddTokens("");
