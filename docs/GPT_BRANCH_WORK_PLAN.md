@@ -283,3 +283,31 @@
 - Visual QA جدید: [run 48110655070](https://github.com/mahakas/test01/actions/runs/48110655070) روی SHA نهایی جاری؛ seed، build و start backend/frontend موفق‌اند، اما نصب Chromium هنوز در جریان است و تصاویر جدید هنوز تولید نشده‌اند. هیچ نتیجهٔ ناتمامی Pass اعلام نمی‌شود.
 - اجرای قبلی Visual QA روی commit `b7cd3a919e46ecde9fce42e96010cce23d8814b2` موفق بود، اما جایگزین QA تغییرات جدید نیست.
 - هیچ ادعایی مبنی بر تکمیل بازطراحی همهٔ ۵۲ صفحه یا تأیید کامل دسترس‌پذیری مطرح نیست؛ مرحلهٔ بعدی مهاجرت تدریجی صفحات به primitives مشترک و تست صفحه‌به‌صفحه است.
+
+## 13. نتایج Visual QA و اصلاح مسیر دریافت کتاب‌های آزمون — 2026-12-08
+
+### بازبینی artifact تصویری
+- اجرای Visual QA موفق: [run 48110655070](https://github.com/mahakas/test01/actions/runs/48110655070)، commit `088e3c04`.
+- artifact شامل **۱۶۰ تصویر** برای نقش‌ها/صفحات پوشش‌داده‌شده، دو حالت روشن/تاریک و دو viewport دسکتاپ/موبایل است.
+- diagnostics: صفر مورد horizontal overflow؛ ۸۰ تصویر روشن با accent/canvas صحیح (`#4f46e5` / `#f5f6fc`) و ۸۰ تصویر تاریک با (`#a5b4fc` / `#11152a`).
+- ۱۲ مورد پاسخ ناموفق API در diagnostics ثبت شد (در ۳ endpoint و تکرار در دو حالت رنگ و دو viewport):
+  1. `GET /api/v1/books` → 404 در صفحهٔ آزمون.
+  2. `GET /api/v1/admin/books/2/pages/1/image` → 404 در دادهٔ آزمایشی صفحهٔ کتاب.
+  3. `GET /api/v1/admin/providers/local-bge-readiness` → 500 در محیط Visual QA.
+- این موارد را از مشکلات بصری تفکیک می‌کنیم؛ Visual QA قبلی صرفاً screenshot/diagnostics داشت و به‌تنهایی تضمین سلامت تمام APIها نبود.
+
+### اصلاح آزمون‌ها
+- ریشهٔ 404 صفحهٔ آزمون مشخص شد: فرانت‌اند endpoint قدیمی `/api/v1/books` را بدون grade می‌خواند، درحالی‌که API رسمی کتاب‌ها `/api/v1/curriculum/books` است و `grade_number` اجباری دارد؛ شاخه/رشته/سال تحصیلی نیز باید با پروفایل تحصیلی دانش‌آموز هم‌خوان باشند.
+- Commit `b32fe8dd5a9966c8e800842ccf162f2d2a0b9084`: `ExamsWorkspace` اکنون ابتدا پروفایل تحصیلی را با `/api/v1/account/academic-profile` می‌خواند و سپس فقط با queryهای معتبر `/api/v1/curriculum/books` را فراخوانی می‌کند. در پروفایل ناقص، درخواست نامعتبر کتاب ارسال نمی‌شود و پیام راهنمای ثبت پایه نمایش داده می‌شود.
+- Commit `ec58de63d515c48f6c030e92c43bf1ae32fe8812`: دو تست برای ساخت query صحیح از پروفایل و جلوگیری از درخواست کتاب در پروفایل ناقص افزوده شد.
+- این تغییر روی شاخه `gpt` است؛ هیچ merge یا تغییر در `main` انجام نشده است.
+
+### اعتبارسنجی جاری
+- CI: [run 48124040008](https://github.com/mahakas/test01/actions/runs/48124040008) روی commit `b32fe8dd`؛ در زمان ثبت این یادداشت در حال اجرا بود.
+- Visual QA: [run 48124040166](https://github.com/mahakas/test01/actions/runs/48124040166) روی همان commit؛ در زمان ثبت این یادداشت در حال اجرا بود.
+- نتایج نهایی این دو اجرا باید پس از اتمام بررسی و در همین سند ثبت شوند.
+
+### کارهای باز مرتبط
+- endpoint readiness محلی BGE باید با traceback محیط Visual QA بررسی شود؛ readiness باید در نبود Python/model به‌صورت وضعیت `ready=false` و issues پاسخ دهد، نه 500.
+- seed تصویری باید فایل واقعی تصویر صفحه را در مسیر storage بسازد یا دادهٔ BookPage را به منبع موجود اشاره دهد؛ fixture نباید به مسیر تصویری غایب ارجاع دهد.
+- Visual QA باید پس از اصلاح این دو fixture دوباره اجرا شود و تعداد پاسخ‌های ناموفق API به صفر برسد؛ خطاهای واقعی نباید صرفاً از diagnostics حذف شوند.
