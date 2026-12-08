@@ -262,9 +262,14 @@
 - `frontend/app/tokens.css`: توکن‌های سطح، متن، رنگ کنش، سایه و focus ring با پالت جدید هم‌تراز شدند.
 - `frontend/app/darsyar-theme.css`: لایهٔ نهایی یکپارچه‌سازی سطوح روشن/تاریک و کاهش گرادیان‌های چندرنگ.
 - `frontend/app/globals.css` و `frontend/app/student-redesign.css`: fallbackهای hardcoded رنگ کنش با Indigo هم‌تراز شدند.
+- `frontend/components/AdminAppearancePanel.tsx` و `frontend/app/app/account/settings/appearance/page.tsx`: fallbackها و کنترل اصلاح خودکار کنتراست با پالت جدید هم‌تراز شدند.
+- `frontend/components/PublicLandingPage.tsx`: صفحهٔ عمومی از توکن‌های مشترک canvas، ink، card، line و accent استفاده می‌کند و fallback آبی مستقل ندارد.
+- `frontend/app/ds-components.css`: primitive مشترک دکمه با ارتفاع، فاصله، focus-visible و رفتار hover/active استاندارد شد.
+- `frontend/lib/preferences.ts`: focus ring به‌صورت پویا از رنگ accent انتخاب‌شدهٔ کاربر ساخته می‌شود؛ fallbackهای runtime نیز با Indigo هماهنگ شدند.
 - `frontend/tests/DesignSystem.test.tsx`: تست‌های قرارداد پالت، نسبت کنتراست و مهاجرت تنظیمات قدیمی/حفظ رنگ سفارشی اضافه شدند.
 
 ### وضعیت اعتبارسنجی
-- آخرین commit کد UI در زمان ثبت این بخش: `8aa20b77e452fb2243a4b11badb47b2b25f02a7e`.
-- اجرای CI و Visual QA برای تغییرات UI در GitHub Actions ثبت شده‌اند؛ نتیجهٔ نهایی برای SHA نهایی هنوز باید دریافت شود. اجرای قبلی Visual QA روی commit پیشین موفق بود، اما جایگزین QA تغییرات جدید نیست.
+- آخرین commit کد UI در زمان ثبت این بخش: `08bf2dc88fac35d78230ab7d2fbdeed192df0f33`.
+- اجرای CI: [run 48105726580](https://github.com/mahakas/test01/actions/runs/48105726580) و Visual QA: [run 48105726424](https://github.com/mahakas/test01/actions/runs/48105726424) روی SHA نهایی کد `08bf2dc88fac35d78230ab7d2fbdeed192df0f33` ایجاد شده‌اند؛ در زمان این ثبت هنوز pending بودند و هیچ نتیجه‌ای Pass اعلام نمی‌شود.
+- اجرای قبلی Visual QA روی commit `b7cd3a919e46ecde9fce42e96010cce23d8814b2` موفق بود، اما جایگزین QA تغییرات جدید نیست.
 - هیچ ادعایی مبنی بر تکمیل بازطراحی همهٔ ۵۲ صفحه یا تأیید کامل دسترس‌پذیری مطرح نیست؛ مرحلهٔ بعدی مهاجرت تدریجی صفحات به primitives مشترک و تست صفحه‌به‌صفحه است.
