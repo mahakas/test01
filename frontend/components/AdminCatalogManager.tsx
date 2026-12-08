@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { api, ApiError } from "@/lib/apiClient";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Archive,
@@ -198,9 +199,13 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
       const next: Record<string, { value: string; label: string }[]> = {};
       for (const from of froms) {
         try {
-          const res = await fetch(`/api/v1/admin/catalog/${from}?page_size=200`, { headers: authHeaders });
-          if (res.status === 401) return onUnauthorized();
-          const payload = (await res.json()) as ListResponse;
+          let payload: ListResponse;
+          try {
+            payload = await api.get(`/api/v1/admin/catalog/${from}?page_size=200`, { headers: authHeaders });
+          } catch (e) {
+            if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+            throw e;
+          }
           next[from] = (payload.items ?? []).map((item) => ({
             value: String(item.id),
             label:
@@ -224,11 +229,19 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
       if (kind === "special") params.set("catalog_view", "special");
       if (q.trim()) params.set("q", q.trim());
       Object.entries(filters).forEach(([k, v]) => v && params.set(k, v));
-      const res = await fetch(`/api/v1/admin/catalog/${apiEntity}?${params.toString()}`, { headers: authHeaders });
-      if (res.status === 401) return onUnauthorized();
-      const payload = (await res.json()) as ListResponse | { detail: string };
-      if (!res.ok || !("items" in payload)) {
-        setError(detail(payload, "بارگذاری فهرست ناموفق بود."));
+      let payload: ListResponse;
+      try {
+        payload = await api.get(`/api/v1/admin/catalog/${apiEntity}?${params.toString()}`, {
+          headers: authHeaders,
+          fallbackMessage: "بارگذاری فهرست ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+        setError(e instanceof Error ? e.message : "بارگذاری فهرست ناموفق بود.");
+        return;
+      }
+      if (!("items" in payload)) {
+        setError("بارگذاری فهرست ناموفق بود.");
         return;
       }
       setRows(payload.items);
@@ -302,15 +315,15 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
       const url = isCreate
         ? `/api/v1/admin/catalog/${apiEntity}`
         : `/api/v1/admin/catalog/${apiEntity}/${(editing as Row).id}`;
-      const res = await fetch(url, {
-        method: isCreate ? "POST" : "PATCH",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify(body),
-      });
-      if (res.status === 401) return onUnauthorized();
-      const payload = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(detail(payload, "ذخیره انجام نشد."));
+      try {
+        if (isCreate) {
+          await api.post(url, body, { headers: authHeaders, fallbackMessage: "ذخیره انجام نشد." });
+        } else {
+          await api.patch(url, body, { headers: authHeaders, fallbackMessage: "ذخیره انجام نشد." });
+        }
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+        setError(e instanceof Error ? e.message : "ذخیره انجام نشد.");
         return;
       }
       setEditing(null);
@@ -326,9 +339,16 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
   const askDelete = async (row: Row) => {
     setDeleting(row);
     try {
-      const res = await fetch(`/api/v1/admin/catalog/${apiEntity}/${row.id}/dependencies`, { headers: authHeaders });
-      if (res.status === 401) return onUnauthorized();
-      const payload = (await res.json()) as { dependencies: Record<string, number> };
+      let payload: { dependencies: Record<string, number> };
+      try {
+        payload = await api.get(`/api/v1/admin/catalog/${apiEntity}/${row.id}/dependencies`, {
+          headers: authHeaders,
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+        setDeps({});
+        return;
+      }
       setDeps(payload.dependencies ?? {});
     } catch {
       setDeps({});
@@ -339,11 +359,14 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
     if (!deleting || busy) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/v1/admin/catalog/${apiEntity}/${deleting.id}`, { method: "DELETE", headers: authHeaders });
-      if (res.status === 401) return onUnauthorized();
-      const payload = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(detail(payload, "حذف انجام نشد."));
+      try {
+        await api.delete(`/api/v1/admin/catalog/${apiEntity}/${deleting.id}`, undefined, {
+          headers: authHeaders,
+          fallbackMessage: "حذف انجام نشد.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+        setError(e instanceof Error ? e.message : "حذف انجام نشد.");
         setDeleting(null);
         return;
       }
@@ -361,14 +384,14 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
     );
     setBusy(true);
     try {
-      const res = await fetch(`/api/v1/admin/catalog/${apiEntity}/${row.id}/${archived ? "restore" : "archive"}`, {
-        method: "POST",
-        headers: authHeaders,
-      });
-      if (res.status === 401) return onUnauthorized();
-      if (!res.ok) {
-        const payload = await res.json().catch(() => null);
-        setError(detail(payload, "عملیات آرشیو انجام نشد."));
+      try {
+        await api.post(`/api/v1/admin/catalog/${apiEntity}/${row.id}/${archived ? "restore" : "archive"}`, undefined, {
+          headers: authHeaders,
+          fallbackMessage: "عملیات آرشیو انجام نشد.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+        setError(e instanceof Error ? e.message : "عملیات آرشیو انجام نشد.");
         return;
       }
       setNotice(archived ? "رکورد بازیابی شد." : "رکورد آرشیو/غیرفعال شد — انتخاب‌های جدید متوقف می‌شود و تاریخچه محفوظ می‌ماند.");
@@ -385,6 +408,8 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
     try {
       const form = new FormData();
       form.append("file", pdfFile);
+      // NOTE (BUG-API-01): FormData upload intentionally stays on raw fetch
+      // (apiRequest is JSON-only and must not set Content-Type on multipart bodies).
       const res = await fetch(`/api/v1/admin/catalog/editions/${row.id}/pdf`, {
         method: "POST",
         headers: authHeaders,
@@ -408,18 +433,20 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
     if (!yearCopySource || busy) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/v1/admin/catalog/academic-years/${row.id}/copy-structure`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...authHeaders },
-        body: JSON.stringify({ source_year_id: Number(yearCopySource) }),
-      });
-      if (res.status === 401) return onUnauthorized();
-      const payload = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(detail(payload, "کپی ساختار انجام نشد."));
+      let payload: { copied?: { program_availability?: number; links?: number } };
+      try {
+        payload = await api.post(`/api/v1/admin/catalog/academic-years/${row.id}/copy-structure`, {
+          source_year_id: Number(yearCopySource),
+        }, {
+          headers: authHeaders,
+          fallbackMessage: "کپی ساختار انجام نشد.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return onUnauthorized();
+        setError(e instanceof Error ? e.message : "کپی ساختار انجام نشد.");
         return;
       }
-      const stats = (payload as { copied?: { program_availability?: number; links?: number } }).copied;
+      const stats = payload.copied;
       setNotice(`کپی اولیه انجام شد: ${stats?.program_availability ?? 0} وضعیت اعتبار و ${stats?.links ?? 0} ارتباط کتاب. سال مبدأ دست‌نخورده ماند.`);
     } finally {
       setBusy(false);
