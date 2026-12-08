@@ -10,13 +10,13 @@
 
 The project was successfully restored and is now `ACTIVE_HEALTHY`. The connected database is **behind the current application migration chain** and is not ready for an application deployment using the current `gpt` branch.
 
-- Supabase migration registry: 6 entries.
+- Supabase migration registry: 6 entries (`enable_pgvector_and_trgm`, `apply_alembic_schema`, curriculum seed, auth/plans/usage, profile/preferences/storage/session, admin preferences/page original).
 - Current database Alembic revision: `b3c4d5e6f7a8`.
 - The current `gpt` branch contains many Alembic revisions after `b3c4d5e6f7a8`; the exact active head(s) are now printed and verified by the CI upgrade-path job (`alembic heads` / `alembic current`). A previous audit note naming `0a1b2c3d4e5f` as the head was stale and must not be used as the deployment target.
-- Current database: 41 public tables; several tables required by later application phases are absent.
+- Current database: 41 public tables; several core and later-phase tables required by the current application are absent. `ai_providers`, `feature_model_routes`, `ai_audit_logs`, `user_quotas`, `ai_credit_ledger`, `ai_credit_wallets`, `answer_verification_policies`, `agent_definitions`, `classrooms`, `parent_school_courses`, `extracted_formulas` and `learning_events` are missing.
 - All 41 public tables have RLS enabled.
 - Only 2 public RLS policies exist: public SELECT on `grades` and `majors`.
-- 0 users, 0 books, 0 book pages, 0 embeddings, 0 sessions, 0 payment transactions and 0 Storage objects were found.
+- 0 public users, 0 books, 0 book pages, 0 embeddings, 0 sessions, 0 payment transactions and 0 Storage objects were found. Existing rows are seed/configuration metadata (education catalog, plans, billing settings, catalog source and rights review).
 - Seed/configuration rows do exist and must be preserved: education catalog, plans, billing settings, catalog source metadata and source-rights review metadata.
 
 ## Important schema drift
@@ -37,6 +37,12 @@ The following application tables are absent from the connected database, althoug
 - `ai_credit_transactions`
 
 This is not a harmless warning: the current backend may query tables that do not yet exist in this Supabase database. The database must be upgraded through the reviewed Alembic chain before the current application can rely on it.
+
+## Extensions and Edge Functions
+
+- `vector` (pgvector) 0.8.2 is installed in schema `extensions`.
+- `pg_trgm`, `pgcrypto`, `pg_stat_statements` and `uuid-ossp` are installed.
+- No Supabase Edge Functions are currently deployed.
 
 ## RLS and grants
 
@@ -86,6 +92,14 @@ Database dumps do not include Storage object bytes. The current audit found zero
 4. Only after the backup is available and the upgrade-path test passes, apply the reviewed Alembic upgrade to this Supabase project.
 5. Verify the resulting Alembic revision, schema/model parity, critical indexes, RLS state, policies, and Supabase advisors.
 6. Do not grant client access to the 39 policy-less tables unless a specific application feature requires it and a table-specific ownership policy has been tested.
+
+## Migration workflow
+
+A guarded manual workflow is also available:
+
+`.github/workflows/supabase-apply-alembic-migrations.yml`
+
+It runs only on branch `gpt`, requires the `backup_confirmed=true` dispatch input, verifies the database is still at the audited starting revision `b3c4d5e6f7a8`, then applies `alembic upgrade head` and runs `alembic check`. It uses the same `SUPABASE_DB_URL` secret and converts the standard PostgreSQL URI to the async SQLAlchemy driver format. The CI path test from `b3c4d5e6f7a8` to the current branch head has passed in the isolated PostgreSQL job; the complete CI suite is tracked separately.
 
 ## Current status
 
