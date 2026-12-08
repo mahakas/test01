@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
+import { api, ApiError } from "@/lib/apiClient";
 import { buttonClass, cardClass } from "@/components/ui";
 
 type AdminParentSchoolOverview = {
@@ -144,8 +145,8 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
   const [safetyBusy, setSafetyBusy] = useState(false);
 
   const checkAuth = useCallback(
-    (res: Response) => {
-      if (res.status === 401 || res.status === 403) {
+    (e: unknown) => {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
         onUnauthorized?.();
         return false;
       }
@@ -159,23 +160,18 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
     setError(null);
     try {
       const qs = statusFilter !== "all" ? `?status=${encodeURIComponent(statusFilter)}` : "";
-      const [ovRes, cRes] = await Promise.all([
-        fetch("/api/v1/admin/parent-school/overview", {
-          headers: authHeaders,
-          credentials: "include",
-        }),
-        fetch(`/api/v1/admin/parent-school/courses${qs}`, {
-          headers: authHeaders,
-          credentials: "include",
-        }),
+      const [ovRes, cRes] = await Promise.allSettled([
+        api.get<AdminParentSchoolOverview>("/api/v1/admin/parent-school/overview", { headers: authHeaders }),
+        api.get<{ items?: AdminCourse[] }>(`/api/v1/admin/parent-school/courses${qs}`, { headers: authHeaders }),
       ]);
-      if (!checkAuth(ovRes) || !checkAuth(cRes)) return;
-      if (ovRes.ok) {
-        setOverview((await ovRes.json()) as AdminParentSchoolOverview);
+      for (const r of [ovRes, cRes]) {
+        if (r.status === "rejected" && !checkAuth(r.reason)) return;
       }
-      if (cRes.ok) {
-        const data = (await cRes.json()) as { items?: AdminCourse[] };
-        setCourses(data.items ?? []);
+      if (ovRes.status === "fulfilled") {
+        setOverview(ovRes.value);
+      }
+      if (cRes.status === "fulfilled") {
+        setCourses(cRes.value.items ?? []);
       } else {
         setError("بارگذاری فهرست دوره‌ها ناموفق بود.");
       }
@@ -189,15 +185,15 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
   const loadCourseLessons = useCallback(
     async (courseId: string) => {
       try {
-        const res = await fetch(
+        const data = await api.get<{ course: AdminCourse; lessons: AdminLesson[] }>(
           `/api/v1/admin/parent-school/courses/${encodeURIComponent(courseId)}`,
-          { headers: authHeaders, credentials: "include" },
+          { headers: authHeaders },
         );
-        if (!checkAuth(res) || !res.ok) return;
-        const data = (await res.json()) as { course: AdminCourse; lessons: AdminLesson[] };
         setSelectedCourse(data.course);
         setLessons(data.lessons ?? []);
-      } catch {
+      } catch (e) {
+        if (!checkAuth(e)) return;
+        if (e instanceof ApiError && e.status != null) return;
         setError("بارگذاری درس‌های دوره ناموفق بود.");
       }
     },
@@ -217,17 +213,17 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
   const handleSeedSamples = async () => {
     setMessage(null);
     setError(null);
-    const res = await fetch("/api/v1/admin/parent-school/seed-samples", {
-      method: "POST",
-      headers: authHeaders,
-      credentials: "include",
-    });
-    if (!checkAuth(res)) return;
-    if (!res.ok) {
-      setError("درج دوره‌های نمونه ناموفق بود.");
+    let data: { created_courses: number; created_lessons: number };
+    try {
+      data = await api.post("/api/v1/admin/parent-school/seed-samples", undefined, {
+        headers: authHeaders,
+        fallbackMessage: "درج دوره‌های نمونه ناموفق بود.",
+      });
+    } catch (e) {
+      if (!checkAuth(e)) return;
+      setError(e instanceof Error ? e.message : "درج دوره‌های نمونه ناموفق بود.");
       return;
     }
-    const data = (await res.json()) as { created_courses: number; created_lessons: number };
     setMessage(
       data.created_courses > 0
         ? `${data.created_courses} دوره نمونه و ${data.created_lessons} درس اضافه شد.`
@@ -240,32 +236,31 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
     e.preventDefault();
     setMessage(null);
     setError(null);
-    const res = await fetch("/api/v1/admin/parent-school/courses", {
-      method: "POST",
-      headers: { ...authHeaders, "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({
-        slug: slug.trim(),
-        title_fa: titleFa.trim(),
-        subtitle_fa: subtitleFa.trim() || null,
-        description_md: descriptionMd.trim(),
-        category,
-        age_group: ageGroup,
-        min_grade: Number(minGrade),
-        max_grade: Number(maxGrade),
-        estimated_minutes: Number(estimatedMinutes),
-        allowed_plans: allowedPlans,
-        status: courseStatus,
-        author_name: authorName.trim() || null,
-      }),
-    });
-    if (!checkAuth(res)) return;
-    if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { detail?: string };
-      setError(body.detail || "ایجاد دوره ناموفق بود.");
+    let created: { course: AdminCourse };
+    try {
+      created = await api.post(
+        "/api/v1/admin/parent-school/courses",
+        {
+          slug: slug.trim(),
+          title_fa: titleFa.trim(),
+          subtitle_fa: subtitleFa.trim() || null,
+          description_md: descriptionMd.trim(),
+          category,
+          age_group: ageGroup,
+          min_grade: Number(minGrade),
+          max_grade: Number(maxGrade),
+          estimated_minutes: Number(estimatedMinutes),
+          allowed_plans: allowedPlans,
+          status: courseStatus,
+          author_name: authorName.trim() || null,
+        },
+        { headers: authHeaders, fallbackMessage: "ایجاد دوره ناموفق بود." },
+      );
+    } catch (e) {
+      if (!checkAuth(e)) return;
+      setError(e instanceof Error ? e.message : "ایجاد دوره ناموفق بود.");
       return;
     }
-    const created = (await res.json()) as { course: AdminCourse };
     setSlug("");
     setTitleFa("");
     setSubtitleFa("");
@@ -281,38 +276,37 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
     nextStatus: "draft" | "published" | "archived",
   ) => {
     setMessage(null);
-    const res = await fetch(
-      `/api/v1/admin/parent-school/courses/${encodeURIComponent(courseId)}`,
-      {
-        method: "PATCH",
-        headers: { ...authHeaders, "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ status: nextStatus }),
-      },
-    );
-    if (!checkAuth(res)) return;
-    if (res.ok) {
-      setMessage(`وضعیت دوره به «${STATUS_BADGE[nextStatus]?.label || nextStatus}» تغییر یافت.`);
-      await loadData();
-      if (selectedCourse?.id === courseId) await loadCourseLessons(courseId);
+    try {
+      await api.patch(
+        `/api/v1/admin/parent-school/courses/${encodeURIComponent(courseId)}`,
+        { status: nextStatus },
+        { headers: authHeaders },
+      );
+    } catch (e) {
+      if (!checkAuth(e)) return;
+      return;
     }
+    setMessage(`وضعیت دوره به «${STATUS_BADGE[nextStatus]?.label || nextStatus}» تغییر یافت.`);
+    await loadData();
+    if (selectedCourse?.id === courseId) await loadCourseLessons(courseId);
   };
 
   const handleDeleteCourse = async (courseId: string) => {
     setMessage(null);
-    const res = await fetch(
-      `/api/v1/admin/parent-school/courses/${encodeURIComponent(courseId)}`,
-      { method: "DELETE", headers: authHeaders, credentials: "include" },
-    );
-    if (!checkAuth(res)) return;
-    if (res.ok) {
-      if (selectedCourse?.id === courseId) {
-        setSelectedCourse(null);
-        setLessons([]);
-      }
-      setMessage("دوره و درس‌های مرتبط با آن حذف شدند.");
-      await loadData();
+    try {
+      await api.delete(`/api/v1/admin/parent-school/courses/${encodeURIComponent(courseId)}`, undefined, {
+        headers: authHeaders,
+      });
+    } catch (e) {
+      if (!checkAuth(e)) return;
+      return;
     }
+    if (selectedCourse?.id === courseId) {
+      setSelectedCourse(null);
+      setLessons([]);
+    }
+    setMessage("دوره و درس‌های مرتبط با آن حذف شدند.");
+    await loadData();
   };
 
   const handleCreateLesson = async (e: React.FormEvent) => {
@@ -326,13 +320,10 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
       .filter(Boolean)
       .map((text, idx) => ({ id: `c${idx + 1}`, text }));
 
-    const res = await fetch(
-      `/api/v1/admin/parent-school/courses/${encodeURIComponent(selectedCourse.id)}/lessons`,
-      {
-        method: "POST",
-        headers: { ...authHeaders, "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
+    try {
+      await api.post(
+        `/api/v1/admin/parent-school/courses/${encodeURIComponent(selectedCourse.id)}/lessons`,
+        {
           title_fa: lessonTitle.trim(),
           content_type: lessonType,
           body_md: lessonBody,
@@ -345,13 +336,12 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
           sort_order: lessons.length + 1,
           is_preview: lessonIsPreview,
           is_published: true,
-        }),
-      },
-    );
-    if (!checkAuth(res)) return;
-    if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { detail?: string };
-      setError(body.detail || "افزودن درس ناموفق بود.");
+        },
+        { headers: authHeaders, fallbackMessage: "افزودن درس ناموفق بود." },
+      );
+    } catch (e) {
+      if (!checkAuth(e)) return;
+      setError(e instanceof Error ? e.message : "افزودن درس ناموفق بود.");
       return;
     }
     setLessonTitle("");
@@ -368,16 +358,17 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
 
   const handleDeleteLesson = async (lessonId: string) => {
     if (!selectedCourse) return;
-    const res = await fetch(
-      `/api/v1/admin/parent-school/lessons/${encodeURIComponent(lessonId)}`,
-      { method: "DELETE", headers: authHeaders, credentials: "include" },
-    );
-    if (!checkAuth(res)) return;
-    if (res.ok) {
-      setMessage("درس حذف شد.");
-      await loadCourseLessons(selectedCourse.id);
-      await loadData();
+    try {
+      await api.delete(`/api/v1/admin/parent-school/lessons/${encodeURIComponent(lessonId)}`, undefined, {
+        headers: authHeaders,
+      });
+    } catch (e) {
+      if (!checkAuth(e)) return;
+      return;
     }
+    setMessage("درس حذف شد.");
+    await loadCourseLessons(selectedCourse.id);
+    await loadData();
   };
 
   const handleRunSafetyTest = async (sample?: string) => {
@@ -386,15 +377,16 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
     setSafetyQuestion(q);
     setSafetyBusy(true);
     try {
-      const res = await fetch("/api/v1/admin/parent-school/advisor/safety-test", {
-        method: "POST",
-        headers: { ...authHeaders, "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ question: q }),
-      });
-      if (!checkAuth(res)) return;
-      if (res.ok) {
-        setSafetyResult((await res.json()) as SafetyTestResult);
+      try {
+        setSafetyResult(
+          await api.post<SafetyTestResult>(
+            "/api/v1/admin/parent-school/advisor/safety-test",
+            { question: q },
+            { headers: authHeaders },
+          ),
+        );
+      } catch (e) {
+        if (!checkAuth(e)) return;
       }
     } finally {
       setSafetyBusy(false);

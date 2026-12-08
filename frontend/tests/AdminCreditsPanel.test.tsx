@@ -4,11 +4,13 @@ import AdminCreditsPanel from "@/components/AdminCreditsPanel";
 import { ADMIN_NAV_CATEGORIES, ADMIN_TAB_KEYS } from "@/components/AdminSideNav";
 import { ADMIN_TAB_METADATA } from "@/components/adminTabMetadata";
 
-vi.mock("@/lib/apiClient", () => ({
-  ensureCsrfToken: vi.fn().mockResolvedValue("csrf-test"),
-  detailToMessage: (detail: unknown, fallback: string) =>
-    typeof detail === "string" ? detail : fallback,
-}));
+vi.mock("@/lib/apiClient", async (orig) => {
+  const actual = (await orig()) as Record<string, unknown>;
+  return {
+    ...actual,
+    ensureCsrfToken: async () => "csrf-test",
+  };
+});
 
 const MOCK_OVERVIEW = {
   window_days: 30,

@@ -14,7 +14,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
+import { api, ApiError } from "@/lib/apiClient";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -201,52 +201,40 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
   const [adjReason, setAdjReason] = useState("");
   const [adjIdem, setAdjIdem] = useState("");
 
-  const mutateHeaders = useCallback(async (): Promise<Record<string, string>> => {
-    const csrf = await ensureCsrfToken();
-    return {
-      "Content-Type": "application/json",
-      ...authHeaders,
-      ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-    };
-  }, [authHeaders]);
-
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [ovRes, prRes, waRes, lgRes] = await Promise.all([
-        fetch(`/api/v1/admin/credits/overview?days=${days}`, { headers: authHeaders }),
-        fetch("/api/v1/admin/credits/pricing", { headers: authHeaders }),
-        fetch(
+      const [ovRes, prRes, waRes, lgRes] = await Promise.allSettled([
+        api.get<PnlOverview>(`/api/v1/admin/credits/overview?days=${days}`, {
+          headers: authHeaders,
+          fallbackMessage: "دریافت گزارش مالی AI Credit ناموفق بود.",
+        }),
+        api.get<{ pricing?: PricingRow[]; rules?: ConversionRule[] }>("/api/v1/admin/credits/pricing", { headers: authHeaders }),
+        api.get<{ items?: WalletRow[] }>(
           `/api/v1/admin/credits/wallets${walletSearch.trim() ? `?q=${encodeURIComponent(walletSearch.trim())}` : ""}`,
           { headers: authHeaders }
         ),
-        fetch(
+        api.get<{ total?: number; items?: LedgerRow[] }>(
           `/api/v1/admin/credits/ledger?limit=80${ledgerTypeFilter ? `&entry_type=${encodeURIComponent(ledgerTypeFilter)}` : ""}`,
           { headers: authHeaders }
         ),
       ]);
-      if (
-        ovRes.status === 401 ||
-        ovRes.status === 403 ||
-        prRes.status === 401 ||
-        prRes.status === 403
-      ) {
-        onUnauthorized?.();
-        return;
+      for (const r of [ovRes, prRes]) {
+        if (
+          r.status === "rejected" &&
+          r.reason instanceof ApiError &&
+          (r.reason.status === 401 || r.reason.status === 403)
+        ) {
+          onUnauthorized?.();
+          return;
+        }
       }
-      if (!ovRes.ok) {
-        const b = await ovRes.json().catch(() => null);
-        throw new Error(detailToMessage(b?.detail, "دریافت گزارش مالی AI Credit ناموفق بود."));
-      }
-      const ovData = (await ovRes.json()) as PnlOverview;
-      setOverview(ovData);
+      if (ovRes.status === "rejected") throw ovRes.reason;
+      setOverview(ovRes.value);
 
-      if (prRes.ok) {
-        const prData = (await prRes.json()) as {
-          pricing?: PricingRow[];
-          rules?: ConversionRule[];
-        };
+      if (prRes.status === "fulfilled") {
+        const prData = prRes.value;
         setPricing(prData.pricing ?? []);
         const rList = prData.rules ?? [];
         setRules(rList);
@@ -259,14 +247,12 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
           setRMinCharge(String(defRule.min_charge_credits));
         }
       }
-      if (waRes.ok) {
-        const waData = (await waRes.json()) as { items?: WalletRow[] };
-        setWallets(waData.items ?? []);
+      if (waRes.status === "fulfilled") {
+        setWallets(waRes.value.items ?? []);
       }
-      if (lgRes.ok) {
-        const lgData = (await lgRes.json()) as { total?: number; items?: LedgerRow[] };
-        setLedger(lgData.items ?? []);
-        setLedgerTotal(Number(lgData.total ?? 0));
+      if (lgRes.status === "fulfilled") {
+        setLedger(lgRes.value.items ?? []);
+        setLedgerTotal(Number(lgRes.value.total ?? 0));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در بارگذاری کنسول AI Credit");
@@ -291,17 +277,11 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch("/api/v1/admin/credits/migrate-legacy", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ dry_run: dryRun }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "مهاجرت موجودی‌های قدیمی ناموفق بود."));
-      }
-      const summary = data as MigrationSummary;
+      const summary = await api.post<MigrationSummary>(
+        "/api/v1/admin/credits/migrate-legacy",
+        { dry_run: dryRun },
+        { headers: authHeaders, fallbackMessage: "مهاجرت موجودی‌های قدیمی ناموفق بود." }
+      );
       setMigrationPreview(summary);
       setNotice(
         dryRun
@@ -321,15 +301,11 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch("/api/v1/admin/credits/reconcile", {
-        method: "POST",
-        headers,
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "بررسی تطبیق دفترکل ناموفق بود."));
-      }
+      const data = await api.post<{ reconciliation_ok: boolean; checked_wallets: number; mismatch_count: number }>(
+        "/api/v1/admin/credits/reconcile",
+        undefined,
+        { headers: authHeaders, fallbackMessage: "بررسی تطبیق دفترکل ناموفق بود." }
+      );
       setNotice(
         data.reconciliation_ok
           ? `تطبیق دفترکل کامل است (${data.checked_wallets} کیف‌پول، ۰ مغایرت).`
@@ -353,16 +329,14 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
       const encodedKey = pKey
         .trim()
         .split("/")
         .map((seg) => encodeURIComponent(seg))
         .join("/");
-      const res = await fetch(`/api/v1/admin/credits/pricing/${encodedKey}`, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({
+      await api.put(
+        `/api/v1/admin/credits/pricing/${encodedKey}`,
+        {
           provider_type: pProvider.trim() || "*",
           display_name: pDisplay.trim(),
           input_usd_per_1m: Number.parseFloat(pInUsd) || 0,
@@ -371,12 +345,9 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
           image_usd_per_unit: Number.parseFloat(pImageUsd) || 0,
           usd_to_toman_rate: Number.parseInt(pFx, 10) || 70000,
           is_active: true,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "ذخیرهٔ قیمت مدل ناموفق بود."));
-      }
+        },
+        { headers: authHeaders, fallbackMessage: "ذخیرهٔ قیمت مدل ناموفق بود." }
+      );
       setNotice(`قیمت مدل «${pKey.trim()}» در کاتالوگ ذخیره شد.`);
       setPKey("");
       setPDisplay("");
@@ -392,19 +363,14 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
     setBusyAction(true);
     setError(null);
     try {
-      const headers = await mutateHeaders();
       const encodedKey = modelKey
         .split("/")
         .map((seg) => encodeURIComponent(seg))
         .join("/");
-      const res = await fetch(`/api/v1/admin/credits/pricing/${encodedKey}`, {
-        method: "DELETE",
-        headers,
+      await api.delete(`/api/v1/admin/credits/pricing/${encodedKey}`, undefined, {
+        headers: authHeaders,
+        fallbackMessage: "حذف قیمت مدل ناموفق بود.",
       });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "حذف قیمت مدل ناموفق بود."));
-      }
       setNotice(`مدل «${modelKey}» حذف شد.`);
       await loadAll();
     } catch (err) {
@@ -420,11 +386,9 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
-      const res = await fetch("/api/v1/admin/credits/rules/default", {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({
+      await api.put(
+        "/api/v1/admin/credits/rules/default",
+        {
           title: rules.find((r) => r.rule_code === "default")?.title ?? "قانون پایهٔ تبدیل AI Credit",
           credits_per_usd: Number.parseFloat(rCreditsPerUsd) || 1000,
           margin_multiplier: Number.parseFloat(rMargin) || 1.25,
@@ -432,12 +396,9 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
           legacy_tokens_per_credit: Number.parseFloat(rLegacyRatio) || 10,
           min_charge_credits: Number.parseInt(rMinCharge, 10) || 1,
           is_active: true,
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "به‌روزرسانی قانون تبدیل ناموفق بود."));
-      }
+        },
+        { headers: authHeaders, fallbackMessage: "به‌روزرسانی قانون تبدیل ناموفق بود." }
+      );
       setNotice("قانون پایهٔ تبدیل AI Credit ذخیره شد.");
       await loadAll();
     } catch (err) {
@@ -462,25 +423,17 @@ export default function AdminCreditsPanel({ authHeaders, onUnauthorized }: Props
     setError(null);
     setNotice(null);
     try {
-      const headers = await mutateHeaders();
       const key = adjIdem.trim() || `admin:${adjDir}:${adjUserId.trim()}:${Date.now()}`;
-      const res = await fetch(
+      const data = await api.post<{ wallet: { balance_credits: number } }>(
         `/api/v1/admin/credits/wallets/${encodeURIComponent(adjUserId.trim())}/adjust`,
         {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            direction: adjDir,
-            amount_credits: amt,
-            idempotency_key: key,
-            reason: adjReason.trim(),
-          }),
-        }
+          direction: adjDir,
+          amount_credits: amt,
+          idempotency_key: key,
+          reason: adjReason.trim(),
+        },
+        { headers: authHeaders, fallbackMessage: "تعدیل کیف‌پول ناموفق بود." }
       );
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(detailToMessage(data?.detail, "تعدیل کیف‌پول ناموفق بود."));
-      }
       setNotice(
         `ردیف ${adjDir === "credit" ? "شارژ" : "کسر"} ${amt} کردیت در دفترکل ثبت شد (موجودی جدید: ${data.wallet.balance_credits}).`
       );
