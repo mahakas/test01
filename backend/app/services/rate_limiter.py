@@ -26,6 +26,7 @@ import logging
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass
+from uuid import uuid4
 
 from fastapi import HTTPException
 
@@ -38,6 +39,35 @@ _redis_retry_after: float = 0.0  # monotonic timestamp of the next reconnect att
 REDIS_RETRY_COOLDOWN_SECONDS = 30.0
 _local_windows: dict[str, deque[float]] = defaultdict(deque)
 _local_lock = asyncio.Lock()
+
+# Atomic Redis sliding-window limiter. Redis server time avoids clock skew between
+# application workers; denied requests are not added to the sorted set.
+_REDIS_SLIDING_WINDOW_SCRIPT = """
+local key = KEYS[1]
+local window = tonumber(ARGV[1])
+local limit = tonumber(ARGV[2])
+local member = ARGV[3]
+local redis_time = redis.call('TIME')
+local now = tonumber(redis_time[1]) + (tonumber(redis_time[2]) / 1000000)
+local cutoff = now - window
+
+redis.call('ZREMRANGEBYSCORE', key, '-inf', cutoff)
+local count = redis.call('ZCARD', key)
+
+if count >= limit then
+  local oldest = redis.call('ZRANGE', key, 0, 0, 'WITHSCORES')
+  local retry_after = window
+  if oldest[2] then
+    retry_after = math.max(1, math.ceil(window - (now - tonumber(oldest[2]))))
+  end
+  redis.call('EXPIRE', key, math.ceil(window))
+  return {0, count, retry_after}
+end
+
+redis.call('ZADD', key, now, member)
+redis.call('EXPIRE', key, math.ceil(window))
+return {1, count + 1, 0}
+"""
 
 
 @dataclass(frozen=True)
@@ -134,14 +164,21 @@ async def check_rate_limit(
 
     key = _bucket_key(identity, bucket)
     try:
-        async with client.pipeline(transaction=True) as pipe:
-            pipe.incr(key)
-            pipe.expire(key, window_seconds, nx=True)
-            count, _ = await pipe.execute()
-        ttl = await client.ttl(key)
-        if int(count) > limit:
-            return RateLimitDecision(False, limit, 0, max(1, int(ttl or window_seconds)))
-        return RateLimitDecision(True, limit, max(0, limit - int(count)), 0)
+        result = await client.eval(
+            _REDIS_SLIDING_WINDOW_SCRIPT,
+            1,
+            key,
+            int(window_seconds),
+            int(limit),
+            uuid4().hex,
+        )
+        allowed, count, retry_after = (int(value) for value in result)
+        return RateLimitDecision(
+            allowed=allowed == 1,
+            limit=limit,
+            remaining=max(0, limit - count),
+            retry_after_seconds=max(0, retry_after),
+        )
     except Exception as error:  # noqa: BLE001 - fail closed (auth) or fall back per policy
         global _redis_retry_after
         _redis_retry_after = time.monotonic() + REDIS_RETRY_COOLDOWN_SECONDS
