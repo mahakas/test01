@@ -12,7 +12,7 @@ The project was successfully restored and is now `ACTIVE_HEALTHY`. The connected
 
 - Supabase migration registry: 6 entries.
 - Current database Alembic revision: `b3c4d5e6f7a8`.
-- Current repository migration head file: `0a1b2c3d4e5f` (Phase 14 operations indexes).
+- The current `gpt` branch contains many Alembic revisions after `b3c4d5e6f7a8`; the exact active head(s) are now printed and verified by the CI upgrade-path job (`alembic heads` / `alembic current`). A previous audit note naming `0a1b2c3d4e5f` as the head was stale and must not be used as the deployment target.
 - Current database: 41 public tables; several tables required by later application phases are absent.
 - All 41 public tables have RLS enabled.
 - Only 2 public RLS policies exist: public SELECT on `grades` and `majors`.
@@ -23,6 +23,11 @@ The project was successfully restored and is now `ACTIVE_HEALTHY`. The connected
 
 The following application tables are absent from the connected database, although they are part of the current application schema/migration chain:
 
+- `ai_providers`
+- `feature_model_routes`
+- `ai_audit_logs`
+- `user_quotas`
+- `ai_credit_ledger` / `ai_credit_wallets`
 - `answer_verification_policies`
 - `agent_definitions`
 - `classrooms`
@@ -38,7 +43,7 @@ This is not a harmless warning: the current backend may query tables that do not
 - All 41 public tables have RLS enabled.
 - Only `grades` and `majors` have policies, each allowing SELECT for `anon` and `authenticated`.
 - The other 39 tables have no policies. With RLS enabled, the Data API denies access by default; this is fail-closed, not evidence of public data exposure.
-- `anon` and `authenticated` have broad SQL table grants on public tables. RLS currently blocks access where no policy exists. Before exposing any table through the Data API, define narrowly scoped policies and review grants. The application backend currently uses a privileged database connection; do not add client policies merely to silence the linter.
+- `anon` and `authenticated` have broad SQL table grants on public tables. RLS currently blocks access where no policy exists. Before exposing any table through the Data API, define narrowly scoped policies and review grants. The frontend does not depend on `@supabase/supabase-js`; application data access is server-side through SQLAlchemy and `DATABASE_URL`. Verify the configured database role in the deployment environment before production. Do not add client policies merely to silence the linter.
 
 ## Security findings
 
@@ -76,7 +81,7 @@ Database dumps do not include Storage object bytes. The current audit found zero
 ## Safe next sequence
 
 1. Configure the two GitHub Actions secrets and run the encrypted backup workflow.
-2. Add a CI migration-upgrade test that starts at `b3c4d5e6f7a8`, preserves the existing seed/configuration rows, and upgrades to the current Alembic head.
+2. A CI migration-upgrade test has been added: it starts at `b3c4d5e6f7a8`, upgrades to the current Alembic head, prints the active head/current revision, and runs `alembic check`. Its result is pending.
 3. Review any migration that changes or drops existing data/constraints; correct migration drift in code first.
 4. Only after the backup is available and the upgrade-path test passes, apply the reviewed Alembic upgrade to this Supabase project.
 5. Verify the resulting Alembic revision, schema/model parity, critical indexes, RLS state, policies, and Supabase advisors.
