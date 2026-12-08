@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
+import { api } from "@/lib/apiClient";
 import { BookOpen, BookText, Layers, LoaderCircle, RotateCw, Sparkles } from "lucide-react";
 import { toPersianDigits, type BookListItem } from "@/lib/phase5";
 
@@ -91,13 +92,9 @@ export default function BookGradePicker({ value, onChange, onSelectionChange }: 
       }
       controller = new AbortController();
       try {
-        const response = await fetch(`/api/v1/curriculum/branches?grade_number=${grade}`, {
-          cache: "no-store",
-          credentials: "same-origin",
+        const data = await api.get<BranchOption[]>(`/api/v1/curriculum/branches?grade_number=${grade}`, {
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error("شاخه‌های تحصیلی دریافت نشد");
-        const data = (await response.json()) as BranchOption[];
         if (cancelled) return;
         setBranches(data);
         setBranchCode((current) =>
@@ -132,16 +129,10 @@ export default function BookGradePicker({ value, onChange, onSelectionChange }: 
       }
       controller = new AbortController();
       try {
-        const response = await fetch(
+        const data = await api.get<FieldOption[]>(
           `/api/v1/curriculum/fields?branch_code=${encodeURIComponent(branchCode)}`,
-          {
-            cache: "no-store",
-            credentials: "same-origin",
-            signal: controller.signal,
-          }
+          { signal: controller.signal },
         );
-        if (!response.ok) throw new Error("رشته‌های تحصیلی دریافت نشد");
-        const data = (await response.json()) as FieldOption[];
         if (cancelled) return;
         setFields(data);
         setFieldCode((current) => (data.some((item) => item.code === current) ? current : ""));
@@ -180,13 +171,9 @@ export default function BookGradePicker({ value, onChange, onSelectionChange }: 
       setBooksLoading(true);
       setBooksError(null);
       try {
-        const response = await fetch(`/api/v1/curriculum/books?${query.toString()}`, {
-          cache: "no-store",
-          credentials: "same-origin",
+        const data = await api.get<BookListItem[]>(`/api/v1/curriculum/books?${query.toString()}`, {
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error("کتاب‌های این انتخاب دریافت نشد");
-        const data = (await response.json()) as BookListItem[];
         if (cancelled) return;
         setBooks(data.filter((book) => book.status === "ready" || book.status === "done" || !book.status));
       } catch (error: unknown) {

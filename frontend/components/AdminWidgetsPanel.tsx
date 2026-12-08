@@ -12,7 +12,7 @@ import {
   Save,
   Unlock,
 } from "lucide-react";
-import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
+import { api, ApiError } from "@/lib/apiClient";
 import type {  AdminWidgetDefinition,
   AdminWidgetPreviewItem,
   AdminWidgetsPayload,
@@ -85,21 +85,28 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/admin/widgets", {
-        headers: authHeaders,
-        credentials: "same-origin",
-        cache: "no-store",
-      });
-      if (res.status === 401) {
-        onUnauthorized();
+      let data: AdminWidgetsPayload;
+      try {
+        data = await api.get<AdminWidgetsPayload>("/api/v1/admin/widgets", {
+          headers: authHeaders,
+          fallbackMessage: "بارگذاری فهرست ویجت‌ها ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        if (e instanceof ApiError && e.kind === "network") {
+          setError("خطای شبکه هنگام دریافت تنظیمات ویجت‌ها.");
+          return;
+        }
+        setError(e instanceof Error ? e.message : "بارگذاری فهرست ویجت‌ها ناموفق بود.");
         return;
       }
-      const body = await res.json().catch(() => null);
-      if (!res.ok || !body || !Array.isArray((body as AdminWidgetsPayload).widgets)) {
-        setError(detailToMessage(body, "بارگذاری فهرست ویجت‌ها ناموفق بود."));
+      if (!Array.isArray(data.widgets)) {
+        setError("بارگذاری فهرست ویجت‌ها ناموفق بود.");
         return;
       }
-      const data = body as AdminWidgetsPayload;
       setPayload(data);
       const nextDrafts: Record<string, WidgetDraft> = {};
       for (const w of data.widgets) {
@@ -125,21 +132,25 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
     setError(null);
     try {
       const qs = new URLSearchParams({ preview_role: previewRole, preview_plan: previewPlan });
-      const res = await fetch(`/api/v1/admin/widgets?${qs.toString()}`, {
-        headers: authHeaders,
-        credentials: "same-origin",
-        cache: "no-store",
-      });
-      if (res.status === 401) {
-        onUnauthorized();
+      let body: AdminWidgetsPayload;
+      try {
+        body = await api.get<AdminWidgetsPayload>(`/api/v1/admin/widgets?${qs.toString()}`, {
+          headers: authHeaders,
+          fallbackMessage: "دریافت پیش‌نمایش نقش ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
+        if (e instanceof ApiError && e.kind === "network") {
+          setError("خطای شبکه هنگام دریافت پیش‌نمایش ساختار نقش.");
+          return;
+        }
+        setError(e instanceof Error ? e.message : "دریافت پیش‌نمایش نقش ناموفق بود.");
         return;
       }
-      const body = await res.json().catch(() => null);
-      if (!res.ok || !body) {
-        setError(detailToMessage(body, "دریافت پیش‌نمایش نقش ناموفق بود."));
-        return;
-      }
-      setPreviewItems((body as AdminWidgetsPayload).preview ?? []);
+      setPreviewItems(body.preview ?? []);
     } catch {
       setError("خطای شبکه هنگام دریافت پیش‌نمایش ساختار نقش.");
     } finally {
@@ -176,18 +187,9 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
       return copy;
     });
     try {
-      const headers: Record<string, string> = {
-        ...authHeaders,
-        "Content-Type": "application/json",
-      };
-      const csrf = await ensureCsrfToken().catch(() => null);
-      if (csrf) headers["X-CSRF-Token"] = csrf;
-
-      const res = await fetch(`/api/v1/admin/widgets/${encodeURIComponent(key)}`, {
-        method: "PUT",
-        headers,
-        credentials: "same-origin",
-        body: JSON.stringify({
+      let body: { widget?: AdminWidgetDefinition };
+      try {
+        body = await api.put(`/api/v1/admin/widgets/${encodeURIComponent(key)}`, {
           title_fa: draft.title_fa.trim(),
           is_enabled: draft.is_enabled,
           is_pinned: draft.is_pinned,
@@ -197,21 +199,36 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
           required_capability: draft.required_capability || null,
           allowed_roles: draft.allowed_roles,
           allowed_plans: draft.allowed_plans,
-        }),
-      });
-      if (res.status === 401) {
-        onUnauthorized();
-        return;
-      }
-      const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.widget) {
+        }, {
+          headers: authHeaders,
+          fallbackMessage: "ذخیرهٔ تنظیمات ویجت ناموفق بود.",
+        });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          onUnauthorized();
+          return;
+        }
         setFeedbackByKey((prev) => ({
           ...prev,
-          [key]: { ok: false, text: detailToMessage(body, "ذخیرهٔ تنظیمات ویجت ناموفق بود.") },
+          [key]: {
+            ok: false,
+            text: e instanceof ApiError && e.kind === "network"
+              ? "خطای شبکه هنگام ذخیرهٔ ویجت."
+              : e instanceof Error
+                ? e.message
+                : "ذخیرهٔ تنظیمات ویجت ناموفق بود.",
+          },
         }));
         return;
       }
-      const updated = body.widget as AdminWidgetDefinition;
+      if (!body?.widget) {
+        setFeedbackByKey((prev) => ({
+          ...prev,
+          [key]: { ok: false, text: "ذخیرهٔ تنظیمات ویجت ناموفق بود." },
+        }));
+        return;
+      }
+      const updated = body.widget;
       setPayload((prev) => {
         if (!prev) return prev;
         const nextList = prev.widgets
