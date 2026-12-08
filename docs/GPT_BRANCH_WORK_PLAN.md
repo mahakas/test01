@@ -269,12 +269,17 @@
 - `frontend/app/interface-redesign.css`: کنترل‌ها و layout دو بخش والدین با توکن‌های مشترک سطح، کادر، فاصله و focus تعریف شدند.
 - `frontend/components/ParentSchoolWorkspace.tsx`: fallbackهای قدیمی آبی/خاکستری و رنگ‌های hardcoded برای حالت‌های هشدار/موفقیت به توکن‌های معنایی تبدیل شدند.
 - `frontend/lib/preferences.ts`: focus ring به‌صورت پویا از رنگ accent انتخاب‌شدهٔ کاربر ساخته می‌شود؛ fallbackهای runtime نیز با Indigo هماهنگ شدند.
+- `backend/app/services/account_service.py`: defaultهای سمت سرور به Indigo تغییر کردند؛ normalize فقط پالت‌های دقیقاً برابر با defaultهای قدیمی را در حالت خواندن مهاجرت می‌دهد و در حالت strict انتخاب صریح کاربر را حفظ می‌کند.
+- `frontend/lib/preferences.ts`: مهاجرت سمت کلاینت اکنون پالت قدیمی Backend (`#177e77` / `#f7f9f8`) را نیز تشخیص می‌دهد؛ داده‌های سفارشی تغییر نمی‌کنند.
+- `frontend/components/ExamsWorkspace.tsx`, `ExamRunner.tsx` و `frontend/app/globals.css`: رنگ آبی hardcoded و borderهای سیاه/شفاف به توکن‌های semantic تبدیل شدند.
+- `frontend/e2e/visual-qa.spec.ts`: diagnostics اکنون رنگ accent و canvas واقعی، URL پاسخ‌های HTTP ناموفق و requestهای fail شده را ثبت می‌کند؛ برای پالت پیش‌فرض نیز assertion دارد.
 - `frontend/tests/DesignSystem.test.tsx`: تست‌های قرارداد پالت، نسبت کنتراست و مهاجرت تنظیمات قدیمی/حفظ رنگ سفارشی اضافه شدند.
 
 ### وضعیت اعتبارسنجی
-- آخرین commit کد UI در زمان ثبت این بخش: `0a77349d083f0c6b6c879874fdc04b18d6a487da`.
+- آخرین commit کد UI در زمان ثبت این بخش: `088e3c0480ae34dcaaa3b3c9f21926526ceefefc`.
 - اجرای اولیهٔ CI روی SHA `e3dce5a1d0386df62efff058f710918b3f446e97` پنج شکست تست داشت: سه تست ParentPortal به‌دلیل fixture ناقص preferences و دو تست ParentSchool به‌دلیل mock نشدن Next Router. این نقص در تست‌ها اصلاح شد؛ رفتار runtime برای پنهان‌کردن خطا تغییر داده نشد.
-- اجرای جدید CI: [run 48107086985](https://github.com/mahakas/test01/actions/runs/48107086985) روی SHA `0a77349d083f0c6b6c879874fdc04b18d6a487da`: Frontend lint موفق، **۶۳ فایل تست و ۳۸۴ تست موفق**، و Next.js production build موفق است. آزمون migration از revision Supabase و privilege boundary نیز موفق شده‌اند؛ fresh migration/schema check و backend suite هنوز در جریان‌اند.
-- Visual QA: [run 48107086993](https://github.com/mahakas/test01/actions/runs/48107086993) روی همان SHA در جریان است؛ fixture seed و build موفق شده‌اند، اما capture تصاویر و تحلیل diagnostics هنوز نتیجهٔ نهایی ندارند. هیچ نتیجهٔ ناتمامی Pass اعلام نمی‌شود.
+- اجرای CI پس از هم‌راستاسازی defaultهای Backend: [run 48110655039](https://github.com/mahakas/test01/actions/runs/48110655039) روی SHA `088e3c0480ae34dcaaa3b3c9f21926526ceefefc`: Frontend lint، **۶۳ فایل تست و ۳۸۷ تست** و Next.js production build موفق‌اند. Migration روی PostgreSQL تازه، ارتقا از revision Supabase، privilege boundary و ORM schema check نیز موفق‌اند؛ backend suite هنوز در جریان است.
+- اجرای Visual QA پیشین [run 48107086993](https://github.com/mahakas/test01/actions/runs/48107086993) شامل ۱۶۰ تصویر و ۱۸ تست موفق بود، اما تصاویر نشان دادند defaultهای قدیمی Backend هنوز accent روشن را سبز نگه می‌دارند؛ این ریشه در run بعدی اصلاح شد.
+- Visual QA جدید: [run 48110655070](https://github.com/mahakas/test01/actions/runs/48110655070) روی SHA نهایی جاری؛ seed، build و start backend/frontend موفق‌اند، اما نصب Chromium هنوز در جریان است و تصاویر جدید هنوز تولید نشده‌اند. هیچ نتیجهٔ ناتمامی Pass اعلام نمی‌شود.
 - اجرای قبلی Visual QA روی commit `b7cd3a919e46ecde9fce42e96010cce23d8814b2` موفق بود، اما جایگزین QA تغییرات جدید نیست.
 - هیچ ادعایی مبنی بر تکمیل بازطراحی همهٔ ۵۲ صفحه یا تأیید کامل دسترس‌پذیری مطرح نیست؛ مرحلهٔ بعدی مهاجرت تدریجی صفحات به primitives مشترک و تست صفحه‌به‌صفحه است.
