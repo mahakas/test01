@@ -92,7 +92,7 @@
 | شدت | Medium (مدیریت خطای ناهماهنگ 401/timeout) |
 | فایل | فهرست در `NEW_FULL_PROJECT_AUDIT.md` §۱.۳ (DUP-05) |
 | شرح | مدیریت `onUnauthorized` سراسری فقط برای مصرف‌کنندگان `apiClient` یکنواخت است |
-| راه‌حل/وضعیت | 🟡 IN PROGRESS — **گام‌های ۱ تا ۷ انجام شده‌اند:** در مجموع ۱۲۹ فراخوانی خام در ۲۱ پنل/ناحیه به `api.*` مهاجرت کرده‌اند؛ CSRF، dedupe درخواست‌های تغییردهنده، طبقه‌بندی خطا و رفتار 401/403 با حفظ پیام‌ها و رفتارهای قبلی یکپارچه شده است. گیت‌های Frontend روی آخرین CI سبز هستند. درخواست‌های ورود/ثبت‌نام/خروج که semantics متفاوت احراز هویت دارند عمداً جدا نگه داشته شده‌اند. **باقی‌مانده:** شمارش مجدد raw fetchهای باقی‌مانده، تعیین موارد ضروری/غیرضروری و مهاجرت فقط با تست قرارداد هر صفحه. |
+| راه‌حل/وضعیت | 🟡 IN PROGRESS — **گام‌های ۱ تا ۷ انجام شده‌اند:** در مجموع ۱۲۹ فراخوانی خام در ۲۱ پنل/ناحیه به `api.*` مهاجرت کرده‌اند؛ علاوه بر آن، hook مربوط به Admin Books نیز با نسخهٔ `apiClient` همگام شد؛ CSRF، dedupe درخواست‌های تغییردهنده، طبقه‌بندی خطا و رفتار 401/403 با حفظ پیام‌ها و رفتارهای قبلی یکپارچه شده است. گیت‌های Frontend روی آخرین CI سبز هستند. درخواست‌های ورود/ثبت‌نام/خروج که semantics متفاوت احراز هویت دارند عمداً جدا نگه داشته شده‌اند. **باقی‌مانده:** شمارش مجدد raw fetchهای باقی‌مانده، تعیین موارد ضروری/غیرضروری و مهاجرت فقط با تست قرارداد هر صفحه. |
 
 ### بررسی‌های سالم (بدون اشکال باز)
 - امنیت/دسترسی/نشست/CSRF/IDOR: ✅ (پوشش تستی کامل — `SECURITY_AUDIT.md`)
@@ -109,6 +109,26 @@
 | اصلاح | در حالت `textbook_strict` و وجود `book_id`، اجرا نشدن اعتبارسنجی اکنون با HTTP 503 و `Retry-After: 5` fail-closed می‌شود. همچنین متن پاسخ از نظر ارجاع صریح به شماره صفحه با citations تحویلی تطبیق داده می‌شود؛ صفحه ساختگی با 422 رد می‌شود. |
 | تست | `backend/tests/test_grounding_guard_fail_closed.py`: خطای اعتبارسنجی، رفتار legacy در non-strict، رد صفحه ساختگی و پذیرش صفحه معتبر. |
 | وضعیت | 🟡 پیاده‌سازی روی شاخه `gpt`؛ تأیید نهایی منوط به CI روی SHA جاری است. |
+
+### `BUG-RATE-01` — Redis rate limiter used fixed windows instead of the documented sliding window
+
+| Field | Value |
+|---|---|
+| Severity | **High** for authentication/OTP abuse controls |
+| Cause | Redis implementation used `INCR + EXPIRE NX`, allowing a burst across the key-expiry boundary even though the in-process fallback used a sliding window. |
+| Fix | Replaced the Redis counter with an atomic Lua sorted-set sliding window using Redis server time. Denied requests are not added to the window; expired hits are pruned atomically. |
+| Tests | Real Redis integration test exercises a boundary burst and expiry; in-memory shared-worker and cooldown tests use the same contract. |
+| Status | 🟡 Implemented on `gpt`; awaiting current CI. |
+
+### `BUG-RATE-02` — fail-open rate-limit mode was not prohibited in production
+
+| Field | Value |
+|---|---|
+| Severity | **High** for authentication abuse resistance |
+| Cause | The production startup guard required Redis and enabled rate limiting but did not reject `RATE_LIMIT_FAILURE_MODE=fail_open`. Unknown mode strings also behaved like fail-open. |
+| Fix | Production now requires exactly `fail_closed`; only the explicit `fail_open` value relaxes a caller's fail-closed policy. Unknown values default to fail-closed. |
+| Tests | Production guard rejects fail-open; a regression test verifies unknown values remain fail-closed. |
+| Status | 🟡 Implemented on `gpt`; awaiting current CI. |
 
 ## C. خلاصه
 | شناسه | شدت | وضعیت |
