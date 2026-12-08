@@ -684,7 +684,9 @@ export default function ParentSchoolWorkspace() {
                 <Award size={14} /> دوره‌های تکمیل‌شده
               </div>
               <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>
-                {summary?.courses_completed ?? 0} / {summary?.courses_published ?? courses.length}
+                <bdi dir="ltr">
+                  {summary?.courses_completed ?? 0} / {summary?.courses_published ?? courses.length}
+                </bdi>
               </div>
             </div>
             <div className={cardClass("account")} style={{ padding: 14 }}>
