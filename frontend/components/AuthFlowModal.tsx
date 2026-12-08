@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { apiRequest, describeApiError, rememberCsrfToken } from "@/lib/apiClient";
 import type { StudentUser } from "@/lib/types";
+import { buttonClass, cx } from "@/components/ui";
 
 export type AuthMode = "login" | "register" | "recover" | "code";
 type Step = "identity" | "otp" | "password";
@@ -427,7 +428,7 @@ export default function AuthFlowModal({
               <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
               مرا روی این دستگاه به خاطر بسپار
             </label>
-            <button className="primary-button modal-submit" type="submit" disabled={busy}>
+            <button className={cx(buttonClass("primary"), "modal-submit")} type="submit" disabled={busy}>
               {busy ? <LoaderCircle className="spin" size={17} /> : <LockKeyhole size={17} />}
               ورود به حساب
             </button>
@@ -474,7 +475,7 @@ export default function AuthFlowModal({
                 />
               </label>
             )}
-            <button className="primary-button modal-submit" type="submit" disabled={busy}>
+            <button className={cx(buttonClass("primary"), "modal-submit")} type="submit" disabled={busy}>
               {busy ? <LoaderCircle className="spin" size={17} /> : <Send size={17} />}
               ارسال کد تأیید
             </button>
@@ -494,7 +495,7 @@ export default function AuthFlowModal({
                     کد تأیید شما: <strong dir="ltr">{demoCode}</strong>
                   </span>
                 </div>
-                <button type="button" className="outline-button" onClick={() => setOtpCode(demoCode)}>
+                <button type="button" className={buttonClass("outline")} onClick={() => setOtpCode(demoCode)}>
                   درج خودکار کد
                 </button>
               </div>
@@ -514,7 +515,7 @@ export default function AuthFlowModal({
                 required
               />
             </label>
-            <button className="primary-button modal-submit" type="submit" disabled={busy}>
+            <button className={cx(buttonClass("primary"), "modal-submit")} type="submit" disabled={busy}>
               {busy ? <LoaderCircle className="spin" size={17} /> : <Check size={17} />}
               تأیید کد
             </button>
@@ -578,7 +579,7 @@ export default function AuthFlowModal({
                 required
               />
             </label>
-            <button className="primary-button modal-submit" type="submit" disabled={busy}>
+            <button className={cx(buttonClass("primary"), "modal-submit")} type="submit" disabled={busy}>
               {busy ? <LoaderCircle className="spin" size={17} /> : <ShieldCheck size={17} />}
               {mode === "register" ? "تکمیل ثبت‌نام" : "ثبت رمز عبور جدید"}
             </button>

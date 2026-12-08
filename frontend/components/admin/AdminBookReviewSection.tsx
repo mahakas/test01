@@ -15,6 +15,7 @@ import {
 import DiffViewer from "@/components/DiffViewer";
 import { statusLabel, type NormalizedBbox } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
+import { buttonClass, cx } from "@/components/ui";
 
 function formatBbox(bbox: NormalizedBbox | null | undefined): string {
   if (!bbox) return "بدون مختصات PDF";
@@ -327,7 +328,7 @@ export default function AdminBookReviewSection({
                           )}
                           <button
                             type="button"
-                            className="outline-button"
+                            className={buttonClass("outline")}
                             onClick={() => setShowReviewDiff((prev) => !prev)}
                           >
                             {showReviewDiff ? "بستن Diff" : "نمایش Diff"}
@@ -385,7 +386,7 @@ export default function AdminBookReviewSection({
                         </div>
                       )}
 
-                      <button className="primary-button admin-submit" type="submit" disabled={savingPage}>
+                      <button className={cx(buttonClass("primary"), "admin-submit")} type="submit" disabled={savingPage}>
                         {savingPage ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}
                         ذخیره و تأیید نهایی صفحه
                       </button>
@@ -423,7 +424,7 @@ export default function AdminBookReviewSection({
                           )}
                           <button
                             type="button"
-                            className="outline-button danger"
+                            className={cx(buttonClass("outline"), "danger")}
                             disabled={savingPage}
                             onClick={() => void handleFlagPage(book.id, selectedPage.pdf_page_index)}
                           >
@@ -460,7 +461,7 @@ export default function AdminBookReviewSection({
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                         <button
                           type="button"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           disabled={artifactsLoading}
                           onClick={() => void loadBookArtifacts(book.id, selectedPage.pdf_page_index)}
                         >
@@ -469,7 +470,7 @@ export default function AdminBookReviewSection({
                         </button>
                         <button
                           type="button"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           disabled={artifactsExtracting}
                           onClick={() => void handleExtractBookArtifacts(book.id, selectedPage.pdf_page_index)}
                         >

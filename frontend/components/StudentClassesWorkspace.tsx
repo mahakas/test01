@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, ClipboardList, KeyRound, Send, Users } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
+import { buttonClass } from "@/components/ui";
 
 type JoinedRoom = {
   id: string;
@@ -89,7 +90,7 @@ export default function StudentClassesWorkspace() {
       <div className="account-card" style={{ textAlign: "center", padding: 32 }}>
         <Users size={28} style={{ margin: "0 auto 12px" }} />
         <h2>کلاس‌های من</h2>
-        <button type="button" className="primary-button" onClick={() => openLoginModal()}>
+        <button type="button" className={buttonClass("primary")} onClick={() => openLoginModal()}>
           ورود به حساب
         </button>
       </div>
@@ -143,7 +144,7 @@ export default function StudentClassesWorkspace() {
             required
             style={{ width: 200, padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
           />
-          <button type="submit" className="primary-button">
+          <button type="submit" className={buttonClass("primary")}>
             <KeyRound size={14} /> پیوستن به کلاس
           </button>
         </form>
@@ -175,7 +176,7 @@ export default function StudentClassesWorkspace() {
               <button
                 key={r.id}
                 type="button"
-                className={r.id === selectedId ? "primary-button" : "outline-button"}
+                className={r.id === selectedId ? buttonClass("primary") : buttonClass("outline")}
                 onClick={() => setSelectedId(r.id)}
               >
                 {r.title} {r.teacher_name ? `— ${r.teacher_name}` : ""}
@@ -222,7 +223,7 @@ export default function StudentClassesWorkspace() {
                         <div>
                           <button
                             type="button"
-                            className="primary-button"
+                            className={buttonClass("primary")}
                             onClick={() => void handleSubmit(a.id)}
                           >
                             <Send size={14} /> {sub ? "به‌روزرسانی پاسخ" : "ارسال پاسخ"}

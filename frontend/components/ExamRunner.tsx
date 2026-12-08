@@ -17,13 +17,13 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import MathContent from "@/components/MathContent";
-import type {
-  Exam,
+import type {  Exam,
   ExamAnswerValue,
   ExamQuestion,
   ExamQuestionType,
   ExamReport,
 } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 type Props = {
   exam: Exam;
@@ -230,7 +230,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
             <b>کارنامهٔ آزمون</b>
             <span>{exam.title}</span>
           </div>
-          <button className="quiet-button" onClick={onExit}>بازگشت به کلاس</button>
+          <button className={buttonClass("quiet")} onClick={onExit}>بازگشت به کلاس</button>
         </header>
         <section className="report-wrap">
           <div className="report-hero">
@@ -278,17 +278,17 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
           ) : null}
           <div className="report-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginInlineStart: 18 }}>
             {report.wrong > 0 || report.unanswered > 0 || partialCount > 0 ? (
-              <Link className="primary-button" href="/app/mistakes" style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
+              <Link className={buttonClass("primary")} href="/app/mistakes" style={{ display: "inline-flex", gap: 6, alignItems: "center", textDecoration: "none" }}>
                 <ClipboardList size={16} /> مرور اشتباهات در بانک اشتباهات
               </Link>
             ) : null}
             {onStartNewExam ? (
-              <button className="outline-button" onClick={onStartNewExam} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <button className={buttonClass("outline")} onClick={onStartNewExam} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                 <RefreshCw size={16} /> تمرین دوباره
               </button>
             ) : null}
             <Link
-              className="outline-button"
+              className={buttonClass("outline")}
               href={
                 reviewSourcePage != null
                   ? `/app/study/${exam.book_id}?page=${reviewSourcePage}`
@@ -683,7 +683,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
           )}
           <div className="exam-bottom-actions">
             <button
-              className="outline-button"
+              className={buttonClass("outline")}
               disabled={index === 0 || busy}
               onClick={() => setIndex((value) => Math.max(0, value - 1))}
             >
@@ -691,7 +691,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
             </button>
             {index < exam.questions.length - 1 ? (
               <button
-                className="primary-button"
+                className={buttonClass("primary")}
                 disabled={busy}
                 onClick={() => setIndex((value) => Math.min(exam.questions.length - 1, value + 1))}
               >
@@ -699,7 +699,7 @@ export default function ExamRunner({ exam, authHeaders, onExit, onStartNewExam }
               </button>
             ) : (
               <button
-                className="primary-button"
+                className={buttonClass("primary")}
                 disabled={busy}
                 onClick={() => void submit()}
               >

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
 import { isSafeHttpUrl } from "@/lib/adminCatalog";
+import { buttonClass } from "@/components/ui";
 
 type ImportRunRow = {
   id: number;
@@ -389,13 +390,13 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
   return (
     <main className="admin-main admin-education-page" dir="rtl">
       <div className="admin-education-breadcrumb">
-        <Link href="/admin/education" className="outline-button">
+        <Link href="/admin/education" className={buttonClass("outline")}>
           <ArrowRight size={14} /> بازگشت به فهرست مدیریت آموزشی
         </Link>
-        <Link href="/admin/education/textbooks" className="outline-button">
+        <Link href="/admin/education/textbooks" className={buttonClass("outline")}>
           کتاب‌های درسی
         </Link>
-        <Link href="/admin/education/validity" className="outline-button">
+        <Link href="/admin/education/validity" className={buttonClass("outline")}>
           وضعیت اعتبار رشته‌ها
         </Link>
       </div>
@@ -424,7 +425,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
                 aria-label="کد سال تحصیلی"
               />
             </label>
-            <button type="button" className="outline-button" onClick={() => void refresh()} disabled={loading}>
+            <button type="button" className={buttonClass("outline")} onClick={() => void refresh()} disabled={loading}>
               <RefreshCw size={14} className={loading ? "spin" : ""} /> بروزرسانی
             </button>
           </div>
@@ -538,28 +539,28 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "18px" }}>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   onClick={() => void downloadTemplate("json", "all")}
                 >
                   <Download size={14} /> دانلود قالب کامل JSON
                 </button>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   onClick={() => void downloadTemplate("json", "missing_only")}
                 >
                   <Download size={14} /> دانلود JSON موارد ناقص
                 </button>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   onClick={() => void downloadTemplate("csv", "textbooks")}
                 >
                   <FileSpreadsheet size={14} /> دانلود CSV کتاب‌ها (Excel)
                 </button>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   onClick={() => void downloadTemplate("csv", "programs")}
                 >
                   <FileSpreadsheet size={14} /> دانلود CSV رشته‌ها (Excel)
@@ -638,7 +639,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
                           href={portal.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           title={portal.scope}
                         >
                           {portal.title} <ExternalLink size={12} />
@@ -678,7 +679,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
             <option value="csv_programs">CSV وضعیت اعتبار رشته‌ها (۴۴ فنی + ۷۴ کاردانش)</option>
           </select>
 
-          <label className="outline-button" style={{ cursor: "pointer" }}>
+          <label className={buttonClass("outline")} style={{ cursor: "pointer" }}>
             <Upload size={14} /> انتخاب فایل JSON/CSV
             <input
               type="file"
@@ -722,7 +723,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
         <div style={{ display: "flex", gap: "8px", marginTop: "10px", flexWrap: "wrap" }}>
           <button
             type="button"
-            className="outline-button"
+            className={buttonClass("outline")}
             disabled={importing || !importText.trim()}
             onClick={() => void runImport(true)}
           >
@@ -731,7 +732,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
           </button>
           <button
             type="button"
-            className="primary-button"
+            className={buttonClass("primary")}
             disabled={importing || !importText.trim()}
             onClick={() => void runImport(false)}
           >

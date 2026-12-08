@@ -28,8 +28,7 @@ import {
   resolveEffectiveColorMode,
   THEME_PRESETS,
 } from "@/lib/preferences";
-import type {
-  AppearanceModePalette,
+import type {  AppearanceModePalette,
   ColorMode,
   FontFamilyChoice,
   ReduceMotionMode,
@@ -37,6 +36,7 @@ import type {
   UserPreferences,
   VisualStyle,
 } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 export type AdminPreferencesPatch = Partial<{
   general: Partial<UserPreferences["general"]>;
@@ -210,7 +210,7 @@ export default function AdminAppearancePanel({
             {saving && <LoaderCircle className="spin" size={16} aria-label="در حال ذخیره" />}
             <button
               type="button"
-              className="outline-button"
+              className={buttonClass("outline")}
               disabled={saving}
               onClick={() => void handleReset()}
             >
@@ -524,7 +524,7 @@ export default function AdminAppearancePanel({
               <span>
                 کنتراست فعلی ({computedPreview.ratio.toFixed(1)}:1) کمتر از استاندارد WCAG AA (4.5:1) است و ممکن است خوانایی متن کاهش یابد.
               </span>
-              <button type="button" className="outline-button" onClick={handleAutoFixContrast}>
+              <button type="button" className={buttonClass("outline")} onClick={handleAutoFixContrast}>
                 اصلاح خودکار کنتراست
               </button>
             </div>

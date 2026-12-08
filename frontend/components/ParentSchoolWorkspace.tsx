@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
 import NotificationBell from "@/components/NotificationBell";
+import { buttonClass } from "@/components/ui";
 
 type CourseItem = {
   id: string;
@@ -605,13 +606,13 @@ export default function ParentSchoolWorkspace() {
           </p>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-          <Link href="/app/parent" className="outline-button">
+          <Link href="/app/parent" className={buttonClass("outline")}>
             <ArrowRight size={15} /> بازگشت به پنل والد
           </Link>
           {isGuardianAllowed ? (
             <button
               type="button"
-              className="primary-button"
+              className={buttonClass("primary")}
               onClick={() => setShowAdvisor((prev) => !prev)}
             >
               <Bot size={15} /> {showAdvisor ? "بستن مشاور والدین" : "مشاور هوشمند والدین"}
@@ -631,7 +632,7 @@ export default function ParentSchoolWorkspace() {
           <p style={{ opacity: 0.78, marginBottom: 16 }}>
             برای مطالعهٔ دوره‌های تربیتی، ثبت پیشرفت و گفتگو با مشاور هوشمند والدین وارد حساب والد خود شوید.
           </p>
-          <button type="button" className="primary-button" onClick={() => openLoginModal()}>
+          <button type="button" className={buttonClass("primary")} onClick={() => openLoginModal()}>
             <LogIn size={15} /> ورود به حساب والد
           </button>
         </div>
@@ -642,10 +643,10 @@ export default function ParentSchoolWorkspace() {
             مدرسه والدین و مشاور اختصاصی خانواده تنها برای حساب‌های با نقش <strong>والد / ولی</strong> در دسترس است.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            <Link href="/app" className="primary-button">
+            <Link href="/app" className={buttonClass("primary")}>
               <ArrowRight size={15} /> بازگشت به فضای مطالعه
             </Link>
-            <Link href="/app/notifications" className="outline-button">
+            <Link href="/app/notifications" className={buttonClass("outline")}>
               <Bell size={15} /> مرکز اعلان‌ها
             </Link>
           </div>
@@ -772,7 +773,7 @@ export default function ParentSchoolWorkspace() {
                   <button
                     key={chip}
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     style={{ fontSize: 12, padding: "6px 10px" }}
                     onClick={() => void handleAskAdvisor(chip)}
                     disabled={advisorSending}
@@ -914,7 +915,7 @@ export default function ParentSchoolWorkspace() {
                 />
                 <button
                   type="submit"
-                  className="primary-button"
+                  className={buttonClass("primary")}
                   disabled={advisorSending || advisorInput.trim().length < 3}
                 >
                   <Send size={15} /> {advisorSending ? "در حال بررسی…" : "ارسال"}
@@ -945,7 +946,7 @@ export default function ParentSchoolWorkspace() {
                 <div>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     style={{ marginBottom: 8, fontSize: 12 }}
                     onClick={() => {
                       setSelectedCourse(null);
@@ -1061,7 +1062,7 @@ export default function ParentSchoolWorkspace() {
                           "برای مطالعهٔ این درس، ارتقای بستهٔ اشتراک لازم است."}
                       </p>
                       <div>
-                        <Link href="/app/account/upgrade" className="primary-button">
+                        <Link href="/app/account/upgrade" className={buttonClass("primary")}>
                           مشاهده و ارتقای بسته‌های اشتراک
                         </Link>
                       </div>
@@ -1130,7 +1131,7 @@ export default function ParentSchoolWorkspace() {
                             href={activeLesson.media_url as string}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="outline-button"
+                            className={buttonClass("outline")}
                             style={{ fontSize: 12 }}
                           >
                             پخش / مشاهده
@@ -1160,7 +1161,7 @@ export default function ParentSchoolWorkspace() {
                           </span>
                           <Link
                             href={activeLesson.attachment_url as string}
-                            className="outline-button"
+                            className={buttonClass("outline")}
                             style={{ fontSize: 12 }}
                           >
                             <Download size={14} /> باز کردن فایل
@@ -1275,7 +1276,7 @@ export default function ParentSchoolWorkspace() {
                           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                             <button
                               type="button"
-                              className="primary-button"
+                              className={buttonClass("primary")}
                               onClick={() => void handleSubmitQuiz()}
                               disabled={submittingQuiz}
                             >
@@ -1342,7 +1343,7 @@ export default function ParentSchoolWorkspace() {
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                         <button
                           type="button"
-                          className="primary-button"
+                          className={buttonClass("primary")}
                           disabled={savingProgress}
                           onClick={() => void handleSaveProgress("completed")}
                         >
@@ -1350,7 +1351,7 @@ export default function ParentSchoolWorkspace() {
                         </button>
                         <button
                           type="button"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           disabled={savingProgress}
                           onClick={() => void handleSaveProgress("in_progress")}
                         >
@@ -1358,7 +1359,7 @@ export default function ParentSchoolWorkspace() {
                         </button>
                         <button
                           type="button"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           onClick={() => setShowAdvisor(true)}
                         >
                           <Bot size={15} /> سؤال از مشاور دربارهٔ این درس
@@ -1545,7 +1546,7 @@ export default function ParentSchoolWorkspace() {
                         </div>
                         <button
                           type="button"
-                          className={course.has_access ? "primary-button" : "outline-button"}
+                          className={course.has_access ? buttonClass("primary") : buttonClass("outline")}
                           onClick={() => void openCourse(course.id)}
                         >
                           {!course.has_access

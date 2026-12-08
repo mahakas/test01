@@ -200,3 +200,24 @@ describe("Control height & typography scale (BUG-UI-04 / BUG-UI-05 guards)", () 
     }
   });
 });
+
+describe("BUG-UI-07 guard — button family uses the shared primitive", () => {
+  it("no raw variant-button className left in components/app (outside components/ui)", () => {
+    const roots = ["components", "app"];
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = `${dir}/${e.name}`;
+        if (e.isDirectory()) {
+          if (p === "components/ui") continue;
+          walk(p);
+        } else if (e.name.endsWith(".tsx")) {
+          const src = fs.readFileSync(p, "utf8");
+          if (/className="[^"]*(primary|outline|quiet|danger)-button/.test(src)) offenders.push(p);
+        }
+      }
+    };
+    for (const r of roots) walk(r);
+    expect(offenders).toEqual([]);
+  });
+});

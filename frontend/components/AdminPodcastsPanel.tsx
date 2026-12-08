@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoaderCircle, Mic, RefreshCw } from "lucide-react";
+import { buttonClass } from "@/components/ui";
 
 /**
  * Phase 06 admin view over the existing podcast admin endpoints
@@ -177,7 +178,7 @@ export default function AdminPodcastsPanel({
             </p>
           </div>
           <div className="report-head-actions">
-            <button type="button" className="outline-button" disabled={loading} onClick={() => void load()}>
+            <button type="button" className={buttonClass("outline")} disabled={loading} onClick={() => void load()}>
               <RefreshCw size={14} className={loading ? "spin" : ""} /> بروزرسانی
             </button>
           </div>

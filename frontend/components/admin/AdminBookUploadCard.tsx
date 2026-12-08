@@ -3,6 +3,7 @@
 import { CheckCircle2, Database, FileUp, Globe, LoaderCircle, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import { CLIENT_FORMAT_LABELS } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
+import { buttonClass, cx } from "@/components/ui";
 
 export default function AdminBookUploadCard({ state }: { state: AdminBooksState }) {
   const {
@@ -217,7 +218,7 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
                   <span>{uploadMessage}</span>
                 </div>
               )}
-              <button className="primary-button admin-submit" type="submit" disabled={submitting}>
+              <button className={cx(buttonClass("primary"), "admin-submit")} type="submit" disabled={submitting}>
                 {submitting ? <LoaderCircle className="spin" size={17} /> : <Sparkles size={17} />}
                 آپلود و شروع پردازش
               </button>
@@ -244,7 +245,7 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
                 </label>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   disabled={urlImporting || !importUrl.trim()}
                   onClick={() => void handleImportFromUrl()}
                 >
@@ -271,7 +272,7 @@ export default function AdminBookUploadCard({ state }: { state: AdminBooksState 
               />
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={catalogSubmitting}
                 onClick={() => void handleImportCurriculumCatalog()}
                 style={{ marginTop: 10 }}

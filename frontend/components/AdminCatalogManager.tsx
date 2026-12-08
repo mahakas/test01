@@ -25,6 +25,7 @@ import {
   type AdminCatalogEntityConfig,
   type AdminCatalogField,
 } from "@/lib/adminCatalog";
+import { buttonClass, cx } from "@/components/ui";
 
 type Row = Record<string, unknown>;
 
@@ -436,14 +437,14 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
         </div>
         <div className="report-head-actions">
           {VERIFICATION_TOOLBAR_ENTITIES.has(config.entity) && (
-            <Link href="/admin/education/verification" className="outline-button">
+            <Link href="/admin/education/verification" className={buttonClass("outline")}>
               <ShieldCheck size={14} /> راستی‌آزمایی و ورود رسمی
             </Link>
           )}
-          <button type="button" className="outline-button" onClick={() => void load()} disabled={loading}>
+          <button type="button" className={buttonClass("outline")} onClick={() => void load()} disabled={loading}>
             <RefreshCw size={14} /> بروزرسانی
           </button>
-          <button type="button" className="primary-button" onClick={openCreate}>
+          <button type="button" className={buttonClass("primary")} onClick={openCreate}>
             <Plus size={15} /> افزودن
           </button>
         </div>
@@ -561,7 +562,7 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
       )}
 
       <div className="admin-catalog-pagination">
-        <button type="button" className="outline-button" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>
+        <button type="button" className={buttonClass("outline")} onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>
           قبلی
         </button>
         <span>
@@ -569,7 +570,7 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
         </span>
         <button
           type="button"
-          className="outline-button"
+          className={buttonClass("outline")}
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           disabled={page >= totalPages}
         >
@@ -637,10 +638,10 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
               </div>
             )}
             <div className="admin-catalog-modal-actions">
-              <button type="button" className="primary-button" onClick={() => void submit()} disabled={busy}>
+              <button type="button" className={buttonClass("primary")} onClick={() => void submit()} disabled={busy}>
                 {busy ? <LoaderCircle className="spin" size={15} /> : null} ذخیره
               </button>
-              <button type="button" className="outline-button" onClick={() => setEditing(null)}>
+              <button type="button" className={buttonClass("outline")} onClick={() => setEditing(null)}>
                 انصراف
               </button>
             </div>
@@ -670,10 +671,10 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
               </ul>
             )}
             <div className="admin-catalog-modal-actions">
-              <button type="button" className="primary-button danger" onClick={() => void confirmDelete()} disabled={busy}>
+              <button type="button" className={cx(buttonClass("primary"), "danger")} onClick={() => void confirmDelete()} disabled={busy}>
                 حذف دائمی
               </button>
-              <button type="button" className="outline-button" onClick={() => setDeleting(null)}>
+              <button type="button" className={buttonClass("outline")} onClick={() => setDeleting(null)}>
                 انصراف و آرشیو به‌جای حذف
               </button>
             </div>
@@ -690,10 +691,10 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
               انتشار خودکار حفظ می‌شود: PDF ذخیره و SHA256 ثبت می‌گردد اما وضعیت ready فقط توسط خط پردازش تنظیم می‌شود.
             </p>
             <div className="admin-catalog-modal-actions">
-              <button type="button" className="primary-button" onClick={() => void uploadPdf(editing)} disabled={busy || !pdfFile}>
+              <button type="button" className={buttonClass("primary")} onClick={() => void uploadPdf(editing)} disabled={busy || !pdfFile}>
                 <FileUp size={15} /> بارگذاری
               </button>
-              <button type="button" className="outline-button" onClick={() => setPdfFile(null)}>
+              <button type="button" className={buttonClass("outline")} onClick={() => setPdfFile(null)}>
                 انصراف
               </button>
             </div>
@@ -722,10 +723,10 @@ export default function AdminCatalogManager({ kind, authHeaders, onUnauthorized 
               وضعیت اعتبار رشته‌ها و ارتباط کتاب‌ها کپی می‌شود؛ رکوردهای سال مبدأ هیچ تغییری نمی‌کنند و کپی تکراری ایجاد نمی‌شود.
             </p>
             <div className="admin-catalog-modal-actions">
-              <button type="button" className="primary-button" onClick={() => void copyYear(editing)} disabled={busy || !yearCopySource}>
+              <button type="button" className={buttonClass("primary")} onClick={() => void copyYear(editing)} disabled={busy || !yearCopySource}>
                 کپی ساختار
               </button>
-              <button type="button" className="outline-button" onClick={() => setYearCopySource("")}>
+              <button type="button" className={buttonClass("outline")} onClick={() => setYearCopySource("")}>
                 انصراف
               </button>
             </div>

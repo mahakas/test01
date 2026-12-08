@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { buttonClass, cx } from "@/components/ui";
 
 const ADMIN_TOKEN_STORAGE_KEY = "iran_tutor_admin_token";
 
@@ -231,7 +232,7 @@ export default function AdminGate({
                 </div>
               </label>
               {error && <div className="inline-error">{error}</div>}
-              <button className="primary-button admin-submit" type="submit" disabled={busy}>
+              <button className={cx(buttonClass("primary"), "admin-submit")} type="submit" disabled={busy}>
                 {busy ? <LoaderCircle size={17} className="spin" /> : <LockKeyhole size={17} />}
                 ورود به پنل مدیریت
               </button>

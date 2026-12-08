@@ -23,14 +23,14 @@ import {
   resolveEffectiveColorMode,
   THEME_PRESETS,
 } from "@/lib/preferences";
-import type {
-  AppearanceModePalette,
+import type {  AppearanceModePalette,
   ColorMode,
   FontFamilyChoice,
   ReduceMotionMode,
   ThemePresetId,
   VisualStyle,
 } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 export default function AppearanceSettingsPage() {
   const { preferences, systemIsDark, updatePreferences, resetPreferences } = useAppContext();
@@ -188,7 +188,7 @@ export default function AppearanceSettingsPage() {
               {saving && <LoaderCircle className="spin" size={16} />}
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={saving}
                 onClick={() => void handleReset()}
               >
@@ -497,7 +497,7 @@ export default function AppearanceSettingsPage() {
                 </span>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   onClick={handleAutoFixContrast}
                 >
                   {lang === "en" ? "Auto-fix Contrast" : "اصلاح خودکار"}

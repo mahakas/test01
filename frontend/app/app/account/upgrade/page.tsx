@@ -18,12 +18,12 @@ import {
 import AccountShell from "@/components/AccountShell";
 import { useAppContext } from "@/components/AppProvider";
 import { formatBytes, formatDateTime, formatNumber } from "@/lib/i18n";
-import type {
-  PaymentTransactionItem,
+import type {  PaymentTransactionItem,
   PublicPlansPayload,
   StudentUser,
   TokenUsageLogItem,
 } from "@/lib/types";
+import { buttonClass, cx } from "@/components/ui";
 
 function actionLabel(action: string, lang: "fa" | "en"): string {
   if (lang === "en") {
@@ -498,7 +498,7 @@ export default function UpgradePlanPage() {
                   </ul>
                   <button
                     type="button"
-                    className="primary-button plan-buy-btn"
+                    className={cx(buttonClass("primary"), "plan-buy-btn")}
                     disabled={checkoutCode !== null}
                     onClick={() => void handleCheckout(plan.code)}
                   >

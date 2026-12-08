@@ -22,6 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 import AdminInfrastructureCards from "@/components/AdminInfrastructureCards";
+import { buttonClass } from "@/components/ui";
 
 export type RuntimeConfigValues = {
   demo_mode: boolean;
@@ -710,7 +711,7 @@ export default function AdminIntegrationsPanel({
                 </label>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   disabled={aiTesting}
                   onClick={() => void handleTestAi()}
                 >
@@ -819,7 +820,7 @@ export default function AdminIntegrationsPanel({
           </div>
           <button
             type="button"
-            className="outline-button"
+            className={buttonClass("outline")}
             disabled={resetting === "ai"}
             onClick={() => void handleResetSection("ai")}
           >
@@ -1019,7 +1020,7 @@ export default function AdminIntegrationsPanel({
               </div>
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={vectorTesting}
                 onClick={() => void handleTestVector()}
               >
@@ -1180,7 +1181,7 @@ export default function AdminIntegrationsPanel({
                 />
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   disabled={smsTesting}
                   onClick={() => void handleTestSms()}
                 >
@@ -1213,7 +1214,7 @@ export default function AdminIntegrationsPanel({
                   <>
                     <button
                       type="button"
-                      className="outline-button"
+                      className={buttonClass("outline")}
                       disabled={legacyRevoking}
                       onClick={() => void handleRevokeLegacySessions()}
                     >
@@ -1226,7 +1227,7 @@ export default function AdminIntegrationsPanel({
                     </button>
                     <button
                       type="button"
-                      className="outline-button"
+                      className={buttonClass("outline")}
                       disabled={legacyRevoking}
                       onClick={() => setConfirmLegacyRevoke(false)}
                     >
@@ -1236,7 +1237,7 @@ export default function AdminIntegrationsPanel({
                 ) : (
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     disabled={legacyRevoking}
                     onClick={() => {
                       setConfirmLegacyRevoke(true);
@@ -1349,7 +1350,7 @@ export default function AdminIntegrationsPanel({
         <div className="report-head-actions">
           <button
             type="button"
-            className="outline-button"
+            className={buttonClass("outline")}
             onClick={() => void loadSettings()}
             disabled={loading || saving}
           >
@@ -1357,14 +1358,14 @@ export default function AdminIntegrationsPanel({
           </button>
           <button
             type="button"
-            className="outline-button"
+            className={buttonClass("outline")}
             disabled={resetting !== null || saving}
             onClick={() => void handleResetSection("all")}
           >
             {resetting === "all" ? <LoaderCircle className="spin" size={15} /> : <RotateCcw size={15} />}
             بازنشانی کل تنظیمات به .env
           </button>
-          <button type="submit" className="primary-button" disabled={saving}>
+          <button type="submit" className={buttonClass("primary")} disabled={saving}>
             {saving ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />}
             ذخیره تمام تنظیمات و اعمال آنی
           </button>

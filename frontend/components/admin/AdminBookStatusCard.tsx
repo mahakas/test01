@@ -25,6 +25,7 @@ import {
   qaDecisionLabel,
 } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
+import { buttonClass, cx } from "@/components/ui";
 
 export default function AdminBookStatusCard({ state }: { state: AdminBooksState }) {
   const {
@@ -218,7 +219,7 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                 )}
                 {book.status !== "ingesting" && processedPages > 0 && (
                   <button
-                    className="outline-button preview-button"
+                    className={cx(buttonClass("outline"), "preview-button")}
                     type="button"
                     onClick={() => {
                       setPreviewStatus("all");
@@ -233,14 +234,14 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                 <div className="admin-book-actions-bar">
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     onClick={() => openBookMetaEditor(book)}
                   >
                     <Pencil size={14} /> ویرایش مشخصات
                   </button>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     disabled={bookActionBusy !== null || book.status === "ingesting"}
                     onClick={() => void handleReindexBook(book.id)}
                   >
@@ -253,7 +254,7 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                   </button>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     disabled={bookActionBusy !== null || book.status === "ingesting"}
                     onClick={() => void handleReprocessBook(book.id)}
                   >
@@ -266,7 +267,7 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                   </button>
                   <button
                     type="button"
-                    className="outline-button danger"
+                    className={cx(buttonClass("outline"), "danger")}
                     disabled={bookActionBusy !== null}
                     onClick={() => {
                       setDeleteBookConfirm((prev) => (prev === "none" ? "confirm" : "none"));
@@ -320,14 +321,14 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                     <div className="report-head-actions">
                       <button
                         type="button"
-                        className="outline-button"
+                        className={buttonClass("outline")}
                         onClick={() => setEditingBookMeta(false)}
                       >
                         انصراف
                       </button>
                       <button
                         type="submit"
-                        className="primary-button"
+                        className={buttonClass("primary")}
                         disabled={bookActionBusy === "meta"}
                       >
                         {bookActionBusy === "meta" ? (
@@ -351,7 +352,7 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                     <div className="report-head-actions">
                       <button
                         type="button"
-                        className="outline-button"
+                        className={buttonClass("outline")}
                         onClick={() => {
                           setDeleteBookConfirm("none");
                           setDeleteConflictDetail("");
@@ -436,7 +437,7 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                       <>
                         <button
                           type="button"
-                          className="primary-button"
+                          className={buttonClass("primary")}
                           disabled={!canApprovePublish || bookActionBusy !== null}
                           onClick={() => void handleQaDecision(book.id, "approve")}
                         >
@@ -449,7 +450,7 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                         </button>
                         <button
                           type="button"
-                          className="outline-button danger"
+                          className={cx(buttonClass("outline"), "danger")}
                           disabled={book.status === "ingesting" || bookActionBusy !== null}
                           onClick={() => void handleQaDecision(book.id, "reject")}
                         >
@@ -464,7 +465,7 @@ export default function AdminBookStatusCard({ state }: { state: AdminBooksState 
                     ) : (
                       <button
                         type="button"
-                        className="outline-button"
+                        className={buttonClass("outline")}
                         disabled={bookActionBusy !== null}
                         onClick={() => void handleQaDecision(book.id, "unpull")}
                       >

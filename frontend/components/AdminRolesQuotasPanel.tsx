@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import AdminRbacMatrixSection from "@/components/AdminRbacMatrixSection";
+import { buttonClass, cx } from "@/components/ui";
 
 export type AdminRoleUser = {
   id: string;
@@ -303,7 +304,7 @@ export default function AdminRolesQuotasPanel({
                 </label>
               ))}
             </div>
-            <button className="primary-button admin-submit" type="submit" disabled={savingPolicy}>
+            <button className={cx(buttonClass("primary"), "admin-submit")} type="submit" disabled={savingPolicy}>
               {savingPolicy ? <LoaderCircle size={17} className="spin" /> : <Save size={17} />}
               ذخیرهٔ سیاست سهمیه
             </button>
@@ -371,7 +372,7 @@ export default function AdminRolesQuotasPanel({
               </label>
             ))}
           </div>
-          <button className="primary-button admin-submit" type="submit" disabled={savingOverride}>
+          <button className={cx(buttonClass("primary"), "admin-submit")} type="submit" disabled={savingOverride}>
             {savingOverride ? <LoaderCircle size={17} className="spin" /> : <Save size={17} />}
             ذخیرهٔ سقف اختصاصی
           </button>

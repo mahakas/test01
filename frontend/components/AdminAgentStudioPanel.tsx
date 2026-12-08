@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
+import { buttonClass, cx } from "@/components/ui";
 
 export type AgentToolCatalogItem = {
   tool_key: string;
@@ -549,7 +550,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
           <div className="admin-chip-row">
             <button
               type="button"
-              className="primary-button"
+              className={buttonClass("primary")}
               onClick={() => setCreatingOpen((v) => !v)}
             >
               {creatingOpen ? <X size={14} /> : <Plus size={14} />}
@@ -633,7 +634,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
               />
             </label>
             <div>
-              <button type="submit" className="primary-button" disabled={saving}>
+              <button type="submit" className={buttonClass("primary")} disabled={saving}>
                 {saving ? <LoaderCircle className="spin" size={14} /> : <Plus size={14} />}
                 <span>ثبت ایجنت</span>
               </button>
@@ -705,21 +706,21 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
             <div className="admin-chip-row">
               <button
                 type="button"
-                className={studioTab === "config" ? "primary-button" : "admin-theme-chip"}
+                className={studioTab === "config" ? buttonClass("primary") : "admin-theme-chip"}
                 onClick={() => setStudioTab("config")}
               >
                 <ShieldCheck size={14} /> پیکربندی و پرامپت
               </button>
               <button
                 type="button"
-                className={studioTab === "tools" ? "primary-button" : "admin-theme-chip"}
+                className={studioTab === "tools" ? buttonClass("primary") : "admin-theme-chip"}
                 onClick={() => setStudioTab("tools")}
               >
                 <Wrench size={14} /> ابزارهای مجاز ({Object.values(toolDrafts).filter((t) => t.enabled).length})
               </button>
               <button
                 type="button"
-                className={studioTab === "sandbox" ? "primary-button" : "admin-theme-chip"}
+                className={studioTab === "sandbox" ? buttonClass("primary") : "admin-theme-chip"}
                 onClick={() => setStudioTab("sandbox")}
               >
                 <Play size={14} /> تست Sandbox و Trace ({traces.length})
@@ -897,7 +898,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
               <div className="admin-chip-row" style={{ justifyContent: "space-between" }}>
                 <button
                   type="button"
-                  className="primary-button"
+                  className={buttonClass("primary")}
                   disabled={saving}
                   onClick={() => void saveAgent()}
                 >
@@ -910,7 +911,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
                     {!confirmDelete ? (
                       <button
                         type="button"
-                        className="outline-button danger"
+                        className={cx(buttonClass("outline"), "danger")}
                         onClick={() => setConfirmDelete(true)}
                       >
                         <Trash2 size={14} /> حذف ایجنت سفارشی
@@ -919,7 +920,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
                       <>
                         <button
                           type="button"
-                          className="outline-button danger"
+                          className={cx(buttonClass("outline"), "danger")}
                           disabled={saving}
                           onClick={() => void deleteCustomAgent()}
                         >
@@ -1029,7 +1030,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
               <div>
                 <button
                   type="button"
-                  className="primary-button"
+                  className={buttonClass("primary")}
                   disabled={saving}
                   onClick={() => void saveAgent()}
                 >
@@ -1108,7 +1109,7 @@ export default function AdminAgentStudioPanel({ authHeaders, onUnauthorized }: P
                 <div>
                   <button
                     type="submit"
-                    className="primary-button"
+                    className={buttonClass("primary")}
                     disabled={sandboxBusy || !sandboxPrompt.trim()}
                   >
                     {sandboxBusy ? <LoaderCircle className="spin" size={14} /> : <Play size={14} />}

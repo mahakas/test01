@@ -4,6 +4,7 @@ import type React from "react";
 import { ArrowUp, GraduationCap, Phone } from "lucide-react";
 import { formatNumber } from "@/lib/i18n";
 import type { BookOption, PublicPlansPayload, StudentUser } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 export type StudentWelcomeStateProps = {
   lang: "fa" | "en";
@@ -75,7 +76,7 @@ export default function StudentWelcomeState({
                   </div>
                   <button
                     type="button"
-                    className="primary-button"
+                    className={buttonClass("primary")}
                     onClick={() => openLoginModal()}
                   >
                     <Phone size={15} /> {lang === "en" ? "SMS Login" : "ورود با پیامک"}

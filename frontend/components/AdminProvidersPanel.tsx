@@ -21,6 +21,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { buttonClass, cx } from "@/components/ui";
 
 export type AdminProvider = {
   id: number;
@@ -711,7 +712,7 @@ export default function AdminProvidersPanel({
               })}
             </div>
           </div>
-          <button className="primary-button admin-submit" type="submit">
+          <button className={cx(buttonClass("primary"), "admin-submit")} type="submit">
             <Plus size={17} /> ثبت ارائه‌دهنده
           </button>
         </form>
@@ -790,7 +791,7 @@ export default function AdminProvidersPanel({
               </div>
             </div>
             <div className="admin-chip-row">
-              <button className="primary-button admin-submit" type="submit" disabled={busyId === editingProviderId}>
+              <button className={cx(buttonClass("primary"), "admin-submit")} type="submit" disabled={busyId === editingProviderId}>
                 <Save size={16} /> ذخیرهٔ تغییرات
               </button>
               <button type="button" className="admin-theme-chip" onClick={cancelProviderEdit}>
@@ -1064,7 +1065,7 @@ export default function AdminProvidersPanel({
           </button>
           <button
             type="button"
-            className="primary-button"
+            className={buttonClass("primary")}
             disabled={stageBusyMode !== null}
             onClick={() => void runPhysics3Staging("ask")}
             title="پرسش و گزیده‌های بازیابی‌شده برای مدل مسیر chat فرستاده می‌شود."

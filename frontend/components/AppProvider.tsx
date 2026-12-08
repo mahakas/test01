@@ -29,6 +29,7 @@ import {
   writeCachedPreferences,
 } from "@/lib/preferences";
 import type { StudentUser, UserPreferences } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 const USER_TOKEN_KEY = "iran_tutor_user_token";
 
@@ -597,7 +598,7 @@ export default function AppProvider({ children }: { children: React.ReactNode })
             <div className="dialog-actions-row">
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={logoutBusy}
                 onClick={() => setLogoutModalOpen(false)}
               >
@@ -605,7 +606,7 @@ export default function AppProvider({ children }: { children: React.ReactNode })
               </button>
               <button
                 type="button"
-                className="danger-button"
+                className={buttonClass("danger")}
                 disabled={logoutBusy}
                 onClick={() => void performLogoutNow()}
               >

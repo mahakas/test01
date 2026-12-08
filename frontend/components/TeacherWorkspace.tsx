@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
+import { buttonClass } from "@/components/ui";
 
 type Classroom = {
   id: string;
@@ -176,7 +177,7 @@ export default function TeacherWorkspace() {
         <p style={{ opacity: 0.75, marginBottom: 16 }}>
           برای مدیریت کلاس‌ها، ارسال تکلیف و مشاهدهٔ کارنامهٔ جمعی وارد حساب معلم شوید.
         </p>
-        <button type="button" className="primary-button" onClick={() => openLoginModal()}>
+        <button type="button" className={buttonClass("primary")} onClick={() => openLoginModal()}>
           ورود به پنل معلم
         </button>
       </div>
@@ -192,10 +193,10 @@ export default function TeacherWorkspace() {
           از بخش «کلاس‌های من» با کد عضویت به کلاس بپیوندند.
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/app/classes" className="primary-button">
+          <Link href="/app/classes" className={buttonClass("primary")}>
             کلاس‌های من (دانش‌آموز)
           </Link>
-          <Link href="/app" className="outline-button">
+          <Link href="/app" className={buttonClass("outline")}>
             بازگشت به فضای مطالعه
           </Link>
         </div>
@@ -375,7 +376,7 @@ export default function TeacherWorkspace() {
               </option>
             ))}
           </select>
-          <button type="submit" className="primary-button">
+          <button type="submit" className={buttonClass("primary")}>
             <Plus size={15} /> ساخت کلاس
           </button>
         </form>
@@ -394,7 +395,7 @@ export default function TeacherWorkspace() {
               <button
                 key={r.id}
                 type="button"
-                className={r.id === selectedRoomId ? "primary-button" : "outline-button"}
+                className={r.id === selectedRoomId ? buttonClass("primary") : buttonClass("outline")}
                 onClick={() => {
                   setSelectedRoomId(r.id);
                   setSelectedAsgnId(null);
@@ -432,7 +433,7 @@ export default function TeacherWorkspace() {
                   </span>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     onClick={() => {
                       if (activeRoom.join_code) void navigator.clipboard?.writeText(activeRoom.join_code);
                       setBanner("کد عضویت کپی شد.");
@@ -442,7 +443,7 @@ export default function TeacherWorkspace() {
                   </button>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     onClick={() => void handleRegenerateCode(activeRoom.id)}
                   >
                     <RefreshCw size={14} /> کد جدید
@@ -453,21 +454,21 @@ export default function TeacherWorkspace() {
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", borderBottom: "1px solid rgba(0,0,0,0.08)", paddingBottom: 10 }}>
                 <button
                   type="button"
-                  className={subTab === "assignments" ? "primary-button" : "outline-button"}
+                  className={subTab === "assignments" ? buttonClass("primary") : buttonClass("outline")}
                   onClick={() => setSubTab("assignments")}
                 >
                   <ClipboardList size={14} /> تکالیف و تصحیح ({assignments.length})
                 </button>
                 <button
                   type="button"
-                  className={subTab === "members" ? "primary-button" : "outline-button"}
+                  className={subTab === "members" ? buttonClass("primary") : buttonClass("outline")}
                   onClick={() => setSubTab("members")}
                 >
                   <Users size={14} /> دانش‌آموزان ({members.length})
                 </button>
                 <button
                   type="button"
-                  className={subTab === "report" ? "primary-button" : "outline-button"}
+                  className={subTab === "report" ? buttonClass("primary") : buttonClass("outline")}
                   onClick={() => setSubTab("report")}
                 >
                   <BarChart3 size={14} /> کارنامهٔ جمعی و BKT
@@ -514,7 +515,7 @@ export default function TeacherWorkspace() {
                       style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
                     />
                     <div>
-                      <button type="submit" className="primary-button">
+                      <button type="submit" className={buttonClass("primary")}>
                         <Plus size={14} /> انتشار تکلیف
                       </button>
                     </div>
@@ -543,7 +544,7 @@ export default function TeacherWorkspace() {
                           </div>
                           <button
                             type="button"
-                            className="outline-button"
+                            className={buttonClass("outline")}
                             onClick={() => void handleLoadSubmissions(a.id)}
                           >
                             مشاهدهٔ پاسخ‌ها و نمره‌دهی
@@ -609,7 +610,7 @@ export default function TeacherWorkspace() {
                                       />
                                       <button
                                         type="button"
-                                        className="primary-button"
+                                        className={buttonClass("primary")}
                                         onClick={() => void handleGrade(sub.id)}
                                       >
                                         ثبت نمره
@@ -649,7 +650,7 @@ export default function TeacherWorkspace() {
                         </span>
                         <button
                           type="button"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           onClick={() => void handleRemoveMember(m.user_id)}
                         >
                           <UserMinus size={14} /> حذف

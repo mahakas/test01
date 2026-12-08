@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
 import type { ExamQuestionType } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -609,7 +610,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
               role="tab"
               aria-selected={subTab === key}
               onClick={() => setSubTab(key)}
-              className={subTab === key ? "primary-button" : "outline-button"}
+              className={subTab === key ? buttonClass("primary") : buttonClass("outline")}
               style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 13 }}
             >
               <Icon size={15} /> {label}
@@ -618,7 +619,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
         </div>
         <button
           type="button"
-          className="outline-button"
+          className={buttonClass("outline")}
           onClick={() => void loadAll()}
           disabled={loading || busy}
           style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 12.5 }}
@@ -853,7 +854,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
             <input value={qExplanation} onChange={(e) => setQExplanation(e.target.value)} placeholder="پاسخنامهٔ توضیحی پس از ثبت آزمون" />
 
             <div>
-              <button type="submit" className="primary-button" disabled={busy}>
+              <button type="submit" className={buttonClass("primary")} disabled={busy}>
                 ثبت در بانک سؤال
               </button>
             </div>
@@ -904,7 +905,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
                     </div>
                     <button
                       type="button"
-                      className="outline-button"
+                      className={buttonClass("outline")}
                       disabled={busy}
                       onClick={() => void handleDeleteQuestion(item.id)}
                       aria-label={`حذف سؤال ${item.id}`}
@@ -937,7 +938,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
             <input value={pModel} onChange={(e) => setPModel(e.target.value)} placeholder="پاسخ معیار" />
             <textarea rows={3} value={pAnswer} onChange={(e) => setPAnswer(e.target.value)} placeholder="پاسخ دانش‌آموز یا متن حملهٔ تزریق…" />
             <div>
-              <button type="button" className="primary-button" disabled={busy} onClick={() => void handleRunGradePreview()}>
+              <button type="button" className={buttonClass("primary")} disabled={busy} onClick={() => void handleRunGradePreview()}>
                 اجرای تصحیح آزمایشی
               </button>
             </div>
@@ -990,7 +991,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
             <input value={rCriterionTitle} onChange={(e) => setRCriterionTitle(e.target.value)} placeholder="عنوان معیار" required />
             <input value={rCriterionKeywords} onChange={(e) => setRCriterionKeywords(e.target.value)} placeholder="کلیدواژه‌های معیار (با ویرگول)" />
             <div>
-              <button type="submit" className="primary-button" disabled={busy}>
+              <button type="submit" className={buttonClass("primary")} disabled={busy}>
                 ذخیره روبریک
               </button>
             </div>
@@ -1085,7 +1086,7 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
               </label>
             </div>
             <div>
-              <button type="submit" className="primary-button" disabled={busy}>
+              <button type="submit" className={buttonClass("primary")} disabled={busy}>
                 ذخیره تنظیمات علوم یادگیری
               </button>
             </div>
@@ -1094,13 +1095,13 @@ export default function AdminExamsPanel({ authHeaders, onUnauthorized }: Props) 
           <section className="glass-panel" style={{ padding: 16, display: "grid", gap: 12 }}>
             <h3 style={{ margin: 0, fontSize: 15 }}>مهاجرت نرم و بازسازی داده‌ها</h3>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button type="button" className="outline-button" disabled={busy} onClick={() => void handleMigrateFsrs(true)}>
+              <button type="button" className={buttonClass("outline")} disabled={busy} onClick={() => void handleMigrateFsrs(true)}>
                 پیش‌نمایش مهاجرت SM-2 به FSRS
               </button>
-              <button type="button" className="primary-button" disabled={busy} onClick={() => void handleMigrateFsrs(false)}>
+              <button type="button" className={buttonClass("primary")} disabled={busy} onClick={() => void handleMigrateFsrs(false)}>
                 اجرای مهاجرت نرم FSRS
               </button>
-              <button type="button" className="outline-button" disabled={busy} onClick={() => void handleBackfillBkt()}>
+              <button type="button" className={buttonClass("outline")} disabled={busy} onClick={() => void handleBackfillBkt()}>
                 بازسازی وضعیت‌های BKT از شواهد تسلط
               </button>
             </div>

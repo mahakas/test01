@@ -37,6 +37,7 @@ import {
 } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
 import type { AcademicProfileInfo } from "@/lib/academicProfile";
+import { buttonClass, cx } from "@/components/ui";
 
 const VALIDITY_LABELS: Record<string, string> = {
   active: "فعال (مستند رسمی)",
@@ -778,10 +779,10 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
             <option value="pro">حرفه‌ای</option>
             <option value="vip">هوشمندانه</option>
           </select>
-          <button type="button" className="outline-button" onClick={() => void load(filters)} disabled={loading}>
+          <button type="button" className={buttonClass("outline")} onClick={() => void load(filters)} disabled={loading}>
             <RefreshCw size={14} className={loading ? "spin" : ""} /> بروزرسانی
           </button>
-          <button type="button" className="primary-button" onClick={() => setCreateOpen((prev) => !prev)}>
+          <button type="button" className={buttonClass("primary")} onClick={() => setCreateOpen((prev) => !prev)}>
             <Plus size={15} /> کاربر جدید
           </button>
         </div>
@@ -853,11 +854,11 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
               </label>
             </div>
             <div className="admin-inline-actions">
-              <button type="submit" className="primary-button" disabled={busyAction === "create"}>
+              <button type="submit" className={buttonClass("primary")} disabled={busyAction === "create"}>
                 {busyAction === "create" ? <LoaderCircle className="spin" size={15} /> : <Save size={15} />}
                 ساخت کاربر
               </button>
-              <button type="button" className="outline-button" onClick={() => setCreateOpen(false)}>
+              <button type="button" className={buttonClass("outline")} onClick={() => setCreateOpen(false)}>
                 انصراف
               </button>
             </div>
@@ -913,7 +914,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
                     <td>{formatWhen(row.last_login_at)}</td>
                     <td>
                       <div className="user-row-actions">
-                        <button type="button" className="outline-button" onClick={() => void selectUser(row)}>
+                        <button type="button" className={buttonClass("outline")} onClick={() => void selectUser(row)}>
                           <UserCog size={14} /> مدیریت
                         </button>
                       </div>
@@ -929,7 +930,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
           <div className="admin-pagination">
             <button
               type="button"
-              className="outline-button"
+              className={buttonClass("outline")}
               disabled={!pagination.has_prev || loading}
               onClick={() => applyFilters({ page: pagination.page - 1 })}
             >
@@ -940,7 +941,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
             </span>
             <button
               type="button"
-              className="outline-button"
+              className={buttonClass("outline")}
               disabled={!pagination.has_next || loading}
               onClick={() => applyFilters({ page: pagination.page + 1 })}
             >
@@ -965,7 +966,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
               </p>
             </div>
             <div className="report-head-actions">
-              <button type="button" className="outline-button" onClick={() => void refreshSelected()}>
+              <button type="button" className={buttonClass("outline")} onClick={() => void refreshSelected()}>
                 <RefreshCw size={14} /> بروزرسانی
               </button>
               <button type="button" className="icon-button" aria-label="بستن پرونده" onClick={() => setSelected(null)}>
@@ -989,11 +990,11 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
                 </option>
               ))}
             </select>
-            <button type="button" className="outline-button" onClick={toggleActivation} disabled={busyAction === "activation"}>
+            <button type="button" className={buttonClass("outline")} onClick={toggleActivation} disabled={busyAction === "activation"}>
               {selected.is_active ? <Lock size={14} /> : <Unlock size={14} />}
               {selected.is_active ? "غیرفعال‌سازی" : "فعال‌سازی"}
             </button>
-            <button type="button" className="outline-button danger" onClick={deleteAccount} disabled={busyAction === "delete"}>
+            <button type="button" className={cx(buttonClass("outline"), "danger")} onClick={deleteAccount} disabled={busyAction === "delete"}>
               <Trash2 size={14} /> حذف حساب
             </button>
           </div>
@@ -1099,7 +1100,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
                   </p>
                 </div>
                 <div className="admin-inline-actions">
-                  <button type="submit" className="primary-button" disabled={busyAction === "profile"}>
+                  <button type="submit" className={buttonClass("primary")} disabled={busyAction === "profile"}>
                     {busyAction === "profile" ? <LoaderCircle className="spin" size={15} /> : <Save size={15} />}
                     ذخیرهٔ اطلاعات
                   </button>
@@ -1138,7 +1139,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
                 <div className="admin-inline-actions">
                   <button
                     type="submit"
-                    className="primary-button"
+                    className={buttonClass("primary")}
                     disabled={busyAction === "password" || !passwordDraft.password}
                   >
                     {busyAction === "password" ? <LoaderCircle className="spin" size={15} /> : <ShieldCheck size={15} />}
@@ -1215,7 +1216,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
                   </label>
                 </div>
                 <div className="admin-inline-actions">
-                  <button type="submit" className="primary-button" disabled={busyAction === "credits"}>
+                  <button type="submit" className={buttonClass("primary")} disabled={busyAction === "credits"}>
                     {busyAction === "credits" ? <LoaderCircle className="spin" size={15} /> : <Save size={15} />}
                     ذخیرهٔ سهمیه و اعتبار
                   </button>
@@ -1229,7 +1230,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
               <div className="admin-inline-actions">
                 <button
                   type="button"
-                  className="outline-button danger"
+                  className={cx(buttonClass("outline"), "danger")}
                   onClick={() => void revokeAllSessions()}
                   disabled={busyAction === "sessions:all"}
                 >
@@ -1270,7 +1271,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
                           <td>
                             <button
                               type="button"
-                              className="outline-button"
+                              className={buttonClass("outline")}
                               disabled={!row.is_active || busyAction === `session:${row.id}`}
                               onClick={() => void revokeSession(row.id)}
                             >
@@ -1347,7 +1348,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
             <div className="dialog-actions-row">
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 onClick={() => setConfirmState(null)}
                 disabled={confirmBusy}
                 autoFocus={!confirmState.reauth}
@@ -1356,7 +1357,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
               </button>
               <button
                 type="button"
-                className={confirmState.danger ? "danger-button" : "primary-button"}
+                className={confirmState.danger ? buttonClass("danger") : buttonClass("primary")}
                 onClick={() => void runConfirm()}
                 disabled={confirmBusy || (confirmState.reauth && !reauthPassword)}
               >

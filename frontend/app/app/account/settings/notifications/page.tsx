@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bell, Check, LoaderCircle, MailWarning } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
+import { buttonClass } from "@/components/ui";
 
 export default function NotificationSettingsPage() {
   const { user, preferences, updatePreferences } = useAppContext();
@@ -117,7 +118,7 @@ export default function NotificationSettingsPage() {
                   ? "Email updates are turned on, but you have not added an email address in your Profile yet."
                   : "دریافت گزارش ایمیلی روشن است، اما هنوز ایمیلی در پروفایل ثبت نکرده‌اید."}
               </span>
-              <Link href="/app/account/profile" className="outline-button">
+              <Link href="/app/account/profile" className={buttonClass("outline")}>
                 {lang === "en" ? "Add Email" : "ثبت ایمیل"}
               </Link>
             </div>
