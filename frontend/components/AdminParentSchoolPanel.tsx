@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
+import { buttonClass } from "@/components/ui";
 
 type AdminParentSchoolOverview = {
   courses_total: number;
@@ -415,27 +416,27 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button
             type="button"
-            className={subTab === "cms" ? "primary-button" : "outline-button"}
+            className={subTab === "cms" ? buttonClass("primary") : buttonClass("outline")}
             onClick={() => setSubTab("cms")}
           >
             <BookOpen size={15} /> مدیریت دوره‌ها و درس‌ها (CMS)
           </button>
           <button
             type="button"
-            className={subTab === "safety" ? "primary-button" : "outline-button"}
+            className={subTab === "safety" ? buttonClass("primary") : buttonClass("outline")}
             onClick={() => setSubTab("safety")}
           >
             <ShieldCheck size={15} /> آزمایشگاه ایمنی مشاور والدین
           </button>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button type="button" className="outline-button" onClick={() => void handleSeedSamples()}>
+          <button type="button" className={buttonClass("outline")} onClick={() => void handleSeedSamples()}>
             <Sparkles size={14} /> درج دوره‌های نمونه
           </button>
-          <button type="button" className="outline-button" onClick={() => void loadData()}>
+          <button type="button" className={buttonClass("outline")} onClick={() => void loadData()}>
             <RefreshCw size={14} /> بروزرسانی
           </button>
-          <Link href="/app/parent/school" className="outline-button">
+          <Link href="/app/parent/school" className={buttonClass("outline")}>
             <ExternalLink size={14} /> نمای والدین
           </Link>
         </div>
@@ -630,7 +631,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
               ))}
             </div>
             <div>
-              <button type="submit" className="primary-button">
+              <button type="submit" className={buttonClass("primary")}>
                 <Plus size={15} /> ثبت دوره
               </button>
             </div>
@@ -697,7 +698,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                         <button
                           type="button"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           style={{ fontSize: 12 }}
                           onClick={() => void loadCourseLessons(c.id)}
                         >
@@ -706,7 +707,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                         {c.status !== "published" ? (
                           <button
                             type="button"
-                            className="primary-button"
+                            className={buttonClass("primary")}
                             style={{ fontSize: 12 }}
                             onClick={() => void handleChangeCourseStatus(c.id, "published")}
                           >
@@ -715,7 +716,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                         ) : (
                           <button
                             type="button"
-                            className="outline-button"
+                            className={buttonClass("outline")}
                             style={{ fontSize: 12 }}
                             onClick={() => void handleChangeCourseStatus(c.id, "archived")}
                           >
@@ -724,7 +725,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                         )}
                         <button
                           type="button"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           style={{ fontSize: 12, color: "var(--color-danger)" }}
                           onClick={() => void handleDeleteCourse(c.id)}
                           aria-label={`حذف دوره ${c.title_fa}`}
@@ -770,7 +771,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                   </div>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     style={{ fontSize: 12, color: "var(--color-danger)" }}
                     onClick={() => void handleDeleteLesson(ls.id)}
                     aria-label={`حذف درس ${ls.title_fa}`}
@@ -864,7 +865,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
                   style={{ width: "100%", padding: 8, borderRadius: 8, border: "1px solid #cbd5e1" }}
                 />
                 <div>
-                  <button type="submit" className="primary-button">
+                  <button type="submit" className={buttonClass("primary")}>
                     <Plus size={14} /> افزودن درس
                   </button>
                 </div>
@@ -892,7 +893,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
               <button
                 key={s.label}
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 style={{ fontSize: 12 }}
                 onClick={() => void handleRunSafetyTest(s.q)}
               >
@@ -910,7 +911,7 @@ export default function AdminParentSchoolPanel({ authHeaders, onUnauthorized }: 
             />
             <button
               type="button"
-              className="primary-button"
+              className={buttonClass("primary")}
               disabled={safetyBusy || !safetyQuestion.trim()}
               onClick={() => void handleRunSafetyTest()}
             >

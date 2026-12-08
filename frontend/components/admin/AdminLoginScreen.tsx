@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type React from "react";
 import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole } from "lucide-react";
+import { buttonClass, cx } from "@/components/ui";
 
 export type AdminLoginScreenProps = {
   authState: "checking" | "locked";
@@ -95,7 +96,7 @@ export default function AdminLoginScreen({
               </div>
             </label>
             {authError && <div className="inline-error">{authError}</div>}
-            <button className="primary-button admin-submit" type="submit" disabled={authBusy}>
+            <button className={cx(buttonClass("primary"), "admin-submit")} type="submit" disabled={authBusy}>
               {authBusy ? <LoaderCircle size={17} className="spin" /> : <LockKeyhole size={17} />}
               ورود به پنل مدیریت
             </button>

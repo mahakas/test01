@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, LoaderCircle, Lock, RefreshCw, Save, ShieldCheck } from "lucide-react";
+import { buttonClass } from "@/components/ui";
 
 type RbacRoleItem = {
   code: string;
@@ -216,7 +217,7 @@ export default function AdminRbacMatrixSection({
         </div>
         <button
           type="button"
-          className="outline-button"
+          className={buttonClass("outline")}
           disabled={loading}
           onClick={() => void reload()}
         >

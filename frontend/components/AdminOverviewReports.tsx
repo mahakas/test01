@@ -22,6 +22,7 @@ import {
   type OverviewFilterOptions,
   type OverviewFiltersState,
 } from "@/lib/adminOverviewReports";
+import { buttonClass } from "@/components/ui";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -160,7 +161,7 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
           </p>
         </div>
         <div className="report-head-actions">
-          <button type="button" className="outline-button" disabled={loading} onClick={() => void load()}>
+          <button type="button" className={buttonClass("outline")} disabled={loading} onClick={() => void load()}>
             <RefreshCw size={14} className={loading ? "spin" : ""} /> بروزرسانی
           </button>
         </div>
@@ -215,10 +216,10 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
             )}
           </label>
         ))}
-        <button type="button" className="primary-button" onClick={() => setApplied({ ...draft })}>
+        <button type="button" className={buttonClass("primary")} onClick={() => setApplied({ ...draft })}>
           <Filter size={15} /> اعمال فیلترها
         </button>
-        <button type="button" className="outline-button" onClick={() => setApplied(EMPTY_OVERVIEW_FILTERS)}>
+        <button type="button" className={buttonClass("outline")} onClick={() => setApplied(EMPTY_OVERVIEW_FILTERS)}>
           حذف فیلترها
         </button>
       </div>
@@ -383,7 +384,7 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
           <div className="ovr-export-row">
             <button
               type="button"
-              className="primary-button"
+              className={buttonClass("primary")}
               disabled={exporting !== ""}
               onClick={() => void runExport("financial", "csv")}
             >
@@ -392,7 +393,7 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
             </button>
             <button
               type="button"
-              className="primary-button"
+              className={buttonClass("primary")}
               disabled={exporting !== ""}
               onClick={() => void runExport("education", "csv")}
             >
@@ -401,7 +402,7 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
             </button>
             <button
               type="button"
-              className="outline-button"
+              className={buttonClass("outline")}
               disabled={exporting !== ""}
               onClick={() => void runExport("financial", "pdf")}
             >
@@ -410,7 +411,7 @@ export default function AdminOverviewReports({ authHeaders, onUnauthorized }: Pr
             </button>
             <button
               type="button"
-              className="outline-button"
+              className={buttonClass("outline")}
               disabled={exporting !== ""}
               onClick={() => void runExport("education", "pdf")}
             >

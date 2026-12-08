@@ -15,14 +15,14 @@ import {
 } from "lucide-react";
 import FeedbackSheet, { type FeedbackReasonId } from "@/components/FeedbackSheet";
 import { formatDateTime, formatNumber } from "@/lib/i18n";
-import type {
-  BookOption,
+import type {  BookOption,
   ChatMessage,
   ExamSummary,
   GradeOption,
   PublicPlansPayload,
   StudentUser,
 } from "@/lib/types";
+import { buttonClass, cx } from "@/components/ui";
 
 export type StudentModalsProps = {
   lang: "fa" | "en";
@@ -156,7 +156,7 @@ export default function StudentModals(props: StudentModalsProps) {
                 </p>
               </div>
               <button
-                className="primary-button"
+                className={buttonClass("primary")}
                 type="button"
                 onClick={() => {
                   setExamHistoryOpen(false);
@@ -320,7 +320,7 @@ export default function StudentModals(props: StudentModalsProps) {
               <div className="dialog-actions-row">
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   disabled={sidebarMenuBusy}
                   onClick={() => setRenamingChat(null)}
                 >
@@ -328,7 +328,7 @@ export default function StudentModals(props: StudentModalsProps) {
                 </button>
                 <button
                   type="submit"
-                  className="primary-button"
+                  className={buttonClass("primary")}
                   disabled={sidebarMenuBusy || !renamingChat.draft.trim()}
                 >
                   {sidebarMenuBusy ? (
@@ -425,7 +425,7 @@ export default function StudentModals(props: StudentModalsProps) {
             </div>
             {messageError && <div className="inline-error">{messageError}</div>}
             <button
-              className="primary-button modal-submit"
+              className={cx(buttonClass("primary"), "modal-submit")}
               disabled={!bookId || busy}
               onClick={() => void createExam()}
             >
@@ -439,7 +439,7 @@ export default function StudentModals(props: StudentModalsProps) {
             {visibleExamHistory.length > 0 && (
               <button
                 type="button"
-                className="outline-button modal-submit"
+                className={cx(buttonClass("outline"), "modal-submit")}
                 onClick={() => {
                   setExamSetupOpen(false);
                   void openExamHistory();

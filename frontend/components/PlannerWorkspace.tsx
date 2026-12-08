@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Calendar, CheckCircle2, Circle, Plus, Sparkles, Target, Trash2 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
+import { buttonClass } from "@/components/ui";
 
 type StudyTask = {
   id: string;
@@ -110,7 +111,7 @@ export default function PlannerWorkspace() {
         <p style={{ opacity: 0.75, marginBottom: 16 }}>
           برای تولید برنامهٔ هوشمند هفتگی متصل به فلش‌کارت، BKT و تاریخ امتحانات وارد شوید.
         </p>
-        <button type="button" className="primary-button" onClick={() => openLoginModal()}>
+        <button type="button" className={buttonClass("primary")} onClick={() => openLoginModal()}>
           ورود به حساب
         </button>
       </div>
@@ -241,7 +242,7 @@ export default function PlannerWorkspace() {
             onChange={(e) => setExamDate(e.target.value)}
             style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
           />
-          <button type="button" className="primary-button" onClick={() => void handleGenerate()}>
+          <button type="button" className={buttonClass("primary")} onClick={() => void handleGenerate()}>
             <Sparkles size={15} /> ساخت برنامهٔ ۷روزه
           </button>
         </div>
@@ -292,7 +293,7 @@ export default function PlannerWorkspace() {
             placeholder="نمره هدف"
             style={{ width: 95, padding: "6px 8px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
           />
-          <button type="submit" className="outline-button">
+          <button type="submit" className={buttonClass("outline")}>
             <Plus size={14} /> افزودن امتحان
           </button>
         </form>
@@ -340,7 +341,7 @@ export default function PlannerWorkspace() {
               <button
                 key={p.id}
                 type="button"
-                className={p.id === selectedPlanId ? "primary-button" : "outline-button"}
+                className={p.id === selectedPlanId ? buttonClass("primary") : buttonClass("outline")}
                 onClick={() => setSelectedPlanId(p.id)}
               >
                 {p.title} ({p.stats.completion_pct}٪)
@@ -398,7 +399,7 @@ export default function PlannerWorkspace() {
                   onChange={(e) => setNewTaskMin(e.target.value)}
                   style={{ width: 72, padding: "6px 8px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
                 />
-                <button type="submit" className="outline-button">
+                <button type="submit" className={buttonClass("outline")}>
                   <Plus size={14} /> افزودن
                 </button>
               </form>

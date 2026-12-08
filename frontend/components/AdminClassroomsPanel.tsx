@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Archive, Bell, RefreshCw, ShieldAlert } from "lucide-react";
+import { buttonClass } from "@/components/ui";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -138,7 +139,7 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
     <div dir="rtl" style={{ display: "grid", gap: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h2 style={{ margin: 0, fontSize: 18 }}>نظارت کلاس‌ها، پیوند والد-فرزند و اعلان‌ها</h2>
-        <button type="button" className="outline-button" onClick={() => void loadAll()} disabled={loading}>
+        <button type="button" className={buttonClass("outline")} onClick={() => void loadAll()} disabled={loading}>
           <RefreshCw size={14} /> بروزرسانی
         </button>
       </div>
@@ -221,7 +222,7 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
                     <td style={{ padding: 8 }}>{r.assignment_count}</td>
                     <td style={{ padding: 8 }}>{r.is_archived ? "آرشیو" : r.is_active ? "فعال" : "بسته"}</td>
                     <td style={{ padding: 8 }}>
-                      <button type="button" className="outline-button" onClick={() => void toggleArchive(r)}>
+                      <button type="button" className={buttonClass("outline")} onClick={() => void toggleArchive(r)}>
                         <Archive size={13} /> {r.is_archived ? "بازگردانی" : "آرشیو"}
                       </button>
                     </td>
@@ -262,7 +263,7 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
                     </td>
                     <td style={{ padding: 8 }}>
                       {l.status === "active" || l.status === "pending_student" ? (
-                        <button type="button" className="outline-button" onClick={() => void revokeLink(l.id)}>
+                        <button type="button" className={buttonClass("outline")} onClick={() => void revokeLink(l.id)}>
                           <ShieldAlert size={13} /> لغو
                         </button>
                       ) : null}
@@ -319,7 +320,7 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
             style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(0,0,0,0.2)" }}
           />
           <div>
-            <button type="submit" className="primary-button">
+            <button type="submit" className={buttonClass("primary")}>
               ارسال اطلاعیه
             </button>
           </div>

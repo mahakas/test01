@@ -20,6 +20,7 @@ import AccountShell from "@/components/AccountShell";
 import { useAppContext } from "@/components/AppProvider";
 import { formatDateTime } from "@/lib/i18n";
 import type { StudentUser } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 function errorMessage(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "detail" in payload && typeof payload.detail === "string") {
@@ -307,7 +308,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
             <div className="profile-avatar-buttons">
               <button
                 type="button"
-                className="primary-button"
+                className={buttonClass("primary")}
                 disabled={avatarBusy}
                 onClick={() => avatarInputRef.current?.click()}
               >
@@ -329,7 +330,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
               {user.avatar_url && (
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   disabled={avatarBusy}
                   onClick={() => void handleDeleteAvatar()}
                 >
@@ -404,7 +405,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
           {profileError && <div className="inline-error">{profileError}</div>}
 
           <div className="account-form-footer">
-            <button type="submit" className="primary-button" disabled={savingProfile}>
+            <button type="submit" className={buttonClass("primary")} disabled={savingProfile}>
               {savingProfile ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />}
               <span>{lang === "en" ? "Save Changes" : "ذخیره تغییرات"}</span>
             </button>
@@ -475,7 +476,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
                 </div>
               )}
               {phoneError && <div className="inline-error">{phoneError}</div>}
-              <button type="submit" className="outline-button" disabled={phoneBusy}>
+              <button type="submit" className={buttonClass("outline")} disabled={phoneBusy}>
                 {phoneBusy ? <LoaderCircle className="spin" size={15} /> : <Send size={15} />}
                 <span>
                   {lang === "en" ? "Send OTP to New Number" : "ارسال کد تأیید به شماره جدید"}
@@ -494,7 +495,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
                   </div>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     onClick={() => setPhoneOtp(phoneDemoCode)}
                   >
                     {lang === "en" ? "Fill" : "درج"}
@@ -522,7 +523,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
               <div className="dialog-actions-row">
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   disabled={phoneBusy}
                   onClick={() => {
                     setPhoneStep("idle");
@@ -532,7 +533,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
                 >
                   {lang === "en" ? "Cancel" : "انصراف"}
                 </button>
-                <button type="submit" className="primary-button" disabled={phoneBusy}>
+                <button type="submit" className={buttonClass("primary")} disabled={phoneBusy}>
                   {phoneBusy ? <LoaderCircle className="spin" size={15} /> : <Check size={15} />}
                   <span>{lang === "en" ? "Confirm Change" : "تأیید و تغییر شماره"}</span>
                 </button>

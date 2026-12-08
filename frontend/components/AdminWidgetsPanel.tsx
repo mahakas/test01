@@ -13,11 +13,11 @@ import {
   Unlock,
 } from "lucide-react";
 import { detailToMessage, ensureCsrfToken } from "@/lib/apiClient";
-import type {
-  AdminWidgetDefinition,
+import type {  AdminWidgetDefinition,
   AdminWidgetPreviewItem,
   AdminWidgetsPayload,
 } from "@/lib/dashboardWidgets";
+import { buttonClass } from "@/components/ui";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -259,7 +259,7 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
           </div>
           <button
             type="button"
-            className="outline-button"
+            className={buttonClass("outline")}
             onClick={() => void loadWidgets()}
             disabled={loading}
           >
@@ -328,7 +328,7 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
               </label>
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 onClick={() => void handleLoadPreview()}
                 disabled={previewLoading}
               >
@@ -564,7 +564,7 @@ export default function AdminWidgetsPanel({ authHeaders, onUnauthorized }: Props
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12, flexWrap: "wrap" }}>
                 <button
                   type="button"
-                  className="primary-button"
+                  className={buttonClass("primary")}
                   onClick={() => void handleSaveWidget(w.key)}
                   disabled={isSaving}
                 >

@@ -21,11 +21,11 @@ import {
 import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
 import { formatBytes, formatDateTime, formatNumber } from "@/lib/i18n";
-import type {
-  StorageSummary,
+import type {  StorageSummary,
   UserFileItem,
   UserFilesListResponse,
 } from "@/lib/types";
+import { buttonClass, cx } from "@/components/ui";
 
 function errorMessage(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "detail" in payload && typeof payload.detail === "string") {
@@ -367,7 +367,7 @@ export default function StorageSettingsPage() {
             </div>
             <button
               type="button"
-              className="primary-button"
+              className={buttonClass("primary")}
               disabled={uploading}
               onClick={() => uploadInputRef.current?.click()}
             >
@@ -480,7 +480,7 @@ export default function StorageSettingsPage() {
                       ? "You have used over 80% of your personal storage quota."
                       : "بیش از ۸۰٪ سهمیه فضای ذخیره‌سازی شما مصرف شده است."}
                   </span>
-                  <Link href="/app/account/upgrade" className="outline-button">
+                  <Link href="/app/account/upgrade" className={buttonClass("outline")}>
                     {lang === "en" ? "Upgrade Plan" : "ارتقای پلن"}
                   </Link>
                 </div>
@@ -550,7 +550,7 @@ export default function StorageSettingsPage() {
 
             <button
               type="button"
-              className="outline-button"
+              className={buttonClass("outline")}
               onClick={() => setSortDir((d) => (d === "desc" ? "asc" : "desc"))}
               title={lang === "en" ? "Toggle sort order" : "تغییر ترتیب"}
             >
@@ -648,7 +648,7 @@ export default function StorageSettingsPage() {
                         <div className="user-row-actions">
                           <button
                             type="button"
-                            className="outline-button"
+                            className={buttonClass("outline")}
                             onClick={() => void handlePreview(item)}
                             title={lang === "en" ? "Preview" : "پیش‌نمایش"}
                           >
@@ -656,7 +656,7 @@ export default function StorageSettingsPage() {
                           </button>
                           <button
                             type="button"
-                            className="outline-button"
+                            className={buttonClass("outline")}
                             onClick={() => void handleDownload(item)}
                             title={lang === "en" ? "Download" : "دانلود"}
                           >
@@ -664,7 +664,7 @@ export default function StorageSettingsPage() {
                           </button>
                           <button
                             type="button"
-                            className="outline-button danger-outline"
+                            className={cx(buttonClass("outline"), "danger-outline")}
                             onClick={() => setConfirmDeleteFile(item)}
                             title={lang === "en" ? "Delete" : "حذف"}
                           >
@@ -683,7 +683,7 @@ export default function StorageSettingsPage() {
             <div className="pagination-row">
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -696,7 +696,7 @@ export default function StorageSettingsPage() {
               </span>
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -752,7 +752,7 @@ export default function StorageSettingsPage() {
             <div className="dialog-actions-row">
               <button
                 type="button"
-                className="primary-button"
+                className={buttonClass("primary")}
                 onClick={() => void handleDownload(previewFile)}
               >
                 <Download size={15} />
@@ -809,7 +809,7 @@ export default function StorageSettingsPage() {
             <div className="dialog-actions-row">
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={Boolean(deletingId)}
                 onClick={() => setConfirmDeleteFile(null)}
               >
@@ -817,7 +817,7 @@ export default function StorageSettingsPage() {
               </button>
               <button
                 type="button"
-                className="danger-button"
+                className={buttonClass("danger")}
                 disabled={Boolean(deletingId)}
                 onClick={() => void handleDeleteConfirmed()}
               >

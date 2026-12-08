@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, HardDrive, LoaderCircle, RefreshCw, ShieldAlert, ShieldCheck, XCircle } from "lucide-react";
+import { buttonClass } from "@/components/ui";
 
 export type StorageConfigSummary = {
   backend: "local" | "s3";
@@ -153,7 +154,7 @@ export default function AdminInfrastructureCards({ authHeaders }: AdminInfrastru
         </div>
         <button
           type="button"
-          className="outline-button"
+          className={buttonClass("outline")}
           onClick={() => void loadStatus()}
           disabled={loading}
         >
@@ -218,7 +219,7 @@ export default function AdminInfrastructureCards({ authHeaders }: AdminInfrastru
             <div>
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 onClick={() => void handleTestStorage()}
                 disabled={testingStorage}
               >
@@ -276,7 +277,7 @@ export default function AdminInfrastructureCards({ authHeaders }: AdminInfrastru
             <div>
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 onClick={() => void handleTestClamAv()}
                 disabled={testingClamAv}
               >

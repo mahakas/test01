@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArchiveRestore, LoaderCircle, RefreshCw } from "lucide-react";
 import { ADMIN_CATALOG_ENTITIES } from "@/lib/adminCatalog";
+import { buttonClass } from "@/components/ui";
 
 type ArchivedRow = Record<string, unknown> & { entity: string };
 
@@ -72,7 +73,7 @@ export default function AdminCatalogArchive({
             رکوردهای غیرفعال/آرشیوشده — تاریخچهٔ دانش‌آموزان دست‌نخورده باقی می‌ماند و بازیابی فقط انتخاب‌های جدید را باز می‌کند.
           </p>
         </div>
-        <button type="button" className="outline-button" onClick={() => void load()} disabled={loading}>
+        <button type="button" className={buttonClass("outline")} onClick={() => void load()} disabled={loading}>
           <RefreshCw size={14} /> بروزرسانی
         </button>
       </div>
@@ -102,7 +103,7 @@ export default function AdminCatalogArchive({
                   </td>
                   <td>{String(row.id)}</td>
                   <td>
-                    <button type="button" className="outline-button" onClick={() => void restore(row)} disabled={busy}>
+                    <button type="button" className={buttonClass("outline")} onClick={() => void restore(row)} disabled={busy}>
                       <ArchiveRestore size={14} /> بازیابی
                     </button>
                   </td>

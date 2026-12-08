@@ -11,6 +11,7 @@ import {
   type AcademicProfileResponse,
   type PickerOptions,
 } from "@/lib/academicProfile";
+import { buttonClass } from "@/components/ui";
 
 export type AcademicProfilePickerProps = {
   /** Called after a successful save so parents can refresh dependent state without a reload. */
@@ -244,7 +245,7 @@ export default function AcademicProfilePicker({ onSaved, compact }: AcademicProf
       <div className="academic-picker academic-picker-error" role="alert">
         <TriangleAlert size={15} />
         <span>{loadError ?? (en ? "Academic data is unavailable." : "اطلاعات تحصیلی در دسترس نیست.")}</span>
-        <button type="button" className="outline-button" onClick={() => void load()}>
+        <button type="button" className={buttonClass("outline")} onClick={() => void load()}>
           {en ? "Retry" : "تلاش دوباره"}
         </button>
       </div>
@@ -508,7 +509,7 @@ export default function AcademicProfilePicker({ onSaved, compact }: AcademicProf
       <div className="academic-picker-actions">
         <button
           type="button"
-          className="primary-button"
+          className={buttonClass("primary")}
           onClick={() => void save()}
           disabled={!stageReady || saving}
         >

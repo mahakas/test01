@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Coins, Crown, LoaderCircle, RefreshCw, Save } from "lucide-react";
 import { buildAuthHeaders, formatFaNumber, type BillingSettingsData } from "@/components/admin/adminTypes";
 import type { PlanItem } from "@/lib/types";
+import { buttonClass, cx } from "@/components/ui";
 
 export type AdminPlansTabProps = {
   activeToken: string | null;
@@ -224,7 +225,7 @@ export default function AdminPlansTab({
                   </label>
                 </div>
                 <div className="admin-inline-actions">
-                  <button className="primary-button" type="submit" disabled={billingSaving || billingLoading}>
+                  <button className={buttonClass("primary")} type="submit" disabled={billingSaving || billingLoading}>
                     {billingSaving ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />}
                     ذخیره تنظیمات توکن
                   </button>
@@ -350,7 +351,7 @@ export default function AdminPlansTab({
                     </label>
                     <button
                       type="button"
-                      className="primary-button admin-submit"
+                      className={cx(buttonClass("primary"), "admin-submit")}
                       disabled={savingPlanCode === plan.code}
                       onClick={() => void handleSavePlan(plan)}
                     >

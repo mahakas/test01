@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BookOpen, ChevronLeft, RefreshCw, ShieldCheck } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
 import { ADMIN_CATALOG_MODULES } from "@/lib/adminCatalog";
+import { buttonClass } from "@/components/ui";
 
 type VerificationQuickStats = {
   textbooks_total: number;
@@ -105,7 +106,7 @@ function AdminEducationIndexBody({ authHeaders, onUnauthorized }: BodyProps) {
           </div>
           <button
             type="button"
-            className="outline-button"
+            className={buttonClass("outline")}
             disabled={loading}
             onClick={() => void loadCounts()}
           >

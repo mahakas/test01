@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
 import NotificationBell from "@/components/NotificationBell";
+import { buttonClass } from "@/components/ui";
 
 type LinkedStudentSummary = {
   link_id: string;
@@ -256,7 +257,7 @@ export default function ParentPortalPage() {
         {user ? (
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             {isGuardianAllowed ? (
-              <Link href="/app/parent/school" className="outline-button">
+              <Link href="/app/parent/school" className={buttonClass("outline")}>
                 <HeartHandshake size={15} /> مدرسه والدین و مشاور
               </Link>
             ) : null}
@@ -273,7 +274,7 @@ export default function ParentPortalPage() {
           <p style={{ opacity: 0.78, marginBottom: 16 }}>
             برای مشاهدهٔ وضعیت پیشرفت فرزند و مدیریت سقف مصرف، با حساب والد خود وارد شوید.
           </p>
-          <button type="button" className="primary-button" onClick={() => openLoginModal()}>
+          <button type="button" className={buttonClass("primary")} onClick={() => openLoginModal()}>
             <LogIn size={15} /> ورود به پنل والدین
           </button>
         </div>
@@ -285,10 +286,10 @@ export default function ParentPortalPage() {
             تأیید درخواست اتصال والدین خود می‌توانید به مرکز اعلان‌ها مراجعه کنید.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            <Link href="/app" className="primary-button">
+            <Link href="/app" className={buttonClass("primary")}>
               <ArrowRight size={15} /> بازگشت به فضای مطالعه
             </Link>
-            <Link href="/app/notifications" className="outline-button">
+            <Link href="/app/notifications" className={buttonClass("outline")}>
               <Bell size={15} /> مرکز اعلان‌ها
             </Link>
           </div>
@@ -321,10 +322,10 @@ export default function ParentPortalPage() {
               </p>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              <Link href="/app/notifications" className="outline-button">
+              <Link href="/app/notifications" className={buttonClass("outline")}>
                 <Bell size={14} /> اعلان‌ها
               </Link>
-              <Link href="/app/account/profile" className="outline-button">
+              <Link href="/app/account/profile" className={buttonClass("outline")}>
                 ویرایش پروفایل و رمز عبور
               </Link>
             </div>
@@ -376,7 +377,7 @@ export default function ParentPortalPage() {
                     <option value="پدر">پدر</option>
                     <option value="ولی قانونی">ولی قانونی</option>
                   </select>
-                  <button type="submit" className="primary-button">
+                  <button type="submit" className={buttonClass("primary")}>
                     ارسال کد تأیید ۶ رقمی
                   </button>
                 </form>
@@ -404,7 +405,7 @@ export default function ParentPortalPage() {
                         </span>
                         <button
                           type="button"
-                          className="outline-button"
+                          className={buttonClass("outline")}
                           onClick={() => void handleRevoke(p.link_id)}
                         >
                           لغو درخواست
@@ -578,7 +579,7 @@ export default function ParentPortalPage() {
                             />
                           </label>
                           <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
-                            <button type="submit" className="primary-button">
+                            <button type="submit" className={buttonClass("primary")}>
                               ذخیرهٔ سقف‌ها
                             </button>
                           </div>
@@ -590,7 +591,7 @@ export default function ParentPortalPage() {
                               <button
                                 key={c.link_id}
                                 type="button"
-                                className="outline-button"
+                                className={buttonClass("outline")}
                                 onClick={() => void handleRevoke(c.link_id)}
                                 style={{ fontSize: 12 }}
                               >

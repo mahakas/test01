@@ -19,6 +19,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { buttonClass } from "@/components/ui";
 
 export type AdminOverviewData = {
   system: {
@@ -176,7 +177,7 @@ export default function AdminOverviewPanel({
       <section className="admin-card">
         <div className="inline-error">{error}</div>
         <div className="admin-inline-actions" style={{ marginTop: 12 }}>
-          <button type="button" className="outline-button" onClick={onRefresh}>
+          <button type="button" className={buttonClass("outline")} onClick={onRefresh}>
             <RefreshCw size={15} /> تلاش مجدد
           </button>
         </div>
@@ -202,7 +203,7 @@ export default function AdminOverviewPanel({
               تمام تغییرات ممیزی‌شده و بلافاصله در انتخاب‌گر دانش‌آموز اعمال می‌شوند.
             </p>
           </div>
-          <a href="/admin/education" className="primary-button" style={{ textDecoration: "none" }}>
+          <a href="/admin/education" className={buttonClass("primary")} style={{ textDecoration: "none" }}>
             <BookOpen size={15} /> <span>ورود به بخش</span>
           </a>
         </div>
@@ -216,10 +217,10 @@ export default function AdminOverviewPanel({
             <p>نمای لحظه‌ای سرویس‌های متصل؛ تمام تنظیمات را می‌توانید بدون ری‌استارت از بخش «API و درگاه‌ها» تغییر دهید.</p>
           </div>
           <div className="report-head-actions">
-            <button type="button" className="outline-button" disabled={loading} onClick={onRefresh}>
+            <button type="button" className={buttonClass("outline")} disabled={loading} onClick={onRefresh}>
               <RefreshCw size={14} className={loading ? "spin" : ""} /> بروزرسانی آمار
             </button>
-            <button type="button" className="primary-button" onClick={() => onJumpToTab("integrations")}>
+            <button type="button" className={buttonClass("primary")} onClick={() => onJumpToTab("integrations")}>
               <Cpu size={15} /> مدیریت API و درگاه‌ها
             </button>
           </div>
@@ -378,7 +379,7 @@ export default function AdminOverviewPanel({
                     <td>
                       <button
                         type="button"
-                        className="outline-button"
+                        className={buttonClass("outline")}
                         onClick={() => onJumpToBookPage(item.book_id, item.pdf_page_index)}
                       >
                         <ArrowUpLeft size={14} /> بازبینی صفحه
@@ -506,22 +507,22 @@ export default function AdminOverviewPanel({
           </div>
         </div>
         <div className="admin-quick-nav-grid">
-          <button type="button" className="outline-button" onClick={() => onJumpToTab("integrations")}>
+          <button type="button" className={buttonClass("outline")} onClick={() => onJumpToTab("integrations")}>
             <Cpu size={15} /> تنظیم کلیدها و مدل‌های AI
           </button>
-          <button type="button" className="outline-button" onClick={() => onJumpToTab("books")}>
+          <button type="button" className={buttonClass("outline")} onClick={() => onJumpToTab("books")}>
             <BookOpen size={15} /> آپلود و بازبینی کتاب‌ها
           </button>
-          <button type="button" className="outline-button" onClick={() => onJumpToTab("users")}>
+          <button type="button" className={buttonClass("outline")} onClick={() => onJumpToTab("users")}>
             <Users size={15} /> مدیریت کاربران و نشست‌ها
           </button>
-          <button type="button" className="outline-button" onClick={() => onJumpToTab("plans")}>
+          <button type="button" className={buttonClass("outline")} onClick={() => onJumpToTab("plans")}>
             <Coins size={15} /> قیمت توکن و پلن‌ها
           </button>
-          <button type="button" className="outline-button" onClick={() => onJumpToTab("integrations")}>
+          <button type="button" className={buttonClass("outline")} onClick={() => onJumpToTab("integrations")}>
             <ShieldAlert size={15} /> درگاه پیامک (OTP) و پرداخت
           </button>
-          <button type="button" className="outline-button" onClick={() => onJumpToTab("appearance")}>
+          <button type="button" className={buttonClass("outline")} onClick={() => onJumpToTab("appearance")}>
             <FolderOpen size={15} /> ظاهر و دسترس‌پذیری پنل
           </button>
         </div>

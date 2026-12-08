@@ -23,6 +23,7 @@ import { useAppContext } from "@/components/AppProvider";
 import GlobalSearch, { type SearchItem } from "@/components/GlobalSearch";
 import NotificationBell from "@/components/NotificationBell";
 import { COPY } from "@/lib/i18n";
+import { buttonClass } from "@/components/ui";
 
 type AccountShellProps = {
   title: string;
@@ -257,7 +258,7 @@ export default function AccountShell({
             ) : authReady ? (
               <button
                 type="button"
-                className="primary-button"
+                className={buttonClass("primary")}
                 onClick={() => openLoginModal()}
               >
                 <LogIn size={15} />
@@ -305,13 +306,13 @@ export default function AccountShell({
             <div className="account-guard-actions">
               <button
                 type="button"
-                className="primary-button"
+                className={buttonClass("primary")}
                 onClick={() => openLoginModal()}
               >
                 <Phone size={16} />
                 <span>{copy.auth.loginCta}</span>
               </button>
-              <Link href="/app" className="outline-button">
+              <Link href="/app" className={buttonClass("outline")}>
                 {copy.backToClassroom}
               </Link>
             </div>

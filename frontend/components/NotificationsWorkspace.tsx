@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Bell, Check, CheckCheck, Send, Settings, ShieldCheck, Trash2, X } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
+import { buttonClass } from "@/components/ui";
 
 type DeliveryRow = {
   id?: string;
@@ -123,7 +124,7 @@ export default function NotificationsWorkspace() {
         <p style={{ opacity: 0.75, marginBottom: 16 }}>
           برای مشاهدهٔ اعلان‌ها و تأیید درخواست‌های اتصال وارد حساب خود شوید.
         </p>
-        <button type="button" className="primary-button" onClick={() => openLoginModal()}>
+        <button type="button" className={buttonClass("primary")} onClick={() => openLoginModal()}>
           ورود به حساب
         </button>
       </div>
@@ -215,11 +216,11 @@ export default function NotificationsWorkspace() {
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {unreadCount > 0 ? (
-            <button type="button" className="outline-button" onClick={() => void handleMarkAll()}>
+            <button type="button" className={buttonClass("outline")} onClick={() => void handleMarkAll()}>
               <CheckCheck size={15} /> خواندن همه
             </button>
           ) : null}
-          <Link href="/app/account/settings/notifications" className="outline-button">
+          <Link href="/app/account/settings/notifications" className={buttonClass("outline")}>
             <Settings size={15} /> تنظیمات اعلان‌ها
           </Link>
         </div>
@@ -283,14 +284,14 @@ export default function NotificationsWorkspace() {
                 />
                 <button
                   type="button"
-                  className="primary-button"
+                  className={buttonClass("primary")}
                   onClick={() => void handleLinkRespond(lnk.link_id, "approve")}
                 >
                   <Check size={14} /> تأیید
                 </button>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   onClick={() => void handleLinkRespond(lnk.link_id, "reject")}
                 >
                   <X size={14} /> رد
@@ -318,7 +319,7 @@ export default function NotificationsWorkspace() {
               </span>
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 onClick={() => void handleRevokeLink(lnk.link_id)}
               >
                 لغو دسترسی
@@ -338,7 +339,7 @@ export default function NotificationsWorkspace() {
               key={k}
               type="button"
               onClick={() => setFilterCat(k)}
-              className={filterCat === k ? "primary-button" : "outline-button"}
+              className={filterCat === k ? buttonClass("primary") : buttonClass("outline")}
               style={{ fontSize: 12, padding: "5px 10px" }}
             >
               {label}
@@ -366,7 +367,7 @@ export default function NotificationsWorkspace() {
             <option value="plan_expiry_reminders">تمدید پلن</option>
             <option value="security_alerts">امنیت</option>
           </select>
-          <button type="button" className="outline-button" onClick={() => void handleTestDispatch()}>
+          <button type="button" className={buttonClass("outline")} onClick={() => void handleTestDispatch()}>
             <Send size={13} /> تست ارسال
           </button>
         </div>
@@ -401,7 +402,7 @@ export default function NotificationsWorkspace() {
                   {!item.is_read ? (
                     <button
                       type="button"
-                      className="outline-button"
+                      className={buttonClass("outline")}
                       onClick={() => void handleMarkRead(item.id)}
                       style={{ fontSize: 12, padding: "4px 8px" }}
                     >
@@ -410,7 +411,7 @@ export default function NotificationsWorkspace() {
                   ) : null}
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     aria-label="حذف اعلان"
                     onClick={() => void handleDelete(item.id)}
                     style={{ padding: "4px 8px" }}

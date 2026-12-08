@@ -7,6 +7,7 @@ import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
 import { TIMEZONE_OPTIONS } from "@/lib/preferences";
 import type { AppLanguage, TutorMode } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 export default function GeneralSettingsPage() {
   const { user, preferences, updatePreferences } = useAppContext();
@@ -173,10 +174,10 @@ export default function GeneralSettingsPage() {
               </div>
             </div>
             <div className="account-inline-links">
-              <Link href="/app/account/profile" className="outline-button">
+              <Link href="/app/account/profile" className={buttonClass("outline")}>
                 {lang === "en" ? "Edit Profile" : "ویرایش پروفایل"}
               </Link>
-              <Link href="/app/account/upgrade" className="outline-button">
+              <Link href="/app/account/upgrade" className={buttonClass("outline")}>
                 {lang === "en" ? "Manage Subscription" : "مدیریت اشتراک"}
               </Link>
             </div>

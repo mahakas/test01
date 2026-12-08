@@ -14,6 +14,7 @@ import {
   type QaQueueScope,
 } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
+import { buttonClass } from "@/components/ui";
 
 const SCOPE_TABS: Array<{ key: QaQueueScope; label: string; countKey: keyof NonNullable<AdminBooksState["qaQueue"]>["summary"] }> = [
   { key: "pending", label: "در انتظار QA", countKey: "pending" },
@@ -58,7 +59,7 @@ export default function AdminBookQaQueueCard({ state }: { state: AdminBooksState
         </div>
         <button
           type="button"
-          className="outline-button"
+          className={buttonClass("outline")}
           disabled={qaQueueLoading}
           onClick={() => void refreshQaQueue()}
         >
@@ -75,7 +76,7 @@ export default function AdminBookQaQueueCard({ state }: { state: AdminBooksState
             <button
               key={tab.key}
               type="button"
-              className={active ? "primary-button" : "outline-button"}
+              className={active ? buttonClass("primary") : buttonClass("outline")}
               aria-pressed={active}
               onClick={() => setQaScope(tab.key)}
               style={{ fontSize: "0.84rem", padding: "6px 12px" }}
@@ -169,7 +170,7 @@ export default function AdminBookQaQueueCard({ state }: { state: AdminBooksState
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     onClick={() => selectBookForQa(item.id)}
                   >
                     <Eye size={14} />
@@ -178,7 +179,7 @@ export default function AdminBookQaQueueCard({ state }: { state: AdminBooksState
                   {canApproveNow && (
                     <button
                       type="button"
-                      className="primary-button"
+                      className={buttonClass("primary")}
                       disabled={bookActionBusy !== null}
                       onClick={() => void handleQaDecision(item.id, "approve")}
                     >

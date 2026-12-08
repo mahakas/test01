@@ -17,6 +17,7 @@ import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
 import { formatDateTime, formatNumber } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
+import { buttonClass, cx } from "@/components/ui";
 
 type BinnedChat = {
   id: string;
@@ -341,7 +342,7 @@ export default function RecycleBinSettingsPage() {
               {selectedIds.length > 0 && (
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   disabled={busy}
                   onClick={() => void restore(selectedIds)}
                 >
@@ -356,7 +357,7 @@ export default function RecycleBinSettingsPage() {
               {selectedIds.length > 0 && (
                 <button
                   type="button"
-                  className="outline-button danger"
+                  className={cx(buttonClass("outline"), "danger")}
                   disabled={busy}
                   onClick={() => setConfirmPurge({ ids: selectedIds })}
                 >
@@ -372,7 +373,7 @@ export default function RecycleBinSettingsPage() {
                 <>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     disabled={busy}
                     onClick={() => void restore(null)}
                   >
@@ -381,7 +382,7 @@ export default function RecycleBinSettingsPage() {
                   </button>
                   <button
                     type="button"
-                    className="outline-button danger"
+                    className={cx(buttonClass("outline"), "danger")}
                     disabled={busy}
                     onClick={() => setConfirmPurge({ ids: null })}
                   >
@@ -584,7 +585,7 @@ export default function RecycleBinSettingsPage() {
             <div className="dialog-actions-row">
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={busy}
                 onClick={() => setConfirmPurge(null)}
               >
@@ -592,7 +593,7 @@ export default function RecycleBinSettingsPage() {
               </button>
               <button
                 type="button"
-                className="danger-button"
+                className={buttonClass("danger")}
                 disabled={busy}
                 onClick={() => void purge(confirmPurge.ids)}
               >

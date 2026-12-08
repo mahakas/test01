@@ -27,6 +27,7 @@ import {
   type AdminUserUsageReport,
 } from "@/components/admin/adminTypes";
 import type { PlanItem, StudentUser } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 export type AdminUsersUsageTabProps = {
   activeToken: string | null;
@@ -349,7 +350,7 @@ export default function AdminUsersUsageTab({
                 </select>
                 <button
                   type="button"
-                  className="outline-button"
+                  className={buttonClass("outline")}
                   onClick={() => void fetchUsersData(userSearch, userPlanFilter)}
                 >
                   بروزرسانی لیست
@@ -398,7 +399,7 @@ export default function AdminUsersUsageTab({
                             <div className="user-row-actions">
                               <button
                                 type="button"
-                                className="outline-button"
+                                className={buttonClass("outline")}
                                 onClick={() => void fetchUserUsageReport(u.id)}
                               >
                                 <BarChart3 size={14} />
@@ -406,7 +407,7 @@ export default function AdminUsersUsageTab({
                               </button>
                               <button
                                 type="button"
-                                className="outline-button"
+                                className={buttonClass("outline")}
                                 onClick={() => selectUserForEdit(u)}
                               >
                                 ویرایش / شارژ
@@ -435,7 +436,7 @@ export default function AdminUsersUsageTab({
                   <div className="report-head-actions">
                     <button
                       type="button"
-                      className="outline-button"
+                      className={buttonClass("outline")}
                       disabled={usageReportLoading}
                       onClick={() => void fetchUserUsageReport(usageReportUserId)}
                     >
@@ -445,7 +446,7 @@ export default function AdminUsersUsageTab({
                     {usageReport && usageReport.logs.length > 0 && (
                       <button
                         type="button"
-                        className="outline-button"
+                        className={buttonClass("outline")}
                         onClick={downloadUserUsageCsv}
                       >
                         <Download size={14} />
@@ -699,13 +700,13 @@ export default function AdminUsersUsageTab({
                     </label>
                   </div>
                   <div className="admin-inline-actions" style={{ gap: 10, flexWrap: "wrap" }}>
-                    <button type="submit" className="primary-button" disabled={userSaving}>
+                    <button type="submit" className={buttonClass("primary")} disabled={userSaving}>
                       {userSaving ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />}
                       اعمال تغییرات کاربر
                     </button>
                     <button
                       type="button"
-                      className="outline-button"
+                      className={buttonClass("outline")}
                       disabled={revokingSessions}
                       onClick={() => void handleRevokeUserSessions(editingUser.id)}
                     >
@@ -723,7 +724,7 @@ export default function AdminUsersUsageTab({
                   </div>
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     disabled={userSessionsLoading}
                     onClick={() => void fetchUserSessions(editingUser.id)}
                   >

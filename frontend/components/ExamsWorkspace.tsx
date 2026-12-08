@@ -15,6 +15,7 @@ import {
 import ExamRunner, { QUESTION_TYPE_LABELS } from "@/components/ExamRunner";
 import { useAppContext, buildUserAuthHeaders } from "@/components/AppProvider";
 import type { BookOption, Exam, ExamQuestionType, ExamSummary, ExamType } from "@/lib/types";
+import { buttonClass } from "@/components/ui";
 
 const ALL_TYPES: ExamQuestionType[] = [
   "mcq",
@@ -382,7 +383,7 @@ export default function ExamsWorkspace() {
           <div>
             <button
               type="submit"
-              className="primary-button"
+              className={buttonClass("primary")}
               disabled={creating || !selectedBook}
               style={{ display: "inline-flex", gap: 8, alignItems: "center" }}
             >
@@ -460,7 +461,7 @@ export default function ExamsWorkspace() {
                   )}
                   <button
                     type="button"
-                    className="outline-button"
+                    className={buttonClass("outline")}
                     disabled={openingId === item.id}
                     onClick={() => void openExistingExam(item.id)}
                     style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 12.5 }}

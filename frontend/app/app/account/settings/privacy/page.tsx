@@ -14,6 +14,7 @@ import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
 import { formatDateTime } from "@/lib/i18n";
 import type { UserSessionItem } from "@/lib/types";
+import { buttonClass, cx } from "@/components/ui";
 
 function errorMessage(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "detail" in payload && typeof payload.detail === "string") {
@@ -317,7 +318,7 @@ export default function PrivacySecurityPage() {
             {activeOthersCount > 0 && (
               <button
                 type="button"
-                className="outline-button"
+                className={buttonClass("outline")}
                 disabled={revokingOthers}
                 onClick={() => void handleRevokeOthers()}
               >
@@ -384,7 +385,7 @@ export default function PrivacySecurityPage() {
                   {s.is_active && (
                     <button
                       type="button"
-                      className="outline-button danger-outline"
+                      className={cx(buttonClass("outline"), "danger-outline")}
                       disabled={busySessionId === s.id}
                       onClick={() => void handleRevokeSession(s.id)}
                     >
@@ -421,7 +422,7 @@ export default function PrivacySecurityPage() {
                   : "ابطال نشست فعلی در سرور، پاک‌سازی وضعیت محلی و بازگشت به صفحه ورود."}
               </small>
             </div>
-            <button type="button" className="danger-button" onClick={requestLogout}>
+            <button type="button" className={buttonClass("danger")} onClick={requestLogout}>
               <LogOut size={16} />
               <span>{lang === "en" ? "Log Out" : "خروج از حساب کاربری"}</span>
             </button>
