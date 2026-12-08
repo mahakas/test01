@@ -182,11 +182,11 @@ type Props = {
 
 export default function AdminSideNav({ active, onSelect }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const drawerCloseRef = useRef<HTMLButtonElement | null>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement | null>(null);\n  const drawerRef = useRef<HTMLElement | null>(null);
   useNavDrawer({
     open: drawerOpen,
     onClose: () => setDrawerOpen(false),
-    focusRef: drawerCloseRef,
+    focusRef: drawerCloseRef,\n    containerRef: drawerRef,
     // The sidebar becomes an off-canvas drawer below 1024px (see globals.css).
     scrollLockQuery: "(max-width: 1023px)",
   });
