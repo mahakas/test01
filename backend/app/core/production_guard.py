@@ -86,6 +86,11 @@ def production_violations(settings: Any) -> list[str]:
         problems.append("CSRF_ENFORCEMENT must not be 'off' in production")
     if not bool(getattr(settings, "rate_limit_enabled", True)):
         problems.append("RATE_LIMIT_ENABLED must be true in production")
+    rate_limit_failure_mode = str(
+        getattr(settings, "rate_limit_failure_mode", "fail_closed") or "fail_closed"
+    ).strip().lower()
+    if rate_limit_failure_mode != "fail_closed":
+        problems.append("RATE_LIMIT_FAILURE_MODE must be 'fail_closed' in production")
     if not (getattr(settings, "redis_url", None) or "").strip():
         problems.append(
             "REDIS_URL is required in production (the per-process rate limiter cannot "
