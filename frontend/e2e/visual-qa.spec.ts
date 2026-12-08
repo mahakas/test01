@@ -306,6 +306,10 @@ async function captureRoutes(
           wide,
         };
       });
+      const expectedAccent = theme === "light" ? "#4f46e5" : "#a5b4fc";
+      const expectedCanvas = theme === "light" ? "#f5f6fc" : "#11152a";
+      expect.soft(diag.brandAccent, `${tag}__${name} default brand accent`).toBe(expectedAccent);
+      expect.soft(diag.canvasToken, `${tag}__${name} default canvas token`).toBe(expectedCanvas);
       await fsp.appendFile(
         `${SHOTS}/diagnostics.jsonl`,
         JSON.stringify({
