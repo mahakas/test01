@@ -420,8 +420,8 @@ export function normalizePreferencesClient(raw?: Partial<UserPreferences> | null
   const savedDarkPalette = input.appearance?.dark;
   const hasUntouchedLegacyDarsyarPalette =
     savedLightPalette?.theme === "darsyar" &&
-    ["#0f766e", "#16865f"].includes(savedLightPalette.accent?.toLowerCase() ?? "") &&
-    ["#f8f6f1", "#f9fbfa"].includes(savedLightPalette.background?.toLowerCase() ?? "") &&
+    ["#0f766e", "#16865f", "#177e77"].includes(savedLightPalette.accent?.toLowerCase() ?? "") &&
+    ["#f8f6f1", "#f9fbfa", "#f7f9f8"].includes(savedLightPalette.background?.toLowerCase() ?? "") &&
     ["#202b35", "#1d2925"].includes(savedLightPalette.foreground?.toLowerCase() ?? "") &&
     savedLightPalette.font_family === "vazir";
   const hasUntouchedLegacyDarsyarDarkPalette =
