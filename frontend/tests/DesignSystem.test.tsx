@@ -313,6 +313,12 @@ describe("Cross-surface theme consistency", () => {
     const appearance = fs.readFileSync(path.join(process.cwd(), "app/app/account/settings/appearance/page.tsx"), "utf8");
     expect(appearance).toContain('normalizeHex(activePalette.accent, "#4f46e5")');
     expect(appearance).not.toContain("#177e77");
+    const parentPortal = fs.readFileSync(path.join(process.cwd(), "app/app/parent/page.tsx"), "utf8");
+    const secondaryTokens = readCss("app/interface-redesign.css");
+    expect(parentPortal).toContain("<AccountShell");
+    expect(parentPortal).toContain('className="parent-portal-content"');
+    expect(parentPortal).not.toContain("rgba(0,0,0,0.2)");
+    expect(secondaryTokens).toContain(".parent-portal-content :where(input, select, textarea)");
   });
 });
 
