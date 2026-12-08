@@ -13,6 +13,7 @@ import json
 import shutil
 import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -25,6 +26,7 @@ from app.services.backup_service import (
     create_backup,
     pg_dump_backup,
     prune_backups,
+    push_backup_to_storage,
     restore_backup,
     verify_backup,
 )
@@ -316,3 +318,47 @@ def test_production_warnings_cover_ops_readiness():
     strict = _settings(app_env="production", metrics_token=None, alert_webhook_url=None, backup_dir="")
     ops_warnings = [w for w in production_warnings(strict) if "METRICS_TOKEN" in w or "ALERT_WEBHOOK_URL" in w or "BACKUP_DIR" in w]
     assert len(ops_warnings) == 3
+
+
+@pytest.mark.asyncio
+async def test_remote_backup_upload_includes_database_manifest_and_storage_tree(tmp_path, monkeypatch):
+    """A remote backup must contain the files needed to restore the full application."""
+    db_path = tmp_path / "app.sqlite3"
+    _make_fixture_db(db_path)
+    storage_dir = tmp_path / "storage"
+    (storage_dir / "nested").mkdir(parents=True)
+    (storage_dir / "nested" / "lesson.pdf").write_bytes(b"pdf-content")
+
+    backup = create_backup(
+        database_url=f"sqlite+aiosqlite:///{db_path}",
+        storage_dir=storage_dir,
+        backup_dir=tmp_path / "backups",
+        label="remote",
+    )
+
+    class RecordingStorage:
+        def __init__(self):
+            self.objects = {}
+
+        async def put_bytes(self, key, data):
+            self.objects[key] = data
+
+    recorder = RecordingStorage()
+    monkeypatch.setattr(
+        "app.services.storage_backend.get_storage_backend",
+        lambda settings: recorder,
+    )
+    result = await push_backup_to_storage(
+        backup,
+        SimpleNamespace(storage_backend="s3", backup_s3_prefix="remote-backups"),
+    )
+
+    base = f"remote-backups/{backup.name}"
+    assert result["skipped"] is False
+    assert result["uploaded"] == 3
+    assert set(recorder.objects) == {
+        f"{base}/manifest.json",
+        f"{base}/database.sqlite3",
+        f"{base}/storage/nested/lesson.pdf",
+    }
+    assert recorder.objects[f"{base}/storage/nested/lesson.pdf"] == b"pdf-content"
