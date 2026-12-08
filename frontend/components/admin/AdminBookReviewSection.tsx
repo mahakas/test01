@@ -15,7 +15,7 @@ import {
 import DiffViewer from "@/components/DiffViewer";
 import { statusLabel, type NormalizedBbox } from "@/components/admin/adminTypes";
 import type { AdminBooksState } from "@/components/admin/useAdminBooksState";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 function formatBbox(bbox: NormalizedBbox | null | undefined): string {
   if (!bbox) return "بدون مختصات PDF";
@@ -116,7 +116,7 @@ export default function AdminBookReviewSection({
   return (
     <>
         {book && book.status !== "ingesting" && (
-          <section className="admin-card review-panel">
+          <section className={cardClass("admin", "review-panel")}>
             <div className="card-heading">
               <div>
                 <h2>بازبینی و ویرایش دستی صفحه‌ها</h2>
@@ -438,7 +438,7 @@ export default function AdminBookReviewSection({
 
                 {selectedPage && (
                   <div
-                    className="admin-card"
+                    className={cardClass("admin")}
                     style={{ marginTop: 16, padding: 14, border: "1px solid var(--border, #e2e8f0)" }}
                     aria-label="ساختارهای استخراج‌شدهٔ صفحه"
                   >

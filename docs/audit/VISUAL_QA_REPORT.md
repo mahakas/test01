@@ -19,8 +19,8 @@ Playwright `results.json`, and uvicorn/next/seed logs.
 
 Evidence runs: 47927491841 (runs 1–6 fixes), 47943185809 (run 7,
 fix_quick), 47944770983 (run 8, persistence + exams crash), 47949648435
-(run 9, control/typography scale), **47956557607 (run 10, BUG-UI-07 step 1 —
-current final state)**.
+(run 9, control/typography scale), 47956557607 (run 10, BUG-UI-07 step 1), **47961622494 (run 11,
+BUG-UI-07 step 2 — current final state)**.
 
 ---
 
@@ -75,6 +75,24 @@ Visual check of `light__desktop__app-teacher.png` (18-button workspace) confirms
 identical button rendering. Repo gates: **372/372** tests (DesignSystem 23/23),
 tsc 0, eslint 0, build OK.
 
+## 3c. Round 5 (run 47961622494) — BUG-UI-07 step 2: card family centralized
+
+- `account-card`/`admin-card` shells merged into **one core CSS rule** (zero
+  computed-style change; per-class rules keep only unique parts).
+- **216** card-container `className` sites across **45 files** now use
+  `cardClass("account"|"admin"|"kpi")` from `components/ui`.
+- Two new DesignSystem guards: shared core rule, and no raw card-family
+  container classNames outside `components/ui`.
+
+Run 11 (`capture_base=true`): AFTER **160 pages — 0 overflow, 0 theme
+mismatches, 0 re-applies, 0 goto errors**; console resource errors 9 on both
+sides (the known `app-exams`/`admin-overview` 404s + one intermittent
+`admin-sms` side-resource error present on before-side too). Visual checks:
+`light__desktop__admin-overview.png` (admin-card + admin-kpi-card row) and
+`light__desktop__app-account-profile.png` (account-card + account-card-head) —
+identical rendering. Repo gates: **374/374** tests (DesignSystem 25/25),
+tsc 0, eslint 0, build OK.
+
 ## 3. Fixed in round 3 (run 47949648435) — BUG-UI-04 / BUG-UI-05
 
 **Control heights standardized (BUG-UI-04).** `--control-h-sm` (36px) /
@@ -106,8 +124,9 @@ scale renders correctly.
 1. **8 benign console 404s** (a missing side resource on `app-exams` and
    `admin-overview`, both themes/ports): pages render correctly; the failing
    request should be identified and removed or added.
-2. **BUG-UI-07** (backlog): card/table family + remaining pages migrate to
-   `components/ui` primitives (button family DONE in round 4).
+2. **BUG-UI-07** (backlog): table family + remaining pages migrate to
+   `components/ui` primitives (button family DONE round 4, card family DONE
+   round 5).
 3. **BUG-API-01** (backlog): `authFetch` adoption across 44 files with raw
    `fetch` calls.
 4. **BUG-UI-02 residuals**: topbar/compact layout polish on some student pages
@@ -130,9 +149,10 @@ scale renders correctly.
 - Theme mismatches vs target: **0** (was 20).
 - Theme re-apply events: **0** (was 20).
 - Page-crash errors: **0** (was 8: admin-exams document crash).
-- Console errors: **8** benign side-resource 404s (section 4.1).
+- Console errors: **8–9** benign side-resource load errors (section 4.1; the
+  `admin-sms` one is intermittent and appears on both sides).
 - Repo gates on the branch: backend `881 passed, 17 skipped, 0 failed`;
-  frontend `372/372` tests (63 files, incl. 23 DesignSystem); `tsc` 0;
+  frontend `374/374` tests (63 files, incl. 25 DesignSystem); `tsc` 0;
   `eslint` 0; `next build` OK.
 
 ## 7. How to reproduce

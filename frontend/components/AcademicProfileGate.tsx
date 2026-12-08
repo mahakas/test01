@@ -1,5 +1,6 @@
 "use client";
 
+import { cardClass } from "@/components/ui";
 import { useCallback, useEffect, useState } from "react";
 import { GraduationCap } from "lucide-react";
 import AcademicProfilePicker from "@/components/AcademicProfilePicker";
@@ -60,7 +61,7 @@ export default function AcademicProfileGate({ onLoaded, onSaved }: AcademicProfi
     return state === "error" ? null : null;
   }
   return (
-    <section className="account-card academic-profile-card home-dashboard" aria-live="polite">
+    <section className={cardClass("account", "academic-profile-card", "home-dashboard")} aria-live="polite">
       <div className="academic-picker-head">
         <GraduationCap size={16} />
         <b>{en ? "One first step before studying" : "یک قدم اول پیش از شروع"}</b>

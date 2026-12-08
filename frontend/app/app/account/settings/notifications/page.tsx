@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Bell, Check, LoaderCircle, MailWarning } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 export default function NotificationSettingsPage() {
   const { user, preferences, updatePreferences } = useAppContext();
@@ -85,7 +85,7 @@ export default function NotificationSettingsPage() {
   return (
     <SettingsShell>
       <div className="settings-stack">
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>

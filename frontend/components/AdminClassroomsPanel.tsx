@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Archive, Bell, RefreshCw, ShieldAlert } from "lucide-react";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type Props = {
   authHeaders: Record<string, string>;
@@ -161,29 +161,29 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
 
       {overview ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
-          <div className="admin-card" style={{ padding: 12 }}>
+          <div className={cardClass("admin")} style={{ padding: 12 }}>
             <div style={{ fontSize: 12, opacity: 0.7 }}>کلاس‌های فعال / کل</div>
             <strong style={{ fontSize: 20 }}>
               {overview.classrooms_active} / {overview.classrooms_total}
             </strong>
           </div>
-          <div className="admin-card" style={{ padding: 12 }}>
+          <div className={cardClass("admin")} style={{ padding: 12 }}>
             <div style={{ fontSize: 12, opacity: 0.7 }}>اعضای فعال کلاس‌ها</div>
             <strong style={{ fontSize: 20 }}>{overview.active_members}</strong>
           </div>
-          <div className="admin-card" style={{ padding: 12 }}>
+          <div className={cardClass("admin")} style={{ padding: 12 }}>
             <div style={{ fontSize: 12, opacity: 0.7 }}>تصحیح‌شده / ارسال‌شده</div>
             <strong style={{ fontSize: 20 }}>
               {overview.graded_submissions} / {overview.submissions_total}
             </strong>
           </div>
-          <div className="admin-card" style={{ padding: 12 }}>
+          <div className={cardClass("admin")} style={{ padding: 12 }}>
             <div style={{ fontSize: 12, opacity: 0.7 }}>اتصال والد فعال / در انتظار</div>
             <strong style={{ fontSize: 20 }}>
               {overview.parent_links_active} / {overview.parent_links_pending}
             </strong>
           </div>
-          <div className="admin-card" style={{ padding: 12 }}>
+          <div className={cardClass("admin")} style={{ padding: 12 }}>
             <div style={{ fontSize: 12, opacity: 0.7 }}>ارسال اعلان / رد ترجیح</div>
             <strong style={{ fontSize: 20 }}>
               {overview.deliveries_sent} / {overview.deliveries_skipped}
@@ -192,7 +192,7 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
         </div>
       ) : null}
 
-      <section className="admin-card" style={{ padding: 14, display: "grid", gap: 10 }}>
+      <section className={cardClass("admin")} style={{ padding: 14, display: "grid", gap: 10 }}>
         <h3 style={{ margin: 0, fontSize: 15 }}>فهرست کلاس‌های معلمان ({rooms.length})</h3>
         {rooms.length === 0 ? (
           <p style={{ opacity: 0.7, fontSize: 13 }}>هنوز کلاسی ثبت نشده است.</p>
@@ -234,7 +234,7 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
         )}
       </section>
 
-      <section className="admin-card" style={{ padding: 14, display: "grid", gap: 10 }}>
+      <section className={cardClass("admin")} style={{ padding: 14, display: "grid", gap: 10 }}>
         <h3 style={{ margin: 0, fontSize: 15 }}>نظارت اتصالات دوطرفهٔ والد-فرزند ({links.length})</h3>
         {links.length === 0 ? (
           <p style={{ opacity: 0.7, fontSize: 13 }}>هیچ اتصال والد-فرزندی ثبت نشده است.</p>
@@ -276,7 +276,7 @@ export default function AdminClassroomsPanel({ authHeaders, onUnauthorized }: Pr
         )}
       </section>
 
-      <section className="admin-card" style={{ padding: 14, display: "grid", gap: 10 }}>
+      <section className={cardClass("admin")} style={{ padding: 14, display: "grid", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Bell size={16} />
           <h3 style={{ margin: 0, fontSize: 15 }}>ارسال اطلاعیهٔ همگانی (با احترام به تنظیمات کاربر)</h3>

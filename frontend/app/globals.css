@@ -735,7 +735,8 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 .admin-warning svg { flex: 0 0 auto; color: #d6a64a; }
 .admin-warning b { margin-left: 5px; }
 
-.admin-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+.account-card, .admin-card { padding: var(--space-5); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+.admin-card { display: flex; flex-direction: column; gap: var(--space-3); }
 
 /* ---- Phase 14 (T14.1): admin overview reports & exports ---- */
 .ovr-filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0 14px; }
@@ -1115,7 +1116,7 @@ html[data-keyboard-nav="true"] .app-shell .composer-box:focus-within { border-co
 .account-guard-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.8; }
 .account-guard-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
 
-.account-card { margin-top: 0; padding: var(--space-5); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+.account-card { margin-top: 0; }
 .profile-side-stack { display: flex; flex-direction: column; gap: 4px; }
 .theme-preset-aa { font-size: 16px; line-height: 1; }
 .user-avatar-wrap { flex: 0 0 auto; }

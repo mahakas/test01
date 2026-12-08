@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, HardDrive, LoaderCircle, RefreshCw, ShieldAlert, ShieldCheck, XCircle } from "lucide-react";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 export type StorageConfigSummary = {
   backend: "local" | "s3";
@@ -143,7 +143,7 @@ export default function AdminInfrastructureCards({ authHeaders }: AdminInfrastru
       : "غیرفعال (off — توسعه محلی)";
 
   return (
-    <section className="admin-card" aria-label="وضعیت ذخیره‌سازی و امنیت آپلود">
+    <section className={cardClass("admin")} aria-label="وضعیت ذخیره‌سازی و امنیت آپلود">
       <div className="card-heading">
         <div>
           <h2>ذخیره‌سازی فایل (Local / S3) و اسکنر بدافزار آپلود (ClamAV)</h2>

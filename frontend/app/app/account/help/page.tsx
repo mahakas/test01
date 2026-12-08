@@ -1,5 +1,6 @@
 "use client";
 
+import { cardClass } from "@/components/ui";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -155,7 +156,7 @@ export default function HelpPage() {
         </section>
 
         {/* Keyboard Shortcuts */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <h2>
               <Keyboard size={16} />{" "}
@@ -187,7 +188,7 @@ export default function HelpPage() {
         </section>
 
         {/* Searchable FAQ */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>

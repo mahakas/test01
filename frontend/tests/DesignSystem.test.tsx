@@ -221,3 +221,32 @@ describe("BUG-UI-07 guard — button family uses the shared primitive", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("BUG-UI-07 guard — card family is centralized (round 2)", () => {
+  const globals = readCss("app/globals.css");
+
+  it("account/admin card share one core rule (no duplicated card shell)", () => {
+    expect(globals).toMatch(/\.account-card, \.admin-card \{[^}]*padding: var\(--space-5\)[^}]*background: var\(--card\)/);
+    // the per-class rules only carry their unique parts now
+    expect(globals).toMatch(/\.admin-card \{ display: flex; flex-direction: column; gap: var\(--space-3\); \}/);
+    expect(globals).toMatch(/\.account-card \{ margin-top: 0; \}/);
+  });
+
+  it("no raw card-family container className left outside components/ui", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = `${dir}/${e.name}`;
+        if (e.isDirectory()) {
+          if (p === "components/ui") continue;
+          walk(p);
+        } else if (e.name.endsWith(".tsx")) {
+          const src = fs.readFileSync(p, "utf8");
+          if (/className="[^"]*(?<![a-z-])(account-card|admin-card|admin-kpi-card)(?=\s|")/.test(src)) offenders.push(p);
+        }
+      }
+    };
+    for (const r of ["components", "app"]) walk(r);
+    expect(offenders).toEqual([]);
+  });
+});

@@ -37,7 +37,7 @@ import {
 } from "@/lib/apiClient";
 import { toast } from "@/lib/toast";
 import type { AcademicProfileInfo } from "@/lib/academicProfile";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 const VALIDITY_LABELS: Record<string, string> = {
   active: "فعال (مستند رسمی)",
@@ -710,25 +710,25 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
   return (
     <div className="admin-users-panel">
       <div className="admin-kpi-grid">
-        <div className="admin-kpi-card">
+        <div className={cardClass("kpi")}>
           <span>کل کاربران</span>
           <b>{formatFa(summary?.total_users ?? 0)}</b>
         </div>
-        <div className="admin-kpi-card">
+        <div className={cardClass("kpi")}>
           <span>کاربران فعال</span>
           <b>{formatFa(summary?.active_users ?? 0)}</b>
         </div>
-        <div className="admin-kpi-card">
+        <div className={cardClass("kpi")}>
           <span>حذف‌شده‌ها</span>
           <b>{formatFa(summary?.deleted_users ?? 0)}</b>
         </div>
-        <div className="admin-kpi-card">
+        <div className={cardClass("kpi")}>
           <span>مدیران</span>
           <b>{formatFa((summary?.roles?.admin ?? 0) + (summary?.roles?.super_admin ?? 0))}</b>
         </div>
       </div>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="users-toolbar">
           <form
             className="users-search"
@@ -952,7 +952,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
       </section>
 
       {selected && (
-        <section className="admin-card admin-user-detail">
+        <section className={cardClass("admin", "admin-user-detail")}>
           <div className="card-heading">
             <div>
               <h2>
@@ -1023,7 +1023,7 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
 
           {panelTab === "profile" && (
             <div className="admin-user-pane">
-                          <div className="account-card" style={{ marginTop: 12 }}>
+                          <div className={cardClass("account")} style={{ marginTop: 12 }}>
               <h3 style={{ marginTop: 0, fontSize: 14 }}>پروفایل تحصیلی (فقط مشاهده)</h3>
               {academicProfile?.exists ? (
                 <div
@@ -1153,19 +1153,19 @@ export default function AdminUsersPanel({ authHeaders, onUnauthorized }: PanelPr
           {panelTab === "credits" && (
             <div className="admin-user-pane">
               <div className="admin-kpi-grid">
-                <div className="admin-kpi-card">
+                <div className={cardClass("kpi")}>
                   <span>توکن باقی‌مانده</span>
                   <b>{formatFa(selected.tokens_remaining)}</b>
                 </div>
-                <div className="admin-kpi-card">
+                <div className={cardClass("kpi")}>
                   <span>کل توکن</span>
                   <b>{formatFa(selected.tokens_total)}</b>
                 </div>
-                <div className="admin-kpi-card">
+                <div className={cardClass("kpi")}>
                   <span>مصرف امروز</span>
                   <b>{formatFa(selected.tokens_used_today)}</b>
                 </div>
-                <div className="admin-kpi-card">
+                <div className={cardClass("kpi")}>
                   <span>اعتبار پلن</span>
                   <b>{selected.is_expired ? "منقضی" : `${formatFa(selected.days_remaining)} روز`}</b>
                 </div>

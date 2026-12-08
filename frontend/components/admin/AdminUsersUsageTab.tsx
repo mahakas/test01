@@ -27,7 +27,7 @@ import {
   type AdminUserUsageReport,
 } from "@/components/admin/adminTypes";
 import type { PlanItem, StudentUser } from "@/lib/types";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 export type AdminUsersUsageTabProps = {
   activeToken: string | null;
@@ -315,14 +315,14 @@ export default function AdminUsersUsageTab({
           <div className="admin-billing-stack">
             {usersSummary && (
               <div className="admin-kpi-grid">
-                <div className="admin-kpi-card"><span>کل کاربران</span><b>{formatFaNumber(usersSummary.total_users)}</b></div>
-                <div className="admin-kpi-card"><span>کاربران با پلن خریداری‌شده</span><b>{formatFaNumber(usersSummary.paid_users)}</b></div>
-                <div className="admin-kpi-card"><span>مجموع توکن مصرفی</span><b>{formatFaNumber(usersSummary.total_tokens_used)}</b></div>
-                <div className="admin-kpi-card"><span>درآمد پرداخت‌ها (تومان)</span><b>{formatFaNumber(usersSummary.total_revenue_toman)}</b></div>
+                <div className={cardClass("kpi")}><span>کل کاربران</span><b>{formatFaNumber(usersSummary.total_users)}</b></div>
+                <div className={cardClass("kpi")}><span>کاربران با پلن خریداری‌شده</span><b>{formatFaNumber(usersSummary.paid_users)}</b></div>
+                <div className={cardClass("kpi")}><span>مجموع توکن مصرفی</span><b>{formatFaNumber(usersSummary.total_tokens_used)}</b></div>
+                <div className={cardClass("kpi")}><span>درآمد پرداخت‌ها (تومان)</span><b>{formatFaNumber(usersSummary.total_revenue_toman)}</b></div>
               </div>
             )}
 
-            <section className="admin-card">
+            <section className={cardClass("admin")}>
               <div className="users-toolbar">
                 <div className="users-search">
                   <Search size={15} />
@@ -423,7 +423,7 @@ export default function AdminUsersUsageTab({
             </section>
 
             {usageReportUserId && (
-              <section className="admin-card">
+              <section className={cardClass("admin")}>
                 <div className="card-heading">
                   <div>
                     <h2>
@@ -478,19 +478,19 @@ export default function AdminUsersUsageTab({
                 ) : usageReport ? (
                   <div className="user-report-stack">
                     <div className="admin-kpi-grid">
-                      <div className="admin-kpi-card">
+                      <div className={cardClass("kpi")}>
                         <span>مصرف امروز</span>
                         <b>{formatFaNumber(usageReport.user.tokens_used_today)} توکن</b>
                       </div>
-                      <div className="admin-kpi-card">
+                      <div className={cardClass("kpi")}>
                         <span>مجموع مصرف کل</span>
                         <b>{formatFaNumber(usageReport.user.tokens_used_total)} توکن</b>
                       </div>
-                      <div className="admin-kpi-card">
+                      <div className={cardClass("kpi")}>
                         <span>ارزش کل مصرف (تومان)</span>
                         <b>{formatFaNumber(usageReport.user.used_value_toman)} تومان</b>
                       </div>
-                      <div className="admin-kpi-card">
+                      <div className={cardClass("kpi")}>
                         <span>توکن باقی‌مانده</span>
                         <b>{formatFaNumber(usageReport.user.tokens_remaining)} توکن</b>
                       </div>
@@ -638,7 +638,7 @@ export default function AdminUsersUsageTab({
             )}
 
             {editingUser && (
-              <section className="admin-card">
+              <section className={cardClass("admin")}>
                 <div className="card-heading">
                   <div>
                     <h2>مدیریت حساب کاربر <span dir="ltr">{editingUser.phone_number}</span></h2>

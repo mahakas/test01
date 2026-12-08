@@ -14,7 +14,7 @@ import { useAppContext } from "@/components/AppProvider";
 import SettingsShell from "@/components/SettingsShell";
 import { formatDateTime } from "@/lib/i18n";
 import type { UserSessionItem } from "@/lib/types";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 function errorMessage(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "detail" in payload && typeof payload.detail === "string") {
@@ -205,7 +205,7 @@ export default function PrivacySecurityPage() {
     <SettingsShell>
       <div className="settings-stack">
         {/* Privacy Controls */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>
@@ -302,7 +302,7 @@ export default function PrivacySecurityPage() {
         {error && <div className="inline-error">{error}</div>}
 
         {/* Active Sessions */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>
@@ -412,7 +412,7 @@ export default function PrivacySecurityPage() {
         </section>
 
         {/* Sign Out Card */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="settings-row">
             <div className="settings-row-label">
               <b>{lang === "en" ? "Log out from this device" : "خروج از حساب کاربری"}</b>

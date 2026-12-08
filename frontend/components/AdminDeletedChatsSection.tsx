@@ -1,5 +1,6 @@
 "use client";
 
+import { cardClass } from "@/components/ui";
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 
@@ -50,7 +51,7 @@ export default function AdminDeletedChatsSection({
   }, [authHeaders, onUnauthorized]);
 
   return (
-    <section className="admin-card">
+    <section className={cardClass("admin")}>
       <div className="admin-card-head">
         <h3>
           <Trash2 size={15} /> گفت‌وگوهای سطل بازیافت (حذف نرم)

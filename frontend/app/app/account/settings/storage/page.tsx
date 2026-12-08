@@ -25,7 +25,7 @@ import type {  StorageSummary,
   UserFileItem,
   UserFilesListResponse,
 } from "@/lib/types";
-import { buttonClass, cx } from "@/components/ui";
+import { buttonClass, cx, cardClass } from "@/components/ui";
 
 function errorMessage(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "detail" in payload && typeof payload.detail === "string") {
@@ -352,7 +352,7 @@ export default function StorageSettingsPage() {
     <SettingsShell>
       <div className="settings-stack">
         {/* Quota & Breakdown Card */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>
@@ -498,7 +498,7 @@ export default function StorageSettingsPage() {
         {error && <div className="inline-error">{error}</div>}
 
         {/* Uploaded Files Table */}
-        <section className="account-card">
+        <section className={cardClass("account")}>
           <div className="account-card-head">
             <div>
               <h2>{lang === "en" ? "Uploaded Files" : "فایل‌های ذخیره‌شده"}</h2>

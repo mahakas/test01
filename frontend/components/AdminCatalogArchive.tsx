@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArchiveRestore, LoaderCircle, RefreshCw } from "lucide-react";
 import { ADMIN_CATALOG_ENTITIES } from "@/lib/adminCatalog";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type ArchivedRow = Record<string, unknown> & { entity: string };
 
@@ -65,7 +65,7 @@ export default function AdminCatalogArchive({
   const titleFor = (entity: string) => ADMIN_CATALOG_ENTITIES[entity]?.title ?? entity;
 
   return (
-    <section className="admin-card" dir="rtl">
+    <section className={cardClass("admin")} dir="rtl">
       <div className="card-heading">
         <div>
           <h2>آرشیو اطلاعات حذف‌شده یا غیرفعال</h2>

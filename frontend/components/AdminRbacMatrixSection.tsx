@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, LoaderCircle, Lock, RefreshCw, Save, ShieldCheck } from "lucide-react";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type RbacRoleItem = {
   code: string;
@@ -204,7 +204,7 @@ export default function AdminRbacMatrixSection({
   const canEdit = Boolean(data?.actor.can_edit);
 
   return (
-    <section className="admin-card" aria-label="ماتریس مجوزهای نقش‌ها">
+    <section className={cardClass("admin")} aria-label="ماتریس مجوزهای نقش‌ها">
       <div className="card-heading">
         <div>
           <h2>

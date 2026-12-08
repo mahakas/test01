@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
 import NotificationBell from "@/components/NotificationBell";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type CourseItem = {
   id: string;
@@ -624,9 +624,9 @@ export default function ParentSchoolWorkspace() {
 
       {/* Auth / Role gates */}
       {!authReady ? (
-        <div className="account-card">در حال بررسی نشست کاربری…</div>
+        <div className={cardClass("account")}>در حال بررسی نشست کاربری…</div>
       ) : !user ? (
-        <div className="account-card" style={{ textAlign: "center", padding: 36 }}>
+        <div className={cardClass("account")} style={{ textAlign: "center", padding: 36 }}>
           <ShieldCheck size={34} style={{ margin: "0 auto 12px" }} />
           <h2>ورود به مدرسه والدین</h2>
           <p style={{ opacity: 0.78, marginBottom: 16 }}>
@@ -637,7 +637,7 @@ export default function ParentSchoolWorkspace() {
           </button>
         </div>
       ) : !isGuardianAllowed ? (
-        <div className="account-card" role="alert" style={{ display: "grid", gap: 12 }}>
+        <div className={cardClass("account")} role="alert" style={{ display: "grid", gap: 12 }}>
           <h2>دسترسی ویژهٔ حساب والد / ولی</h2>
           <p style={{ margin: 0 }}>
             مدرسه والدین و مشاور اختصاصی خانواده تنها برای حساب‌های با نقش <strong>والد / ولی</strong> در دسترس است.
@@ -655,7 +655,7 @@ export default function ParentSchoolWorkspace() {
         <>
           {/* Permanent Psychological Safety Disclaimer */}
           <div
-            className="account-card"
+            className={cardClass("account")}
             style={{
               display: "flex",
               alignItems: "flex-start",
@@ -679,7 +679,7 @@ export default function ParentSchoolWorkspace() {
               gap: 12,
             }}
           >
-            <div className="account-card" style={{ padding: 14 }}>
+            <div className={cardClass("account")} style={{ padding: 14 }}>
               <div style={{ fontSize: 12, opacity: 0.72, display: "flex", gap: 6, alignItems: "center" }}>
                 <Award size={14} /> دوره‌های تکمیل‌شده
               </div>
@@ -687,7 +687,7 @@ export default function ParentSchoolWorkspace() {
                 {summary?.courses_completed ?? 0} / {summary?.courses_published ?? courses.length}
               </div>
             </div>
-            <div className="account-card" style={{ padding: 14 }}>
+            <div className={cardClass("account")} style={{ padding: 14 }}>
               <div style={{ fontSize: 12, opacity: 0.72, display: "flex", gap: 6, alignItems: "center" }}>
                 <CheckCircle2 size={14} /> درس‌های گذرانده‌شده
               </div>
@@ -695,7 +695,7 @@ export default function ParentSchoolWorkspace() {
                 {summary?.lessons_completed ?? 0}
               </div>
             </div>
-            <div className="account-card" style={{ padding: 14 }}>
+            <div className={cardClass("account")} style={{ padding: 14 }}>
               <div style={{ fontSize: 12, opacity: 0.72, display: "flex", gap: 6, alignItems: "center" }}>
                 <Clock size={14} /> زمان مطالعهٔ ثبت‌شده
               </div>
@@ -703,7 +703,7 @@ export default function ParentSchoolWorkspace() {
                 {summary?.total_study_minutes ?? 0} دقیقه
               </div>
             </div>
-            <div className="account-card" style={{ padding: 14 }}>
+            <div className={cardClass("account")} style={{ padding: 14 }}>
               <div style={{ fontSize: 12, opacity: 0.72, display: "flex", gap: 6, alignItems: "center" }}>
                 <GraduationCap size={14} /> میانگین آزمونک‌ها
               </div>
@@ -719,7 +719,7 @@ export default function ParentSchoolWorkspace() {
           {showAdvisor ? (
             <section
               aria-label="مشاور هوشمند والدین"
-              className="account-card"
+              className={cardClass("account")}
               style={{
                 display: "grid",
                 gap: 12,
@@ -925,7 +925,7 @@ export default function ParentSchoolWorkspace() {
           ) : null}
 
           {error ? (
-            <div className="account-card" role="alert" style={{ color: "var(--color-danger)" }}>
+            <div className={cardClass("account")} role="alert" style={{ color: "var(--color-danger)" }}>
               {error}
             </div>
           ) : null}
@@ -934,7 +934,7 @@ export default function ParentSchoolWorkspace() {
           {selectedCourse ? (
             <section style={{ display: "grid", gap: 16 }}>
               <div
-                className="account-card"
+                className={cardClass("account")}
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
@@ -997,7 +997,7 @@ export default function ParentSchoolWorkspace() {
               >
                 {/* Syllabus Sidebar */}
                 <aside
-                  className="account-card"
+                  className={cardClass("account")}
                   style={{ flex: "1 1 260px", maxWidth: "100%", display: "grid", gap: 8, padding: 14 }}
                 >
                   <h3 style={{ margin: "0 0 4px", fontSize: 14 }}>سرفصل درس‌ها</h3>
@@ -1048,7 +1048,7 @@ export default function ParentSchoolWorkspace() {
 
                 {/* Active Lesson Reader */}
                 <article
-                  className="account-card"
+                  className={cardClass("account")}
                   style={{ flex: "3 1 360px", minWidth: 0, display: "grid", gap: 14 }}
                 >
                   {lessonLoading || !activeLesson ? (
@@ -1374,7 +1374,7 @@ export default function ParentSchoolWorkspace() {
             <>
               {/* Filter Bar */}
               <div
-                className="account-card"
+                className={cardClass("account")}
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
@@ -1427,9 +1427,9 @@ export default function ParentSchoolWorkspace() {
 
               {/* Courses Grid */}
               {loading ? (
-                <div className="account-card">در حال بارگذاری دوره‌های مدرسه والدین…</div>
+                <div className={cardClass("account")}>در حال بارگذاری دوره‌های مدرسه والدین…</div>
               ) : courses.length === 0 ? (
-                <div className="account-card" style={{ textAlign: "center", padding: 32 }}>
+                <div className={cardClass("account")} style={{ textAlign: "center", padding: 32 }}>
                   دوره‌ای با فیلتر انتخاب‌شده یافت نشد.
                 </div>
               ) : (
@@ -1443,7 +1443,7 @@ export default function ParentSchoolWorkspace() {
                   {courses.map((course) => (
                     <article
                       key={course.id}
-                      className="account-card"
+                      className={cardClass("account")}
                       style={{
                         display: "flex",
                         flexDirection: "column",

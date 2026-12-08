@@ -29,3 +29,19 @@ export default function Card({
     </section>
   );
 }
+
+export type CardKind = "account" | "admin" | "kpi";
+
+const CARD_CLASS: Record<CardKind, string> = {
+  account: "account-card",
+  admin: "admin-card",
+  kpi: "admin-kpi-card",
+};
+
+/** Canonical card-family class map (BUG-UI-07): one source of truth for the legacy card shells. */
+export function cardClass(
+  kind: CardKind = "admin",
+  ...extras: Array<string | false | null | undefined>
+): string {
+  return cx(CARD_CLASS[kind], ...extras);
+}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, ClipboardList, KeyRound, Send, Users } from "lucide-react";
 import { useAppContext } from "@/components/AppProvider";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type JoinedRoom = {
   id: string;
@@ -84,10 +84,10 @@ export default function StudentClassesWorkspace() {
     };
   }, [loadAssignments, selectedId, user]);
 
-  if (!authReady) return <div className="account-card">در حال بررسی نشست…</div>;
+  if (!authReady) return <div className={cardClass("account")}>در حال بررسی نشست…</div>;
   if (!user) {
     return (
-      <div className="account-card" style={{ textAlign: "center", padding: 32 }}>
+      <div className={cardClass("account")} style={{ textAlign: "center", padding: 32 }}>
         <Users size={28} style={{ margin: "0 auto 12px" }} />
         <h2>کلاس‌های من</h2>
         <button type="button" className={buttonClass("primary")} onClick={() => openLoginModal()}>
@@ -133,7 +133,7 @@ export default function StudentClassesWorkspace() {
 
   return (
     <div dir="rtl" style={{ display: "grid", gap: 16 }}>
-      <section className="account-card">
+      <section className={cardClass("account")}>
         <h2 style={{ margin: "0 0 10px", fontSize: 16 }}>عضویت در کلاس با کد دعوت معلم</h2>
         <form onSubmit={(e) => void handleJoin(e)} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <input
@@ -166,7 +166,7 @@ export default function StudentClassesWorkspace() {
       ) : null}
 
       {rooms.length === 0 ? (
-        <div className="account-card" style={{ textAlign: "center", padding: 28, opacity: 0.75 }}>
+        <div className={cardClass("account")} style={{ textAlign: "center", padding: 28, opacity: 0.75 }}>
           هنوز در هیچ کلاسی عضو نشده‌اید.
         </div>
       ) : (
@@ -186,14 +186,14 @@ export default function StudentClassesWorkspace() {
 
           <section style={{ display: "grid", gap: 12 }}>
             {assignments.length === 0 ? (
-              <div className="account-card" style={{ opacity: 0.75 }}>
+              <div className={cardClass("account")} style={{ opacity: 0.75 }}>
                 <ClipboardList size={16} style={{ display: "inline" }} /> هنوز تکلیفی در این کلاس منتشر نشده است.
               </div>
             ) : (
               assignments.map((a) => {
                 const sub = a.my_submission;
                 return (
-                  <article key={a.id} className="account-card" style={{ display: "grid", gap: 8 }}>
+                  <article key={a.id} className={cardClass("account")} style={{ display: "grid", gap: 8 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
                       <strong>{a.title}</strong>
                       <span style={{ fontSize: 12, opacity: 0.75 }}>سقف نمره: {a.max_score}</span>

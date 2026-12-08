@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import AdminGate from "@/components/AdminGate";
 import { isSafeHttpUrl } from "@/lib/adminCatalog";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 type ImportRunRow = {
   id: number;
@@ -401,7 +401,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
         </Link>
       </div>
 
-      <section className="admin-card">
+      <section className={cardClass("admin")}>
         <div className="card-heading">
           <div>
             <h2>
@@ -655,7 +655,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
       </section>
 
       {/* Interactive Official Import Pipeline */}
-      <section className="admin-card" style={{ marginTop: "16px" }}>
+      <section className={cardClass("admin")} style={{ marginTop: "16px" }}>
         <div className="card-heading">
           <div>
             <h3>
@@ -780,7 +780,7 @@ function AdminCatalogVerificationBody({ authHeaders, onUnauthorized }: BodyProps
 
       {/* Recent catalog_import_runs audit log */}
       {summary && (
-        <section className="admin-card" style={{ marginTop: "16px" }}>
+        <section className={cardClass("admin")} style={{ marginTop: "16px" }}>
           <h3 style={{ marginBottom: "8px" }}>تاریخچهٔ اجراهای ورود کاتالوگ (<code>catalog_import_runs</code>)</h3>
           <div className="admin-table-wrap">
             <table className="admin-table">

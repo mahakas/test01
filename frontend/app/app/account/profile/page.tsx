@@ -20,7 +20,7 @@ import AccountShell from "@/components/AccountShell";
 import { useAppContext } from "@/components/AppProvider";
 import { formatDateTime } from "@/lib/i18n";
 import type { StudentUser } from "@/lib/types";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, cardClass } from "@/components/ui";
 
 function errorMessage(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "detail" in payload && typeof payload.detail === "string") {
@@ -279,7 +279,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
 
   return (
     <div className="profile-grid">
-      <section className="account-card academic-profile-card">
+      <section className={cardClass("account", "academic-profile-card")}>
         <div className="account-card-head">
           <h2>
             <GraduationCap size={16} />{" "}
@@ -294,7 +294,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
         <AcademicProfilePicker />
       </section>
 
-      <section className="account-card">
+      <section className={cardClass("account")}>
         <div className="account-card-head">
           <h2>
             <UserIcon size={16} />{" "}
@@ -413,7 +413,7 @@ function ProfileFormBody({ user }: { user: StudentUser }) {
         </form>
       </section>
 
-      <section className="account-card profile-side-stack">
+      <section className={cardClass("account", "profile-side-stack")}>
         <div className="account-card-head">
           <h2>
             <Lock size={16} />{" "}
